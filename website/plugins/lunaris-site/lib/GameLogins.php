@@ -7,9 +7,10 @@
  * ends them too (endAll(): MyAAC's change password, both lost-account resets and the admin panel's password field).
  *
  * The tables belong to others: `account_sessions` is Canary's (id = SHA-256 of the session key, 24 hours), and
- * `lunaris_login_tokens` the login server's (made at its start; one row per device, at most 10 an account). Only the
- * times and the address are read here: never the ids, `chain`, `previous_*`, `salt` or `password_check`. A missing
- * table (an old database, the login server not started yet) counts as nothing to show and nothing to end.
+ * `lunaris_login_tokens` the login server's (made at its start; one row per device: at most 10 working an account, and
+ * up to 20 ended ones kept a day as marks, D94). Only the times and the address are read here: never the ids, `chain`,
+ * `previous_*`, `salt` or `password_check`. A missing table (an old database, the login server not started yet) counts
+ * as nothing to show and nothing to end.
  */
 
 namespace LunarisSite;

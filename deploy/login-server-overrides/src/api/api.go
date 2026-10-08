@@ -109,7 +109,13 @@ func Initialize(gConfigs configs.GlobalConfigs) *Api {
 		logger.Warn(fmt.Sprintf("config.lua has authType = %q: game logins carry the password, and Remember Me on This Device is off (LunarisOT runs \"session\")", authType))
 	}
 	if _api.DB != nil {
-		go _api.housekeeping()
+		// (Astra 04 B-10) the remember-token table and its newest column before the HTTP side answers a token login, which
+		// writes previous_session; the housekeeping tries again while the database is not there yet. Bounded: each of its
+		// statements waits at most 2 seconds for the table, the whole step at most 10 (B-10's review: the start never hangs)
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		tableReady := database.EnsureRememberTokens(ctx, _api.DB) == nil
+		cancel()
+		go _api.housekeeping(tableReady)
 	}
 
 	_api.initializeRoutes()
@@ -124,19 +130,21 @@ func Initialize(gConfigs configs.GlobalConfigs) *Api {
 	return &_api
 }
 
-// housekeeping (LunarisOT): makes the remember-token table when it is missing (at once, then again until it exists: the
-// database may start after the login server) and the game sessions' index by account (Astra 04 X-03; tried again each
-// round until it exists), and once an hour deletes ended game sessions, and ended devices once their 24-hour mark is
-// over (D94; upstream kept every session row for good)
-func (_api *Api) housekeeping() {
-	tableReady, indexReady := false, false
+// housekeeping (LunarisOT): makes the remember-token table and its newest column when the start could not (tableReady
+// false: again each round until they exist; the database may start after the login server) and the game sessions' index
+// by account (Astra 04 X-03; tried again each round until it exists), and once an hour deletes ended game sessions, and
+// ended devices once their 24-hour mark is over (D94; upstream kept every session row for good)
+func (_api *Api) housekeeping(tableReady bool) {
+	indexReady := false
 	for {
 		if !tableReady {
-			if err := database.EnsureRememberTokens(_api.DB); err != nil {
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			if err := database.EnsureRememberTokens(ctx, _api.DB); err != nil {
 				logger.Error(fmt.Errorf("the lunaris_login_tokens table could not be made yet (Remember Me on This Device refuses until it is): %w", err))
 			} else {
 				tableReady = true
 			}
+			cancel()
 		}
 		if !indexReady {
 			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)

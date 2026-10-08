@@ -345,7 +345,7 @@ func (_api *Api) newRememberToken(ctx context.Context, sessionKey, ip, authHash 
 		logger.Error(fmt.Errorf("remember token not made (session not found): %w", err))
 		return ""
 	}
-	token, err := database.CreateRememberToken(ctx, _api.DB, accountID, ip, time.Now(), authHash)
+	token, err := database.CreateRememberToken(ctx, _api.DB, accountID, ip, time.Now, authHash)
 	if err != nil {
 		logger.Error(fmt.Errorf("remember token not made: %w", err))
 		return ""

@@ -5,7 +5,12 @@
 //         reply's grace let the device's replaced token in after the device ended, and the owner's forget of that token
 //         was taken for an ordinary one (the thief's game session lived on). Now the time is read once the row is locked.
 //         The test makes the interleaving certain: a second connection holds the device's row while the request waits at
-//         its lookup, then, 2 seconds later, ends the device with the forget's own statement (endDevice) and lets go.
+//         its lookup, then, 2.2 seconds into its wait, ends the device with the forget's own statement (endDevice).
+//   B-10  (owner D94, refined 2026-10-08) (b) a forget of the token a device replaced, while the device still works, ends
+//         the game session that replacement made: the thief's single use, then the owner's forget; a lost reply's grace
+//         ends the session the lost reply carried. (a) a mark never counts toward the 10 devices: the owner's password
+//         login at 10 devices no longer takes the thief's mark before the client's forget of the old token, a copy. An
+//         account keeps at most 20 marks (B-10's review: a bound on the rows one password can add).
 // A throwaway account (made here, deleted at the end with its tokens and sessions) holds every case; no game login, no
 // bot. "Another address" is an X-Forwarded-For header, which the login server believes from this computer only. The
 // login server's log from the test's start is part of the test: no error line, and the test's own lines are there.
@@ -188,6 +193,75 @@ try {
 	[$a, $waited, $after] = sendWhileAForgetCommits(['type' => 'forgettoken', 'token' => $owner], '', hash('sha256', $t1), substr($owner, 0, 32));
 	check($waited && $after, "A-12: the owner's forget of the replaced token waits while the thief's forget ends the device");
 	check(!sessionStored($s1) && device($owner)[0] === 0, "A-12: ... then it is a copy: the thief's game session ends, and the mark with it");
+
+	// B-10 (b), owner D94 refined 2026-10-08: the thief uses the owner's copied token once and leaves the device working;
+	// the owner's client then forgets that token (the password typed, Remember Me unticked or Forget This Device). It is
+	// the token the device replaced, sent while the device still works, as for a sign-in whose answer never came: the
+	// device ends and so does the one game session that replacement made, the thief's. Before, only the device ended
+	$j = post(['type' => 'login', 'email' => $email, 'password' => $password]);
+	$sessionKeys[] = $other = (string)($j['session']['sessionkey'] ?? '');
+	$j = post(['type' => 'login', 'email' => $email, 'password' => $password, 'remember' => true]);
+	$tokens[] = $owner = (string)($j['remembertoken'] ?? '');
+	$j = post(['type' => 'login', 'email' => $email, 'token' => $owner, 'remember' => true], $thief);
+	$tokens[] = $t1 = (string)($j['remembertoken'] ?? '');
+	$sessionKeys[] = $s1 = (string)($j['session']['sessionkey'] ?? '');
+	check(hex64($owner) && hex64($t1) && sessionStored($s1) && sessionStored($other), "B-10 setup: the thief's single use of the owner's copied token (a game session); another game login of the account");
+	post(['type' => 'forgettoken', 'token' => $owner]);
+	check(!sessionStored($s1) && device($owner) === [1, 0] && sessionStored($other),
+		"B-10 (b): the owner's forget of that token ends the thief's game session and the device (its mark kept), and no other game login");
+
+	// ... and a lost reply's grace (the replaced token again, from the same address within its 2 minutes) ends the game
+	// session the lost reply carried, so the owner's forget then ends the one the grace made
+	$j = post(['type' => 'login', 'email' => $email, 'password' => $password, 'remember' => true]);
+	$tokens[] = $owner = (string)($j['remembertoken'] ?? '');
+	$j = post(['type' => 'login', 'email' => $email, 'token' => $owner, 'remember' => true], $thief);
+	$tokens[] = (string)($j['remembertoken'] ?? '');
+	$sessionKeys[] = $s1 = (string)($j['session']['sessionkey'] ?? '');
+	$j = post(['type' => 'login', 'email' => $email, 'token' => $owner, 'remember' => true], $thief);
+	$tokens[] = $t2 = (string)($j['remembertoken'] ?? '');
+	$sessionKeys[] = $s2 = (string)($j['session']['sessionkey'] ?? '');
+	check(hex64($t2) && !sessionStored($s1) && sessionStored($s2), "B-10: a lost reply's grace ends the game session the lost reply carried (the new one is kept)");
+	post(['type' => 'forgettoken', 'token' => $owner]);
+	check(!sessionStored($s2) && device($owner) === [1, 0] && sessionStored($other), "B-10: ... and the owner's forget then ends the one the grace made, nothing else");
+
+	// B-10 (a), Astra's case: the account has 10 devices; the thief uses one device's copied token and forgets the device
+	// (its mark); the owner's next password login with Remember Me makes another device, and the owner's client sends its
+	// old token as a forget. Before, that login took the mark (the oldest of 10 rows) before the forget came, the forget
+	// found nothing, and the thief kept the game session. A mark never counts now: the forget is a copy
+	db()->exec("DELETE FROM lunaris_login_tokens WHERE account_id = $accountId");
+	$made = [];
+	for ($i = 0; $i < 10; $i++) {
+		$j = post(['type' => 'login', 'email' => $email, 'password' => $password, 'remember' => true]);
+		$tokens[] = $made[] = (string)($j['remembertoken'] ?? '');
+		usleep(1100000); // (their last uses a second apart)
+	}
+	$owner = $made[9];
+	$j = post(['type' => 'login', 'email' => $email, 'token' => $owner, 'remember' => true], $thief);
+	$tokens[] = $t1 = (string)($j['remembertoken'] ?? '');
+	$sessionKeys[] = $s1 = (string)($j['session']['sessionkey'] ?? '');
+	post(['type' => 'forgettoken', 'token' => $t1], $thief);
+	check(count(array_filter($made, 'hex64')) === 10 && sessionStored($s1) && device($owner) === [1, 0],
+		'B-10 setup: 10 devices; the thief used one device\'s copied token, then forgot the device (its mark; the thief\'s game session lives on)');
+	$j = post(['type' => 'login', 'email' => $email, 'password' => $password, 'remember' => true]);
+	$tokens[] = (string)($j['remembertoken'] ?? '');
+	check(device($owner) === [1, 0], "B-10 (a): the owner's password login with Remember Me (another device) leaves the thief's mark");
+	post(['type' => 'forgettoken', 'token' => $owner]);
+	check(!sessionStored($s1) && device($owner)[0] === 0, "B-10 (a): ... so the owner's old token, sent as a forget, is a copy: the thief's game session ends");
+
+	// B-10's review: with marks out of the 10, a script with the password could add one a login, each kept a day; an account
+	// keeps at most 20, and a password login with Remember Me deletes the oldest past them (24 marks here, ended 1 to 24
+	// minutes ago)
+	db()->exec("DELETE FROM lunaris_login_tokens WHERE account_id = $accountId");
+	$mark = db()->prepare("INSERT INTO lunaris_login_tokens (id, account_id, chain, salt, password_check, created, last_used, expires, last_ip) VALUES (?, ?, ?, ?, ?, UNIX_TIMESTAMP() - 7200, UNIX_TIMESTAMP() - 7200, UNIX_TIMESTAMP() - ?, '')");
+	for ($i = 0; $i < 24; $i++) {
+		$mark->execute([hash('sha256', "mark-$tag-$i"), $accountId, substr(hash('sha256', "chain-$tag-$i"), 0, 32), str_repeat('0', 32), str_repeat('0', 64), 60 * ($i + 1)]);
+	}
+	$j = post(['type' => 'login', 'email' => $email, 'password' => $password, 'remember' => true]);
+	$tokens[] = $newest = (string)($j['remembertoken'] ?? '');
+	$marks = db()->query("SELECT id FROM lunaris_login_tokens WHERE account_id = $accountId AND expires < UNIX_TIMESTAMP() ORDER BY expires DESC")->fetchAll(PDO::FETCH_COLUMN);
+	$kept = array_map(static fn(int $i): string => hash('sha256', "mark-$tag-$i"), range(0, 19));
+	check(hex64($newest) && device($newest) === [1, 1] && $marks === $kept,
+		"B-10's review: the password login with Remember Me keeps the 20 newest of 24 marks, the 4 oldest go (" . count($marks) . ' marks left)');
 } finally {
 	db()->exec("DELETE FROM account_sessions WHERE account_id = $accountId");
 	db()->exec("DELETE FROM accounts WHERE id = $accountId");

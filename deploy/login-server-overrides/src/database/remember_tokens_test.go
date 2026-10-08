@@ -6,6 +6,8 @@ import (
 	"database/sql/driver"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -13,7 +15,9 @@ import (
 
 	"github.com/DATA-DOG/go-sqlmock"
 	mysqlDriver "github.com/go-sql-driver/mysql"
+	"github.com/opentibiabr/login-server/src/logger"
 	"github.com/opentibiabr/login-server/src/serviceerrors"
+	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -78,24 +82,84 @@ func TestCreateRememberTokenKeepsTenDevices(t *testing.T) {
 	mock.ExpectBegin()
 	mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
 		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(tokenPasswordHash))
-	// (the database orders them: devices still working first, by their last use, then the marks of ended ones, D94)
-	mock.ExpectQuery(q("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? ORDER BY `expires` >= ? DESC, `last_used` DESC, `created` DESC")).
+	// (the database lists the devices still working, by their last use: a mark never counts, D94 refined, Astra 04 B-10)
+	mock.ExpectQuery(q("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? AND `expires` >= ? ORDER BY `last_used` DESC, `created` DESC")).
 		WithArgs(uint32(7), tokenNow.Unix()).WillReturnRows(rows)
-	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `id` = ?")).WithArgs("device-9").WillReturnResult(sqlmock.NewResult(0, 1))
-	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `id` = ?")).WithArgs("device-10").WillReturnResult(sqlmock.NewResult(0, 1))
+	// (the two least recently used end, keeping their marks: never deleted here)
+	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `expires` = LEAST(`expires`, ?) WHERE `id` = ?")).WithArgs(tokenNow.Unix()-1, "device-9").WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `expires` = LEAST(`expires`, ?) WHERE `id` = ?")).WithArgs(tokenNow.Unix()-1, "device-10").WillReturnResult(sqlmock.NewResult(0, 1))
+	// (the marks, newest first: the two just ended; fewer than 20, so none goes)
+	mock.ExpectQuery(q(marksQuery)).WithArgs(uint32(7), tokenNow.Unix()).
+		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow("device-10").AddRow("device-9"))
 	mock.ExpectExec(q("INSERT INTO `lunaris_login_tokens`")).
 		WithArgs(inserted, uint32(7), chain, sqlmock.AnyArg(), sqlmock.AnyArg(), tokenNow.Unix(), tokenNow.Unix(),
 			tokenNow.Add(RememberTokenLifetime).Unix(), "203.0.113.7").
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectCommit()
 
-	token, err := CreateRememberToken(context.Background(), db, 7, "203.0.113.7", tokenNow, tokenPasswordHash)
+	token, err := CreateRememberToken(context.Background(), db, 7, "203.0.113.7", at(tokenNow), tokenPasswordHash)
 	assert.NoError(t, err)
 	assert.Regexp(t, `^[0-9a-f]{64}$`, token)
 	assert.Equal(t, HashToken(token), inserted.value, "only the token's SHA-256 is stored")
 	assert.Regexp(t, `^[0-9a-f]{32}$`, chain.value)
 	assert.Equal(t, chain.value, token[:32], "Astra 04 A-01: a token starts with its device's chain")
-	assert.NoError(t, mock.ExpectationsWereMet(), "the two least recently used devices of 11 go: 10 with the new one")
+	assert.NoError(t, mock.ExpectationsWereMet(), "the two least recently used of 11 working devices end: 10 work with the new one")
+}
+
+// the marks query of a password login with Remember Me (B-10's review)
+const marksQuery = "SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? AND `expires` < ? ORDER BY `expires` DESC, `id`"
+
+// B-10's review: marks no longer count toward the 10, so a script with the account's password could add one a login, each
+// kept a day; an account keeps at most 20, and that login deletes the oldest past them
+func TestCreateRememberTokenKeepsTwentyMarks(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	assert.NoError(t, err)
+	defer db.Close()
+
+	mock.ExpectBegin()
+	mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
+		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(tokenPasswordHash))
+	mock.ExpectQuery(q("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? AND `expires` >= ?")).
+		WithArgs(uint32(7), tokenNow.Unix()).WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow("working-0").AddRow("working-1"))
+	marks := sqlmock.NewRows([]string{"id"})
+	for i := 0; i < 23; i++ {
+		marks.AddRow(fmt.Sprintf("mark-%02d", i))
+	}
+	mock.ExpectQuery(q(marksQuery)).WithArgs(uint32(7), tokenNow.Unix()).WillReturnRows(marks)
+	for _, oldest := range []string{"mark-20", "mark-21", "mark-22"} {
+		mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `id` = ?")).WithArgs(oldest).WillReturnResult(sqlmock.NewResult(0, 1))
+	}
+	mock.ExpectExec(q("INSERT INTO `lunaris_login_tokens`")).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectCommit()
+
+	_, err = CreateRememberToken(context.Background(), db, 7, "203.0.113.7", at(tokenNow), tokenPasswordHash)
+	assert.NoError(t, err)
+	assert.NoError(t, mock.ExpectationsWereMet(), "the 3 oldest of 23 marks go, the 20 newest stay; no working device ends")
+}
+
+// A-12's review: the cap judges the devices by the time read once the account's row is locked (a device that ended while
+// the login waited is no working one, and the devices it ends get a time after the wait)
+func TestCreateRememberTokenJudgesTheDevicesByTheTimeAfterTheAccountsLock(t *testing.T) {
+	clock := &lockedClock{after: 1, marker: "FROM `accounts` WHERE `id` = ? FOR UPDATE"}
+	db, mock := newLockedMock(t, clock)
+	defer db.Close()
+
+	later := tokenNow.Add(5 * time.Second)
+	mock.ExpectBegin()
+	mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
+		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(tokenPasswordHash))
+	mock.ExpectQuery(q("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? AND `expires` >= ?")).
+		WithArgs(uint32(7), later.Unix()).WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectQuery(q(marksQuery)).WithArgs(uint32(7), later.Unix()).WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	mock.ExpectExec(q("INSERT INTO `lunaris_login_tokens`")).
+		WithArgs(sqlmock.AnyArg(), uint32(7), sqlmock.AnyArg(), sqlmock.AnyArg(), sqlmock.AnyArg(), later.Unix(), later.Unix(),
+			later.Add(RememberTokenLifetime).Unix(), "203.0.113.7").
+		WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectCommit()
+
+	_, err := CreateRememberToken(context.Background(), db, 7, "203.0.113.7", clock.now, tokenPasswordHash)
+	assert.NoError(t, err)
+	assert.NoError(t, mock.ExpectationsWereMet(), "the time after the account's lock, never the login's start")
 }
 
 // security review 2026-10-04: a password changed between the login's check and the token makes no token
@@ -109,7 +173,7 @@ func TestCreateRememberTokenRefusedWhenThePasswordChangedDuringTheLogin(t *testi
 		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow("b1b3773a05c0ed0176787a4f1574ff0075f7521e"))
 	mock.ExpectRollback()
 
-	token, err := CreateRememberToken(context.Background(), db, 7, "203.0.113.7", tokenNow, tokenPasswordHash)
+	token, err := CreateRememberToken(context.Background(), db, 7, "203.0.113.7", at(tokenNow), tokenPasswordHash)
 	assert.ErrorIs(t, err, ErrPasswordChangedDuringLogin)
 	assert.Empty(t, token)
 	assert.NoError(t, mock.ExpectationsWereMet(), "nothing inserted")
@@ -165,12 +229,13 @@ func TestUseRememberTokenRotates(t *testing.T) {
 	hash := HashToken(token)
 	newID := &capture{}
 	sessionID := &capture{}
+	keptSession := &capture{}
 	mock.ExpectBegin()
 	mock.ExpectQuery(q("FROM `lunaris_login_tokens` t INNER JOIN `accounts` a ON a.`id` = t.`account_id` WHERE t.`id` = ? FOR UPDATE")).
 		WithArgs(hash).WillReturnRows(tokenRowFor(hash, 0, "", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
-	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `id` = ?, `previous_id` = ?, `previous_until` = ?, `previous_ip` = ?, `last_used` = ?, `expires` = ?, `last_ip` = ? WHERE `id` = ?")).
+	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `id` = ?, `previous_id` = ?, `previous_until` = ?, `previous_ip` = ?, `last_used` = ?, `expires` = ?, `last_ip` = ?, `previous_session` = ? WHERE `id` = ?")).
 		WithArgs(newID, hash, tokenNow.Add(RememberTokenGrace).Unix(), "203.0.113.7", tokenNow.Unix(),
-			tokenNow.Add(RememberTokenLifetime).Unix(), "203.0.113.7", hash).
+			tokenNow.Add(RememberTokenLifetime).Unix(), "203.0.113.7", keptSession, hash).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	// (with its own 3-second lock wait: a held account_sessions never keeps the device and the account locked for the
 	// whole login)
@@ -188,6 +253,7 @@ func TestUseRememberTokenRotates(t *testing.T) {
 	assert.Equal(t, HashToken(next), newID.value)
 	assert.Regexp(t, `^[0-9a-f]{64}$`, sessionKey)
 	assert.Equal(t, HashToken(sessionKey), sessionID.value, "the session table keeps only the key's SHA-256")
+	assert.Equal(t, sessionID.value, keptSession.value, "B-10: the device keeps the id of the game session this replacement made")
 	assert.NoError(t, mock.ExpectationsWereMet(), "the new token and the session, then one commit")
 }
 
@@ -330,14 +396,19 @@ func TestUseRememberTokenGraceFromTheSameAddress(t *testing.T) {
 	old := "bb" + fmt.Sprintf("%062d", 0)
 	oldHash := HashToken(old)
 	newID := &capture{}
+	sessionID := &capture{}
+	keptSession := &capture{}
 	mock.ExpectBegin()
 	mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(oldHash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
 	mock.ExpectQuery(q("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(oldHash).
 		WillReturnRows(tokenRowFor("current-hash", tokenNow.Add(time.Minute).Unix(), "203.0.113.7", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
-	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `id` = ?, `last_used` = ?, `expires` = ?, `last_ip` = ? WHERE `id` = ?")).
-		WithArgs(newID, tokenNow.Unix(), tokenNow.Add(RememberTokenLifetime).Unix(), "203.0.113.7", "current-hash").
+	// (B-10: the game session the lost reply carried goes, as nobody got it)
+	mock.ExpectExec(q("SET STATEMENT innodb_lock_wait_timeout = 3 FOR DELETE FROM `account_sessions` WHERE `id` = (SELECT `previous_session` FROM `lunaris_login_tokens` WHERE `id` = ?)")).
+		WithArgs("current-hash").WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `id` = ?, `last_used` = ?, `expires` = ?, `last_ip` = ?, `previous_session` = ? WHERE `id` = ?")).
+		WithArgs(newID, tokenNow.Unix(), tokenNow.Add(RememberTokenLifetime).Unix(), "203.0.113.7", keptSession, "current-hash").
 		WillReturnResult(sqlmock.NewResult(0, 1))
-	mock.ExpectExec(q("INSERT INTO `account_sessions`")).WithArgs(sqlmock.AnyArg(), uint32(7), tokenNow.Add(24*time.Hour).Unix()).
+	mock.ExpectExec(q("INSERT INTO `account_sessions`")).WithArgs(sessionID, uint32(7), tokenNow.Add(24*time.Hour).Unix()).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectCommit()
 
@@ -347,6 +418,7 @@ func TestUseRememberTokenGraceFromTheSameAddress(t *testing.T) {
 	assert.Equal(t, HashToken(next), newID.value)
 	assert.Equal(t, heroChain, next[:32])
 	assert.Regexp(t, `^[0-9a-f]{64}$`, sessionKey)
+	assert.Equal(t, sessionID.value, keptSession.value, "B-10: the device keeps the new game session's id in place of the lost one's")
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
 
@@ -561,6 +633,7 @@ func TestCreateRememberTokenTriesADeadlockAgain(t *testing.T) {
 		mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
 			WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(tokenPasswordHash))
 		mock.ExpectQuery(q("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ?")).WillReturnRows(sqlmock.NewRows([]string{"id"}))
+		mock.ExpectQuery(q(marksQuery)).WillReturnRows(sqlmock.NewRows([]string{"id"}))
 		if try == 0 {
 			mock.ExpectExec(q("INSERT INTO `lunaris_login_tokens`")).WillReturnError(&mysqlDriver.MySQLError{Number: 1213, Message: "Deadlock found"})
 			mock.ExpectRollback()
@@ -569,7 +642,7 @@ func TestCreateRememberTokenTriesADeadlockAgain(t *testing.T) {
 			mock.ExpectCommit()
 		}
 	}
-	token, err := CreateRememberToken(context.Background(), db, 7, "203.0.113.7", tokenNow, tokenPasswordHash)
+	token, err := CreateRememberToken(context.Background(), db, 7, "203.0.113.7", at(tokenNow), tokenPasswordHash)
 	assert.NoError(t, err)
 	assert.Regexp(t, `^[0-9a-f]{64}$`, token)
 	assert.NoError(t, mock.ExpectationsWereMet())
@@ -695,7 +768,9 @@ func expectForgetLookup(mock sqlmock.Sqlmock, token, at string, row *sqlmock.Row
 // Forget This Device ends the device but keeps its row as a mark (owner D94, Astra 04 A-08: deleting it let a thief who
 // forgot the stolen device keep the game session its token had made, since the owner's older token then matched
 // nothing). Its expiry only moves back: a second forget can't stretch the mark. The token it replaced, while the device
-// still works, ends only the device too: the client forgets a sign-in whose answer never came that way
+// still works, ends the device and the one game session that replacement made (owner D94, refined 2026-10-08, Astra 04
+// B-10): the client forgets a sign-in whose answer never came that way, and only a thief who used a copied token once
+// holds that session; the device's current token ends no game session
 func TestForgetRememberTokenEndsItsDeviceAndKeepsItsMark(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -716,10 +791,15 @@ func TestForgetRememberTokenEndsItsDeviceAndKeepsItsMark(t *testing.T) {
 			expectForgetLookup(mock, token, tc.at, tc.row)
 			mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `expires` = LEAST(`expires`, ?) WHERE `chain` = ?")).
 				WithArgs(tokenNow.Unix()-1, heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
+			if tc.at == "previous_id" {
+				// (B-10: the game session that replacement made, kept with the device; a forget by the current token ends none)
+				mock.ExpectExec(q("SET STATEMENT innodb_lock_wait_timeout = 3 FOR DELETE FROM `account_sessions` WHERE `id` = (SELECT `previous_session` FROM `lunaris_login_tokens` WHERE `id` = ?)")).
+					WithArgs("current-hash").WillReturnResult(sqlmock.NewResult(0, 1))
+			}
 			mock.ExpectCommit()
 
 			assert.NoError(t, ForgetRememberToken(context.Background(), db, token, at(tokenNow)))
-			assert.NoError(t, mock.ExpectationsWereMet(), "no DELETE: the row stays as the device's mark, and no game session ends")
+			assert.NoError(t, mock.ExpectationsWereMet(), "the row stays as the device's mark (never deleted); only the token it replaced ends a game session, the one that replacement made")
 		})
 	}
 
@@ -830,16 +910,34 @@ func TestEnsureRememberTokens(t *testing.T) {
 	assert.NoError(t, err)
 	defer db.Close()
 
-	mock.ExpectExec(q("CREATE TABLE IF NOT EXISTS `lunaris_login_tokens`")).WillReturnResult(sqlmock.NewResult(0, 0))
-	assert.NoError(t, EnsureRememberTokens(db))
-	assert.Error(t, EnsureRememberTokens(nil))
+	// a table made before previous_session (Astra 04 B-10) gets it, in place (INSTANT); each statement waits at most 2
+	// seconds for the table, the CREATE too, which waits for a held table even when it exists (B-10's review: the start
+	// runs it before the HTTP side listens, and MariaDB's own wait is a year)
+	ctx := context.Background()
+	create := q("SET STATEMENT lock_wait_timeout = 2 FOR CREATE TABLE IF NOT EXISTS `lunaris_login_tokens`")
+	columns := q("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'lunaris_login_tokens' AND COLUMN_NAME = 'previous_session'")
+	mock.ExpectExec(create).WillReturnResult(sqlmock.NewResult(0, 0))
+	mock.ExpectQuery(columns).WillReturnRows(sqlmock.NewRows([]string{"n"}).AddRow(0))
+	mock.ExpectExec(q("SET STATEMENT lock_wait_timeout = 2 FOR ALTER TABLE `lunaris_login_tokens` ADD COLUMN IF NOT EXISTS `previous_session` CHAR(64) NULL DEFAULT NULL, ALGORITHM = INSTANT")).
+		WillReturnResult(sqlmock.NewResult(0, 0))
+	assert.NoError(t, EnsureRememberTokens(ctx, db))
+	// ... and one that has it is left alone (no ALTER at every start)
+	mock.ExpectExec(create).WillReturnResult(sqlmock.NewResult(0, 0))
+	mock.ExpectQuery(columns).WillReturnRows(sqlmock.NewRows([]string{"n"}).AddRow(1))
+	assert.NoError(t, EnsureRememberTokens(ctx, db))
+	assert.Error(t, EnsureRememberTokens(ctx, nil))
 	assert.NoError(t, mock.ExpectationsWereMet())
+	assert.Contains(t, createRememberTokensTable, "`previous_session` CHAR(64) NULL DEFAULT NULL", "a new table has it from the start")
 }
 
 // lockedClock (Astra 04 A-12): reads tokenNow until the token's row has been looked up `after` times, then 5 seconds
 // later, as when the lookup waited for the device's row while a forget committed (the row read then holds the forget's
-// mark). A time read before the lookup, as the login's own start was, gets tokenNow
-type lockedClock struct{ lookups, after int }
+// mark). A time read before the lookup, as the login's own start was, gets tokenNow. marker: the statement counted as
+// the lookup ("" for a token's row; the account's FOR UPDATE for a password login's new device)
+type lockedClock struct {
+	lookups, after int
+	marker         string
+}
 
 func (c *lockedClock) now() time.Time {
 	if c.lookups >= c.after {
@@ -848,18 +946,114 @@ func (c *lockedClock) now() time.Time {
 	return tokenNow
 }
 
-// newLockedMock: sqlmock with its own matcher, counting each lookup of a token's row as it runs
+// newLockedMock: sqlmock with its own matcher, counting each lookup (of a token's row, or c.marker) as it runs
 func newLockedMock(t *testing.T, c *lockedClock) (*sql.DB, sqlmock.Sqlmock) {
 	t.Helper()
+	marker := c.marker
+	if marker == "" {
+		marker = "FROM `lunaris_login_tokens` t INNER JOIN"
+	}
 	db, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherFunc(func(expected, actual string) error {
 		err := sqlmock.QueryMatcherRegexp.Match(expected, actual)
-		if err == nil && strings.Contains(actual, "FROM `lunaris_login_tokens` t INNER JOIN") {
+		if err == nil && strings.Contains(actual, marker) {
 			c.lookups++
 		}
 		return err
 	})))
 	assert.NoError(t, err)
 	return db, mock
+}
+
+// logTo: the login server's log goes to a file of the test's own (put back at its end)
+func logTo(t *testing.T) string {
+	t.Helper()
+	logPath := filepath.Join(t.TempDir(), "login-server.txt")
+	logger.Init(logrus.InfoLevel, logPath)
+	t.Cleanup(func() { logger.Init(logrus.InfoLevel) })
+	return logPath
+}
+
+// B-10's review: the delete of the game session the token's replacement made waited out its 3 seconds (a held session
+// row: the hourly prune, Canary's start). The forget used to fail whole, the device's end with it, and the client sends a
+// forget once: the owner's forget of a stolen token was lost. The device ends now without that session, with a warning
+func TestForgetRememberTokenEndsTheDeviceWhenItsSessionIsHeld(t *testing.T) {
+	logPath := logTo(t)
+	db, mock, err := sqlmock.New()
+	assert.NoError(t, err)
+	defer db.Close()
+
+	token := heroChain + "12" + fmt.Sprintf("%030d", 0)
+	working := func() *sqlmock.Rows {
+		return tokenRowFor("current-hash", tokenNow.Add(-time.Hour).Unix(), "203.0.113.7", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash)
+	}
+	expectForgetLookup(mock, token, "previous_id", working())
+	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `expires` = LEAST(`expires`, ?) WHERE `chain` = ?")).
+		WithArgs(tokenNow.Unix()-1, heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec(q("SET STATEMENT innodb_lock_wait_timeout = 3 FOR DELETE FROM `account_sessions`")).
+		WillReturnError(&mysqlDriver.MySQLError{Number: 1205, Message: "Lock wait timeout exceeded; try restarting transaction"})
+	mock.ExpectRollback()
+	// (the second try: the device ends, its session left)
+	expectForgetLookup(mock, token, "previous_id", working())
+	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `expires` = LEAST(`expires`, ?) WHERE `chain` = ?")).
+		WithArgs(tokenNow.Unix()-1, heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectCommit()
+
+	assert.NoError(t, ForgetRememberToken(context.Background(), db, token, at(tokenNow)))
+	assert.NoError(t, mock.ExpectationsWereMet(), "the device ends on the second try, without the held session")
+	written, _ := os.ReadFile(logPath)
+	assert.Contains(t, string(written), "WARN", "a warning, no error (L17): %s", written)
+	assert.Contains(t, string(written), "account 7's device was forgotten by the token it replaced")
+	assert.NotContains(t, string(written), "ERRO")
+}
+
+// ... and a lost reply's grace whose delete of the lost session lost a deadlock (to the hourly prune) runs again; one
+// whose delete waited out its 3 seconds fails the login with the token as it was (no client of ours sends it: our client
+// never sends a token twice)
+func TestUseRememberTokenGraceTriesADeadlockAgain(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		failure *mysqlDriver.MySQLError
+	}{
+		{"a deadlock: tried again", &mysqlDriver.MySQLError{Number: 1213, Message: "Deadlock found"}},
+		{"a lock wait: the login fails, nothing changes", &mysqlDriver.MySQLError{Number: 1205, Message: "Lock wait timeout exceeded"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			assert.NoError(t, err)
+			defer db.Close()
+
+			old := heroChain + "fedcba9876543210fedcba9876543210"
+			oldHash := HashToken(old)
+			lookups := func() {
+				mock.ExpectBegin()
+				mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(oldHash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
+				mock.ExpectQuery(q("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(oldHash).
+					WillReturnRows(tokenRowFor("current-hash", tokenNow.Add(time.Minute).Unix(), "203.0.113.7", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
+			}
+			graceDelete := q("SET STATEMENT innodb_lock_wait_timeout = 3 FOR DELETE FROM `account_sessions` WHERE `id` = (SELECT `previous_session` FROM `lunaris_login_tokens` WHERE `id` = ?)")
+			lookups()
+			mock.ExpectExec(graceDelete).WithArgs("current-hash").WillReturnError(tc.failure)
+			mock.ExpectRollback()
+			if tc.failure.Number == 1213 {
+				lookups()
+				mock.ExpectExec(graceDelete).WithArgs("current-hash").WillReturnResult(sqlmock.NewResult(0, 1))
+				mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `id` = ?, `last_used` = ?")).WillReturnResult(sqlmock.NewResult(0, 1))
+				mock.ExpectExec(q("INSERT INTO `account_sessions`")).WillReturnResult(sqlmock.NewResult(0, 1))
+				mock.ExpectCommit()
+			}
+
+			acc, next, _, err := UseRememberToken(context.Background(), db, "hero@example.com", old, "203.0.113.7", at(tokenNow), nil)
+			if tc.failure.Number == 1213 {
+				assert.NoError(t, err)
+				assert.Regexp(t, `^[0-9a-f]{64}$`, next)
+			} else {
+				assert.Error(t, err)
+				assert.Nil(t, acc)
+				assert.Empty(t, next, "no new token: the device keeps the one it has")
+			}
+			assert.NoError(t, mock.ExpectationsWereMet())
+		})
+	}
 }
 
 // Astra 04 A-12: a forget that committed while the login waited for the device's row (here: the row read holds its mark,

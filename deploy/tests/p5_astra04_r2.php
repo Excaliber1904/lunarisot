@@ -9,8 +9,10 @@
 //         token is then a copy, and the thief's game session ends (with the device's last address in the log)
 //   D94   (the owner, 2026-10-07) the owner's old token is a copy as a forget too, and sent again within its 2 minutes from
 //         the thief's address; an older token of a device still in use, as a forget too; a lost answer's token, forgotten
-//         while the device still works, ends only the device; the player's own Forget This Device logs nothing else out;
-//         at 10 devices an ended device's mark goes first
+//         while the device still works, ends the device and that lost answer's own game login (refined by the owner,
+//         2026-10-08, Astra 04 B-10; it ended only the device); the player's own Forget This Device logs nothing else out;
+//         at 10 working devices the least recently used ends and keeps its mark, and marks never count (B-10; the oldest
+//         rows went, a mark first)
 // A throwaway account (made here, deleted at the end with its tokens and sessions) holds every case; no game login, no
 // bot. "Another address" is an X-Forwarded-For header, which the login server believes from this computer only. The
 // login server's log from the test's start is part of the test: no error line but A-11's own, nothing secret.
@@ -219,7 +221,8 @@ try {
 	check(!sessionStored($s1) && !sessionStored($s2) && device($owner)[0] === 0,
 		"D94: ... and the owner's token sent as a forget then ends the device and both of the thief's game sessions");
 	// a lost answer (the client sent its token and never heard back, so it forgets that token at its next sign-in): the
-	// token it replaced, sent as a forget while the device still works, ends only the device, no sign of a copy
+	// token it replaced, sent as a forget while the device still works, ends the device and the game login the lost
+	// answer carried (nobody got it: D94 refined, B-10), no sign of a copy
 	$j = post(['type' => 'login', 'email' => $email, 'password' => $password]);
 	$sessionKeys[] = $other = (string)($j['session']['sessionkey'] ?? '');
 	$j = post(['type' => 'login', 'email' => $email, 'password' => $password, 'remember' => true]);
@@ -229,8 +232,8 @@ try {
 	$sessionKeys[] = $lost = (string)($j['session']['sessionkey'] ?? '');
 	post(['type' => 'forgettoken', 'token' => $sent]);
 	[$rows, $live] = device($sent);
-	check(sessionStored($other) && sessionStored($lost) && $rows === 1 && $live === 0,
-		'D94: a lost answer\'s token, forgotten while the device still works, ends only the device: the other game logins stay');
+	check(sessionStored($other) && !sessionStored($lost) && $rows === 1 && $live === 0,
+		'D94 (B-10): a lost answer\'s token, forgotten while the device still works, ends the device and the game login that answer carried: the other game logins stay');
 
 	// D94: the player's own Forget This Device logs nothing else out
 	$j = post(['type' => 'login', 'email' => $email, 'password' => $password]);
@@ -242,7 +245,8 @@ try {
 	check(sessionStored($other) && hex64($mine) && ($j['errorCode'] ?? 0) === 32 && ($j['errorMessage'] ?? '') === $plain,
 		'D94: the player\'s own Forget This Device logs nothing else out: another game login stays, and the device\'s token is refused calmly');
 
-	// D94: at 10 devices, an ended device's mark goes before any device still working
+	// D94 (refined by the owner, 2026-10-08, Astra 04 B-10): at 10 working devices the least recently used ends and keeps
+	// its mark; a mark never counts (before, the oldest rows went, an ended device's mark first)
 	db()->exec("DELETE FROM lunaris_login_tokens WHERE account_id = $accountId");
 	$made = [];
 	for ($i = 0; $i < 10; $i++) {
@@ -262,8 +266,14 @@ try {
 		$kept += device($t)[1];
 	}
 	$all = db()->query("SELECT COUNT(*) n, COALESCE(SUM(expires >= UNIX_TIMESTAMP()), 0) live FROM lunaris_login_tokens WHERE account_id = $accountId")->fetch();
-	check(count(array_filter($made, 'hex64')) === 10 && hex64($newest) && $kept === 9 && device($made[9])[0] === 0 && (int)$all['n'] === 10 && (int)$all['live'] === 10,
-		"D94: the 11th device takes the forgotten one's mark: the other 9 and the new one work ($kept of 9 kept, {$all['live']} of {$all['n']} rows working)");
+	check(count(array_filter($made, 'hex64')) === 10 && hex64($newest) && $kept === 9 && device($made[9]) === [1, 0] && (int)$all['n'] === 11 && (int)$all['live'] === 10,
+		"D94 (B-10): the 11th device leaves the forgotten one's mark (a mark never counts): the other 9 and the new one work ($kept of 9 kept, {$all['live']} of {$all['n']} rows working)");
+	usleep(1100000);
+	$j = post(['type' => 'login', 'email' => $email, 'password' => $password, 'remember' => true]);
+	$tokens[] = (string)($j['remembertoken'] ?? '');
+	$all = db()->query("SELECT COUNT(*) n, COALESCE(SUM(expires >= UNIX_TIMESTAMP()), 0) live FROM lunaris_login_tokens WHERE account_id = $accountId")->fetch();
+	check(device($made[0]) === [1, 0] && device($made[1])[1] === 1 && (int)$all['n'] === 12 && (int)$all['live'] === 10,
+		"D94 (B-10): a 12th ends the least recently used device, which keeps its mark too ({$all['live']} of {$all['n']} rows working)");
 } finally {
 	db()->exec("DELETE FROM account_sessions WHERE account_id = $accountId");
 	db()->exec("DELETE FROM accounts WHERE id = $accountId");

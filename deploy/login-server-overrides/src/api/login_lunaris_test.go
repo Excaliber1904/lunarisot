@@ -233,6 +233,9 @@ func TestRememberMeGivesATokenOnlyWhenAsked(t *testing.T) {
 		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(database.PasswordHash("right-password")))
 	mock.ExpectQuery(regexp.QuoteMeta("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ?")).WithArgs(uint32(7), sqlmock.AnyArg()).
 		WillReturnRows(sqlmock.NewRows([]string{"id"}))
+	// (the account's marks: at most 20 kept, Astra 04 B-10's review)
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? AND `expires` < ?")).WithArgs(uint32(7), sqlmock.AnyArg()).
+		WillReturnRows(sqlmock.NewRows([]string{"id"}))
 	mock.ExpectExec(regexp.QuoteMeta("INSERT INTO `lunaris_login_tokens`")).WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectCommit()
 

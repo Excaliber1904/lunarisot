@@ -31,7 +31,8 @@
 #  12. a box unticked in this window while another program held the file (the forget could neither read nor write it):
 #      the window asks for the password and sends no token (the build before signed in by the device's token anyway).
 # The test account (id 122, '@twowin', one character) is made for the run with a new random password and removed at the
-# end; nobody's real account is used. Sign-ins go through the login server on 8088 (never restarted). No game server.
+# end; nobody's real account is used. Sign-ins go through the build's own login address (8088 by default; a test copy's
+# for a build made with -LoginUrl), never restarted here. No game server.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\twowin-run.ps1 -Client <test build folder>
 #     [-Only 1,2,...]   (the steps to run; default all; the build before part B fails step 1 and stops there)
 param([Parameter(Mandatory = $true)][string]$Client, [string]$Only = '')
@@ -46,7 +47,10 @@ if (-not $compact -or $compact -eq 'lunarisclient') { throw 'a test build only (
 $steps = @(if ($Only) { ($Only -split ',') | ForEach-Object { [int]$_ } } else { 1..12 })
 $settings = Join-Path $env:APPDATA "lunarisot\$compact\$compact"
 $deviceFile = "$settings\lunaris-device.json"
-$loginUrl = 'http://127.0.0.1:8088/login'
+# the build's own login address (init.lua's status: 8088 for a default build, a test copy's for one built with -LoginUrl;
+# Astra 04 round 2's tracker item (7): the runner signed in through 8088 only)
+$loginUrl = [regex]::Match([IO.File]::ReadAllText("$client\init.lua"), '(?m)^\s*status = "(http[^"]+)"').Groups[1].Value
+if (-not $loginUrl) { throw "no login address in $client\init.lua" }
 $mod = "$client\mods\lunaris_twowin_test"
 $shots = "$R\logs\twowin-run\$(Get-Date -Format 'yyyyMMdd-HHmmss')"
 New-Item -ItemType Directory -Force $shots | Out-Null
@@ -257,8 +261,9 @@ try {
 
 	# --- 4. a token whose answer never came is never sent again ------------------------------------------------------
 	# (the next token sign-in in $role: the password is asked, no token goes out, the device ends with a forget, no copy
-	# alarm; then the password and Remember Me make a new device)
-	function Test-NeverResent([string]$role, [string]$why) {
+	# alarm; then the password and Remember Me make a new device. $ended: the game sessions that forget ends, the one an
+	# unanswered sign-in made on the server, which nobody got: owner D94 refined 2026-10-08, Astra 04 B-10)
+	function Test-NeverResent([string]$role, [string]$why, [int]$ended = 0) {
 		$entry = (Read-DeviceFile).devices.PSObject.Properties[$loginUrl].Value
 		Check ($null -ne $entry.sent) "$why`: the token is marked sent in the file"
 		$token = Get-FileToken
@@ -270,7 +275,7 @@ try {
 		Check (([regex]::Match($before, 'tokens=(\d+)').Groups[1].Value) -eq ([regex]::Match($after, 'tokens=(\d+)').Groups[1].Value)) "$why`: and sends no token ($before / $after)"
 		Start-Sleep -Seconds 2
 		Check (-not (Test-ChainLive $token)) "$why`: the device ended on the server (a forget: no copy alarm)"
-		Check ((Get-Sessions) -eq $sessionsBefore) "$why`: the account's game sessions stay ($(Get-Sessions) of $sessionsBefore)"
+		Check ((Get-Sessions) -eq $sessionsBefore - $ended) "$why`: the account's game sessions stay ($(Get-Sessions) of $sessionsBefore$(if ($ended) { ': all but the one the unanswered sign-in made, B-10' }))"
 		Check ((Send $role 'password' '1') -eq 'ok chars') "$why`: the password and Remember Me make a new device"
 		$null = Send $role 'back'
 	}
@@ -283,7 +288,8 @@ try {
 		$crash = Send 'A' 'token' '' 30
 		Check ($crash -like 'exited*') "A's process ends when its answer comes, before it writes the token ($crash)"
 		$started = Get-Date
-		Test-NeverResent 'B' 'after the crash'
+		# (A's sign-in reached the server, which replaced its token and made a game session that A, gone, never used)
+		Test-NeverResent 'B' 'after the crash' 1
 		Check (((Get-Date) - $started).TotalSeconds -lt 30) ('B had the turn at once: Windows let go of the crashed window''s ({0:N0} s)' -f ((Get-Date) - $started).TotalSeconds)
 		# a sign-in that never left this computer, and a refusal before the token was looked at: the token stays usable
 		# (the outcome is the network's own words when no answer came: the box then says "could not be reached")

@@ -5,7 +5,7 @@
 //   2. the session is a random key, never "e-mail\npassword"; a bot enters the game with it; the world says Optional PvP;
 //   3. tokens: a login that asks for one gets one; a login with it gets the next; the one before still works for 2
 //      minutes from the same address, and used after that it ends the device; a password change ends it; "forgettoken"
-//      ends it; an account keeps at most 10 devices;
+//      ends it; an account keeps at most 10 working devices (an ended one stays a day as its mark, D94);
 //   4. failed logins: from the 5th the account waits, even with the right password; the login server's log has a line
 //      per failure with the address, never the e-mail, the password or a token.
 // A throwaway account (made here, deleted at the end with its tokens and sessions) holds the token and failure cases;
@@ -129,8 +129,11 @@ try {
 		[$status, $j] = post(['type' => 'login', 'email' => $email, 'password' => $password, 'remember' => true]);
 		$tokens[] = (string)($j['remembertoken'] ?? '');
 	}
-	$devices = (int)db()->query("SELECT COUNT(*) n FROM lunaris_login_tokens WHERE account_id = $accountId")->fetch()['n'];
-	check($devices === 10, "an account keeps at most 10 devices ($devices)");
+	// (D94, refined 2026-10-08, Astra 04 B-10: marks never count toward the 10, and the device the 11th login ended keeps
+	// its mark beside the password change's and the forget's: 10 working, 13 rows)
+	$working = (int)db()->query("SELECT COUNT(*) n FROM lunaris_login_tokens WHERE account_id = $accountId AND expires >= UNIX_TIMESTAMP()")->fetch()['n'];
+	$rows = (int)db()->query("SELECT COUNT(*) n FROM lunaris_login_tokens WHERE account_id = $accountId")->fetch()['n'];
+	check($working === 10 && $rows === 13, "an account keeps at most 10 working devices, an ended one as its mark ($working working, $rows rows)");
 
 	// 4. failed logins
 	$codes = [];

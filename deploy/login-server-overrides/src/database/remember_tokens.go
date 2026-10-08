@@ -41,7 +41,17 @@ import (
 //     at a login or as a forget, is still a copy, so every game session of the account ends; a game session lasts 24
 //     hours, so none made by the device outlives its mark. A copy found deletes the row at once (the account's sessions
 //     end with it).
-//   - At most 10 devices an account, ended ones' marks included: the marks go first, then the least recently used.
+//   - At most 10 working devices an account: a password login with Remember Me ends the least recently used past them,
+//     and each keeps its mark like any device that ends. Marks never count (owner D94, refined 2026-10-08, Astra 04 B-10:
+//     the cap deleted the oldest rows, marks first, so the owner's own password login could take a thief's mark before
+//     the client sent its old token as a forget, and the thief kept the game session). An account keeps at most 20 marks:
+//     past them that login deletes the oldest (B-10's review: a bound on the rows one password can add).
+//   - The token a device replaced, forgotten while the device still works, also ends the game session that replacement
+//     made (`previous_session`; owner D94, refined 2026-10-08, Astra 04 B-10). Our client forgets such a token only once
+//     no window can still get that sign-in's answer (a sign-in whose answer never came; Astra 04 A-14), so that session is
+//     a thief's who used a copied token once, or, rarely, a window's that could not write its new token down; a player's
+//     own Forget This Device (the device's current token) still ends no game session. A lost reply's grace, which
+//     replaces that token again, ends the session the replacement before it made.
 // "Log Out Everywhere" on the website deletes the account's rows here and in account_sessions.
 
 const (
@@ -49,6 +59,8 @@ const (
 	RememberTokenMaxAge   = 180 * 24 * time.Hour
 	RememberTokenGrace    = 2 * time.Minute
 	RememberTokenDevices  = 10
+	// the marks an account keeps (B-10's review): past them, a password login with Remember Me deletes the oldest
+	RememberTokenMarks = 20
 	// an ended device's mark (owner D94): a game session's 24 hours, since every session the device made ends within 24
 	// hours of the device's end; the minute covers its end being written a second early (endDevice). The hourly prune
 	// only ever deletes it later
@@ -93,6 +105,7 @@ const createRememberTokensTable = "CREATE TABLE IF NOT EXISTS `lunaris_login_tok
 	"`last_used` INT UNSIGNED NOT NULL," +
 	"`expires` INT UNSIGNED NOT NULL," +
 	"`last_ip` VARCHAR(45) NOT NULL DEFAULT ''," +
+	"`previous_session` CHAR(64) NULL DEFAULT NULL," + // the game session the token in previous_id was replaced for (B-10)
 	"PRIMARY KEY (`id`)," +
 	"KEY `lunaris_login_tokens_account` (`account_id`)," +
 	"KEY `lunaris_login_tokens_previous` (`previous_id`)," +
@@ -100,12 +113,25 @@ const createRememberTokensTable = "CREATE TABLE IF NOT EXISTS `lunaris_login_tok
 	"CONSTRAINT `lunaris_login_tokens_account_fk` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE" +
 	") ENGINE=InnoDB DEFAULT CHARSET=utf8"
 
-// EnsureRememberTokens makes the table when it is missing (the login server's start).
-func EnsureRememberTokens(db *sql.DB) error {
+// EnsureRememberTokens makes the table when it is missing, and its column previous_session on a table made before it
+// (the login server's start, before its HTTP side listens: Astra 04 B-10). Each statement waits at most 2 seconds for
+// the table (the start must never hang behind a held table), and the column is added in place or not at all (INSTANT: a
+// nullable last column, no copy of the table); a table that is busy is tried again by the housekeeping.
+func EnsureRememberTokens(ctx context.Context, db *sql.DB) error {
 	if db == nil {
 		return errors.New("database connection is nil")
 	}
-	_, err := db.Exec(createRememberTokensTable)
+	if _, err := db.ExecContext(ctx, "SET STATEMENT lock_wait_timeout = 2 FOR "+createRememberTokensTable); err != nil {
+		return err
+	}
+	var found int
+	err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() "+
+		"AND TABLE_NAME = 'lunaris_login_tokens' AND COLUMN_NAME = 'previous_session'").Scan(&found)
+	if err != nil || found > 0 {
+		return err
+	}
+	_, err = db.ExecContext(ctx, "SET STATEMENT lock_wait_timeout = 2 FOR "+
+		"ALTER TABLE `lunaris_login_tokens` ADD COLUMN IF NOT EXISTS `previous_session` CHAR(64) NULL DEFAULT NULL, ALGORITHM = INSTANT")
 	return err
 }
 
@@ -165,8 +191,9 @@ func AccountIDBySession(ctx context.Context, db *sql.DB, sessionKey string) (uin
 
 // CreateRememberToken starts a device for an account that just logged in with its password, and returns its token.
 // authHash: the password hash the login was checked against (ErrPasswordChangedDuringLogin when the account no longer
-// has it; "" checks nothing).
-func CreateRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip string, now time.Time, authHash string) (string, error) {
+// has it; "" checks nothing). clock gives the time, read once the account's row is locked (the cap judges the devices
+// by it: Astra 04 A-12's review).
+func CreateRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip string, clock func() time.Time, authHash string) (string, error) {
 	chain, err := randomHex(16)
 	if err != nil {
 		return "", err
@@ -180,7 +207,7 @@ func CreateRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip s
 		return "", err
 	}
 	if err := retryDeadlock(ctx, func() error {
-		return storeRememberToken(ctx, db, accountID, ip, now, authHash, chain, token, salt)
+		return storeRememberToken(ctx, db, accountID, ip, clock, authHash, chain, token, salt)
 	}); err != nil {
 		return "", err
 	}
@@ -188,7 +215,7 @@ func CreateRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip s
 }
 
 // storeRememberToken: CreateRememberToken's transaction
-func storeRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip string, now time.Time, authHash, chain, token, salt string) error {
+func storeRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip string, clock func() time.Time, authHash, chain, token, salt string) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -202,9 +229,12 @@ func storeRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip st
 	if authHash != "" && !strings.EqualFold(passwordHash, authHash) {
 		return ErrPasswordChangedDuringLogin
 	}
+	// (the time, now that the account's row is locked: a device that ended while this login waited is no working one)
+	now := clock()
 
-	// at most RememberTokenDevices: the marks of ended devices go first (D94), then the least recently used devices
-	rows, err := tx.QueryContext(ctx, "SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? ORDER BY `expires` >= ? DESC, `last_used` DESC, `created` DESC",
+	// at most RememberTokenDevices working devices: the least recently used past them end, each keeping its mark for a
+	// day like any device that ends; marks never count (owner D94, refined 2026-10-08, Astra 04 B-10)
+	rows, err := tx.QueryContext(ctx, "SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? AND `expires` >= ? ORDER BY `last_used` DESC, `created` DESC",
 		accountID, now.Unix())
 	if err != nil {
 		return err
@@ -223,7 +253,34 @@ func storeRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip st
 		return err
 	}
 	for i := RememberTokenDevices - 1; i < len(ids); i++ {
-		if _, err := tx.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `id` = ?", ids[i]); err != nil {
+		// (endDevice's end, by the row: a second before now)
+		if _, err := tx.ExecContext(ctx, "UPDATE `lunaris_login_tokens` SET `expires` = LEAST(`expires`, ?) WHERE `id` = ?", now.Unix()-1, ids[i]); err != nil {
+			return err
+		}
+	}
+	// ... and at most RememberTokenMarks marks: past them the oldest go (B-10's review: with marks out of the cap, a script
+	// with the account's password could add one a login, each kept a day; a player ends a few devices a day, and a thief
+	// who holds only a token can end one)
+	marks, err := tx.QueryContext(ctx, "SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? AND `expires` < ? ORDER BY `expires` DESC, `id`",
+		accountID, now.Unix())
+	if err != nil {
+		return err
+	}
+	var markIDs []string
+	for marks.Next() {
+		var id string
+		if err := marks.Scan(&id); err != nil {
+			marks.Close()
+			return err
+		}
+		markIDs = append(markIDs, id)
+	}
+	marks.Close()
+	if err := marks.Err(); err != nil {
+		return err
+	}
+	for i := RememberTokenMarks; i < len(markIDs); i++ {
+		if _, err := tx.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `id` = ?", markIDs[i]); err != nil {
 			return err
 		}
 	}
@@ -410,15 +467,23 @@ func useRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 		return nil, "", "", err
 	}
 	created := time.Unix(row.created, 0)
+	// (the device keeps the id of the game session this replacement makes, previous_session: a forget of the token it
+	// replaced, while the device still works, ends that session; owner D94, refined 2026-10-08, Astra 04 B-10)
 	if grace {
-		// the reply with the newest token was lost: a new one replaces it; the token presented keeps its grace
+		// the reply with the newest token was lost: a new one replaces it; the token presented keeps its grace. The game
+		// session the lost reply carried goes, as nobody got it (our client never sends a token again, so this is
+		// another client's, a thief's from the same address)
+		if _, err := tx.ExecContext(ctx, "SET STATEMENT innodb_lock_wait_timeout = 3 FOR "+
+			"DELETE FROM `account_sessions` WHERE `id` = (SELECT `previous_session` FROM `lunaris_login_tokens` WHERE `id` = ?)", row.id); err != nil {
+			return nil, "", "", err
+		}
 		_, err = tx.ExecContext(ctx,
-			"UPDATE `lunaris_login_tokens` SET `id` = ?, `last_used` = ?, `expires` = ?, `last_ip` = ? WHERE `id` = ?",
-			HashToken(next), now.Unix(), tokenExpiry(created, now), ip, row.id)
+			"UPDATE `lunaris_login_tokens` SET `id` = ?, `last_used` = ?, `expires` = ?, `last_ip` = ?, `previous_session` = ? WHERE `id` = ?",
+			HashToken(next), now.Unix(), tokenExpiry(created, now), ip, sessionID, row.id)
 	} else {
 		_, err = tx.ExecContext(ctx,
-			"UPDATE `lunaris_login_tokens` SET `id` = ?, `previous_id` = ?, `previous_until` = ?, `previous_ip` = ?, `last_used` = ?, `expires` = ?, `last_ip` = ? WHERE `id` = ?",
-			HashToken(next), hash, now.Add(RememberTokenGrace).Unix(), ip, now.Unix(), tokenExpiry(created, now), ip, row.id)
+			"UPDATE `lunaris_login_tokens` SET `id` = ?, `previous_id` = ?, `previous_until` = ?, `previous_ip` = ?, `last_used` = ?, `expires` = ?, `last_ip` = ?, `previous_session` = ? WHERE `id` = ?",
+			HashToken(next), hash, now.Add(RememberTokenGrace).Unix(), ip, now.Unix(), tokenExpiry(created, now), ip, sessionID, row.id)
 	}
 	if err != nil {
 		return nil, "", "", err
@@ -481,19 +546,46 @@ func ForgetRememberToken(ctx context.Context, db *sql.DB, token string, clock fu
 	if !rememberTokenFormat.MatchString(token) {
 		return nil
 	}
-	return retryDeadlock(ctx, func() error {
-		return forgetRememberToken(ctx, db, token, clock)
+	err := retryDeadlock(ctx, func() error {
+		return forgetRememberToken(ctx, db, token, clock, true)
 	})
+	var busy previousSessionBusy
+	if errors.As(err, &busy) {
+		// (B-10's review) the device still ends, without that session: the client sends a forget once, and a held session
+		// row (the hourly prune, Canary's start) must never cost the owner's forget of a stolen token. The session then
+		// lasts out its 24 hours, as before B-10
+		logger.Warn(fmt.Sprintf("Remember Me: account %d's device was forgotten by the token it replaced, but the game session that replacement made was held and stays (at most 24 hours)", busy.accountID))
+		return retryDeadlock(ctx, func() error {
+			return forgetRememberToken(ctx, db, token, clock, false)
+		})
+	}
+	return err
+}
+
+// previousSessionBusy: the delete of the game session a device's last replacement made waited out its 3 seconds
+type previousSessionBusy struct{ accountID uint32 }
+
+func (e previousSessionBusy) Error() string {
+	return fmt.Sprintf("account %d: the game session of the device's last replacement is held", e.accountID)
+}
+
+// isLockWaitTimeout: a statement waited longer than its lock wait (1205; by default only that statement is undone)
+func isLockWaitTimeout(err error) bool {
+	var mysqlErr *mysqlDriver.MySQLError
+	return errors.As(err, &mysqlErr) && mysqlErr.Number == 1205
 }
 
 // forgetRememberToken: ForgetRememberToken's transaction, with a token login's locks (its device's row, then the
 // account's). A token older than the device's current one is a copy, as at a login (the owner, 2026-10-07, D94: the
 // client sends its old token as a forget whenever the player types the password, unticks Remember Me or forgets the
 // device, so a thief who forgot the stolen device was never caught there): the token it replaced once the device has
-// ended, or any older one. The token it replaced while the device still works ends only the device: a sign-in whose
-// answer never came is forgotten that way (the client never sends such a token again), no sign of a copy. A forget
-// carries no e-mail, so the own-e-mail rule of a login's copy check can't apply.
-func forgetRememberToken(ctx context.Context, db *sql.DB, token string, clock func() time.Time) error {
+// ended, or any older one. The token it replaced while the device still works ends the device and the game session that
+// replacement made (previous_session; owner D94, refined 2026-10-08, Astra 04 B-10), no sign of a copy: a sign-in whose
+// answer never came is forgotten that way (the client never sends such a token again), and a thief who used a copied
+// token once and left the device working loses that session. A forget carries no e-mail, so
+// the own-e-mail rule of a login's copy check can't apply. endSession false: that session is left (ForgetRememberToken's
+// second try, after its delete waited out its 3 seconds).
+func forgetRememberToken(ctx context.Context, db *sql.DB, token string, clock func() time.Time, endSession bool) error {
 	hash := HashToken(token)
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -530,6 +622,16 @@ func forgetRememberToken(ctx context.Context, db *sql.DB, token string, clock fu
 	}
 	if err := endDevice(ctx, tx, row.chain, now); err != nil {
 		return err
+	}
+	if replaced && endSession {
+		// (B-10) the game session the replacement of this token made (none for a row from before previous_session)
+		if _, err := tx.ExecContext(ctx, "SET STATEMENT innodb_lock_wait_timeout = 3 FOR "+
+			"DELETE FROM `account_sessions` WHERE `id` = (SELECT `previous_session` FROM `lunaris_login_tokens` WHERE `id` = ?)", row.id); err != nil {
+			if isLockWaitTimeout(err) {
+				return previousSessionBusy{row.accountID}
+			}
+			return err
+		}
 	}
 	return tx.Commit()
 }
