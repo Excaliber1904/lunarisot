@@ -57,6 +57,13 @@ Critical and High changes get the adversarial review (section 4.2) before they a
   same global.
 - **Logs.** `[error]` only for real errors. A normal player action (a name check, a refused purchase) logs nothing.
   Every system logs one `[info]` line at start-up with its key numbers.
+- **Decay.** An item a script makes (`Game.createItem`, `player:addItem`) starts no decay of its own, though its type
+  has a duration: call `item:decay()` (no argument; an id would write the type) where it should run out, and check in
+  the test that its time left drops (`getAttribute(ITEM_ATTRIBUTE_DURATION)` shows the full time on an item whose decay
+  never started; L60).
+- **Waits a timer ends.** A wait that an `addEvent` ends is ended only by that timer: the state the timer clears is the
+  check, never `os.time()` against the same end (whole seconds against milliseconds: up to a second early; L59). The
+  timer carries a token (L54).
 
 ### 2.3 PHP (the website)
 

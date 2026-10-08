@@ -48,7 +48,7 @@ Template:
 | L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed; seen again 2026-10-07 (the login server's limiter, L34) |
 | L04 | 2026-10-05 | Engine, money | Coins written as an absolute value read earlier | Relative SQL rule; h01 | Closed |
 | L05 | 2026-10-05 | Lua, money | Rent paid in SQL, "paid until" in the hourly-saved store | Money and flags together (rule) | Open (house rent) |
-| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack; client chat 3: test problem reports left in the login server's folder, and session marks a forced stop left in test builds, now cleared by their runners, each with a check) |
+| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack; client chat 3: test problem reports left in the login server's folder, and session marks a forced stop left in test builds, now cleared by their runners, each with a check); seen again 2026-10-08 (quest lane 1: an older test leaked new counters; a test removed a bot's outfit entry it could not see; finding (109)) |
 | L07 | 2026-10-05 | Tests, tooling | `Select-Object -First` killed a test's cleanup: bot left Super Admin | Rule; cleanup in shutdown functions | Closed; seen again 2026-10-07 (a killed test is now put back at its next start) |
 | L08 | 2026-10-03 | Git | Commits swept in other chats' staged work and rows | `git-stage-rows.php`; index check before staging | Closed, seen 3 times |
 | L09 | 2026-10-01 | NPC lib | A shared-lib change broke every long NPC answer; only a wide test caught it | Shared hot paths run the area's regression | Closed |
@@ -61,7 +61,7 @@ Template:
 | L16 | 2026-10-04 | Lua | `a and b() or c()` ran `c()` when `b()` returned false | Rule (a luacheck rule proposed 2026-10-06) | Closed; seen again 2026-10-06 (a test's setup; sweep: finding (55)) |
 | L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open |
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open |
-| L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1; engine chat K: double quotes stripped from native arguments) |
+| L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1; engine chat K: double quotes stripped from native arguments); seen again 2026-10-08 (quest lane 1: the runner reads 25 header lines; Set-Location persists; variable names ignore case) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
 | L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
@@ -73,7 +73,7 @@ Template:
 | L28 | 2026-10-05 | Lunaris Client | A button called another module's local function: it never did anything | Click every control and check its effect (deep-run); call only a module's globals | Closed (sweep: every cross-module call) |
 | L29 | 2026-10-06 | Lunaris Client | A new layout was checked only at the sizes it was built at: text cut at 1020 x 644 | Every changed screen checked at 1020 x 644 by test | Closed (sweep: login, character list, What's New); seen again 2026-10-07 (client chat 2: the minimap's static map checked at two zooms; a news-card check cut by the window's width) |
 | L30 | 2026-10-06 | Lunaris Client | A guard listed the characters known to break the settings file, not the ones it keeps | Check text that becomes file structure against what the format allows | Closed (sweep: every `g_settings` write) |
-| L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests); seen again 2026-10-07 (client chat 2: a colour check whose item the old rule drew too) |
+| L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests); seen again 2026-10-07 (client chat 2: a colour check whose item the old rule drew too); seen again 2026-10-08 (quest lane 1: a fail-first stopped at its first guard) |
 | L32 | 2026-10-07 | Tests, Canary | A test fed the code values the engine never sends (damage taken positive): a tank could never roll | Produce engine data through the engine at least once (a real hit, heal, kill), or cite its shape in the engine source; memory | Closed (441f9327; sweep: six handlers, tracker row "Findings (C4 Phase Regalia chat)" (12)); seen again 2026-10-07 (nine more handlers; quest-audit check `pitfall-damage-sign`) |
 | L33 | 2026-10-07 | Login server, security | Remember Me's steps were tested one at a time: two uses escaped the copy check, a revocation mid-login left a session, a failure mid-login left a replaced token | Test a token's whole life as chains on the real database; a second connection holds a step while a revocation lands | Closed (sweep: reset codes, recovery keys, Log Out Everywhere, the client's forget); seen again 2026-10-07 (Astra 04 round 2: a forget erased the evidence, A-08; a session failed after the commit, A-11) |
 | L34 | 2026-10-07 | Login server, database | The failed-login limits counted the e-mail as typed while MariaDB matched accents to the same account | A limit's key is the identity the database matches; refuse what the database would fold; a limit that counts after the work reserves room first | Closed (one Low left in the tracker: the e-mail and the account name are two keys) |
@@ -96,11 +96,13 @@ Template:
 | L51 | 2026-10-07 | Engine, key-value store | Two of our engine fixes were unsafe in their first version: one took written removals out of memory (each read became a query, on hot paths too), one undid any failed statement as a "refused key" (a player's items could commit without its keys) | Before taking something out of memory, find who reads it; an error handler names the errors it handles; a test of an error path also feeds an error of another kind and counts its readers' queries | Closed (sweep: the statements and `catch` blocks our 84 diffs add; only k04 took entries out of a cache hot paths read) |
 | L52 | 2026-10-07 | Linux build, VPS | The list of downloads our VPS build may make was generated from one kind of download call; the first real build stopped twice (vcpkg's own patchelf, a licence file) | A list of allowed downloads is proven by one real run with everything else blocked; its generator stops on a download it can't classify | Closed (sweep: every cmake file of the 22 ports and 3 helper ports) |
 | L53 | 2026-10-07 | Boss art, process | A quality pass on an approved boss sprite redrew her face from an art review's notes; the owner sent it back to the original | A quality pass keeps the approved shapes; a shape change goes to the owner first, beside the original (`deploy/BOSS-SPRITES.md` section 8); art reviewers are told which shapes are approved; memory | Closed (4bab5132; sweep: no other case) |
-| L54 | 2026-10-07 | Lua, quests | A boss room's ten-minute timer cleared whoever was in the room, a later visit's boss too; eleven boxes missed squares | A delayed event carries a token and checks it; a test runs it after a second use | Closed (sweep: 15 uses of the shared room helpers, finding (91)) |
+| L54 | 2026-10-07 | Lua, quests | A boss room's ten-minute timer cleared whoever was in the room, a later visit's boss too; eleven boxes missed squares | A delayed event carries a token and checks it; a test runs it after a second use | Closed (sweep: 15 uses of the shared room helpers, finding (91)); seen again 2026-10-08 (quest lane 1: the Walls' timers, lesson L59) |
 | L55 | 2026-10-07 | Tests, website | Website suites went stale unseen: two failed for two days after a refactor, one kept passing a claim D78 had made false | `deploy/tests/website-suite.ps1` runs the read-only website suites; a claim is checked against the code that makes it true now | Closed (sweep: the 10 read-only suites; the bot suites not run) |
 | L56 | 2026-10-07 | Lua, game rules | A fallback we documented as rare ran at most starts: Canary's own boosted creature (the Horse) | A start-up step writes our pick first; a test starts the server after a simulated missed save; count a documented fallback in the logs | Closed (sweep: no other start-up fallback in our datapack) |
 | L57 | 2026-10-08 | Release, packages | The release build guarded its own command; a runbook, the by-hand tools, files left from an earlier build and a list read from the working folder could still put held content in front of players | A guard in every tool that publishes (a stable build, its signing, a Setup: the release check's stamp); runbooks name the checked output; a build moves earlier files aside and reads its inputs from the commit; the review asks "by any path" | Closed (sweep: every upload, sign and pack step in `deploy/*.md`); seen again 2026-10-08 (a marketing fact read from this PC's Hall of Fame counted the held Antirra: the fact checks the release now) |
 | L58 | 2026-10-08 | Release, tests | A new first step in `build-bundle.ps1` moved the owner's `deploy\out` files when another chat's test ran the real script there | A test builds only into a scratch `-Out`; read-only checks before any move or write; after changing a shared script, run every test that calls it first | Closed (sweep: every test that calls a build script) |
+| L59 | 2026-10-08 | Lua, timing | A rest measured with os.time() ended up to a second before its own timer: a chamber in that second started a second raid | The state the timer clears is the wait (never os.time() against the same end); timers carry a token; a test stubs os.time to the end; QUALITY-STANDARDS 2.2; memory | Closed (f99c0fc4, before the commit; sweep: no other case) |
+| L60 | 2026-10-08 | Canary, items | Items a script makes start no decay: our horns and excretions never expired, and the map's 89 excretions came back at every start | `item:decay()` where a script makes a decaying item; its test checks the time left drops; QUALITY-STANDARDS 2.2; memory | Open (sweep: 15 calls in 11 files, finding (108)) |
 
 ## The lessons
 
@@ -259,6 +261,7 @@ Template:
   it sent to a shared service, found by its run's word, in a `finally`, and checks it ("the run's own reports are
   removed"); a runner that stops its client by force clears the session marks before the next start, and its test
   checks that no question came (`start_no_report_question`).
+- **Seen again (2026-10-08, quest lane 1, P0-G):** `q2025_sandomo_record` left GOD's new Walls counters at 0 once booking reset them (its keys put back since f99c0fc4); `rs5_eruaran`'s first version took away one of Bot Tester 1's own outfit entries: Canary's `hasOutfit` sees only the player's own sex's look, so the test could not tell what the bot had. The bot snapshot caught it, the rows were restored from it, and the check moved to stub players. When a function writes more, rerun the older tests that call it and compare the characters; never put back what a check cannot see. And 53 tests put a replaced global function back only at their natural end, while the harness ends a test early through `t.done` (finding (109)).
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
@@ -463,6 +466,7 @@ Template:
   had not ended after two hours (cause not found); started with `Start-Process` and output files it took seconds.
   Prevention: commands with quotes for another machine go in a script file; tools started from a script get
   `Start-Process` with output files, never a pipe.
+- **Seen again (2026-10-08, quest lane 1):** `quest-regression.ps1` reads a test's run line from the header's first 25 lines (a header that grew lost it, and the runner stopped); a `Set-Location` in one PowerShell call moves the working folder for the next calls; PowerShell variable names ignore case (`$R` and `$r` are one). Memory `quest-bot-testing`.
 
 ### L20: The research's "deprecated" left a live quest out of the register (2026-10-06, quest research)
 
@@ -732,6 +736,7 @@ Template:
   plain item with an automap colour, which the old rule left out), chosen with `tools/minimapgen`'s ITEMS mode, and
   the build with only the Lua fix failed the check (the negative control). Strengthened: before a test runs, name what
   differs between the old and the new code, and check that the test's data has it.
+- **Seen again (2026-10-08, quest lane 1, P0-G):** `rs4_walls` stopped at its first check on the old code (the functions it named did not exist yet), a fail-first that proved nothing. Each part now runs in its own pcall, and the old code failed 15 checks across every part (memory `quest-bot-testing`).
 
 ### L32: A test fed the code values the engine never sends (2026-10-07, tests and Canary)
 
@@ -1331,6 +1336,7 @@ Template:
   a second use. Memory `canary-engine-pitfalls`.
 - **Sweep:** `clearBossRoom` and `clearRoom` (`data/libs/functions/functions.lua`) on timers: 15 uses in 9 files of
   other quests, the same class (finding (91)); not changed here.
+- **Seen again (2026-10-08, quest lane 1, P0-G):** the Walls' plateau and shrine timers (lesson L59): tokens added before the commit, and their state kept through a `/reload` of the libs (`Roshamuul = Roshamuul or {}`).
 
 ### L55: Website suites went stale unseen (2026-10-07, tests, website)
 
@@ -1428,3 +1434,45 @@ Template:
 - **Sweep:** the tests that call `build-bundle.ps1`, `build-ltc.ps1`, `release-update.ps1` or `make-installer.ps1`
   (`deploy\tests`, `deploy\ltc\feasibility`, `scripts`): package-run's stop test was the only one without its own output
   folder (fixed); the others pass `-Out`/`-Feed` to scratch, or refuse before building (redirect-run).
+
+### L59: A rest measured with os.time() ended up to a second before its own timer (2026-10-08, Lua, timing)
+
+- **What happened:** the Silencer Plateau (P0-G, the Walls of Roshamuul) rested 25 minutes after a raid. Our code
+  refused a chamber while `os.time() < busyUntil` and ended the rest with an `addEvent` of the same 25 minutes.
+  `os.time()` counts whole seconds and the timer milliseconds, so the rest ended up to a second before its timer ran.
+  A chamber used in that second lit a sixth lava hole and started a second raid, and the first raid's timer then
+  opened the plateau in the middle of the second.
+- **Why it got through:** the test checked the plateau during the rest and after it, never at its edge; `os.time()`
+  and `addEvent`'s time looked like one clock.
+- **Fixed:** f99c0fc4 (found by the adversarial review before the commit): the plateau takes no chamber while its five
+  lava holes are lit, and only the rest's timer puts them out; raid timers carry the cycle's number (L54), shrine
+  timers their end time; the state lives in the `Roshamuul` table, so a `/reload` keeps it. Test `rs4_walls`: a
+  chamber with `os.time` stubbed to the rest's end is refused (the old code started a second raid of 90 silencers).
+- **Prevention:** a wait that a timer ends is ended only by that timer: the state the timer clears is the check, never
+  `os.time()` against the same end; a test stubs `os.time` to the end. `deploy/QUALITY-STANDARDS.md` 2.2 ("Waits a timer
+  ends"); memory `canary-engine-pitfalls` ("Seconds vs milliseconds").
+- **Sweep:** `server/data` and `server/data-otservbr-global`, files with an `os.time()` comparison, an
+  `os.time() + ...` end and an `addEvent`: 3. Ours (fixed); The Primal Menace's spawn intervals and Soul War's taint
+  cooldown use `os.time()` alone, and no timer ends their wait: no other case.
+
+### L60: Items a script makes start no decay (2026-10-08, Canary, items)
+
+- **What happened:** the Walls of Roshamuul's crude horn of bone (`player:addItem`) and the silencers' excretions
+  (`Game.createItem`) were to expire after 24 hours and 60 minutes (items.xml), but Canary starts an item's decay only
+  when it is moved, transformed or loaded at a login: they never expired. The map's 89 excretions were worse: Canary
+  turns decay off for map items of a type with a decayTo (mapcache.cpp), and the map brought them back at every start,
+  890 inquisition gold a day for no fight.
+- **Why it got through:** we took items.xml's duration to start by itself, and the test read
+  `getAttribute(ITEM_ATTRIBUTE_DURATION)`, which shows the full time on an item whose decay never started: it passed
+  with the bug.
+- **Fixed:** f99c0fc4 (the adversarial review, before the commit): `item:decay()` (no argument: it only starts the
+  decay) where the items are made; the map's 89 excretions taken away at start-up (`startup_excretions.lua`). Test
+  `rs4_walls`: the time left drops in 2.5 s (the old code kept the full time).
+- **Prevention:** `deploy/QUALITY-STANDARDS.md` 2.2 ("Decay"): a script that makes an item of a decaying type starts
+  its decay, and its test checks that the time left drops; memory `canary-engine-pitfalls` ("Decay"). A check could
+  follow: a quest-audit check for a decaying type made by script with no `decay()` after it (the sweep below, as a
+  rule).
+- **Sweep:** items.xml's 3,675 decaying types against the Lua calls that make one with a literal id (`Game.createItem`,
+  `:addItem`, `doCreateItem`, `doPlayerAddItem`) and no `:decay()` after: 15 calls in 11 files (finding (108)), the
+  fields first (two fire fields and a poison field, which on the floor may never go out). Calls with an id in a
+  variable are not covered.

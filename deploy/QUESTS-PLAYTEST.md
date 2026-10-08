@@ -794,3 +794,85 @@ Zanakeph): 1 = may enter, 2 = entered, 3 = killed and reported.
 ### Look at
 
 - Our lines to confirm: the owner to-do row "P0-C2" in `deploy/LAUNCH-PLAN.md`.
+
+## 16. Roshamuul: the cistern, the Giant Traverse, the Walls, Sandomo and Eruaran (P0-G)
+
+Checked by quest lane 1 (2026-10-07 and 2026-10-08; truth sheet `deploy/quests/truth/roshamuul-quest.md`). Premium.
+The island is open from day one (owner D-RS2): Captain Bluebear in Thais, `roshamuul`, `yes` (210 gold); Captain
+Chelop takes you back. The Upper Roshamuul missions, the Quest Log and The First Mate come in a later batch (P0-G2).
+
+### The Roshamuul Cistern
+
+1. The staircase at 33666,32271,7 leads down. Every ruined stair takes you to the stair TibiaWiki's maps give it
+   (floors 8-11; the truth sheet lists them A-Z, @, #, %, &). Feversleeps and terrorsleeps live there.
+2. The "$" stair (33675,32274,11) stays shut: it leads into the Shiversleep chamber, which needs the Waters of Life
+   levers (P0-G2).
+
+### The Giant Traverse (Lower Roshamuul)
+
+1. **Gravel:** a pick on a gravel stone (nine in Lower Roshamuul, e.g. 33538,32551,7): half the time "Crushing the
+   stone produces some fine gravel.", else "... rubble." and a frazzlemaw. The stone comes back after a minute.
+   With an empty bucket, use fine gravel ten times: a bucket filled with gravel.
+2. **Chalk:** the cave ramps lead into the caves below (each ramp's cave changes every 2 minutes). Use chalk spots
+   there with a bucket ten times: a bucket filled with chalk (a spot comes back after 2 minutes).
+3. **Mortar:** use the bucket of gravel on the bucket of chalk (a bucket of mixture and an empty bucket), the mixture
+   on a bucket of water (a bucket of mortar), the mortar on a trough on the bridge near Mortis (33536,32499,5 or
+   33538,32499,5: our squares, to confirm by eye): "You fill the trough with the mortar from your bucket.", 100
+   inquisition gold. Maun sells buckets.
+4. **Kills:** each frazzlemaw and silencer: 1 gold.
+
+### The Walls of Roshamuul
+
+1. **Horn:** the box in the camp (33502,32545,7): a mouthpiece, one a day. A large pile of various bones in Guzzlemaw
+   Valley: sometimes a crude horn of bone, else a guzzlemaw. Use the mouthpiece on the horn: a crude horn with
+   mouthpiece. Use it on the great wall (the strange walls at 33605-33654,32448-32449,7): the horn is gone, 100 gold.
+   Each horn vanishes 24 hours after it is made (counted while you are online; the joined horn starts its own).
+2. **Shrines:** silencers leave excretions while they fight (each lasts 60 minutes; the map's own were taken away).
+   Use one on a maw shrine's skull (twelve, e.g. 33536,32469,7): 10 gold, a guzzlemaw comes, the skull is "a
+   desecrated skull" for 10 minutes.
+3. **Chambers:** a silencer resonating chamber (silencer loot) used on the Silencer Plateau (33636-33666,32514-32539,5):
+   half break ("PRRRR...*crackle*"); each one that works ("PRRRROOOOOAAAAAHHHH!!!") is 50 gold and lights a lava hole
+   at the plateau's west end. The fifth brings four silencer waves, a minute apart, then 3-5 Sights of Surrender. No
+   chamber works there for 25 minutes. Five that worked: the achievement Luring Silence.
+4. **Sights of Surrender:** each one killed: 10 gold for everyone who hurt it; 100: the achievement Never Surrender.
+
+### Sandomo (33506,32553,7)
+
+1. `gratitude`, then `repairs` or `destroying`: the tally of each part. `books`, `yes`: all of it into his book.
+   `record`: what the book holds. `trade` and a number: clusters of solace, 100 gold each (only with room and
+   capacity for them).
+
+### Eruaran (Upper Roshamuul, 33618,32372,5, by the Dreamcatcher)
+
+1. `hi` (or `ashari`). His topics (`talk`, `information`, `process`, `dream matter` and the others) are CipSoft's.
+2. **Create:** `create`, then `sword`, `axe` or `club` and `one handed` or `two handed`, or `bow`, `crossbow`,
+   `spellbook`, `katar`; `yes` with a dream matter and 20 clusters of solace: a crude Umbral piece about 63% of the
+   time (a failure takes the clusters; the dream matter stays).
+3. **Improve:** `improve`, the piece's name (`blade`, `slayer`, `axe`, `chopper`, `mace`, `hammer`, `bow`, ...), `yes`
+   with the crude piece and 75 clusters: the umbral piece about 39% of the time; a failure takes the piece or the
+   clusters.
+4. **Transform:** `transform`, the name, `yes` with the umbral piece and 150 clusters: the master piece about 8% of the
+   time; a failure takes the piece, or makes it crude again and takes 75 clusters.
+5. A piece upgraded at the Exaltation Forge is refused; a creation with a full backpack is refused before anything is
+   taken.
+6. **Outfit:** `outfit`, `yes`, then `mask` (with a dream warden mask), later `claw` (with a claw, after the mask):
+   Eruaran keeps them for you; they show with the base outfit (P0-G2). `base`: "you have to prove yourself worthy".
+   Try it with a normal character: GOD can wear every outfit, which Eruaran never counts.
+7. Materials from GOD: `/i 20063` (a dream matter), `/i 20062, 100` (clusters of solace), `/i 20276` (a dream warden
+   mask), `/i 20275` (a claw); hand them over.
+
+### Keys for `/setstorage`
+
+| What | Key | Values |
+|---|---|---|
+| Mortar delivered, frazzlemaws, silencers killed (Sandomo's "repairs") | `Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Mortar_Thrown`, `.Roshamuul_Killed_Frazzlemaws`, `.Roshamuul_Killed_Silencers` (44401-44403) | counts |
+| Horns blown, shrines desecrated, silencers lured, Sights killed (his "destroying") | `.Roshamuul_Horns_Blown`, `.Roshamuul_Shrines_Desecrated`, `.Roshamuul_Silencers_Lured`, `.Roshamuul_Killed_Sights` (44407-44410) | counts |
+| Inquisition gold in Sandomo's book | `.Roshamuul_Gold_Record` (44404) | gold |
+| Fine gravel and chalk toward the next bucket | `.Roshamuul_Gravel_Count`, `.Roshamuul_Chalk_Count` (44405, 44406) | 0-9 |
+| The camp's box: the next mouthpiece | `Storage.Quest.U9_60.BigfootsBurden.Mouthpiece` (43903) | a time (-1: now) |
+| The Dream Warden addons kept at Eruaran | `Storage.Quest.U10_30.DreamWardenOutfits.Mask`, `.Claw` (44411, 44412) | 1: kept |
+
+### What to look at
+
+- The troughs' squares on the bridge (ours: TibiaWiki BR's 2013 screenshots only).
+- The raid's pace (a wave a minute is ours) and how often silencers leave excretions (ours).
