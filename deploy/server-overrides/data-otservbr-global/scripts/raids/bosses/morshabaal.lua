@@ -99,6 +99,9 @@ F.symbolSpots = F.symbolSpots or {}
 local zone = Zone("tibiaot.nexus-of-pain")
 zone:addArea(CONFIG.arena.from, CONFIG.arena.to)
 F.zone = zone -- no familiars: see arenaEvents.beforeEnter
+-- LunarisOT (the reward wall chat, 2026-10-08; owner D98 (4)): a familiar's clock stands while its master is in here
+-- (not staff's, whose familiars may come in)
+FamiliarTimer.watchRoom(zone, true)
 
 local ICON_COUNTER = "morshabaal-counter"
 local ICON_BLOCKER = "morshabaal-blocker"

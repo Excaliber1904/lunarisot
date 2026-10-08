@@ -50,8 +50,8 @@ local function handleCreatureDescription(inspectedThing, lookDistance)
 	if inspectedThing:isMonster() then
 		local monsterMaster = inspectedThing:getMaster()
 		if monsterMaster and table.contains(FAMILIARSNAME, inspectedThing:getName():lower()) then
-			local summonTimeRemaining = monsterMaster:kv():get("familiar-summon-time") or 0
-			descriptionText = string.format("%s (Master: %s). It will disappear in %s", descriptionText, monsterMaster:getName(), Game.getTimeInWords(summonTimeRemaining - os.time()))
+			-- LunarisOT (owner D98 (4)): while its clock stands (its master in a room it may not enter), the seconds kept
+			descriptionText = string.format("%s (Master: %s). It will disappear in %s", descriptionText, monsterMaster:getName(), Game.getTimeInWords(FamiliarTimer.secondsLeft(monsterMaster)))
 		end
 	end
 

@@ -300,24 +300,10 @@ function Player:createFamiliar(familiarName, timeLeft)
 	myFamiliar:changeSpeed(math.max(self:getSpeed() - myFamiliar:getBaseSpeed(), 0))
 	playerPosition:sendMagicEffect(CONST_ME_MAGIC_BLUE)
 	myFamiliar:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-	-- Divide by 2 to get half the time (the default total time is 30 / 2 = 15)
-	self:kv():set("familiar-summon-time", os.time() + timeLeft)
-	addEvent(RemoveFamiliar, timeLeft * 1000, myFamiliar:getId(), self:getId())
-	for sendMessage = 1, #FAMILIAR_TIMER do
-		self:setStorageValue(
-			FAMILIAR_TIMER[sendMessage].storage,
-			addEvent(
-				-- Calling function
-				SendMessageFunction,
-				-- Time for execute event
-				(timeLeft - FAMILIAR_TIMER[sendMessage].countdown) * 1000,
-				-- Param "playerId"
-				self:getId(),
-				-- Param "message"
-				FAMILIAR_TIMER[sendMessage].message
-			)
-		)
-	end
+	-- LunarisOT (the reward wall chat, 2026-10-08; owner D98 (4)): its clock (the end, the removal and the last-minute
+	-- messages) through FamiliarTimer (data/libs/systems/familiar.lua), which can stop it while its master is offline or
+	-- in a room the familiar may not enter
+	FamiliarTimer.start(self, myFamiliar, timeLeft)
 	return true
 end
 

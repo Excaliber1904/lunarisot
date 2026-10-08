@@ -10,7 +10,9 @@ function familiarOnLogin.onLogin(player)
 
 	local familiarName
 	local familiarSummonTime = player:kv():get("familiar-summon-time") or 0
-	local familiarTimeLeft = math.max(0, familiarSummonTime - os.time())
+	-- LunarisOT (the reward wall chat, 2026-10-08; owner D98 (4)): the seconds its clock had left when its master logged
+	-- out (FamiliarTimer, data/libs/systems/familiar.lua); the time offline no longer counts
+	local familiarTimeLeft = player:kv():get("familiar-time-left") or math.max(0, familiarSummonTime - os.time())
 
 	if vocation then
 		if (not player:isPremium() and player:hasFamiliar(vocation.id)) or player:getLevel() < 200 then
@@ -29,9 +31,15 @@ function familiarOnLogin.onLogin(player)
 	end
 
 	if not familiarName then
+		-- (LunarisOT: no familiar now, so no seconds kept for one: a character no longer premium or level 200 loses them,
+		-- as upstream lost the familiar)
+		player:kv():remove("familiar-time-left")
 		return true
 	end
-	player:createFamiliar(familiarName, familiarTimeLeft)
+	-- (in a room it may not enter, it is not made: its clock keeps standing until its master leaves, Zone:blockFamiliars)
+	if player:createFamiliar(familiarName, familiarTimeLeft) then
+		player:kv():remove("familiar-time-left")
+	end
 	return true
 end
 

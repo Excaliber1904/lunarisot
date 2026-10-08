@@ -37,6 +37,13 @@ $tests = @(
 	@{ Name = 'kt_corpse_death_a'; Bots = 3; Seconds = 20 },
 	@{ Name = 'kt_corpse_death_b'; Bots = 3; Seconds = 20 },
 	@{ Name = 'sz_familiar_advance'; Bots = 3; Seconds = 15 },
+	@{ Name = 'sz_familiar_pause'; Bots = 3; Seconds = 40 },
+	# (two halves: the bot logs out after the first and in again for the second)
+	@{ Name = 'sz_familiar_offline_a'; Bots = 3; Seconds = 15 },
+	@{ Name = 'sz_familiar_offline_b'; Bots = 3; Seconds = 15 },
+	# (a real death in a boss room: Bot Tester 3 dies in the first half and is put back after its new login in the second)
+	@{ Name = 'sz_familiar_room_death_a'; Bots = 3; Seconds = 20 },
+	@{ Name = 'sz_familiar_room_death_b'; Bots = 3; Seconds = 20 },
 	@{ Name = 'rw_claim_race'; Bots = 3; Seconds = 40; Helper = 'rw_claim_race_locker.php' }
 )
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line and this many DONE lines of its own run.ps1 tests

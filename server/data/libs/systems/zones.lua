@@ -184,6 +184,10 @@ function Zone:blockFamiliars()
 	end
 
 	event:register()
+	-- LunarisOT (the reward wall chat, 2026-10-08; owner D98 (4); TibiaWiki "Familiars"): the familiar's clock stands
+	-- while its master is in here, and runs again once its master is out (FamiliarTimer, data/libs/systems/familiar.lua;
+	-- one pair of zone callbacks for every such room: data/scripts/creaturescripts/familiar/on_room.lua)
+	FamiliarTimer.watchRoom(self)
 end
 
 function Zone:trapMonsters()

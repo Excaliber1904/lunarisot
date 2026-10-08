@@ -212,9 +212,9 @@ function Player:onLookInBattleList(creature, distance)
 	if creature:isMonster() then
 		local master = creature:getMaster()
 		if master and table.contains(FAMILIARSNAME, creature:getName():lower()) then
-			local familiarSummonTime = master:kv():get("familiar-summon-time") or 0
+			-- LunarisOT (the reward wall chat, 2026-10-08; owner D98 (4)): the seconds kept while its clock stands
 			description = description .. " (Master: " .. master:getName() .. "). \z
-				It will disappear in " .. Game.getTimeInWords(familiarSummonTime - os.time())
+				It will disappear in " .. Game.getTimeInWords(FamiliarTimer.secondsLeft(master))
 		end
 	end
 	if self:getGroup():getAccess() then
