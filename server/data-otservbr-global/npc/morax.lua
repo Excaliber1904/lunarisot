@@ -64,13 +64,14 @@ end
 -- LunarisOT (P0-G2, quest lane 1): Morax's tasks (lib/quests/roshamuul_morax.lua; truth sheet
 -- deploy/quests/truth/roshamuul-quest.md). His lines are CipSoft's (RoshamuulLines.morax, copied from the sources by
 -- deploy/n3/p0g2_build.php); his plain topics are the N3 block below (deploy/n3/roshamuul_upper.json). Ours, no source
--- having them: his answers while a task waits and to too few terrorsleeps (tables, as his own lines: a talk that ends
--- cancels them).
+-- having them: his answers while a task waits, to too few terrorsleeps and to "spoon" (tables, as his own lines: a talk
+-- that ends cancels them).
 local TOPIC = { TERRORS = 1, TERRORS_ASK = 2, TERRORS_REPORT = 3, ANCIENT = 4 }
 local OURS = {
 	terrorsWait = { "Not now... <mumble> ...sleep a little... chrzzz..." },
 	terrorsFew = { "Not enough... <mumble> ...the terror... still there... zzz..." },
 	ancientWait = { "Not now... <mumble> ...later... more dreams... zzz..." },
+	spoon = { "A spoon... <mumble> ...stirred... lost it... zzz..." }, -- A Cup of Tea: the lost spoon (no source has a line)
 }
 local PENDULUM = 20141
 
@@ -128,12 +129,21 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:say(OURS.ancientWait, npc, creature)
 			npcHandler:setTopic(playerId, 0)
 		end
-	elseif MsgContains(message, "tea") then
-		npcHandler:say(L.tea, npc, creature)
 	elseif MsgContains(message, "cup") then
+		-- a lost tea item's name, before "tea" so the items' own names ("tea cup", "bowl of tea leaves", "tea spoon")
+		-- count: the broken pottery gives it again (TibiaWiki BR)
+		Roshamuul.Tea.lost(player, "cup")
 		npcHandler:say(L.cup, npc, creature)
 	elseif MsgContains(message, "leaves") then
+		Roshamuul.Tea.lost(player, "leaves")
 		npcHandler:say(L.leaves, npc, creature)
+	elseif MsgContains(message, "spoon") then
+		Roshamuul.Tea.lost(player, "spoon")
+		npcHandler:say(OURS.spoon, npc, creature)
+	elseif MsgContains(message, "tea") then
+		-- A Cup of Tea (lib/quests/roshamuul_tea.lua): asked, it shows in the Quest Log ("Private Investeagator")
+		Roshamuul.Tea.start(player)
+		npcHandler:say(L.tea, npc, creature)
 	elseif MsgContains(message, "pendulum") then
 		-- CipSoft's line ("...but you hold it") only to a player who carries one
 		if player:getItemCount(PENDULUM) > 0 then

@@ -405,6 +405,20 @@ function RS.startUpper(player)
 	end
 end
 
+-- the achievement Sleepwalking (346; TibiaWiki BR): Ancient Dreams handed in at least once, A Cup of Tea ("Private
+-- Investeagator") and Waters of Life done. Each of the three calls this when it is done; the last one awards it.
+function RS.checkSleepwalking(player)
+	local K = Storage.Quest.U10_30.RoshamuulQuest
+	if player:hasAchievement("Sleepwalking") then
+		return false
+	end
+	if RS.value(player, K.AncientDreamsNext) > 0 and player:getStorageValue(K.CupOfTea) >= 2 and player:getStorageValue(K.WatersOfLife) >= 3 then
+		player:addAchievement("Sleepwalking")
+		return true
+	end
+	return false
+end
+
 -- LunarisOT (P0-G2): Upper Roshamuul's objects our map lacks, placed at startup, and the action ids the tasks' objects
 -- get (startup/README.md: 41200-41249). place = the item placed on that square (none placed twice); uid/aid = the id it
 -- gets; on = an item already on the square that gets the id instead. Each entry names what it is for.

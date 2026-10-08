@@ -6,7 +6,7 @@
 | Tier, batch | P0 / P0-G (Roshamuul repair), then P0-G2 (Upper Roshamuul) |
 | Chat, date | quest lane 1, 2026-10-07 (P0-G); quest lane 1, 2026-10-08 (P0-G2) |
 | Static check | `tools/quest-audit`: see the commits' lines |
-| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), `rs2_giant_traverse.lua` (the mortar, the troughs, the cave ramps), `rs4_walls.lua` (the box, the bones, the horns, the shrines, the excretions, the chambers and the raid, the Sights), `mon010_roshamuul_kills.lua` (the kills Sandomo pays for), `rs3_sandomo.lua` (Sandomo's tallies, book and clusters; Maun's trade words), `q2025_sandomo_record.lua` (the book adds to the record), `n3_roshamuul_camp.lua` (the camp's CipSoft lines), `rs5_eruaran.lua` (Eruaran's Umbral creation and the Dream Warden addons), `n3_roshamuul_eruaran.lua` (his CipSoft lines); P0-G2: `rs6_morax.lua` (Morax's Not Afraid of the Dark and Ancient Dreams), `rs7_mines.lua` (the mines' box, lanterns and nebuliser; the kill count), `n3_roshamuul_upper.lua` (Morax's and the Dream Butterfly's CipSoft lines) (`quest-regression.ps1` row `rs`) |
+| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), `rs2_giant_traverse.lua` (the mortar, the troughs, the cave ramps), `rs4_walls.lua` (the box, the bones, the horns, the shrines, the excretions, the chambers and the raid, the Sights), `mon010_roshamuul_kills.lua` (the kills Sandomo pays for), `rs3_sandomo.lua` (Sandomo's tallies, book and clusters; Maun's trade words), `q2025_sandomo_record.lua` (the book adds to the record), `n3_roshamuul_camp.lua` (the camp's CipSoft lines), `rs5_eruaran.lua` (Eruaran's Umbral creation and the Dream Warden addons), `n3_roshamuul_eruaran.lua` (his CipSoft lines); P0-G2: `rs6_morax.lua` (Morax's Not Afraid of the Dark and Ancient Dreams), `rs7_mines.lua` (the mines' box, lanterns and nebuliser; the kill count), `n3_roshamuul_upper.lua` (Morax's and the Dream Butterfly's CipSoft lines), `rs8_tea.lua` (A Cup of Tea: the pottery, the brew, the bed, the way out), `rs9_dream.lua` (Morax's dream: the map, the tea, the trade, his lines) (`quest-regression.ps1` row `rs`) |
 | Commits | see the register row |
 
 ## The Quest in Short
@@ -106,9 +106,11 @@ two wikis' screenshots (2014-2023; the in-game messages read from them). Lines a
   (20094: 33682,32264,9; 33674,32280,11; 33693,32362,9), a bowl of tea leaves (20190: 33737,32296,6; 33673,32359,6;
   33601,32390,7) or a tea spoon (20189: 33729,32380,7; 33712,32418,7; 33663,32421,7). All nine on our map. A lost item:
   tell Morax its name and the pottery gives it again (BR).
-- **The brew:** leaves on the cup -> a filled cup (20210); the filled cup on the Dream Sand River (flowing water 20137,
-  33723-33733,32281-32291,6): "The water reacts with the leaves into a sort of tea glue."; the spoon on the cup: "That's
-  quite a strong brew stirred up. The spoon stuck solid." (BR's screenshots).
+- **The brew:** leaves on the cup -> a filled cup (20210); the filled cup on the Dream Sand River (flowing water 20137:
+  50 squares at 33723-33737,32281-32294,6 on our map; some hold stones): "The water reacts with the leaves into a sort of
+  tea glue."; the spoon on the cup: "That's quite a strong brew stirred up. The spoon stuck solid." (BR's screenshots).
+- **Sleepwalking** (achievement 346, TibiaWiki BR): A Cup of Tea is one of its three tasks (with Ancient Dreams and
+  Waters of Life).
 - **The dream:** Morax's bed (20091 "bed chamber", 33580,32367,5) takes the player into his dream (TibiaWiki: with an
   essence of dread or of wishful thinking in the backpack; BR: also to hear where the ingredients are); there the
   dreaming Morax greets "Hello, child. I believe you are late for your duties. I'm {parched}." -> "parched" -> "Ah, the
@@ -320,7 +322,9 @@ the plateau's raid. Bosses (Roshamuul Prison, Gaz'haragoth, Mawhawk, Omrafir) ar
 
 Inquisition gold (Sandomo's book): mortar 100, frazzlemaw 1, silencer 1, horn 100, shrine 10, chamber 50, Sight of
 Surrender 10; 100 gold = 1 cluster of solace (20062). Achievements: Luring Silence (id 342, five chambers on the
-plateau), Never Surrender (id 343, 100 Sights of Surrender, every participant counts).
+plateau), Never Surrender (id 343, 100 Sights of Surrender, every participant counts). P0-G2: Sleepwalking (id 346;
+TibiaWiki BR: Ancient Dreams, A Cup of Tea and Waters of Life done; whichever is done last awards it), Ending the Horror
+(345, A Retched Beginning), Dream Warden (347), Dream Wright (100 butterflies), Nevermending Story (The First Mate).
 
 ## Gates and Timers
 
@@ -366,6 +370,7 @@ raid. The world change's stages: none here (D-RS2).
 | Eruaran: "or ... and" precedence (L16 class: "blade" and "axe" answered at any time), the mask flag on Percht1's key (30043), no base outfit, rates 70/55/45% against TibiaWiki's measured 63/39/8%, no forge check, a failed creation took the dream matter and kept the clusters (the other way round), OTServBR's lines, no "one handed or two handed", a greeting that said "Welcome" the first time | `npc/eruaran.lua` | `RS.umbralStep` (TibiaWiki's materials, the statistics' chances, a failed creation takes the 20 clusters and keeps the dream matter, a failure's two outcomes half each, unfused pieces only, a created piece only with room for it: nothing taken otherwise), CipSoft's talk (one greeting: in the lore he met you in your dreams), the addons on their own keys (44411, 44412) and kept for the base outfit (`dream-warden-outfits.md`) |
 | P0-G2: Morax and the Dream Butterfly silent (their voices only); none of Upper Roshamuul's tasks could be done: no box in the mines, no script for the fog lanterns, the nebuliser or the traces, no terrorsleep count | `npc/morax.lua`, `npc/dream_butterfly.lua`, the mines | their CipSoft topics (N3, `deploy/n3/roshamuul_upper.json`); Not Afraid of the Dark and Ancient Dreams (`lib/quests/roshamuul_morax.lua`, `actions_mines.lua`; the box placed at startup, uid 41200); the Quest Log's "Roshamuul" (catalog 060); the other tasks follow in the batch |
 | the counted kills (frazzlemaws, silencers; P0-G2: terrorsleeps) went to a shared-experience party's members who did not fight (`onDeathForParty`, tracker finding (90)), and without a party only to the most-damage killer | `creaturescripts_lower_roshamuul.lua` | each player who hurt the creature, once (`Roshamuul.hitters`, the damage map, as the Sights already were; a summon's hits count for its player); a tracked Not Afraid of the Dark shows each new count |
+| P0-G2: A Cup of Tea could not be done: the pottery, the tea items, the river and Morax's bed did nothing, and his dream was on no map | the pottery, `npc/morax.lua`, the map | `lib/quests/roshamuul_tea.lua` and `actions_tea.lua`: the nine pottery pieces (each kind once per character, again after its name is said to Morax), the brew (the filled cup's custom attribute: watered, stirred; the river by its square's ground), the bed with an essence carried; the dream as its own map file (owner D-RS3: `world/custom/real-roshamuul.otbm`, by `deploy/maps/roshamuul/rs_maps.php`), the dreaming Morax (`npc/morax_dream.lua`): the tea for a cluster of solace, then 3 essences of dread or 2 of wishful thinking for one; the Quest Log's "Private Investeagator" |
 
 ## Open Questions
 
@@ -378,6 +383,15 @@ raid. The world change's stages: none here (D-RS2).
 - P0-G2: the nebuliser's chances are in no source (BR: the chance of a dream is "extremamente pequena", extremely small):
   ours, 5 in 100 a dream, 15 a creature, 80 the dream blasted; a trace liberates one creature at a time (they have no
   spawn and stay until killed). The box's square (33691,32346,8) is ours, read from BR's picture.
+- P0-G2, A Cup of Tea, ours where no source tells: the dream's island beyond the screenshot's view (closed off; the
+  floating spines, briars and cypresses there give it light), its way in (33662,32222,15) and its way out (a strange
+  vortex at 33663,32224,15, back beside the bed at 33579,32367,5); the words of the hint on waking (BR: the dream "gives
+  hints" where the things lie); the bed's line without an essence and its refusal while PvP-locked (the dream is a
+  protection zone); the dreaming Morax's "parched" without the tea and after it; the awake Morax's "spoon" (his
+  transcript has "cup" and "leaves" only); the pottery's messages (a quest container's: "You have found ...", "The
+  broken pottery is empty."); the filled cup's look once watered and once stirred; a wrong step loses nothing (BR: tell
+  Morax the item's name); the tea once per character.
+  TibiaWiki: "Go down and find him" (the dream has more than one floor): ours has one, the screenshot's.
 - P0-G2: Morax's dream and the first mate's cave are on no map we have; built after the screenshots (owner D-RS3, D-RS4),
   their exact shape is ours.
 - The stairs and arrivals moved into the nearest squares of our truncated rooms (D, E, #, X): exact once a map chat adds

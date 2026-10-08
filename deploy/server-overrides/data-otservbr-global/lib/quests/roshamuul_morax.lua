@@ -235,6 +235,7 @@ function M.giveDreams(player)
 	player:setStorageValue(K.AncientDreams, 2)
 	player:setStorageValue(K.AncientDreamsNext, os.time() + M.DREAMS_WAIT)
 	RS.startUpper(player)
+	RS.checkSleepwalking(player)
 	return "done"
 end
 

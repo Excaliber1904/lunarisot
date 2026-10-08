@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<npcs>
+	<npc centerx="33670" centery="32217" centerz="15" radius="1">
+		<npc name="Morax (Dream)" x="0" y="0" z="15" spawntime="60" direction="2" />
+	</npc>
+</npcs>

@@ -29,6 +29,13 @@
                 4002,
                 4003
             ]
+        },
+        {
+            "what": "Real Tibia's Roshamuul places our map lacks, as their own map file (P0-G2): Morax's dream (A Cup of Tea), at CipSoft's place",
+            "decision": "D-RS3",
+            "maps": [
+                "data-otservbr-global/world/custom/real-roshamuul.otbm"
+            ]
         }
     ],
     "held": [
