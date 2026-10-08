@@ -1,0 +1,15 @@
+diff --git a/src/creatures/creature.cpp b/src/creatures/creature.cpp
+index 78bae2d..a33f404 100644
+--- a/src/creatures/creature.cpp
++++ b/src/creatures/creature.cpp
+@@ -401,7 +401,9 @@ void Creature::checkSummonMove(const Position &newPos, bool teleportSummon) {
+ 			// Check if any of our summons is out of range (+/- 0 floors or 15 tiles away)
+ 			bool checkSummonDist = Position::getDistanceZ(newPos, pos) > 0 || (std::max<int32_t>(Position::getDistanceX(newPos, pos), Position::getDistanceY(newPos, pos)) > 15);
+ 			// Check if any of our summons is out of range (+/- 2 floors or 30 tiles away)
+-			bool checkRemoveDist = Position::getDistanceZ(newPos, pos) > 2 || (std::max<int32_t>(Position::getDistanceX(newPos, pos), Position::getDistanceY(newPos, pos)) > 30);
++			// LunarisOT (the reward wall chat, 2026-10-08; owner D98 (4); TibiaWiki "Summoned Creature"): a summon is gone
++			// when its master is 2 or more floors away, as in real Tibia (it was "> 2": only from 3 floors)
++			bool checkRemoveDist = Position::getDistanceZ(newPos, pos) >= 2 || (std::max<int32_t>(Position::getDistanceX(newPos, pos), Position::getDistanceY(newPos, pos)) > 30);
+ 
+ 			if ((monster && monster->isFamiliar() && checkSummonDist) || (teleportSummon && !protectionZoneCheck && checkSummonDist)) {
+ 				const auto &creatureMaster = summon->getMaster();

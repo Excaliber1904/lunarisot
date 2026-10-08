@@ -37,6 +37,9 @@ $tests = @(
 	@{ Name = 'kt_corpse_death_a'; Bots = 3; Seconds = 20 },
 	@{ Name = 'kt_corpse_death_b'; Bots = 3; Seconds = 20 },
 	@{ Name = 'sz_familiar_advance'; Bots = 3; Seconds = 15 },
+	# (the engine decides: the exe server 2 runs; to test a new build start server 2 on it without run.ps1's -Restart)
+	@{ Name = 'sz_summon_floors'; Bots = 3; Seconds = 20 },
+	@{ Name = 'sz_summon_rules'; Bots = 3; Seconds = 25 },
 	@{ Name = 'sz_familiar_pause'; Bots = 3; Seconds = 40 },
 	# (two halves: the bot logs out after the first and in again for the second)
 	@{ Name = 'sz_familiar_offline_a'; Bots = 3; Seconds = 15 },
