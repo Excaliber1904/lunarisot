@@ -55,7 +55,13 @@ function qaLoad(string $ROOT, string $SERVER, string $OUT): array {
 
     // the Lua side (harness.lua)
     $D['regs'] = qaTsv("$OUT/lua/registrations.tsv");
-    $D['startup'] = qaTsv("$OUT/lua/startup-tables.tsv");
+    // StartupTeleports (P0-G): squares whose teleport destination a quest's startup script sets; no ids, so they are kept
+    // apart from the id tables and only mark those teleports as handled (qaCheckTeleports)
+    $D['startup'] = $D['startupTeleports'] = [];
+    foreach (qaTsv("$OUT/lua/startup-tables.tsv") as $r) {
+        if ($r['table'] === 'StartupTeleports') $D['startupTeleports'][] = $r;
+        else $D['startup'][] = $r;
+    }
     $D['storages'] = [];
     $D['storageByNum'] = [];
     foreach (qaTsv("$OUT/lua/storages.tsv") as $r) {
@@ -585,7 +591,7 @@ function qaCheckTeleports(array $D, array &$P): void {
     $idsAt = [];
     foreach ($D['ids'] as $r) $idsAt[$r['pos'] . '|' . $r['item']] = $r;
     $stPos = [];
-    foreach ($D['startup'] as $r) foreach (array_filter(explode(';', $r['positions'])) as $p) $stPos[$p] = true;
+    foreach (array_merge($D['startup'], $D['startupTeleports']) as $r) foreach (array_filter(explode(';', $r['positions'])) as $p) $stPos[$p] = true;
     foreach ($D['teleports'] as $t) {
         if ($t['live'] === 'off' || $t['live'] === 'replaced') continue;
         if (in_array($t['src_status'] ?? 'ok', ['blocked', 'no-ground'], true)) continue; // nobody can step in (boats on water ...)

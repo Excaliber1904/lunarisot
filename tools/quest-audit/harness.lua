@@ -620,12 +620,15 @@ for _, r in ipairs(REC) do
 end
 fr:close()
 
--- startup tables (loaded at startup by map_attributes_loader.lua)
+-- startup tables (loaded at startup by map_attributes_loader.lua); StartupTeleports (same entry shape) lists squares
+-- whose teleport destination a quest's own startup script sets (LunarisOT P0-G: lib/quests/roshamuul.lua), so a map
+-- teleport at 0,0,0 there is handled
 local fs = writer("startup-tables.tsv", "table\tid\titemId\tpositions")
 for _, name in ipairs({
 	"ChestAction", "ChestUnique", "CorpseAction", "CorpseUnique", "KeyDoorAction", "LevelDoorAction", "QuestDoorAction",
 	"QuestDoorUnique", "ItemAction", "ItemUnique", "ItemUnmovableAction", "LeverAction", "LeverUnique", "TeleportAction",
 	"TeleportUnique", "TeleportItemAction", "TeleportItemUnique", "TileAction", "TileUnique", "TilePickAction",
+	"StartupTeleports",
 }) do
 	local t = rawget(_G, name)
 	if type(t) == "table" and not isStub(t) then
