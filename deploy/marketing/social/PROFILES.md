@@ -33,7 +33,7 @@ We open on Saturday 12 December 2026 at 00:00 US Eastern.
 Here: the trailer, guides for new players, events and the Hall of Fame's first records.
 
 - Experience x50 → x80 → … → x1 by level, +50% up to level 50
-- Premium free for everyone; VIP adds comfort, looks and +10% experience
+- Premium free for everyone; VIP adds more experience, a little extra power and comfort
 - Moon Hunts, a Hall of Fame, an event every weekend from January
 - No wipes after the launch
 

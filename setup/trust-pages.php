@@ -118,7 +118,7 @@ HTML],
 <li><b>Card payments are sold through Link</b>, Stripe's checkout: Stripe is the seller for them and takes care of the sales tax, and your card statement shows <code>LINK.COM* LUNARISOT</code>. PayPal payments go to us directly.</li>
 <li><b>VIP gives the perks on the <a href="/vip">VIP page</a></b> while it lasts. Everyone plays with premium for free.</li>
 <li><b>Founder packs are sold only until the launch.</b> Their exclusive outfits and mounts are never sold or given again.</li>
-<li><b>Money can't buy power</b> you can't earn by playing.</li>
+<li><b>No weapons or armor for money:</b> they come from playing.</li>
 <li><b>We may change the game, the store included.</b> We don't take away what you bought, except under the refund policy or for breaking the rules.</li>
 </ul>
 <h3>The Server</h3>
@@ -217,6 +217,10 @@ HTML],
 </ul>
 HTML],
 
+	// "What Money Can't Buy" says what the code does since D78 (owner, 2026-10-07: VIP bought adds loyalty points, VIP adds
+	// a little power; the VIP & Loyalty page's own words), swapped in by exact lines (setup/myaac-bootstrap.php); the
+	// Terms' "No weapons or armor for money" too. No item the Store sells is a weapon or armor
+	// (deploy/tests/p5_vip_loyalty_claims.php checks the catalog against items.xml).
 	'where-your-money-goes' => ['Where Your Money Goes', <<<HTML
 <!-- lunarisot-trust v2 -->
 <p>{{ config.lua.serverName }} has no investors and no ads. <b>It runs on the players</b> who buy Lunari, VIP and Founder packs. Your money pays for:</p>
@@ -228,9 +232,9 @@ HTML],
 </ul>
 <h3>What Money Can't Buy</h3>
 <ul>
-<li><b>No gear, damage or power</b> you can't earn by playing.</li>
-<li><b>Loyalty comes with the account's age</b>, never from buying.</li>
-<li><b>Everyone plays with premium for free.</b> VIP adds comfort and +10% experience (every perk is on the <a href="/vip">VIP page</a>), never gear or damage.</li>
+<li><b>No weapons or armor for money.</b> Every piece you fight with comes from playing.</li>
+<li><b>Every loyalty title comes with time.</b> VIP bought only gets you there faster: every 30 days of VIP add 1 loyalty point.</li>
+<li><b>Everyone plays with premium for free.</b> VIP is optional and paid: more experience, a little extra power and comfort, and its own outfit and mounts (every perk is on the <a href="/vip">VIP &amp; Loyalty page</a>).</li>
 </ul>
 <p>Thank you for keeping {{ config.lua.serverName }} online.</p>
 HTML],

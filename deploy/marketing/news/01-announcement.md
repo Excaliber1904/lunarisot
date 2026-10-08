@@ -15,7 +15,7 @@ LunarisOT opens on Saturday 12 December 2026 at 00:00 US Eastern: a new Optional
 
 - **The real game, done right.** Quests, NPCs and bosses are built to match the real game, and more are restored every week. Every change we made is on the Server Info page, with the reason.
 - **One English-speaking world.** Optional PvP: players can't attack each other outside arenas.
-- **A fair shop.** Premium is free for everyone. VIP adds comfort, looks and +10% experience, nothing you can't earn by playing. Loyalty comes with time and is never sold.
+- **A fair shop.** Premium is free for everyone. VIP is optional: more experience, a little extra power and comfort. Every loyalty title comes with time; VIP bought only gets you there faster.
 - **Here to stay.** No wipes after the launch.
 
 ### The Rates

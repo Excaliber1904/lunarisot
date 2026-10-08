@@ -15,7 +15,7 @@ We open <t:1797051600:F> (<t:1797051600:R>).
 
 ## Why LunarisOT
 - **The real game, done right:** quests, NPCs and bosses are built to match the real game, and more are restored every week. Every change we made is listed with its reason.
-- **A fair shop:** premium is free for everyone. VIP adds comfort, looks and +10% experience, nothing you can't earn by playing.
+- **A fair shop:** premium is free for everyone. VIP is optional: more experience, a little extra power and comfort. Every loyalty title comes with time; VIP bought only gets you there faster.
 - **Fair play:** bots and cavebots are banned. Our own client's Helper attacks only while you play.
 - **Here to stay:** no wipes after the launch.
 

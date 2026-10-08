@@ -64,7 +64,7 @@ Ten posts, the first three as one row on the profile grid.
 | 5 | Reel | CLIPS 2 | as in CLIPS.md |
 | 6 | Carousel | The Hall of Fame: levels, bosses, quests, "recognition only" | `Be the first. Stay there for good.` |
 | 7 | Reel | CLIPS 5 | as in CLIPS.md |
-| 8 | Carousel | Free premium, VIP's perks, "nothing you can't earn" | `A fair shop: free premium for everyone, VIP adds comfort, looks and +10% experience.` |
+| 8 | Carousel | Free premium, VIP's perks, every loyalty title with time | `A fair shop: free premium for everyone, VIP for more experience, a little extra power and comfort.` |
 | 9 | Reel | CLIPS 6 | as in CLIPS.md |
 | 10 | Carousel | The events: the Full Moon, the weekend rotation, Double XP about every two months | `Something on every weekend from January: link in our profile.` |
 
@@ -78,7 +78,7 @@ Hashtags as in `CLIPS.md`. Story highlights: Events, Moon Hunts, Hall of Fame, H
 4. `The Hall of Fame keeps the first to every level mark, 244 bosses and ten classic quests. Recognition only: no item, no power. [website]/halloffame`
 5. `Two clients, one account: the Lunaris Client, our official client, with its own Wheel of Destiny and a Helper that attacks only while you play, and the Standard Client for the classic experience. [website]/downloads`
 6. `Bots and cavebots are banned. Up to 2 characters online per person, each played by you. The rules: [website]/rules`
-7. `Premium is free for everyone. VIP adds comfort, looks and +10% experience, nothing you can't earn by playing. Loyalty comes with time and is never sold. [website]/vip`
+7. `Premium is free for everyone. VIP is optional: more experience, a little extra power and comfort. Every loyalty title comes with time; VIP bought only gets you there faster. [website]/vip`
 8. `The full moon rises over Grimvale from the 12th to the 15th of every month, and Feroxa comes on the 13th. [website]/events`
 9. `No wipes after the launch. Our Discord, for news, help and the community: [invite]`
 10. `{the latest news: an event, a Hall of Fame first, a fix}: [website]`

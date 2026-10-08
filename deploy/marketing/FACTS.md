@@ -208,6 +208,12 @@ druid, monk.
   owner words the new one-line description: tracker Owner to-do). VIP is for the whole account; the outfit and mounts
   are yours while VIP lasts; every 30 days of VIP bought also add 1 loyalty point, while time alone reaches every loyalty
   title too. Never call VIP "pay to win" or the opposite in a way that promises more than the list above.
+- **Say it like this (owner, 2026-10-07, the VIP & Loyalty page's own words):** "VIP is optional and paid, for your
+  whole account: more experience, a little extra power and comfort, and its own outfit and mounts." Short: "VIP adds
+  more experience, a little extra power and comfort." Loyalty: "Every loyalty title comes with time; VIP bought only
+  gets you there faster." Bigger VIP packs add more points only because they hold more days (90 days = 3 points, 360
+  days = 12): no pack has a loyalty bonus of its own. `check-facts.php` fails a text that still says VIP is "comfort,
+  looks and +10% experience", "nothing you can't earn", or that loyalty is never sold.
 - **Founder packs are sold only until the launch** (Sat 12 Dec 2026, 00:00 US Eastern), delivered at the first login
   after it, every pack has the Founder mark ("He is a Full Moon Founder." on look), and their outfits and mounts are
   never sold or given again.
@@ -305,7 +311,7 @@ Checked against the tracker on 2026-10-03. If one of these changes, the tracker 
 | Crypto or Apple Pay at the launch | Crypto off (provider terms), Apple Pay off | D-W11 |
 | Double Loot weekends | Only as compensation | D20 |
 | A "Founder" title in the Cyclopedia | Titles are hard-coded; the look text shows it | Blocked "Founder as a Cyclopedia title" |
-| Login queue priority, crit chance, loot bonus for VIP | Not VIP perks here | D12 |
+| ~~Login queue priority, crit chance,~~ loot bonus for VIP | ~~Not VIP perks here~~ Not a VIP perk here (correction 2026-10-07, the website and boosts chat: since D78 VIP has +2.5% critical hit chance and the first place in the login queue, the `vip.crit` and `vip.queue` facts above; a loot bonus is still none, `VipPerks` in vip.lua) | D12, D78 |
 | "Never any downtime", "100% uptime", "DDoS-proof" | No host bought yet (Phase 6) | Phase 6 |
 | A fixed player count ("500 online at launch") | Nobody knows | |
 | Promotion scrolls for the wheel | No source until the taint system exists | D38, D55 |

@@ -618,6 +618,19 @@ foreach ([
 ] as [$pageName, $old, $new]) {
 	$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([$old, $new, $pageName]);
 }
+// D78 (owner, 2026-10-07, the website and boosts chat): VIP bought adds loyalty points and VIP adds a little power, so
+// Where Your Money Goes and the Terms say what the code does, in the VIP & Loyalty page's own words (setup/
+// trust-pages.php). After the replacements above (the loyalty line's old text is theirs), as exact replacements of our
+// own lines, so the rest of a page the owner edited stays.
+foreach ([
+	['where-your-money-goes', '<li><b>No gear, damage or power</b> you can\'t earn by playing.</li>', '<li><b>No weapons or armor for money.</b> Every piece you fight with comes from playing.</li>'],
+	['where-your-money-goes', '<li><b>Loyalty comes with the account\'s age</b>, never from buying.</li>', '<li><b>Every loyalty title comes with time.</b> VIP bought only gets you there faster: every 30 days of VIP add 1 loyalty point.</li>'],
+	['where-your-money-goes', '<li><b>Everyone plays with premium for free.</b> VIP adds comfort and +10% experience (every perk is on the <a href="/vip">VIP page</a>), never gear or damage.</li>',
+		'<li><b>Everyone plays with premium for free.</b> VIP is optional and paid: more experience, a little extra power and comfort, and its own outfit and mounts (every perk is on the <a href="/vip">VIP &amp; Loyalty page</a>).</li>'],
+	['terms', '<li><b>Money can\'t buy power</b> you can\'t earn by playing.</li>', '<li><b>No weapons or armor for money:</b> they come from playing.</li>'],
+] as [$pageName, $old, $new]) {
+	$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([$old, $new, $pageName]);
+}
 $pdo->exec("UPDATE myaac_menu SET name = 'Who Is Online?' WHERE name = 'Who is Online?'");
 // one word for the creature list: the page, its title and the Guides box say Creatures (owner, wording review W-50)
 $pdo->exec("UPDATE myaac_menu SET name = 'Creatures' WHERE link = 'monsters' AND name = 'Monsters'");
@@ -755,6 +768,10 @@ foreach ([
 ] as $faqKey => $oldAnswer) {
 	$pdo->prepare('UPDATE `myaac_faq` SET `answer` = ? WHERE `answer` = ?')->execute([$faqEntries[$faqKey][1], $oldAnswer]);
 }
+// D78 (owner, 2026-10-07): "VIP adds comfort and a small experience bonus" is untrue since VIP adds a little power: the
+// premium answer is swapped only while it is still exactly our first text (an answer the owner edited stays)
+$pdo->prepare('UPDATE `myaac_faq` SET `answer` = ? WHERE `answer` = ?')->execute([$faqEntries['premium'][1],
+	'Yes. <b>Every account plays with premium for free.</b><br>VIP adds comfort and a small experience bonus on top: <a href="/vip">VIP</a>.']);
 // The player changelog (website chat 2, Part 3; setup/changelog-entries.php): each entry added ONCE by its key, as
 // "[Area] text" (the page files it under that area); on one day the file's order is kept (a second apart, the first
 // entry newest). Rows the owner adds in Admin > Changelog are never touched.

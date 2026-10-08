@@ -106,7 +106,9 @@ check(isset($mc[1]) && (int)$mc[1] === 3 && str_contains($text, 'up to 2 charact
 // --- names and bans, against the game's commands -------------------------------------------------------------------------
 $namelock = source('data/scripts/creaturescripts/player/name_lock.lua');
 $purchases = source('data/libs/gamestore/purchases.lua');
-check(str_contains($namelock, 'teleportTo(player:getTown():getTemplePosition())') && str_contains($namelock, 'setMoveLocked(true)') && (bool)preg_match('/if not namelockReason then\s+player:makeCoinTransaction/', $purchases)
+// (since 76afbeea, Astra 02 round 3, the charge is "-- comment" then "local paid, lost = player:makeCoinTransaction(...)";
+// the regex took only the bare call until 2026-10-07)
+check(str_contains($namelock, 'teleportTo(player:getTown():getTemplePosition())') && str_contains($namelock, 'setMoveLocked(true)') && (bool)preg_match('/if not namelockReason then\s+(?:--[^\n]*\n\s*)*(?:local [\w, ]+ = )?player:makeCoinTransaction/', $purchases)
 	&& str_contains($text, 'stays in its temple until you pick a new name, and the name change is free'), 'a locked name: held in the temple until a new name is picked, free (no coins taken)');
 // "2. Names" (v3, owner 2026-10-04: "true to tibia"): Tibia's name rules; the website refuses the clear cases itself
 // (NameFilter.php: one word of each kind the page names), also for guild names, ranks and nicknames, as the page says

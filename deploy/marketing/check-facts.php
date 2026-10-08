@@ -756,6 +756,15 @@ $banned = [
 if (isset($results['client.pc-only'])) {
 	$banned['/\bandroid\b|\bapk\b/i'] = 'no phone app at the launch (owner, D66: none on the website, it comes later)';
 }
+// D78 (owner, 2026-10-07: the VIP & Loyalty page's own words everywhere): while VIP adds critical hit chance, no text
+// says VIP is only "comfort, looks and +10% experience" or "nothing you can't earn"; while VIP bought adds loyalty
+// points, no text says loyalty is never sold
+if (isset($results['vip.crit']) && preg_match('/^\+([\d.]+)%/', $results['vip.crit']['value'], $critPct) && (float)$critPct[1] > 0) {
+	$banned['/comfort,? looks,? (and )?\+10%|nothing you can.t earn|comfort and looks only/i'] = 'VIP adds a little extra power since D78 (critical hit chance, a stronger familiar): say "more experience, a little extra power and comfort" (owner, 2026-10-07)';
+}
+if (isset($results['loyalty.points']) && str_contains($results['loyalty.points']['value'], 'VIP bought')) {
+	$banned['/loyalty[^.\n]{0,40}never (sold|bought)|never (sold|bought)[^.\n]{0,20}loyalty/i'] = 'VIP bought adds loyalty points (D78): say "Every loyalty title comes with time; VIP bought only gets you there faster." (owner, 2026-10-07)';
+}
 $scanned = 0;
 $problems = 0;
 $discordMax = 0;

@@ -239,8 +239,9 @@ final class Landing
 			// verified (deploy/QUESTS-AND-CONTENT-PLAN.md section 13)
 			[2821, 'Faithful to the Real Game', 'Quests, NPCs and bosses are built to match the real game, and more are restored every week. Every fix is listed.', 'What We Changed', getLink('change-log')],
 			[2979, 'English First, for Everyone', 'One English-speaking world, with short and plain rules that keep it fair and friendly.', 'Read the Rules', getLink('rules')],
-			// VIP's +10% experience is named (owner, wording review W-08: the same words on every page and in the marketing)
-			[3011, 'A Fair Shop', 'VIP adds comfort, looks and +10% experience: nothing you can\'t earn by playing. Loyalty comes with time and is never sold.', 'What VIP Gives', $info . '#vip'],
+			// the VIP & Loyalty page's own words (owner, 2026-10-07: since D78 VIP adds a little power, crit and a stronger
+			// familiar, and VIP bought adds loyalty points; the same words on every page and in the marketing)
+			[3011, 'A Fair Shop', 'Premium is free for everyone. VIP is optional: more experience, a little extra power and comfort. Every loyalty title also comes with time.', 'What VIP Gives', $info . '#vip'],
 			// "Server Info" here: At a Glance's button below already says "All Rates and Rules" (W-28)
 			[3423, 'Here to Stay', 'No wipes after the launch. Every rate and rule is public, in one place.', 'Server Info', $info],
 		];

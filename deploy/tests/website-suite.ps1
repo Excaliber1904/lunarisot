@@ -1,0 +1,45 @@
+# The website suites that read only: no bot logs in, nothing in the game is written (QUALITY-STANDARDS.md section 5 had
+# no runner for the website suites; a check went stale for two days unseen: p5_trust_pages' refund rule, fixed
+# 2026-10-07). Each runs on its own, one after another, its output kept in logs\website-suite\<name>.txt; a suite fails
+# on a non-zero exit. Needs the website on http://127.0.0.1:8080 and the database. About 3 minutes.
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1 [-Only p5_trust_pages,p5_landing_page]
+# Suites that log in with a bot or an admin, write test rows or start their own servers are not here (see
+# deploy/QUALITY-REVIEW-CHAT-PROMPT.md section 9.1): run those by hand, one at a time.
+param([string[]]$Only = @())
+$ErrorActionPreference = 'Stop'
+$R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$php = "$R\tools\php\php.exe"
+$out = "$R\logs\website-suite"
+New-Item -ItemType Directory -Force $out | Out-Null
+# name = what it covers (every one reads only)
+$suites = [ordered]@{
+	'p5_trust_pages' = 'Terms, Refunds, Privacy, Where Your Money Goes against the code'
+	'p5_vip_loyalty_claims' = 'what every page and the marketing say VIP gives and how loyalty grows (D78, 2026-10-07)'
+	'p5_landing_page' = 'the home page'
+	'p5_support_page' = 'Support, the FAQ, Our Team'
+	'p5_rules_page' = 'the Server Rules against the code'
+	'p5_server_info_page' = 'Server Info'
+	'p5_shop_pages' = 'Buy Lunari, VIP & Loyalty, Founder Packs (guest view)'
+	'p5_changelog_page' = 'the changelog'
+	'p3_events_page' = 'the Event Schedule and the Today box (the boosted pair)'
+	'p3_client_hints' = 'the client hints service'
+}
+$only = @($Only | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ })
+$failed = @()
+foreach ($name in $suites.Keys) {
+	if ($only.Count -and $only -notcontains $name) { continue }
+	$file = "$R\deploy\tests\$name.php"
+	if (-not (Test-Path $file)) { Write-Host "MISSING $name"; $failed += $name; continue }
+	$p = Start-Process $php -ArgumentList @($file) -RedirectStandardOutput "$out\$name.txt" -RedirectStandardError "$out\$name.err.txt" -NoNewWindow -Wait -PassThru
+	$lines = @(Get-Content "$out\$name.txt" -ErrorAction SilentlyContinue)
+	$fails = @($lines | Where-Object { $_ -match '^FAIL' })
+	if ($p.ExitCode -ne 0 -or $fails.Count) {
+		$failed += $name
+		Write-Host ("FAIL {0} (exit {1}): {2}" -f $name, $p.ExitCode, $suites[$name])
+		$fails | ForEach-Object { Write-Host "     $_" }
+	} else {
+		Write-Host ("ok   {0}: {1}" -f $name, ($lines | Select-Object -Last 1))
+	}
+}
+if ($failed.Count) { Write-Host "FAILED: $($failed -join ', ')"; exit 1 }
+Write-Host 'Website suites (read only): all passed'

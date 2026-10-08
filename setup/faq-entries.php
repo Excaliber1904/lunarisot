@@ -28,8 +28,10 @@ return [
 		'Yes, the Helper built into the Lunaris Client. It heals, uses supplies and trains, and attacks monsters <b>only while you are at the keyboard</b>.<br>Other bots, macros and changed clients are banned: <a href="/rules">Server Rules</a>.'],
 	'multiclient' => ['How many characters can I play at once?',
 		'Up to <b>2 characters online at the same time</b>, and you play each of them yourself.<br>Details: <a href="/rules">Server Rules</a>.'],
+	// the VIP & Loyalty page's words (owner, 2026-10-07; myaac-bootstrap.php swaps this in while an answer is still the
+	// first text, "VIP adds comfort and a small experience bonus", untrue since D78)
 	'premium' => ['Is premium free?',
-		'Yes. <b>Every account plays with premium for free.</b><br>VIP adds comfort and a small experience bonus on top: <a href="/vip">VIP</a>.'],
+		'Yes. <b>Every account plays with premium for free.</b><br>VIP is optional and paid: more experience, a little extra power and comfort, and its own outfit and mounts: <a href="/vip">VIP & Loyalty</a>.'],
 	'vip' => ['What does VIP cost?',
 		'<b>30 days of VIP cost 300 Lunari</b> (about $12). 90, 180 and 360 days cost less per month.<br>Every perk is on the <a href="/vip">VIP</a> page.'],
 	'lunari' => ['What are Lunari?',

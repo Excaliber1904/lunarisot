@@ -52,7 +52,7 @@ WHAT YOU GET
 
 FAIR PLAY
 - Bots and cavebots banned, up to 2 characters online per person
-- VIP adds comfort, looks and +10% experience
+- VIP adds more experience, a little extra power and comfort
 - No wipes after the launch
 
 Website: [website]

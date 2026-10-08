@@ -40,7 +40,7 @@ LunarisOT is looking for testers before our launch on Saturday 12 December 2026.
 [b]What LunarisOT is[/b]
 - The real map, Optional PvP, English-speaking, hosted in the US (East).
 - Experience x50 → x80 → … → x1 by level, +50% up to level 50; skills and magic x10 down to x2; loot x1.
-- Premium free for everyone. VIP adds comfort, looks and +10% experience.
+- Premium free for everyone. VIP adds more experience, a little extra power and comfort.
 - Moon Hunts (64 hunts, an earned-only shop), a Hall of Fame for the first to every boss and level mark.
 - Two clients: the Lunaris Client (our official client and the recommended one, with its own Wheel of Destiny and a Helper that attacks only while you play) and the Standard Client (Classic Experience).
 
@@ -79,7 +79,7 @@ LunarisOT is a fan-made server, not affiliated with CipSoft GmbH.
 
 [b]Why LunarisOT[/b]
 - [b]The real game, done right.[/b] Quests, NPCs and bosses built to match the real game, more restored every week. Every change we made is listed with its reason: [website]/server-info
-- [b]A fair shop.[/b] Premium is free for everyone. VIP adds comfort, looks and +10% experience, nothing you can't earn by playing. Loyalty comes with time and is never sold.
+- [b]A fair shop.[/b] Premium is free for everyone. VIP is optional: more experience, a little extra power and comfort. Every loyalty title comes with time; VIP bought only gets you there faster.
 - [b]Fair play.[/b] Bots and cavebots are banned. Our own client's Helper attacks monsters only while you play. Up to 2 characters online per person.
 - [b]Here to stay.[/b] No wipes after the launch.
 

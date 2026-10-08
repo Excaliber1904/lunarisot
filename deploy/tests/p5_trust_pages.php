@@ -2,7 +2,8 @@
 // The trust pages after their plain-words pass (website chat 2, Part 4; owner D-W19, 2026-10-03), then Terms v3, Refunds
 // v3 and Privacy v4 (2026-10-04: card payments sold through Link with Stripe's 60-day refunds, D64; remembered devices
 // and Log Out Everywhere), Refunds v4 (a refund of Lunari already spent locks the account), Privacy v5 (the Lunaris
-// Client's problem reports) and Where Your Money Goes v2 (setup/trust-pages.php; the Server Rules have p5_rules_page.php). Each page is
+// Client's problem reports) and Where Your Money Goes v2 (setup/trust-pages.php; the Server Rules have p5_rules_page.php),
+// with D78's lines of 2026-10-07 (VIP bought adds loyalty, VIP a little power, no weapons or armor for money). Each page is
 // our current text (the database copy equals the file), keeps its layout with most lines led by their point in bold,
 // and every number and promise is checked against the code and config that make it true: the payments plugin (coins,
 // LN- order numbers, the chargeback lock and what unlocks it, Founder packs), the providers switched on at launch,
@@ -130,7 +131,9 @@ check($managed === $linkLines && $managed && str_contains($stripeSource, "\$form
 	'card payments sold through Link and Stripe\'s 60-day refunds on Terms, Refunds and Privacy, as the VPS template turns Managed Payments on (D64)');
 // owner, 2026-10-04: a refund that takes back Lunari already spent locks the account as a chargeback does (Stripe may
 // refund on its own), except a refund the admin made or marked in the admin panel ('approved')
-check((bool)preg_match("~case 'refund':(?:(?!case 'dispute').)*if \(!empty\(\\\$event\['approved'\]\)\).*?\} elseif \(\\\$short > 0\) \{\s*\[\\\$holds, \\\$words\] = self::holdLock\(~s", $payments)
+// (the approval read into $approved since b91bc747, Astra 02 round 3; the regex took only the older inline form until
+// 2026-10-07)
+check((bool)preg_match("~case 'refund':(?:(?!case 'dispute').)*(?:if \(!empty\(\\\$event\['approved'\]\)\)|\\\$approved = !empty\(\\\$event\['approved'\]\);\s*if \(\\\$approved\)).*?\} elseif \(\\\$short > 0\) \{\s*\[\\\$holds, \\\$words\] = self::holdLock\(~s", $payments)
 	&& (bool)preg_match("~public static function adminRefund.*?'approved' => true~s", $payments)
 	&& str_contains($t('refunds'), 'A refund takes back the Lunari it paid for. Some already spent? Then the account is locked until it is sorted out, as with a chargeback.'),
 	'a refund takes back its Lunari; some already spent locks the account as a chargeback does (not an admin\'s own refund)');
@@ -216,8 +219,20 @@ check(preg_match('/reportsKeepDays\s*=\s*90\b/', $reportGo) === 1 && str_contain
 	'problem reports from the Lunaris Client: only when the player sends one, no IP address kept (a daily code), 90 days (client_report.go, the client)');
 
 // --- Where Your Money Goes ----------------------------------------------------------------------------------------------
-check($lua('loyaltyPointsPerPremiumDayPurchased') === '0' && $lua('loyaltyPointsPerPremiumDaySpent') === '0' && str_contains($t('where-your-money-goes'), 'Loyalty comes with the account\'s age, never from buying.'), 'loyalty: the account\'s age only, never bought (config.lua)');
-check($num(source('data/libs/systems/vip.lua'), 'expPercent') === 10 && $lua('freePremium') === 'true' && str_contains($t('where-your-money-goes'), 'VIP adds comfort and +10% experience'), 'premium for everyone, VIP +10% experience (vip.lua)');
+// D78 (owner, 2026-10-07): VIP bought adds loyalty points (loyalty.lua; the engine's own premium-day points stay 0) and
+// VIP adds a little power (critical hit chance: vip.lua), in the VIP & Loyalty page's words; the Store sells no weapons or
+// armor (p5_vip_loyalty_claims.php checks its catalog against items.xml)
+$loyaltyLua = source('data/libs/systems/loyalty.lua');
+check($lua('loyaltyPointsPerPremiumDayPurchased') === '0' && $lua('loyaltyPointsPerPremiumDaySpent') === '0' && $num($loyaltyLua, 'daysPerPoint') === 30
+	&& str_contains($loyaltyLua, 'local vipPoints = math.floor(math.max(0, vipDaysBought) / Loyalty.daysPerPoint)')
+	&& str_contains($t('where-your-money-goes'), 'Every loyalty title comes with time. VIP bought only gets you there faster: every 30 days of VIP add 1 loyalty point.')
+	&& !preg_match('/never from buying|never sold/i', $t('where-your-money-goes')), 'loyalty: time, and 1 point for every 30 days of VIP bought (loyalty.lua; config.lua\'s premium-day points 0)');
+$vipLua = source('data/libs/systems/vip.lua');
+check($num($vipLua, 'expPercent') === 10 && (int)$num($vipLua, 'critChance') > 0 && $lua('freePremium') === 'true'
+	&& str_contains($t('where-your-money-goes'), 'Everyone plays with premium for free. VIP is optional and paid: more experience, a little extra power and comfort, and its own outfit and mounts')
+	&& !preg_match('/never gear or damage|no gear, damage or power/i', $t('where-your-money-goes')), 'premium for everyone, VIP more experience and a little power (vip.lua: +10%, critical hit chance)');
+check(str_contains($t('where-your-money-goes'), 'No weapons or armor for money. Every piece you fight with comes from playing.')
+	&& str_contains($t('terms'), 'No weapons or armor for money: they come from playing.') && !str_contains($t('terms'), 'can\'t buy power'), 'no weapons or armor for money, on Where Your Money Goes and the Terms (no "power you can\'t earn": VIP adds some)');
 
 // --- every page ---------------------------------------------------------------------------------------------------------
 $all = implode(' ', array_map(static fn($p) => $p['text'], $pages));
