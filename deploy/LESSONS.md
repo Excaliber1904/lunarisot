@@ -97,6 +97,7 @@ Template:
 | L52 | 2026-10-07 | Linux build, VPS | The list of downloads our VPS build may make was generated from one kind of download call; the first real build stopped twice (vcpkg's own patchelf, a licence file) | A list of allowed downloads is proven by one real run with everything else blocked; its generator stops on a download it can't classify | Closed (sweep: every cmake file of the 22 ports and 3 helper ports) |
 | L53 | 2026-10-07 | Boss art, process | A quality pass on an approved boss sprite redrew her face from an art review's notes; the owner sent it back to the original | A quality pass keeps the approved shapes; a shape change goes to the owner first, beside the original (`deploy/BOSS-SPRITES.md` section 8); art reviewers are told which shapes are approved; memory | Closed (4bab5132; sweep: no other case) |
 | L54 | 2026-10-07 | Lua, quests | A boss room's ten-minute timer cleared whoever was in the room, a later visit's boss too; eleven boxes missed squares | A delayed event carries a token and checks it; a test runs it after a second use | Closed (sweep: 15 uses of the shared room helpers, finding (91)) |
+| L55 | 2026-10-07 | Tests, website | Website suites went stale unseen: two failed for two days after a refactor, one kept passing a claim D78 had made false | `deploy/tests/website-suite.ps1` runs the read-only website suites; a claim is checked against the code that makes it true now | Closed (sweep: the 10 read-only suites; the bot suites not run) |
 
 ## The lessons
 
@@ -1305,3 +1306,22 @@ Template:
   a second use. Memory `canary-engine-pitfalls`.
 - **Sweep:** `clearBossRoom` and `clearRoom` (`data/libs/functions/functions.lua`) on timers: 15 uses in 9 files of
   other quests, the same class (finding (91)); not changed here.
+
+### L55: Website suites went stale unseen (2026-10-07, tests, website)
+
+- **What happened:** two website suites failed for two days and nobody saw it. `p5_trust_pages.php` (the refund lock)
+  and `p5_rules_page.php` (a locked name renames for free) checked the code by its text, and the Astra 02 fixes of
+  2026-10-05 (b91bc747, 76afbeea) rewrote those lines in an equivalent form; the behaviour stayed right. A third check
+  kept passing a claim that D78 had made false on 2026-10-05: `p5_trust_pages.php` proved "Loyalty comes with the
+  account's age, never from buying" from config.lua's engine loyalty settings (0), while our own `loyalty.lua` counts
+  VIP bought.
+- **Why it got through:** no runner called the website suites (`QUALITY-STANDARDS.md` section 5: "There is no single
+  runner yet"), so nothing ran them after other chats' commits; and the loyalty check read a setting that no longer
+  decides loyalty.
+- **Fixed:** e0fb8987: both regexes accept the current form; the loyalty and VIP checks read `loyalty.lua` and
+  `vip.lua`; `deploy/tests/website-suite.ps1` (new) runs the 10 read-only website suites, all passing.
+- **Prevention:** the runner (a check that blocks once something runs it: the quality gate should call it); a source
+  check accepts the code's equivalent forms or, better, tests the behaviour; a claim is checked against the code that
+  decides it today (after a design change such as D78, search the tests for the old claim too).
+- **Sweep:** the 10 read-only website suites, run on e0fb8987: two stale, both fixed. The suites that log in with bots or
+  write test rows (`deploy/QUALITY-REVIEW-CHAT-PROMPT.md` section 9.1) were not run: they need agreed bot slots.
