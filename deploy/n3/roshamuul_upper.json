@@ -5,7 +5,7 @@
         {
             "name": "Morax",
             "file": "morax.lua",
-            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Roshamuul/Upper_Roshamuul/Morax.txt; copy in deploy/n3/src/roshamuul): his plain topics (P0-G2); tea, cup, leaves, terrors, killed, ancient, dream, give and pendulum are his quest code; water and guardian are not among these topics",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Roshamuul/Upper_Roshamuul/Morax.txt; copy in deploy/n3/src/roshamuul): his plain topics (P0-G2); tea, cup, leaves, spoon, terrors, killed, ancient, dream, give, waters, water, guardian and pendulum are his quest code",
             "greet": "Chrzzz.... {tea}... hm? Oh - hello...",
             "farewell": "Bye, yes... chrrr.. Good... bye. ...zzz",
             "keywords": [

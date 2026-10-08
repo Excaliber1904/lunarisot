@@ -264,7 +264,7 @@ $plain = [
 			'levers' => ['levers'],
 			'guardians' => ['guardians'],
 		],
-		'source' => sprintf($s2src, 'Morax') . ': his plain topics (P0-G2); tea, cup, leaves, terrors, killed, ancient, dream, give and pendulum are his quest code; water and guardian are not among these topics',
+		'source' => sprintf($s2src, 'Morax') . ': his plain topics (P0-G2); tea, cup, leaves, spoon, terrors, killed, ancient, dream, give, waters, water, guardian and pendulum are his quest code',
 	],
 	'Morax (Dream)' => [
 		'file' => 'morax_dream.lua', 'ex' => 'MoraxDream',

@@ -54,14 +54,11 @@ RS.CISTERN_STAIRS = {
 	{ letter = "&", pos = Position(33672, 32282, 11), dest = Position(33680, 32258, 8) },
 }
 
--- Stairs that stay without a destination for now (P0-G2): "$" leads into the Shiversleep chamber (33693,32266,10),
--- which only players who pulled the three Waters of Life levers enter and whose only ways out are the vortex to the
--- reward room or a timed kick-out, none of them built yet (so it would be a trap); no source names the other three.
+-- Stairs that stay without a destination: one no source names. (P0-G2: "$", into the Shiversleep chamber, the chamber's
+-- stair, now its instable vortex, and the reward room's stairs out are Waters of Life's: lib/quests/roshamuul_waters.lua,
+-- their step events by the action ids RS.UPPER_OBJECTS gives them.)
 RS.CISTERN_SHUT = {
-	{ letter = "$", pos = Position(33675, 32274, 11), real = { dest = Position(33693, 32266, 10) } },
 	{ pos = Position(33659, 32287, 9) },
-	{ pos = Position(33683, 32274, 10) },
-	{ pos = Position(33682, 32273, 11) },
 }
 
 -- Squares whose teleport destination a startup script sets: tools/quest-audit (harness.lua) reads this list as it reads
@@ -421,9 +418,17 @@ end
 
 -- LunarisOT (P0-G2): Upper Roshamuul's objects our map lacks, placed at startup, and the action ids the tasks' objects
 -- get (startup/README.md: 41200-41249). place = the item placed on that square (none placed twice); uid/aid = the id it
--- gets; on = an item already on the square that gets the id instead. Each entry names what it is for.
+-- gets; on = an item already on the square that gets the id instead (turned into `transform` first, if given). Each
+-- entry names what it is for.
 RS.UPPER_OBJECTS = {
 	{ what = "the Roshamuul Mines' box (Ancient Dreams)", place = 2469, pos = Position(33691, 32346, 8), uid = 41200 },
+	{ what = "the cistern's first lever (Waters of Life)", on = 9110, pos = Position(33677, 32276, 8), aid = 41205 },
+	{ what = "the cistern's second lever (Waters of Life; on the ruined foundation beside TibiaWiki's mark)", place = 9110, pos = Position(33677, 32280, 8), aid = 41205 },
+	{ what = "the cistern's third lever (Waters of Life; on the ruined foundation beside TibiaWiki's mark)", place = 9110, pos = Position(33698, 32262, 8), aid = 41205 },
+	{ what = "the stairway \"$\" into the Shiversleep chamber (Waters of Life)", on = 20142, pos = Position(33675, 32274, 11), aid = 41206 },
+	{ what = "the chamber's instable vortex to the reward room (Waters of Life; a ruined stair no source names, there)", on = 20143, transform = 20122, pos = Position(33683, 32274, 10), aid = 41207 },
+	{ what = "the reward room's pile of bones (Waters of Life)", place = 4285, pos = Position(33682, 32271, 11), uid = 41208 },
+	{ what = "the reward room's stairs out (Waters of Life)", on = 20143, pos = Position(33682, 32273, 11), aid = 41209 },
 }
 
 -- Startup: places the objects and sets their ids. Returns the number done and a list of problems.
@@ -431,9 +436,14 @@ function RS.setupUpperObjects()
 	local done, problems = 0, {}
 	for _, o in ipairs(RS.UPPER_OBJECTS) do
 		local tile = Tile(o.pos)
-		local item = tile and tile:getItemById(o.place or o.on)
+		local item = tile and (tile:getItemById(o.place or o.on) or (o.transform and tile:getItemById(o.transform)))
 		if not item and tile and o.place then
 			item = Game.createItem(o.place, 1, o.pos)
+		end
+		if item and o.transform and item:getId() ~= o.transform then
+			-- a transform to another type makes a new item: it is looked up again before its ids are set
+			item:transform(o.transform)
+			item = tile:getItemById(o.transform)
 		end
 		if not item then
 			problems[#problems + 1] = string.format("%s at %s: %s", o.what, o.pos:toString(), tile and "no item " .. (o.place or o.on) or "no square")

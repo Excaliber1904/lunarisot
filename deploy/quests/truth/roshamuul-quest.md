@@ -151,6 +151,27 @@ before the task count, 100 are taken at the hand-in (BR). Repeatable (BR: "after
   ours lacks the screenshots' statues and the vortex), the reward room the pipe pocket at 33682,32271-32273,11 (pipes, a
   boiler and water as in BR's screenshot; ours is two squares). The cistern's two stairs no source names lie exactly
   there: 33683,32274,10 at the chamber's west side (the vortex's place) and 33682,32273,11 in the pocket (its stairs out).
+  *P0-G2 (2026-10-08), measured: the squares walked from the arrival (248 on the live server, in eight directions) lie
+  in 33678-33694,32253-32277,10 (the pool and a part north of it), closed (nothing leads out on foot, no floor change or
+  teleport), no spawn and no other stair in it; the reward room is three squares (the bones, the arrival, the stairs
+  out).*
+- **Built (P0-G2, 2026-10-08;** `lib/quests/roshamuul_waters.lua`, `scripts/quests/roshamuul_quest/actions_waters.lua`,
+  `npc/morax.lua`, test `rs10_waters`): Morax's talk as above ("water" too); "yes" gives the pendulum only with room for
+  it; "pendulum" while the task runs gives a lost one back (his line "...but you hold it"). Levers 2 and 3 are placed at
+  startup on the ruined foundations beside TibiaWiki's marks (33677,32280,8 and 33698,32262,8: the marks' squares are a
+  room's floor and a stair's approach); each player pulls each lever once (storage 44421: 1, 2, 4), and a pulled lever
+  turns back after 2 minutes. The pendulum cuts a poison spine to its stump (20191->20194, 20192->20195, 20193->20197;
+  the stumps let players pass), grown back after 5 minutes. "$" (action id 41206) takes a player with the task and the
+  three levers into the chamber, one visit at a time: three shiversleeps at 33688,32268, 33686,32272 and 33690,32274; the
+  pendulum on one of the visit's own makes a shimmying butterfly. The ruined stair at 33683,32274,10 becomes the instable
+  vortex (20122, action id 41207): with no guardian left, into the reward room; a pile of bones (4285, a quest container
+  that does not rot, unique id 41208) gives the essence once ("The pile of bones is empty." after); the stairs out
+  (action id 41209) lead to 33675,32304,7 and end the visit. Thrown out to the safe zone after 3 minutes in the chamber
+  or 1 minute in the reward room; a login there after the visit (a relog, a restart) goes to the safe zone too.
+- **The shimmying butterfly** (TibiaWiki rev 907073; `monster/quests/roshamuul/shimmying_butterfly.lua`, new): 20 health,
+  no experience, no loot, no attacks ("Follows its target around but does not harm them."), immune to earth, its two
+  sounds; its look is the Dream Butterfly's sprite, frame for frame (outfit 589, matched on the client's own sprites for
+  the NPC). The Dream Butterfly curses a player who killed one (Mend What's Broken, later in P0-G2).
 
 ### A Retched Beginning and Face Your Fears (Dream Butterfly)
 
@@ -266,19 +287,20 @@ beside @ = I's arrival) and shows the stairs D, E, T, U that our map lacks.
 | Z | 33665,32281,11 | 20143 | 33690,32287,8 | set |
 | @ | 33670,32278,11 | 20142 | 33669,32270,8 (TibiaMaps: "Towards exit") | set |
 | # | 33671,32276,11 | 20143 | 33697,32257,8 (no square on ours) | set to 33698,32260,8 |
-| $ | 33675,32274,11 | 20142 | 33693,32266,10, the Shiversleep chamber | **shut** until P0-G2: only players who pulled the three Waters of Life levers enter, and the chamber's only ways out are the vortex to the reward room or a timed kick-out (none built yet: it would be a trap) |
+| $ | 33675,32274,11 | 20142 | 33693,32266,10, the Shiversleep chamber | **shut** until P0-G2: only players who pulled the three Waters of Life levers enter, and the chamber's only ways out are the vortex to the reward room or a timed kick-out (none built yet: it would be a trap). *P0-G2 (2026-10-08): open, by its step event (action id 41206; "Waters of Life" above), with both ways out built* |
 | % | 33672,32277,11 | 20143 | 33723,32268,10 | set |
 | & | 33672,32282,11 | 20143 | 33680,32258,8 | set |
 | - | 33659,32287,9 | 20143 | no source names it | left without a destination (P0-G2: Waters of Life research) |
-| - | 33683,32274,10 (inside the Shiversleep cave) | 20143 | no source names it | left (P0-G2) |
-| - | 33682,32273,11 | 20143 | no source names it (BR shows a stair there, unnumbered) | left (P0-G2) |
+| - | 33683,32274,10 (inside the Shiversleep cave) | 20143 | no source names it | left (P0-G2). *P0-G2 (2026-10-08): the chamber's instable vortex (20122 at startup, action id 41207)* |
+| - | 33682,32273,11 | 20143 | no source names it (BR shows a stair there, unnumbered) | left (P0-G2). *P0-G2 (2026-10-08): the reward room's stairs out (action id 41209), to 33675,32304,7* |
 
 The cistern's entrance is the staircase at 33666,32271-32272,7 (TibiaWiki BR; TibiaMaps "Roshamuul Cistern"). Our map
 lacks the top three rows of the north-east z8 room (33694-33707,32256-32259: D, E and #'s arrival; the third Waters of
 Life lever, 33699,32262,8, is in this room), the south rows of the V/W room (33720-33724,32278-32280, X's arrival) and
 has a foundation piece on T's square: the stairs go on the nearest squares of the same rooms, so every connection is
 the real one; the missing rows are a finding for a map chat. Lever 1 (33677,32276,8, item 9110) exists; levers 2
-(33676,32281,8) and 3 are not on our map (P0-G2).
+(33676,32281,8) and 3 are not on our map (P0-G2). *P0-G2 (2026-10-08): placed at startup beside the marks, at
+33677,32280,8 and 33698,32262,8 ("Waters of Life").*
 
 ### The six tar-yard stairs (counted in MAP-003's 36)
 
@@ -371,6 +393,7 @@ raid. The world change's stages: none here (D-RS2).
 | P0-G2: Morax and the Dream Butterfly silent (their voices only); none of Upper Roshamuul's tasks could be done: no box in the mines, no script for the fog lanterns, the nebuliser or the traces, no terrorsleep count | `npc/morax.lua`, `npc/dream_butterfly.lua`, the mines | their CipSoft topics (N3, `deploy/n3/roshamuul_upper.json`); Not Afraid of the Dark and Ancient Dreams (`lib/quests/roshamuul_morax.lua`, `actions_mines.lua`; the box placed at startup, uid 41200); the Quest Log's "Roshamuul" (catalog 060); the other tasks follow in the batch |
 | the counted kills (frazzlemaws, silencers; P0-G2: terrorsleeps) went to a shared-experience party's members who did not fight (`onDeathForParty`, tracker finding (90)), and without a party only to the most-damage killer | `creaturescripts_lower_roshamuul.lua` | each player who hurt the creature, once (`Roshamuul.hitters`, the damage map, as the Sights already were; a summon's hits count for its player); a tracked Not Afraid of the Dark shows each new count |
 | P0-G2: A Cup of Tea could not be done: the pottery, the tea items, the river and Morax's bed did nothing, and his dream was on no map | the pottery, `npc/morax.lua`, the map | `lib/quests/roshamuul_tea.lua` and `actions_tea.lua`: the nine pottery pieces (each kind once per character, again after its name is said to Morax), the brew (the filled cup's custom attribute: watered, stirred; the river by its square's ground), the bed with an essence carried; the dream as its own map file (owner D-RS3: `world/custom/real-roshamuul.otbm`, by `deploy/maps/roshamuul/rs_maps.php`), the dreaming Morax (`npc/morax_dream.lua`): the tea for a cluster of solace, then 3 essences of dread or 2 of wishful thinking for one; the Quest Log's "Private Investeagator" |
+| P0-G2: Waters of Life could not be done: Morax had no "waters", the pendulum did nothing, two of the three levers were missing, "$" was shut, the chamber had no guardians, vortex or reward, and no shimmying butterfly existed | `npc/morax.lua`, the map, the monsters | `lib/quests/roshamuul_waters.lua`, `actions_waters.lua` and `shimmying_butterfly.lua` ("Waters of Life" above); the Quest Log's "Waters of Life" (catalog 060, 59104) |
 
 ## Open Questions
 
@@ -394,6 +417,16 @@ raid. The world change's stages: none here (D-RS2).
   TibiaWiki: "Go down and find him" (the dream has more than one floor): ours has one, the screenshot's.
 - P0-G2: Morax's dream and the first mate's cave are on no map we have; built after the screenshots (owner D-RS3, D-RS4),
   their exact shape is ours.
+- P0-G2, Waters of Life, ours where no source tells: the times (a lever 2 minutes, as TibiaWiki's screenshots suggest;
+  a spine 5 minutes; the chamber 3 minutes, the reward room 1 minute); the guardians' squares; levers 2 and 3 on the
+  foundations beside the marks; one visit at a time and its line when someone is inside ("Someone is already facing
+  the guardians. Try again later."); the lines when "$" refuses without the levers or the vortex refuses with a
+  guardian standing, and when a player is thrown out (the guardians from the chamber, the stench from the reward room);
+  a spine waiting while someone stands on its stump; a login there after the visit going to the safe zone;
+  Morax's answer to "guardian" (TibiaWiki: "He will tell you to keep the essence.") and to "waters" once done; the
+  pendulum given back while the task runs; the Quest Log's text; the task once per character (BR: it cannot be taken
+  again). A guardian killed instead of hypnotised clears the way too (the shiversleeps keep their experience and loot);
+  no source says whether real Tibia allows it.
 - The stairs and arrivals moved into the nearest squares of our truncated rooms (D, E, #, X): exact once a map chat adds
   the missing rows (finding).
 - The trough squares (33536,32499,5 and 33538,32499,5) are ours: the only sources are TibiaWiki BR's 2013 screenshots of

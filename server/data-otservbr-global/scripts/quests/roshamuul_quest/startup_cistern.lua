@@ -9,7 +9,7 @@ function cisternStairs.onStartup()
 	for _, problem in ipairs(problems) do
 		logger.error("[LunarisOT] Roshamuul Cistern: {}", problem)
 	end
-	logger.info("[LunarisOT] Roshamuul Cistern: {} of {} ruined stairs lead on ({} given a floor), {} shut until Waters of Life (P0-G2)", set, #Roshamuul.CISTERN_STAIRS, floors, #Roshamuul.CISTERN_SHUT)
+	logger.info("[LunarisOT] Roshamuul Cistern: {} of {} ruined stairs lead on ({} given a floor), {} shut (no source names it)", set, #Roshamuul.CISTERN_STAIRS, floors, #Roshamuul.CISTERN_SHUT)
 	return true
 end
 

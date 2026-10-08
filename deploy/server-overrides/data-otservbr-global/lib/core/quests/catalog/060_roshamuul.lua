@@ -2,9 +2,9 @@
 -- entry "Roshamuul" (TibiaWiki "Quest Log", rev 1114335; it never reads "completed": QuestLogNeverCompleted). Real Tibia's
 -- mission texts are recorded nowhere: the names are TibiaWiki's spoiler headings (A Cup of Tea is listed as "Private
 -- Investeagator": TibiaWiki BR), the texts ours, short and in the present tense (owner to confirm), written by the task
--- libraries (lib/quests/roshamuul_morax.lua, roshamuul_tea.lua). Mission ids 59101-59108, module 060 (plan 6.3), in
--- that order; the missions are added with their tasks. A repeatable task reads "(completed)" once turned in and active
--- again when taken again.
+-- libraries (lib/quests/roshamuul_morax.lua, roshamuul_tea.lua, roshamuul_waters.lua). Mission ids 59101-59108, module
+-- 060 (plan 6.3), in that order; the missions are added with their tasks. A repeatable task reads "(completed)" once
+-- turned in and active again when taken again.
 local K = Storage.Quest.U10_30.RoshamuulQuest
 
 local quest = {
@@ -40,6 +40,16 @@ local quest = {
 			endValue = 2,
 			description = function(player)
 				return Roshamuul.Morax.terrorsLog(player)
+			end,
+		},
+		[4] = {
+			name = "Waters of Life",
+			storageId = K.WatersOfLife,
+			missionId = 59104,
+			startValue = 1,
+			endValue = 3,
+			description = function(player)
+				return Roshamuul.Waters.questLog(player)
 			end,
 		},
 	},

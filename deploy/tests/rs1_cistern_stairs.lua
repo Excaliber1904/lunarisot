@@ -4,16 +4,19 @@
 -- where our map lacks the real ones), so it fails on a server without the fix instead of failing to load.
 --   1. on the live map: each stair a ruined stair (20142/20143) on a floor (eleven stood on none: the engine refuses a
 --      step onto a square without ground) with its destination; each destination a square a player can stand on that
---      holds no teleport and no floor change; the four shut stairs keep 0,0,0; the library's table is the same as this
---      one;
+--      holds no teleport and no floor change; the stair no source names keeps 0,0,0; P0-G2's Waters of Life: "$" and the
+--      reward room's stairs keep 0,0,0 too (their step events lead, by action id) and the cave's stair is the instable
+--      vortex; the library's table is the same as this one;
 --   2. each stair walked as a player: Bot Tester 1 stands on a free square beside it, the stair's square takes a player
 --      (Tile:queryAdd with the walk's flag), Creature:move onto it, and the engine's own teleport leaves the bot on the
 --      destination;
 --   3. each ordinary floor change of the cistern (z8-z11) and the entrance (33666,32271-32272,7) walked the same way;
 --   4. the cistern as a maze: the walkable regions of z8-z11 (ground and no solid item: a creature does not split a
 --      region; a stair or floor change belongs to a region but is not walked through), joined by what 2 and 3 measured.
---      From the entrance every region where a creature stands now is reached (none may stand in the Shiversleep cave
---      behind "$", shut until P0-G2), and from every region reached the way out (z7) is reached again: no trap.
+--      From the entrance every region where a creature stands now is reached, and from every region reached the way out
+--      (z7) is reached again: no trap. The Shiversleep cave behind "$" and its reward room (P0-G2, Waters of Life) are
+--      joined by their scripts' moves (lib/quests/roshamuul_waters.lua): reached only through "$", left by the vortex
+--      and the reward room's stairs, or the timers.
 -- One visit at a time, each inside one Lua call (teleport beside, step, back home: no creature gets a turn), 0.8 s apart
 -- (two teleports a visit; the engine allows 30 in 10 s). Puts back: the bot's place, health, mana and any field condition.
 --   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Bots 1 -Seconds 120 rs1_cistern_stairs
@@ -37,7 +40,12 @@ local STAIRS = {
 	{ "Y", 33665, 32276, 11, 33701, 32292, 10 }, { "Z", 33665, 32281, 11, 33690, 32287, 8 }, { "@", 33670, 32278, 11, 33669, 32270, 8 },
 	{ "#", 33671, 32276, 11, 33698, 32260, 8 }, { "%", 33672, 32277, 11, 33723, 32268, 10 }, { "&", 33672, 32282, 11, 33680, 32258, 8 },
 }
-local SHUT = { Position(33675, 32274, 11), Position(33659, 32287, 9), Position(33683, 32274, 10), Position(33682, 32273, 11) }
+local SHUT = { Position(33659, 32287, 9) }
+-- Waters of Life (P0-G2): "$" and the reward room's stairs lead by their step events (their map destination stays
+-- 0,0,0); the cave's ruined stair is turned into the instable vortex at startup
+local STAIRWAY = Position(33675, 32274, 11)
+local SCRIPTED = { { pos = STAIRWAY, aid = 41206 }, { pos = Position(33682, 32273, 11), aid = 41209 } }
+local VORTEX = { pos = Position(33683, 32274, 10), id = 20122, aid = 41207 }
 
 local function key(p)
 	return p.x .. "," .. p.y .. "," .. p.z
@@ -153,7 +161,19 @@ return function(t)
 				shutWrong[#shutWrong + 1] = key(pos) .. (stair and (" leads to " .. (have and key(have) or "?")) or " has no stair")
 			end
 		end
-		t.check(#shutWrong == 0, "\"$\" and the three stairs no source names stay shut (0,0,0) until P0-G2" .. (#shutWrong > 0 and (": " .. table.concat(shutWrong, "; ")) or ""))
+		for _, s in ipairs(SCRIPTED) do
+			local stair = stairOn(Tile(s.pos))
+			local have = stair and stair:getDestination()
+			if not stair or not have or have.x ~= 0 or have.y ~= 0 or have.z ~= 0 or stair:getActionId() ~= s.aid then
+				shutWrong[#shutWrong + 1] = key(s.pos) .. (stair and string.format(" leads to %s, action id %d", have and key(have) or "?", stair:getActionId()) or " has no stair")
+			end
+		end
+		local vortexTile = Tile(VORTEX.pos)
+		local vortex = vortexTile and vortexTile:getItemById(VORTEX.id)
+		if not vortex or vortex:getActionId() ~= VORTEX.aid or stairOn(vortexTile) then
+			shutWrong[#shutWrong + 1] = key(VORTEX.pos) .. " is not the instable vortex with action id 41207"
+		end
+		t.check(#shutWrong == 0, "the stair no source names stays shut (0,0,0); \"$\" and the reward room's stairs lead by their step events (0,0,0, action ids 41206 and 41209); the cave's stair is the instable vortex (41207)" .. (#shutWrong > 0 and (": " .. table.concat(shutWrong, "; ")) or ""))
 		local same = Roshamuul ~= nil and #Roshamuul.CISTERN_STAIRS == #STAIRS
 		if same then
 			for i, s in ipairs(STAIRS) do
@@ -293,16 +313,40 @@ return function(t)
 			if not t.check(entry ~= nil and entry ~= EXIT, "the entrance stairs (33666,32271-32272,7) lead into the cistern") then
 				return
 			end
-			local reached, queue = { [entry] = true }, { entry }
-			while #queue > 0 do
-				local r = table.remove(queue, 1)
-				for b in pairs(edges[r] or {}) do
-					if b ~= EXIT and not reached[b] then
-						reached[b] = true
-						queue[#queue + 1] = b
+			local function reach(from)
+				local seen, queue = { [from] = true }, { from }
+				while #queue > 0 do
+					local r = table.remove(queue, 1)
+					for b in pairs(edges[r] or {}) do
+						if b ~= EXIT and not seen[b] then
+							seen[b] = true
+							queue[#queue + 1] = b
+						end
 					end
 				end
+				return seen
 			end
+			-- the engine's moves only, then with Waters of Life's scripted ones (P0-G2): "$" into the cave, the vortex into
+			-- the reward room, its stairs out (z7), the timers to the safe zone
+			local engineReached = reach(entry)
+			local cave = regionOf[key(SHIVERSLEEP_CAVE)]
+			local W = Roshamuul and Roshamuul.Waters
+			local room
+			if W then
+				room = regionAt(W.ROOM_ARRIVAL)
+				local safe = regionAt(W.SAFE_ZONE)
+				for _, d in ipairs(DIRS) do
+					local side = Position(STAIRWAY.x + d[1], STAIRWAY.y + d[2], STAIRWAY.z)
+					if open(Tile(side)) and not passage(Tile(side)) then
+						addEdge(regionAt(side), regionAt(W.CHAMBER_ARRIVAL))
+					end
+				end
+				addEdge(regionAt(W.CHAMBER_ARRIVAL), room)
+				addEdge(room, regionAt(W.EXIT_TO))
+				addEdge(regionAt(W.CHAMBER_ARRIVAL), safe)
+				addEdge(room, safe)
+			end
+			local reached = reach(entry)
 			local back = { [EXIT] = true }
 			local changed = true
 			while changed do
@@ -320,7 +364,6 @@ return function(t)
 				end
 			end
 			local traps, missed, reachedCount, creaturesReached, creaturesAll = {}, {}, 0, 0, 0
-			local cave = regionOf[key(SHIVERSLEEP_CAVE)]
 			for id, reg in ipairs(regions) do
 				creaturesAll = creaturesAll + reg.creatures
 				if reached[id] then
@@ -335,7 +378,21 @@ return function(t)
 			end
 			t.check(#traps == 0, string.format("no trap: from each of the %d regions reached the way out is reached again%s", reachedCount, #traps > 0 and (": " .. table.concat(traps, ", ")) or ""))
 			t.check(#missed == 0 and creaturesAll > 0, string.format("every creature in the cistern (%d now) stands where a player can get from the entrance%s", creaturesAll, #missed > 0 and (": not reached " .. table.concat(missed, ", ")) or ""))
-			t.check(cave ~= nil and not reached[cave], "the Shiversleep cave behind \"$\" stays closed until P0-G2")
+			t.check(W ~= nil and cave ~= nil and regionAt(W.CHAMBER_ARRIVAL) == cave and not engineReached[cave] and reached[cave] and back[cave] and room ~= nil and room ~= cave and reached[room] and back[room], "the Shiversleep cave behind \"$\" and its reward room (Waters of Life): reached only through \"$\"'s step event, left by the vortex and the reward room's stairs, or the timers")
+			-- Waters of Life's three levers and "$": a square beside each reached from the entrance, no spine cut on the way
+			local unreached = {}
+			for _, target in ipairs({ Position(33677, 32276, 8), Position(33677, 32280, 8), Position(33698, 32262, 8), STAIRWAY }) do
+				local beside = false
+				for _, d in ipairs(DIRS) do
+					local side = Position(target.x + d[1], target.y + d[2], target.z)
+					local sideTile = Tile(side)
+					beside = beside or (open(sideTile) and not passage(sideTile) and engineReached[regionAt(side)] ~= nil)
+				end
+				if not beside then
+					unreached[#unreached + 1] = key(target)
+				end
+			end
+			t.check(#unreached == 0, "Waters of Life's three levers and \"$\": each has a square beside it reached from the entrance" .. (#unreached > 0 and (": not " .. table.concat(unreached, ", ")) or ""))
 		end)
 		if not okReport then
 			t.check(false, "Lua error in the report: " .. tostring(errReport))
