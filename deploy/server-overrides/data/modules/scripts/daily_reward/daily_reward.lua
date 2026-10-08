@@ -252,10 +252,29 @@ DailyReward.loadDailyReward = function(playerId, target)
 	return true
 end
 
-DailyReward.pickedReward = function(playerId)
+DailyReward.pickedReward = function(playerId, missed)
 	local player = Player(playerId)
 	if not player then
 		return false
+	end
+
+	-- LunarisOT (the reward wall chat, 2026-10-07; owner D98 (2); TibiaWiki "Daily Reward System", tibia.com news 5808):
+	-- the missed cycles are settled here, at the claim: a joker for each keeps the streak going, and without enough the
+	-- streak starts again at 1 and the jokers stay. (It was done at the login: the streak, and with it the resting area
+	-- bonuses, went at once, and too few jokers were all wiped.) The reward lane goes on either way (TibiaWiki: missed
+	-- days do not move it). The claim counts them before its items are handed over (Player.selectDailyReward), so
+	-- nothing here can fail between the items and the claim's mark. The two texts are ours.
+	missed = missed or DailyReward.missedCycles(player)
+	local streak = player:getStreakLevel()
+	if missed > 0 and player:getJokerTokens() >= missed then
+		player:setJokerTokens(player:getJokerTokens() - missed)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You used %d Daily Reward Joker%s to keep your reward streak.", missed, missed == 1 and "" or "s"))
+		streak = streak + 1
+	elseif missed > 0 then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You did not claim your daily reward in time, so your reward streak starts again.")
+		streak = 1
+	else
+		streak = streak + 1
 	end
 
 	-- Reset day streak to 0 when reaches last reward
@@ -265,7 +284,7 @@ DailyReward.pickedReward = function(playerId)
 		player:setDayStreak(0)
 	end
 
-	player:setStreakLevel(player:getStreakLevel() + 1)
+	player:setStreakLevel(streak)
 	player:setStorageValue(DailyReward.storages.avoidDouble, DailyReward.cycleStart())
 	player:setDailyReward(DAILY_REWARD_COLLECTED)
 	-- LunarisOT: the next save plus an hour (the login counts a missed day once a later save stored its time, five
@@ -332,6 +351,146 @@ DailyReward.isRewardTaken = function(playerId)
 	return player:getStorageValue(DailyReward.storages.avoidDouble) >= DailyReward.cycleStart()
 end
 
+-- LunarisOT (the reward wall chat, 2026-10-07): the cycle a time belongs to, as a day number: the date of the scheduled
+-- save that started it (taken at noon, so a change of daylight saving time never moves it)
+DailyReward.cycleIndex = function(time)
+	local d = os.date("*t", GetScheduledLastServerSave(time))
+	return math.floor((os.time({ year = d.year, month = d.month, day = d.day, hour = 12 }) or 0) / 86400)
+end
+
+-- the cycles missed since the last claim (none before a first claim), less those the server crashed in. (A mark from
+-- the first two days of 1970 is no claim: the os.time of Windows can't work out a date before the epoch in the local
+-- time zone, and nothing writes such marks.)
+DailyReward.missedCycles = function(player)
+	local mark = player:getStorageValue(DailyReward.storages.avoidDouble)
+	if mark <= 2 * 86400 then
+		return 0
+	end
+	local last = DailyReward.cycleIndex(mark)
+	local current = DailyReward.cycleIndex(os.time())
+	local missed = current - last - 1
+	if DailyReward.forgiven == nil then
+		DailyReward.loadForgiven()
+	end
+	for _, cycle in ipairs(DailyReward.forgiven) do
+		if cycle > last and cycle < current then
+			missed = missed - 1
+		end
+	end
+	return math.max(0, missed)
+end
+
+-- LunarisOT (owner D98 (2); TibiaWiki "Daily Reward System", tibia.com news 5808): one joker per character at the first
+-- server save of each month, at most 3, counted at the login as the months whose first save came since the last one
+-- (one came at the first login of a month, however many had passed); a character made this month gets its first at the
+-- next month's. A count above 3 (none so far) is never lowered. The month is kept as year * 100 + month (the old mark
+-- was the month's number alone, and stays until a joker is due: the mark changes when the old code changed it, at the
+-- first login of a new month). The old code took the calendar's month, so between midnight and the first save of a
+-- month its mark is already the new month's: that one counts as given too.
+DailyReward.jokerMonthMark = function(date)
+	return date.year * 100 + date.month
+end
+
+DailyReward.grantJokers = function(player)
+	local S = DailyReward.storages
+	local now = os.date("*t", DailyReward.cycleStart())
+	local stored = player:getStorageValue(S.avoidDoubleJoker)
+	local months = 0
+	if stored > 100 then
+		months = (now.year * 12 + now.month) - (math.floor(stored / 100) * 12 + stored % 100)
+	elseif stored >= 1 and stored <= 12 then
+		months = (stored == now.month or stored == os.date("*t", os.time()).month) and 0 or 1
+	else
+		-- no mark (a new character) or one no code writes: this month counts as given
+		player:setStorageValue(S.avoidDoubleJoker, DailyReward.jokerMonthMark(now))
+		return 0
+	end
+	if months > 0 then
+		local jokers = player:getJokerTokens()
+		if jokers < 3 then
+			player:setJokerTokens(math.min(3, jokers + months))
+		end
+		player:setStorageValue(S.avoidDoubleJoker, DailyReward.jokerMonthMark(now))
+	end
+	return months
+end
+
+-- LunarisOT (owner D98 (2); TibiaWiki "Daily Reward System": in case of a server reset you do not lose your streak and
+-- have the chance to keep it even after the next server save): a run that ends without a clean stop (a crash, a kill, a
+-- stop whose save never finished) costs nobody a streak. Global storage 14111 holds the cycle the running server is in
+-- (written at the start and when a new cycle begins while it runs), 14115 the run's id (its start time). A clean stop
+-- puts that id into the global KV (daily-reward-grace.clean-stop), which reaches the database only with the stop's own
+-- save, its last step. A start that finds the run before it not stopped cleanly forgives every cycle from the one that
+-- run was in to its own; the last three are kept (14112-14114). globalevents/tibiaot_daily_reward_grace.lua calls
+-- these at the start, every 5 minutes and at a clean stop; the list in memory (DailyReward.forgiven) is read again when
+-- this file is loaded again (a test's dofile). (The first version kept a flag, 2 while running: no cycle that old.)
+DailyReward.runningKey = 14111
+DailyReward.runIdKey = 14115
+DailyReward.graceKeys = { 14112, 14113, 14114 }
+
+DailyReward.loadForgiven = function()
+	local list = {}
+	for _, key in ipairs(DailyReward.graceKeys) do
+		local cycle = RetrieveGlobalStorage(key)
+		if cycle > 1 then
+			list[#list + 1] = cycle
+		end
+	end
+	DailyReward.forgiven = list
+end
+
+DailyReward.onServerStart = function()
+	local now = os.time()
+	local current = DailyReward.cycleIndex(now)
+	local lastCycle = RetrieveGlobalStorage(DailyReward.runningKey)
+	local lastRun = RetrieveGlobalStorage(DailyReward.runIdKey)
+	local cleanStop = kv.scoped("daily-reward-grace"):get("clean-stop")
+	-- (a cycle index is a day number: 20000 and more since 2024; anything less is no run of this code)
+	if lastCycle >= 20000 and lastCycle <= current and cleanStop ~= lastRun then
+		local cycles = {}
+		for cycle = math.max(lastCycle, current - #DailyReward.graceKeys + 1), current do
+			cycles[#cycles + 1] = cycle
+		end
+		local forgiven = #cycles
+		for _, key in ipairs(DailyReward.graceKeys) do
+			local cycle = RetrieveGlobalStorage(key)
+			if cycle > 1 then
+				cycles[#cycles + 1] = cycle
+			end
+		end
+		table.sort(cycles, function(a, b)
+			return a > b
+		end)
+		local kept = {}
+		for _, cycle in ipairs(cycles) do
+			if #kept < #DailyReward.graceKeys and cycle ~= kept[#kept] then
+				kept[#kept + 1] = cycle
+			end
+		end
+		for i, key in ipairs(DailyReward.graceKeys) do
+			UpdateDailyRewardGlobalStorage(key, kept[i] or 0)
+		end
+		logger.info("[DailyReward] the last run ended without a clean stop: {} server save cycle(s) up to this one do not count as missed for a reward streak", forgiven)
+	end
+	DailyReward.runningCycle = current
+	UpdateDailyRewardGlobalStorage(DailyReward.runningKey, current)
+	UpdateDailyRewardGlobalStorage(DailyReward.runIdKey, now)
+	DailyReward.loadForgiven()
+end
+
+-- (every 5 minutes: a new cycle while the server runs, when it does not stop at the daily save)
+DailyReward.onCycleCheck = function()
+	local current = DailyReward.cycleIndex(os.time())
+	if current ~= DailyReward.runningCycle then
+		DailyReward.runningCycle = current
+		UpdateDailyRewardGlobalStorage(DailyReward.runningKey, current)
+	end
+end
+
+DailyReward.onServerStop = function()
+	kv.scoped("daily-reward-grace"):set("clean-stop", RetrieveGlobalStorage(DailyReward.runIdKey))
+end
+
 DailyReward.init = function(playerId)
 	local player = Player(playerId)
 
@@ -339,26 +498,17 @@ DailyReward.init = function(playerId)
 		return false
 	end
 
-	if player:getJokerTokens() < 3 and tonumber(os.date("%m")) ~= player:getStorageValue(DailyReward.storages.avoidDoubleJoker) then
-		player:setStorageValue(DailyReward.storages.avoidDoubleJoker, tonumber(os.date("%m")))
-		player:setJokerTokens(player:getJokerTokens() + 1)
-	end
-
-	local timeMath = GetDailyRewardLastServerSave() - player:getNextRewardTime()
-	if player:getNextRewardTime() < GetDailyRewardLastServerSave() then
-		if player:getStorageValue(DailyReward.storages.notifyReset) ~= GetDailyRewardLastServerSave() then
-			player:setStorageValue(DailyReward.storages.notifyReset, GetDailyRewardLastServerSave())
-			timeMath = math.ceil(timeMath / DailyReward.serverTimeThreshold)
-			if player:getJokerTokens() >= timeMath then
-				player:setJokerTokens(player:getJokerTokens() - timeMath)
-				player:sendTextMessage(MESSAGE_LOGIN, "You lost " .. timeMath .. " joker tokens to prevent loosing your streak.")
-			else
-				player:setStreakLevel(0)
-				if player:getLastLoginSaved() > 0 then -- message wont appear at first character login
-					player:setJokerTokens(-(player:getJokerTokens()))
-					player:sendTextMessage(MESSAGE_LOGIN, "You just lost your daily reward streak.")
-				end
-			end
+	-- LunarisOT (owner D98 (2)): the monthly jokers; a missed cycle is settled at the next claim (DailyReward.pickedReward),
+	-- not here: the streak and its bonuses stay until then. Said once a cycle (the reward day's start; it was keyed to
+	-- the save's stored time, 14110, and a manual save said it again). The texts are ours.
+	DailyReward.grantJokers(player)
+	local missed = DailyReward.missedCycles(player)
+	if missed > 0 and player:getStorageValue(DailyReward.storages.notifyReset) ~= DailyReward.cycleStart() then
+		player:setStorageValue(DailyReward.storages.notifyReset, DailyReward.cycleStart())
+		if player:getJokerTokens() >= missed then
+			player:sendTextMessage(MESSAGE_LOGIN, string.format("You did not claim your daily reward in time. When you claim the next one, %d Daily Reward Joker%s will keep your reward streak.", missed, missed == 1 and "" or "s"))
+		else
+			player:sendTextMessage(MESSAGE_LOGIN, "You did not claim your daily reward in time. Your reward streak starts again when you claim the next one.")
 		end
 	end
 
@@ -373,8 +523,8 @@ DailyReward.init = function(playerId)
 	player:loadDailyRewardBonuses()
 end
 
-DailyReward.processReward = function(playerId, target)
-	DailyReward.pickedReward(playerId)
+DailyReward.processReward = function(playerId, target, missed)
+	DailyReward.pickedReward(playerId, missed)
 	DailyReward.loadDailyReward(playerId, target)
 	local player = Player(playerId)
 	if player then
@@ -459,6 +609,8 @@ function Player.selectDailyReward(self, msg)
 		self:sendError("Something went wrong and we cannot process this request.")
 		return false
 	end
+	-- LunarisOT: the missed cycles are counted before anything is handed over (DailyReward.pickedReward settles them)
+	local missed = DailyReward.missedCycles(self)
 
 	local rewardCount = dailyTable.freeAccount
 	if (configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) and self:isVip()) or self:isPremium() then
@@ -607,7 +759,7 @@ function Player.selectDailyReward(self, msg)
 		if usesInstantAccess then
 			self:setCollectionTokens(self:getCollectionTokens() - 1)
 		end
-		DailyReward.processReward(playerId, target)
+		DailyReward.processReward(playerId, target, missed)
 		-- Registering history
 		DailyReward.insertHistory(self:getGuid(), day, "Claimed reward no. \z
 			" .. day + 1 .. ". " .. dailyRewardMessage)

@@ -92,11 +92,12 @@ function GetScheduledLastServerSave(now)
 	-- With the flag of "now" the day before came out an hour off on the night after a change: 07:00 after the clocks
 	-- went back (that day's claims no longer counted: a second one), 05:00 after they went forward.
 	date.isdst = nil
-	local saveTime = os.time(date)
+	-- (LunarisOT: or 0, a time before 1970 in the local time zone, which the os.time of Windows can't work out: nil)
+	local saveTime = os.time(date) or 0
 	if saveTime > now then
 		date.day = date.day - 1 -- os.time normalises day 0 to the last day of the month before
 		date.isdst = nil
-		saveTime = os.time(date)
+		saveTime = os.time(date) or 0
 	end
 	return saveTime
 end
