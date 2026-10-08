@@ -153,6 +153,11 @@ usleep(300000);
 clearstatcache();
 $log = is_file($logFile) ? (string)file_get_contents($logFile, false, null, $logFrom) : '';
 check(preg_match_all('/Failed login from \[127\.0\.0\.1\]: /', $log) >= 5, 'the log has a line per failed login, by address');
+// (Astra 04 round 2, the sweep of X-05: this test read the log but never looked for error lines; the login server writes
+// its level in four letters, "[ERRO]", and the test's own requests leave "[INFO]" lines in that format)
+check(preg_match('/\[INFO\] \[200\] \[web-server\]/', $log) === 1, "the login server's log is in the format this check reads ([INFO] lines of the test's requests)");
+$errors = preg_match_all('/\[ERRO\]|\[ERROR\]|level=error/i', $log);
+check($errors === 0, "no error line in the login server's log during the test ($errors)");
 $secretSeen = str_contains($log, $email) || str_contains($log, $password);
 foreach (array_filter($tokens) as $t) {
 	$secretSeen = $secretSeen || str_contains($log, $t);
