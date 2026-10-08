@@ -40,8 +40,10 @@ end
 -- the online player who did the most damage to a dying creature, a summon's damage counted for its master: summed from
 -- the creature's damage map (still whole in onDeath). Not the engine's mostDamageKiller: while a party shares
 -- experience that names the party's leader, whatever the damage (Creature::onDeath, creature.cpp). As the engine does,
--- only attackers who hit it within the in-fight time (pzLocked) count; attackers gone from the world (logged out, a
--- summon removed) are left out; a tie goes to the lower creature id (ours). Nil when no player hurt it.
+-- only attackers who hit it within the in-fight time (pzLocked) count, and a tie goes to the lower creature id.
+-- Players no longer in the game are left out: one who logged out (his summons go with him) or died (his summons stay,
+-- but he is out of the players' list until he respawns). Its test: deploy/tests/km_most_damage.php (LuaJIT, stand-ins).
+-- Nil when no player in the game hurt it.
 function Kilmaresh.mostDamagePlayer(creature)
 	local map = creature and creature:getDamageMap() or {}
 	local now, inFight = systemTime(), configManager.getNumber(configKeys.PZ_LOCKED)
@@ -51,9 +53,10 @@ function Kilmaresh.mostDamagePlayer(creature)
 		if attacker and not attacker:isPlayer() then
 			attacker = attacker:getMaster()
 		end
+		local player = attacker and attacker:isPlayer() and Player(attacker:getId()) or nil
 		local ticks = tonumber(entry.ticks) or 0
-		if attacker and attacker:isPlayer() and ticks > 0 and now - ticks <= inFight then
-			local playerId = attacker:getId()
+		if player and ticks > 0 and now - ticks <= inFight then
+			local playerId = player:getId()
 			totals[playerId] = (totals[playerId] or 0) + math.max(0, tonumber(entry.total) or 0)
 		end
 	end

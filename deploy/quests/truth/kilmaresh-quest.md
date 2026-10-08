@@ -7,7 +7,7 @@
 | Chat, date | quest lane 2 (P0-F), 2026-10-08 |
 | Static check | `tools/quest-audit`: the batch's 15 dead action and unique ids of the crypt gone with The Revenge of the Ogres; First.Access, First.JamesfrancisTask (only read) stay for the NPC missions |
 | Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km3b_carried_setup.lua` (a player's own items on the peeler's crates' squares, through GOD's real client), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need), `km6_oracle.lua` (Aspiring Oracle), `km6b_wine_setup.lua` (the sacramental wine through GOD's real client); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
-| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id 6509c364; The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73; Aspiring Oracle: b7d14d11; the quest audit's `pitfall-use-target` (L66): this commit |
+| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id 6509c364; The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73; Aspiring Oracle: b7d14d11; the quest audit's `pitfall-use-target` (L66): cf22a874; the cultists' kill credit by the damage map: this commit |
 
 ## The Quest in Short
 
@@ -380,7 +380,7 @@ the Central Steppe at 33799,31552,8 with two sphinxes (one added: our tomb had o
 places him on floor 7, 33795,31552; our tomb with his guards is the chamber below); his look matched to TibiaWiki's
 picture on the client's own sprites (the manticore, 1189, 95/114/94/76, every frame exact); his loot from TibiaWiki's
 loot statistics. The kill counts for the player who did the most damage (a summon's for its master; TibiaWiki BR),
-summed from his damage map among those who hit him within the in-fight time: the engine's mostDamageKiller is not
+summed from his damage map among the players still in the game who hit him within the in-fight time: the engine's mostDamageKiller is not
 that, as it names a party's leader while the party shares experience (Canary's Creature::onDeath).
 
 ## Rewards
@@ -455,7 +455,7 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | Alyxo: OTServBR's own lines ("Could you kill 3 bosses for me?"), the greeting "How could I help you?" (the template that also wrote a key nothing reads), two extra "mission"/"yes" rounds | `npc/alyxo.lua` | CipSoft's lines by step, her topics, the mission's words heard first (a6283db6) |
 | Her mission opened only after Midnight Rituals (Twelve.Boss 1, written by Kallimae's report) | `npc/alyxo.lua`, `lib/quests/kilmaresh_rituals.lua` | after Fafnar's Wrath, as the other two Regalia missions; Kallimae's write removed (a6283db6) |
 | The lyre's sealed door had no action id: sealed for everyone, the lyre could not be had (Black Bert's aside) | the map; `startup/tables/door_quest.lua` | keyed to Moe's word (a6283db6) |
-| The cultists' count began at 1 (299 kills made "300") and went to the whole party, with a chat line at every kill | `creaturescripts_fafnar.lua` | counted from 0 for the one who did the most damage (or a summon's master), silent, the Quest Log counts (a6283db6) |
+| The cultists' count began at 1 (299 kills made "300") and went to the whole party, with a chat line at every kill | `creaturescripts_fafnar.lua` | counted from 0 for the one who did the most damage (or a summon's master), silent, the Quest Log counts (a6283db6); the most damage summed from the damage map (this commit): the engine's mostDamageKiller, which a6283db6 read, names a party's leader while it shares experience (lesson L61 seen again, finding (114)) |
 | The last report gave a Sunray Emblem (marketable) and the achievement call at every "mission" and "yes" | `npc/alyxo.lua` | once, into the bags or the report waits (a6283db6) |
 | The tortoise's petrification at any time for anyone; the other four animals and Sculptor Apprentice not built (the achievement was given at the emblem) | `npc/alyxo.lua` | from the favours on; the five animals once each give the achievement (a6283db6) |
 | The net (31489) caught only cave rats (An Ancient Feud): no calamary, bat or scorpion could be had | `scripts/quests/grimvale/ancient_feud_items.lua` | its other targets handed to the Kilmaresh Quest (a6283db6) |

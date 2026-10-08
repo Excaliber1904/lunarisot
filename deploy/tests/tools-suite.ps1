@@ -23,6 +23,9 @@ $tests = @(
 	# Canary's npclib never says a farewell or walk-away line set as a table: the quest audit's pitfall-npc-table-end
 	# rests on it (quest lane 2, P0-F, 2026-10-08; lesson L64)
 	'deploy\tests\tools_npc_end_lines.php'
+	# whose kill it is by the damage map (Kilmaresh.mostDamagePlayer: Enusat, the Fafnar cultists), the cases one bot
+	# cannot reach, with LuaJIT and stand-ins (quest lane 2, P0-F, 2026-10-08; lesson L61 seen again)
+	'deploy\tests\km_most_damage.php'
 )
 $failed = 0
 foreach ($t in $tests) {

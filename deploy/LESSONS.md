@@ -1568,7 +1568,7 @@ Template:
   is not the creature that did the most damage. While a party shares experience, Canary names the party's leader
   whatever the damage (`Creature::onDeath`, creature.cpp:557-560), and only attackers who hit within `pzLocked` count.
   Enusat's kill credit used it: fixed before the commit with `Kilmaresh.mostDamagePlayer`, which sums the damage map.
-  K4's cultist count still does (finding (114), next); 70 datapack files read `mostDamage*` (finding (115)).
+  K4's cultist count did too (finding (114), fixed the same day); 70 datapack files read `mostDamage*` (finding (115)).
   Strengthened: memory `canary-engine-pitfalls`. The Grep tool on `server` with a filter found nothing again; the
   folder `server/data-otservbr-global` found the 70.
 

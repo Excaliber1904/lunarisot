@@ -3,9 +3,10 @@
 --   * Alyxo's greeting and plain topics as CipSoft wrote them; before Fafnar's Wrath she sends players to Eshaya;
 --   * the offer after Fafnar's Wrath (TibiaWiki BR's lines), the three demons: their kill scripts (for every player who
 --     hurt the demon and was sent for it), her reminder, the report;
---   * the three favours, each at its word: the cultists (the kill script: the most damage only, a summon's master, the
---     two monsters only, up to 300), the lyre (Moe tells where it is and keys the sealed door, the bag behind the door,
---     Black Bert's lyre), the small tortoise; a second tortoise petrified; the other four animals and the achievement;
+--   * the three favours, each at its word: the cultists (the kill script: the most damage by the damage map, a summon's
+--     for its master, recent damage only, not a sharing party's leader as such, the two monsters only, up to 300), the
+--     lyre (Moe tells where it is and keys the sealed door, the bag behind the door, Black Bert's lyre), the small
+--     tortoise; a second tortoise petrified; the other four animals and the achievement;
 --   * the last report: what is missing, a full bag, the Sunray Emblem once (OTServBR gave one at every "yes");
 --   * the Net (Fishing): the water's catches, a real scorpion and bat in the net, the tool shops;
 --   * the Quest Log at every step; characters OTServBR's code started go on where they were.
@@ -294,25 +295,47 @@ return function(t)
 		}
 		return call(demon[name], "onDeath", creature)
 	end
-	-- a cultist's death: the creature's name and the one who did the most damage
-	local function cultistDies(name, killer)
+	-- a cultist's death: the creature's name and its damage map ({ [creature id] = { total, ticks } }, real ids); whose
+	-- kill it is goes by the damage (the engine's mostDamageKiller names a party's leader, L61)
+	local function cultistDies(name, map, partyLeader)
+		map = map or {}
 		local creature = {
 			getName = function()
 				return name
 			end,
+			getDamageMap = function()
+				return map
+			end,
 		}
+		-- the killers the engine would hand over for that map, as the old code read them (Creature::onDeath: the creature
+		-- with the most recent damage, a summon's master; or, by its party rule, a sharing party's leader when given)
+		local killer, most = nil, 0
+		local now, inFight = systemTime(), configManager.getNumber(configKeys.PZ_LOCKED)
+		for id, e in pairs(map) do
+			local c = Creature(id)
+			if c and e.total > most and now - e.ticks <= inFight then
+				killer, most = c, e.total
+			end
+		end
+		if killer and killer:getMaster() then
+			killer = killer:getMaster()
+		end
+		-- (with its party rule: a sharing party's leader, named whatever the damage)
+		killer = partyLeader or killer
 		return call(cultistDeath, "onDeath", creature, nil, killer, killer)
 	end
-	-- a summon of the bot, as the engine's mostDamageKiller would be
-	local function summonOf(b)
-		return {
-			isPlayer = function()
-				return false
-			end,
-			getMaster = function()
-				return b
-			end,
-		}
+	-- the bot's own damage, just now
+	local function byBot()
+		return { [botId] = { total = 100, ticks = systemTime() } }
+	end
+	-- a creature made far from the bot (removed by finish)
+	local function makeFar(name)
+		local place = KM.freeNear(Position(33745, 31520, 7), 6)
+		local m = place and Game.createMonster(name, place, false, true)
+		if m then
+			monsters[#monsters + 1] = m:getId()
+		end
+		return m
 	end
 	-- the quest door's handler on the lyre's door: the map door's action id, a stand-in for the item (no real door turns
 	-- and the bot is not moved: the handler's teleport goes to where the bot stands)
@@ -457,13 +480,45 @@ return function(t)
 			{
 				label = "cultists slain",
 				act = function(t, b)
-					cultistDies("Burning Gladiator", b)
-					cultistDies("Priestess of the Wild Sun", summonOf(b))
-					t.check(b:getStorageValue(S.Cultists) == 2, "a gladiator by the bot, a priestess by its summon: 2")
-					cultistDies("Black Sphinx Acolyte", b)
-					cultistDies("Burning Gladiator", nil)
-					cultistDies("Burning Gladiator", { isPlayer = function() return false end, getMaster = function() return nil end })
-					t.check(b:getStorageValue(S.Cultists) == 2, "another creature, no killer, a wild monster's kill: nothing counted")
+					local now = systemTime()
+					local long = now - configManager.getNumber(configKeys.PZ_LOCKED) - 1000 -- longer ago than the in-fight time
+					-- (each check counts what its own deaths added: one failing does not carry into the next)
+					local function counted(fn)
+						local before = math.max(0, b:getStorageValue(S.Cultists))
+						fn()
+						return math.max(0, b:getStorageValue(S.Cultists)) - before
+					end
+					local rat = makeFar("Rat")
+					local ratId = rat and rat:getId() or 0
+					t.check(counted(function()
+						cultistDies("Burning Gladiator", { [botId] = { total = 100, ticks = now }, [ratId] = { total = 900, ticks = now } })
+					end) == 1, "a gladiator: the bot's damage beside a monster's larger one counts for the bot (only players count)")
+					-- the bot's summon (the rat, far from the bot, its summon for this one call and removed at once)
+					local summoned = rat ~= nil and rat:setMaster(b)
+					local bySummon = counted(function()
+						cultistDies("Priestess of the Wild Sun", { [ratId] = { total = 300, ticks = now } })
+					end)
+					if rat then
+						rat:remove()
+					end
+					t.check(summoned and bySummon == 1, "a priestess by the bot's summon counts for the bot")
+					-- the engine's party rule (creature.cpp 557-560): while a party shares experience it names the party's leader
+					-- for any member's damage, however old or small; here the bot as such a leader, its own hit older than the
+					-- in-fight time (the old code counted it)
+					t.check(counted(function()
+						cultistDies("Burning Gladiator", { [botId] = { total = 100, ticks = long } }, b)
+					end) == 0, "the bot named as a sharing party's leader, its own damage too old: nothing counted")
+					local wild = makeFar("Rat")
+					t.check(wild ~= nil and counted(function()
+						cultistDies("Black Sphinx Acolyte", { [botId] = { total = 100, ticks = now } })
+						cultistDies("Burning Gladiator", {})
+						cultistDies("Burning Gladiator", { [botId] = { total = 100, ticks = long } })
+						cultistDies("Burning Gladiator", wild and { [wild:getId()] = { total = 900, ticks = now } } or {})
+					end) == 0, "another creature, no damage, the bot's damage longer ago than the in-fight time, a wild monster's kill: nothing counted")
+					if wild then
+						wild:remove()
+					end
+					t.check(b:getStorageValue(S.Cultists) == 2, "two cultists counted in all")
 				end,
 			},
 			{ npc = "Alyxo", say = "fafnar cultists", expect = favourLine("cultists") },
@@ -475,11 +530,11 @@ return function(t)
 					t.check(b:getStorageValue(S.Mission) == 2, "no emblem with the favours open")
 					b:setStorageValue(S.Cultists, 298)
 					clearHeard()
-					cultistDies("Burning Gladiator", b)
+					cultistDies("Burning Gladiator", byBot())
 					t.check(b:getStorageValue(S.Cultists) == 299 and heardOf(UPDATED) == 0, "299: no message yet")
-					cultistDies("Burning Gladiator", b)
+					cultistDies("Burning Gladiator", byBot())
 					t.check(b:getStorageValue(S.Cultists) == 300 and heardOf(UPDATED) == 1, "300: the Quest Log's message")
-					cultistDies("Burning Gladiator", b)
+					cultistDies("Burning Gladiator", byBot())
 					t.check(b:getStorageValue(S.Cultists) == 300, "it stays at 300")
 				end,
 			},
@@ -491,7 +546,7 @@ return function(t)
 					local text = log(b)
 					t.check(text ~= nil and text:find("reported", 1, true) ~= nil, "the Quest Log: " .. tostring(text))
 					local before = b:getStorageValue(S.Cultists)
-					cultistDies("Burning Gladiator", b)
+					cultistDies("Burning Gladiator", byBot())
 					t.check(b:getStorageValue(S.Cultists) == before, "after the report no more counting")
 				end,
 			},
@@ -709,6 +764,8 @@ return function(t)
 						return m
 					end
 					local scorpion = make("Scorpion")
+					-- (its id kept now: a creature the net takes is removed, and its userdata answers no id afterwards)
+					local scorpionId = scorpion and scorpion:getId()
 					t.check(net ~= nil and scorpion ~= nil, "a net, and a scorpion far from the bot")
 					local before = count(b, ITEM.SCORPION)
 					local said = {}
@@ -723,7 +780,7 @@ return function(t)
 							call(netUse, "onUse", b, net, b:getPosition(), scorpion, place, false)
 						end)
 					end)
-					t.check(count(b, ITEM.SCORPION) == before + 1 and Creature(monsters[1]) == nil and said[1] == L("net", "scorpion"), "caught, and gone from the world: " .. tostring(said[1]))
+					t.check(count(b, ITEM.SCORPION) == before + 1 and scorpionId ~= nil and Creature(scorpionId) == nil and said[1] == L("net", "scorpion"), "caught, and gone from the world: " .. tostring(said[1]))
 					takeBack(b, ITEM.SCORPION, count(b, ITEM.SCORPION) - before)
 					local bat = make("Bat")
 					local bats = count(b, ITEM.BAT)
@@ -748,11 +805,12 @@ return function(t)
 					t.check(rat ~= nil and result == false and Creature(rat:getId()) ~= nil, "a rat is no catch for this net")
 					-- An Ancient Feud's cave rat still goes its own way
 					local caveRat = make("Cave Rat")
+					local caveRatId = caveRat and caveRat:getId()
 					local rats = count(b, ITEM.CAVE_RAT)
 					withRandom(1, function()
 						call(netUse, "onUse", b, net, b:getPosition(), caveRat, place, false)
 					end)
-					t.check(caveRat ~= nil and count(b, ITEM.CAVE_RAT) == rats + 1 and Creature(caveRat:getId()) == nil, "a cave rat: An Ancient Feud's catch as before")
+					t.check(caveRatId ~= nil and count(b, ITEM.CAVE_RAT) == rats + 1 and Creature(caveRatId) == nil, "a cave rat: An Ancient Feud's catch as before")
 					takeBack(b, ITEM.CAVE_RAT, count(b, ITEM.CAVE_RAT) - rats)
 				end,
 			},

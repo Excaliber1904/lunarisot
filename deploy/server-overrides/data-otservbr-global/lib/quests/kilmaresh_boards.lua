@@ -391,19 +391,9 @@ function B.onDemonKilled(player, name)
 	return true
 end
 
--- who a cultist's kill counts for: the creature that did the most damage, or a summon's master (TibiaWiki BR: in a
--- group, each player has to do the most damage for a kill to count)
-function B.cultistCredit(killer)
-	if killer and not killer:isPlayer() then
-		killer = killer:getMaster()
-	end
-	if not killer or not killer:isPlayer() then
-		return nil
-	end
-	return Player(killer)
-end
-
--- a Fafnar cultist slain while the favour is open: one more, up to 300 (the Quest Log counts them; at 300 its message)
+-- a Fafnar cultist slain while the favour is open: one more, up to 300 (the Quest Log counts them; at 300 its message).
+-- It counts for the player who did the most damage (TibiaWiki BR: in a group, each player has to do the most damage for
+-- a kill to count): creaturescripts_fafnar.lua asks Kilmaresh.mostDamagePlayer
 function B.onCultistKilled(player)
 	local step, wrote = B.step(player)
 	if step ~= 2 or has(bits(player, B.S.Tasks), B.TASK.CULTISTS) then
