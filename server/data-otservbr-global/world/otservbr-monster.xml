@@ -187160,4 +187160,8 @@
 	<monster centerx="32102" centery="32012" centerz="7" radius="1">
 		<monster name="Party Skeleton" x="0" y="0" z="7" spawntime="60" />
 	</monster>
+	<!-- LunarisOT (P0-F): the Sun-Marked Goanna, an omen of the Midnight Pilgrimage (TibiaWiki's place; the spawn time is ours) -->
+	<monster centerx="33912" centery="31679" centerz="7" radius="1">
+		<monster name="Sun-Marked Goanna" x="0" y="0" z="7" spawntime="300" />
+	</monster>
 </monsters>

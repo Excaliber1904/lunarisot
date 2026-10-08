@@ -1,15 +1,10 @@
+-- LunarisOT (P0-F, 2026-10-08): the Ritual Scissors in the sarcophagus of the catacombs below the library (Midnight
+-- Rituals; Kilmaresh.Rituals.onToolPlace, lib/quests/kilmaresh_rituals.lua): for whoever carries none while the mission
+-- runs. OTServBR gave them once, only before the bark peeler, with its own words.
 local scissors = Action()
 
-function scissors.onUse(player, item, frompos, item2, topos)
-	if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Set.Ritual) == 1 then
-		player:addItem(31327, 1)
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Set.Ritual, 2)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found a  ritual scissors.")
-	else
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Empty.")
-	end
-
-	return true
+function scissors.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Kilmaresh.Rituals.onToolPlace(player, Kilmaresh.Rituals.ITEM.SCISSORS)
 end
 
 -- the sarcophagus (two tiles) in the catacombs below the library (TibiaWiki: 33873,31446,8)

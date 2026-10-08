@@ -6,8 +6,8 @@
 | Tier, batch | P0 / P0-F |
 | Chat, date | quest lane 2 (P0-F), 2026-10-08 |
 | Static check | `tools/quest-audit`: the batch's 15 dead action and unique ids of the crypt gone with The Revenge of the Ogres; First.Access, First.JamesfrancisTask (only read) stay for the NPC missions |
-| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
-| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: (this commit) |
+| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
+| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: (this commit) |
 
 ## The Quest in Short
 
@@ -60,6 +60,38 @@ near Issavi open. Premium; no level required, 250 recommended. Real Tibia lists 
    palace (TibiaWiki "The Empress").
 9. The Empress, greeted after the five statues: the Sun Medal.
 
+### Midnight Rituals (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Kilmaresh Quest")
+
+1. After Fafnar's Wrath (TibiaWiki BR: "Após terminar a missão Fafnar's Wrath, você poderá ajudar Kallimae"; TibiaQA
+   14636), Kallimae (two floors above the building east of the depot, 33935,31484,5): "mission" (6 messages), "yes":
+   four members of the Midnight Flame still lack the paraphernalia of their yearly ritual.
+2. The tools: the Ritual Scissors in a sarcophagus in the catacombs below the library (33872,31446,8), the Bark Peeler
+   in a crate of the small house by the harbour (33897,31477,7), a Hand Auger from any tool shop (Tefrit too), empty
+   honey glasses from the cultists (one in a crate at 33903,31493,6 every server save, BR), the enchanted pick from Yonan.
+3. Each member, "mission": the list (Yonan also the pick); "ritual", "yes": the ingredients taken.
+   - Yonan (market, 33922,31513,7): 3 scorpion tails, 12 veldt flowers (scissors on veldt flowers), 10 tagralt nuggets
+     (the pick on veined stones: three, then five minutes' rest).
+   - Narsai (south of the market, 33913,31530,7): 10 vials of cactus milk (a hand auger on a flowering cactus), 2 pieces
+     of crocodile leather, 5 jars of honey (an empty honey glass on a honey palm).
+   - Shimun (Nykri Delta, 33758,31494,7): a lizard heart, 12 snake maws (scissors on snake maws), 5 vials of ink (an
+     empty vial on a slain biting book under the library: "You can get Ink by using an empty liquid container on a
+     dead Biting Book", TibiaWiki "Ink (Liquid)").
+   - Tefrit (on the mountain south-west of Issavi, 33839,31693,5): 5 crab pincers, 20 pieces of honey palm bark (the
+     bark peeler on a honey palm), 25 spiderweb clouds shreds (scissors on large spider webs: up to five per web, then
+     20 minutes, BR), 15 wild desert roses (scissors on wild desert roses).
+4. Kallimae, "mission", "yes": the Midnight Pilgrimage (5 messages): the omens are an owl resting in a tree, a sign of
+   sun and sea in a basin of blood, a goanna bearing the symbol of Suon, a tree hit by an arrow and shedding blood.
+   - The owl (by the small temple north of the Nykri Delta, 33817,31458,7): walking close to it (TibiaWiki): "You
+     discover an owl resting in a tree. ..."
+   - The bleeding tree (a sequoia trunk in the western Green Belt, 33862,31616,7): walking close to it (BR): "You
+     discover an arrow sticking in a tree. ..."
+   - The Sun-Marked Goanna (east of the Southern Steppe, TibiaWiki 33912,31679,7): its hide (always in its loot).
+   - The basin filled with blood (catacombs, 33865,31442,9): with no ring worn, the Symbol of Sun and Sea into the ring
+     slot ("You find a golden symbol at the bottom of the blood-filled basin."): "not required for the quest but you
+     cannot take it anymore after delivering this mission" (TibiaWiki).
+5. Kallimae, "mission", "yes" (the owl and the tree seen, the hide carried): she takes the hide and gives the Blue and
+   Golden Cordon (2 messages).
+
 ### The Revenge of the Ogres (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Quest:Kilmaresh Puzzle")
 
 1. Saideh stands behind the waterfall in the Kilmaresh Mountains (33844,31638,7). "mission", "yes".
@@ -107,6 +139,11 @@ The NPCs' lines are CipSoft's as TibiaWiki BR records them (and CipSoft's own tr
 | Faloriel | 33909,31513,7 | greeting; "ring"/"hallucinogen": the offer, "yes": "Great. Here, take it." (BR) | a flask for 1000 gold while Memories is 1-5 (until the Empress's favour): the flask into the bags first, then the gold through the engine's own payment, whose result is checked (both or neither) |
 | The Empress | 33870,31497,3 | greeting with the audience and the shards: 5 messages; after the five statues: 2 messages (BR) | takes the shards, gives the sceptre (Memories 6, Favor 1); the Sun Medal (Favor 11, Title 2); ours: "You have not been granted an audience, mortal being. Leave my palace!" and the palace's entrance (33887,31502,7) for anyone else, "Where is the proof of the Ambassador's treason, mortal being?" when the audience is granted but a shard is missing (no kick-out), and her request's two sentences about the statues while the favour runs |
 | Saideh | 33844,31638,7 (TibiaWiki 132.52,123.150) | greeting -> "Hello, my name is Saideh. Once this was the entry of the crypt of our heroes. ..." + "Unfortunately hordes of ogres have hagged it. ..." (BR, quest page); "mission" -> "I would like you to visit the grave of our beloved hero Dayyan. ... Do you want to start this holy mission?", "yes" -> "Well, I appreciate that. Good Luck!"; after the grave: "mission" -> "The grave has been violated? ..." (3 messages); "job", "ogres", "hero", "dayyan", "help", "grave"; greeting -> "Welcome stranger!" (BR, Saideh's page) | the mission: Ogres.Mission 1; the report: the Golden Bijou into the bags (or the report waits), 20,000 experience, Ogres.Mission 3 |
+| Kallimae | 33935,31484,5 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer (6 messages), "yes"; "Could you already help Yonan, Tefrit, Shimun and Narsai?", "yes": the pilgrimage (5); "Did you already find all omens?", "yes": the reward (2) (BR blocks 1-3) | after Fafnar's Wrath only (Title 2, or OTServBR's Favor 11/12); the members told (their keys 1); the pilgrimage (Rituals.Mission 2, Nine.Owl 1); takes the hide, gives the cordon into the bags (Rituals.Mission 3, Eleven.Basin 2); ours: "yes" without what a step needs brings a sentence of her own lines (the four's names, "Find the owl and the tree, ...", "Bring me the goanna's hide and the sign of sun and sea."); silence before Fafnar's Wrath and after the pilgrimage |
+| Yonan | 33922,31513,7 | greeting "Greetings, dear guest! I'm looking forward to trade with you."; "mission", "ritual", "yes" (BR blocks 1, 2) | his list (31715) and the enchanted pick (31613), both into the bags or neither; his ingredients taken only all together; ours: "yes" without them repeats the first sentence of his question; the list and pick again when lost |
+| Narsai | 33913,31530,7 | greeting "Greetings, dear guest!"; "mission", "ritual", "yes" (BR blocks 3, 4; 1-2 are the Aspiring Oracle's) | her list (31717); her ingredients as Yonan's |
+| Shimun | 33758,31494,7 | greeting "Bastesh's blessings, dear guest!"; "mission", "ritual", "yes" (BR blocks 1, 2) | his list (31714); five vials of ink (empty vials do not count) |
+| Tefrit | 33839,31693,5 | greeting "Greetings, traveller! May Bastesh bless you."; "mission" (2 messages), "ritual", "yes" (BR blocks 1, 2) | her list (31716); her trade window unchanged |
 
 ## Quest Log
 
@@ -120,6 +157,9 @@ tense (owner to confirm); the quest's name "Kilmaresh" (the catalog drops "Quest
 | Gifts for Moe | 2 | Moe will steal the Ring of Secret Thoughts back from the Ambassador if you bring him ten sphinx feathers. |
 | | 3 | Moe has the feathers and waits for a good moment to steal the ring. Come back to him in an hour. |
 | | 4 | Moe stole the Ring of Secret Thoughts back from the Ambassador for you. |
+| Midnight Rituals | 1 | Help four members of the Midnight Flame with their yearly rituals: Yonan, Tefrit, Narsai and Shimun. Ask each of them for a mission. ("Members helped: n/4") |
+| | 2 | The Midnight Pilgrimage: find the owl resting in a tree and the tree that bleeds, and bring Kallimae the hide of the goanna that bears the symbol of Suon. The sign of sun and sea lies in a basin of blood. ("Omens seen: n/2") |
+| | 3 | You completed the Midnight Pilgrimage. Kallimae gave you the Blue and Golden Cordon, one of the four parts of the Regalia of Suon. |
 | The Revenge of the Ogres | 1 | Saideh, behind the waterfall in the Kilmaresh Mountains, asked you to visit the grave of the hero Dayyan in the crypt below. Ogres have taken the crypt. |
 | | 2 | Dayyan's grave is empty. Tell Saideh what you found. |
 | | 3 | You told Saideh that Dayyan's grave had been violated. She gave you the Golden Bijou, one of the four parts of the Regalia of Suon. |
@@ -178,15 +218,37 @@ Fafnar's Wrath (startup tables and our map; the masks' and statues' items carry 
 | Statues of Fafnar | 31161, 31162 | 33854,31521 / 33879,31545 / 33891,31504 / 33853,31464 / 33874,31433, 9 | uids 40036-40040 | blessed with the sceptre |
 | Sun Medal | 31573 | | | the reward |
 
+Midnight Rituals (our map, checked with `tools/mapaudit`; the items' names from `data/items/items.xml`):
+
+| What | Item id | Position | Our id | Does |
+|---|---|---|---|---|
+| The scissors' sarcophagus | | 33872,31446,8 and 33873,31446,8 | position action | the Ritual Scissors (31327) for whoever carries none while the mission runs |
+| The peeler's crates | | 33895-33897,31477,7 | position action | the Bark Peeler (31328), the same way |
+| Lists | 31715 Yonan's, 31717 Narsai's, 31714 Shimun's, 31716 Tefrit's | | | given at "mission" |
+| Enchanted pick | 31613 | | | on veined stones (30434-30443): a tagralt nugget (31333); three, then five minutes' rest |
+| Plants | 30426 veldt flowers, 30422 snake maw, 30427 wild desert roses | the steppes | | the scissors: 31325, 31336, 31330 |
+| Large spider webs | 12747-12762, 12765-12781 | | | the scissors: spiderweb clouds shreds (31339), five per web, 20 minutes after its last cut |
+| Honey palms | 31375, 31376 | | | the bark peeler: honey palm bark (31329); an empty honey glass (31331): a jar of honey (31332) |
+| Flowering cacti | 22298, 22299, 31377, 31378 | | | a hand auger (31334): a vial of cactus milk (31335) |
+| Slain biting book | 28609, 28610 | the catacombs below the library | `items.xml` fluidsource ink | an empty vial: a vial of ink (2874, fluid 18) |
+| The owl | 25507 (owl), 22293 (juniper tree) | 33817,31458,7 (the tree 33816,31459) | step-ins on the 24 squares around | seen during the pilgrimage |
+| The bleeding tree | 30407 (sequoia trunk) | 33862,31616,7 | step-ins on the 24 squares around | seen during the pilgrimage |
+| Basin filled with blood | 31432 | 33865,31442,9 | position action | the Symbol of Sun and Sea (31431) into an empty ring slot, once |
+| Goanna Hide with Sun Symbol | 31428 | | | the Sun-Marked Goanna's loot (always) |
+| Blue and Golden Cordon | 31572 | | | the reward |
+
 ## Creatures and Bosses
 
 The ogres' cave (floor 8): ogre rowdies, ruffians, sages, clomps. The crypt (floors 9 and 10): burning gladiators,
 priestesses of the wild sun, black sphinx acolytes; two mummies in the third test's room. No boss in this mission.
+Midnight Rituals: the Sun-Marked Goanna (7,800 hitpoints, its hide always in its loot) at 33912,31679,7 among goannas
+(TibiaWiki's place; our map had no spawn of it: added, every five minutes, ours); two biting books under the library.
 
 ## Rewards
 
 The Revenge of the Ogres: the Golden Bijou (31575) and 20,000 experience (TibiaWiki BR), once. Fafnar's Wrath: the Sun
-Medal (31573), once; Gifts for Moe: the charged Ring of Secret Thoughts (31306).
+Medal (31573), once; Gifts for Moe: the charged Ring of Secret Thoughts (31306). Midnight Rituals: the Blue and Golden
+Cordon (31572), once; the Symbol of Sun and Sea (31431), a keepsake.
 
 ## Gates and Timers
 
@@ -203,28 +265,37 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | TibiaWiki "Updates/15.01.744703" | | the monks' fix |
 | TibiaWiki "Scorpion Grave", "Wooden Cage Key", "Golden Bijou", item pages | as fetched 2026-10-08 | item ids |
 | CipSoft's client data (`server/data/items/appearances.dat`) | 15.11 | which items are "use with" (the key, the holy water) |
+| TibiaWiki BR "Kilmaresh Quest" | rev 443994 (2026-09-24) | the transcripts of Fafnar's Wrath and Midnight Rituals; saved in `deploy/n3/src/kilmaresh/` |
+| CipSoft's transcripts (github.com/s2ward/tibia, commit cfa256e5) | 2024-06-26 | the Ambassador's thanks, the Librarian's artefact line, Moe's "thief" |
+| TibiaWiki "Ink (Liquid)", "Sun-Marked Goanna", "Veldt Flowers (Immobile)" | as fetched 2026-10-08 | the ink, the goanna's loot, the plants |
+| TibiaQA 14636 | 2020 (a comment 2021) | Midnight Rituals after Fafnar's Wrath; the symbol and the Gryphon mount |
 
 ## Our Code Compared
 
 | Difference | Where | Done |
 |---|---|---|
-| Saideh gave her mission only after Alyxo's (Fourteen.Remains) and knew two of her lines | `npc/saideh.lua` | CipSoft's lines, the mission on its own, the report and reward (this commit); Alyxo's write of the old key removed |
-| Every quest door of the crypt was sealed for everyone (no action id, or the placeholder 65535) | the map; `startup/tables/door_quest.lua` | keyed to the mission's storages (this commit) |
-| The tests' teleports carried no action ids; the scripts read an undefined table (test 1), compared an item with a number (test 3), looked for basins our map lacks (test 2) | `movements_tpvoc/firetp/steptile.lua` | rewritten on `lib/quests/kilmaresh.lua`, the ids in `startup/tables/item.lua` (this commit) |
-| Tests 4-6, the doors that open from one side, the labyrinth's lever: not built | | built (this commit) |
-| The Scorpion Grave missing on its floor; the key's box movable; the board's teleport carried a destination | the map | placed or set at startup (this commit) |
-| The key came from a unique id on no map item and needed Alyxo's storage | `actions_cagekey.lua` | from the box; the gate opens for good (this commit) |
-| The grave's sides used unique ids on no map item and only printed texts | `actions_tumulo.lua`, `actions_tumuloerro.lua` | the message and the mission; the trap (this commit) |
+| Saideh gave her mission only after Alyxo's (Fourteen.Remains) and knew two of her lines | `npc/saideh.lua` | CipSoft's lines, the mission on its own, the report and reward (9c58a260); Alyxo's write of the old key removed |
+| Every quest door of the crypt was sealed for everyone (no action id, or the placeholder 65535) | the map; `startup/tables/door_quest.lua` | keyed to the mission's storages (9c58a260) |
+| The tests' teleports carried no action ids; the scripts read an undefined table (test 1), compared an item with a number (test 3), looked for basins our map lacks (test 2) | `movements_tpvoc/firetp/steptile.lua` | rewritten on `lib/quests/kilmaresh.lua`, the ids in `startup/tables/item.lua` (9c58a260) |
+| Tests 4-6, the doors that open from one side, the labyrinth's lever: not built | | built (9c58a260) |
+| The Scorpion Grave missing on its floor; the key's box movable; the board's teleport carried a destination | the map | placed or set at startup (9c58a260) |
+| The key came from a unique id on no map item and needed Alyxo's storage | `actions_cagekey.lua` | from the box; the gate opens for good (9c58a260) |
+| The grave's sides used unique ids on no map item and only printed texts | `actions_tumulo.lua`, `actions_tumuloerro.lua` | the message and the mission; the trap (9c58a260) |
 | The grave hall's north door had no action id | `door_quest.lua` | keyed to Grave Danger like its south door (9c58a260) |
-| Fafnar's Wrath: Eshaya's lines typed by hand with slips; a Ring of Secret Thoughts in the bags skipped the mission's start; "Keep searching!" and an "empress" line of OTServBR's | `npc/eshaya.lua` | BR's lines by step, the ring only after the house (this commit) |
-| The house's clues only in one order ("You already investigated this." to any other) | `1-fafnars-wrath/2-ambassadors-treason.lua` | any order, the roof last (this commit) |
-| The Ring of Secret Thoughts dropped for 3.85% of Urmahlullu's kills (each 20 h apart) | `urmahlullu_the_weakened.lua` loot | every participant on the step gets one (`data/scripts/systems/reward_chest.lua` hook, as An Ancient Feud's) (this commit) |
-| Moe: no "thief"; the charged ring by `addItem` (dropped when full, the step counted anyway) | `npc/moe.lua` | "thief"/"ring"/"help", the ring only into the bags (this commit) |
-| Faloriel: one flask only (Memories 1); the gold taken before the flask (a full bag lost it) | `npc/faloriel.lua` | flasks while the memories are sought, flask first then gold (this commit) |
-| The Empress: no shard check, the sceptre and medal by `addItem`, "Greetings." to anyone | `npc/the_empress.lua` | the shards taken, both rewards only into the bags, the kick-out (this commit) |
-| The masks once per character, only during the favour (Wanted's "get a new one" impossible) | `1-fafnars-wrath/7-four-masks.lua`, `actions/other/gems.lua` | again whenever none is carried, at any time (this commit) |
-| The sceptre on anything but a statue: a Lua error; statues only after all four masks | `1-fafnars-wrath/8-blessing-the-statues.lua` | target checks (lesson L48), statues by bits during the favour (this commit) |
-| No Quest Log entries for Fafnar's Wrath and Gifts for Moe | catalog 059 | both (texts ours) (this commit) |
+| Fafnar's Wrath: Eshaya's lines typed by hand with slips; a Ring of Secret Thoughts in the bags skipped the mission's start; "Keep searching!" and an "empress" line of OTServBR's | `npc/eshaya.lua` | BR's lines by step, the ring only after the house (1e0a9866) |
+| The house's clues only in one order ("You already investigated this." to any other) | `1-fafnars-wrath/2-ambassadors-treason.lua` | any order, the roof last (1e0a9866) |
+| The Ring of Secret Thoughts dropped for 3.85% of Urmahlullu's kills (each 20 h apart) | `urmahlullu_the_weakened.lua` loot | every participant on the step gets one (`data/scripts/systems/reward_chest.lua` hook, as An Ancient Feud's) (1e0a9866) |
+| Moe: no "thief"; the charged ring by `addItem` (dropped when full, the step counted anyway) | `npc/moe.lua` | "thief"/"ring"/"help", the ring only into the bags (1e0a9866) |
+| Faloriel: one flask only (Memories 1); the gold taken before the flask (a full bag lost it) | `npc/faloriel.lua` | flasks while the memories are sought, flask first then gold (1e0a9866) |
+| The Empress: no shard check, the sceptre and medal by `addItem`, "Greetings." to anyone | `npc/the_empress.lua` | the shards taken, both rewards only into the bags, the kick-out (1e0a9866) |
+| The masks once per character, only during the favour (Wanted's "get a new one" impossible) | `1-fafnars-wrath/7-four-masks.lua`, `actions/other/gems.lua` | again whenever none is carried, at any time (1e0a9866) |
+| The sceptre on anything but a statue: a Lua error; statues only after all four masks | `1-fafnars-wrath/8-blessing-the-statues.lua` | target checks (lesson L48), statues by bits during the favour (1e0a9866) |
+| No Quest Log entries for Fafnar's Wrath and Gifts for Moe | catalog 059 | both (texts ours) (1e0a9866) |
+| Midnight Rituals could not be finished: the Sun-Marked Goanna had no spawn, a slain biting book gave blood (no ink for Shimun) | `world/otservbr-monster.xml`, `data/items/items.xml` | the spawn added, the corpse's fluid ink (this commit) |
+| Kallimae and the four members: OTServBR's own lines, every one greeting "How could I help you?" (a template from another quest; its `First.Access` is never set); Yonan and Narsai gave each other's lists | `npc/kallimae.lua`, `yonan.lua`, `narsai.lua`, `shimun.lua`, `tefrit.lua` | CipSoft's lines, the right lists, both or neither, all ingredients together (this commit) |
+| The tools once each and in an order (scissors, then peeler); the gathering only on the member's step, on one palm id, one cactus id, one stone id, unlimited shreds; the jars took any glass | `actions_scissors*.lua`, `actions_peeler*.lua`, `actions_augerfun.lua`, `actions_glasshoneyfun.lua`, `actions_pickenchanted.lua` | a tool for whoever carries none while the mission runs, every id, the webs' and the pick's rests, the glass used becomes the jar (this commit) |
+| The omens were Uses, each only after the one before; the symbol went into the bags | `actions_coruja.lua`, `actions_sangra.lua`, `actions_basin.lua` | walked up to (step-ins), any order; the symbol into an empty ring slot, once, a keepsake (this commit) |
+| No Quest Log entry for Midnight Rituals; Kallimae set Favor 12 | catalog 059 | the mission (texts ours); Favor left alone (this commit) |
 
 ## Open Questions
 
@@ -255,6 +326,18 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
   only goes up); a refused teleport still took the flask (the Ambassador's Mind) or still showed the effect (the
   palace's entrance); characters OTServBR's code started never got the Quest Log's Kilmaresh entry (Eshaya's word and
   every step's update now give it).
+- **Midnight Rituals, ours, to confirm:** Kallimae's silence before Fafnar's Wrath and after the pilgrimage, and her
+  reminders (sentences of her own lines; the hide's names the sign of sun and sea too, which the report does not need);
+  the members' reminders; the tools for whoever carries none while the mission runs (how often real Tibia gives them is
+  not recorded); no message and no limit for the plants, the bark, the honey and the cactus milk (none recorded); the
+  owl's and the tree's squares (two squares around each); the basin's words for a worn ring ("Your ring finger has to
+  be free to take the golden symbol."); the goanna's spawn time (five minutes); the Quest Log texts. Kallimae's "Bring
+  me the goanna's hide and the sign of sun and sea" against TibiaWiki's "not required": built as TibiaWiki says (she
+  takes the hide only; TibiaWiki BR's walkthrough says she takes the symbol; TibiaQA says keeping it costs the Gryphon
+  mount); the honey glass becomes a jar at any time during the mission (Ramina pays 30 gold more for a jar).
+- **Midnight Rituals, not built:** the frayed plants (a kitchen knife or a secret agent tool on veldt flowers, a snake
+  maw or wild desert roses gives 31618-31620, which wither in 30 seconds; TibiaWiki's item pages); the ritual scissors
+  on a sheep (BR). Yonan's Regalia (OTServBR's) lets the regalia drop on the map with full bags (the Regalia's batch).
 - **Urmahlullu (a boss chat's):** OTServBR's five forms share thresholds of a 512,000-health pool and a form turns back
   into the one before after 60 s without damage; TibiaWiki gives Urmahlullu the Immaculate 130,000 health and says nothing
   of a return. Fafnar's Wrath no longer depends on the fight's details: the ring comes from the reward hook.

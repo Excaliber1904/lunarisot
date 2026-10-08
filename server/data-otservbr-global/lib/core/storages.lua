@@ -3015,6 +3015,12 @@ Storage = {
 					LabyrinthFailed = 46937, -- 1: a sparkle stepped on twice, until the lever resets the test
 					LabyrinthSolved = 46938, -- 1: every sparkle once (quest door 33812,31655,9)
 				},
+				-- LunarisOT (P0-F): Midnight Rituals (data-otservbr-global/lib/quests/kilmaresh_rituals.lua)
+				Rituals = {
+					Mission = 46940, -- 1 the four members to help, 2 the Midnight Pilgrimage, 3 done
+					PickUses = 46941, -- the enchanted pick's uses since its last rest
+					PickRest = 46942, -- until when it rests (os.time)
+				},
 			},
 			Orcsoberfest = {},
 		},

@@ -1,15 +1,23 @@
-local coruja = Action()
+-- LunarisOT (P0-F, 2026-10-08): the owl resting in a tree by the small temple north of the Nykri Delta, an omen of the
+-- Midnight Pilgrimage, seen by walking up to it (TibiaWiki: "find the Owl and walk close to it"; Kilmaresh.Rituals.onOwl,
+-- lib/quests/kilmaresh_rituals.lua). OTServBR made it a Use on the tree.
+local owl = MoveEvent()
 
-function coruja.onUse(player, item, frompos, item2, topos)
-	if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Nine.Owl) == 1 then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You discover an owl resting in a tree. Thats special, because you have never seen an owl in all of Kilmaresh.")
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Nine.Owl, 2)
-	else
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Sorry")
+function owl.onStepIn(creature, item, position, fromPosition)
+	local player = creature:getPlayer()
+	if player then
+		Kilmaresh.Rituals.onOwl(player)
 	end
 	return true
 end
 
--- the owl in the tree at the small temple north of the Nykri Delta; uid 57525 is on no map item
-coruja:position(Position(33817, 31458, 7))
-coruja:register()
+-- every square within two of the tree (the tree's own square has no ground to stand on)
+local tree, near = Kilmaresh.Rituals.OWL_TREE, Kilmaresh.Rituals.NEAR
+for dx = -near, near do
+	for dy = -near, near do
+		if dx ~= 0 or dy ~= 0 then
+			owl:position(Position(tree.x + dx, tree.y + dy, tree.z))
+		end
+	end
+end
+owl:register()

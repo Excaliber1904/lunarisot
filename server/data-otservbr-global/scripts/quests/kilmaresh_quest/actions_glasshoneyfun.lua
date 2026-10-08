@@ -1,18 +1,10 @@
-local glasshoneyfun = Action()
+-- LunarisOT (P0-F, 2026-10-08): an empty honey glass on a honey palm (Midnight Rituals; Kilmaresh.Rituals.onHoneyGlass,
+-- lib/quests/kilmaresh_rituals.lua): the glass used becomes a jar of honey, only when the jar can be carried.
+local glass = Action()
 
-function glasshoneyfun.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Eighth.Narsai) == 2 then
-		if table.contains({ 31376 }, target.itemid) then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You are gently squishing some of the honey palm blossoms and golden honey is depping into the jug.")
-			player:removeItem(31331, 1)
-			player:addItem(31332, 1)
-		end
-	else
-		player:sendTextMessage(MESSAGE_FAILURE, "Sorry, not possible.")
-	end
-
-	return true
+function glass.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Kilmaresh.Rituals.onHoneyGlass(player, item, target)
 end
 
-glasshoneyfun:id(31331)
-glasshoneyfun:register()
+glass:id(31331)
+glass:register()

@@ -162,6 +162,44 @@ $spec = [
         'ambassadorBurntScroll' => ['msg', $EN, 2, 'Documents were burnt'],
         'ambassadorTornPaper' => ['msg', $EN, 3, 'Paper scraps lie'],
         'ambassadorRoof' => ['msg', $EN, 4, "You find nothing in the Ambassador's house"],
+        // the Midnight Pilgrimage's omens (P0-F K3)
+        'owl' => ['msg', $EN, 5, 'You discover an owl'],
+        'basin' => ['msg', $EN, 6, 'You find a golden symbol'],
+        'tree' => ['msg', $EN, 7, 'You discover an arrow'],
+    ],
+    // Midnight Rituals (P0-F K3): BR's Kallimae blocks 1-3, each member's two blocks (Narsai's 1-2 are the Aspiring Oracle's)
+    'kallimae' => [
+        'greet' => [$Q, 'Kallimae', 1, 'hi'],
+        'offer' => [$Q, 'Kallimae', 1, 'mission'],
+        'accepted' => [$Q, 'Kallimae', 1, 'yes'],
+        'helpedAsk' => [$Q, 'Kallimae', 2, 'mission'],
+        'pilgrimage' => [$Q, 'Kallimae', 2, 'yes'],
+        'omensAsk' => [$Q, 'Kallimae', 3, 'mission'],
+        'reward' => [$Q, 'Kallimae', 3, 'yes'],
+    ],
+    'yonan' => [
+        'greet' => [$Q, 'Yonan', 1, 'hi'],
+        'mission' => [$Q, 'Yonan', 1, 'mission'],
+        'ritual' => [$Q, 'Yonan', 2, 'ritual'],
+        'thanks' => [$Q, 'Yonan', 2, 'yes'],
+    ],
+    'narsai' => [
+        'greet' => [$Q, 'Narsai', 3, 'hi'],
+        'mission' => [$Q, 'Narsai', 3, 'mission'],
+        'ritual' => [$Q, 'Narsai', 4, 'ritual'],
+        'thanks' => [$Q, 'Narsai', 4, 'yes'],
+    ],
+    'shimun' => [
+        'greet' => [$Q, 'Shimun', 1, 'hi'],
+        'mission' => [$Q, 'Shimun', 1, 'mission'],
+        'ritual' => [$Q, 'Shimun', 2, 'ritual'],
+        'thanks' => [$Q, 'Shimun', 2, 'yes'],
+    ],
+    'tefrit' => [
+        'greet' => [$Q, 'Tefrit', 1, 'hi'],
+        'mission' => [$Q, 'Tefrit', 1, 'mission'],
+        'ritual' => [$Q, 'Tefrit', 2, 'ritual'],
+        'thanks' => [$Q, 'Tefrit', 2, 'yes'],
     ],
     'saideh' => [
         // TibiaWiki BR "Quest:Kilmaresh Puzzle": the mission's start and its report (both start with her long greeting)

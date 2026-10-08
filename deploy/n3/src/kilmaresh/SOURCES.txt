@@ -13,8 +13,8 @@ br-saideh-kilmaresh-puzzle.txt
 br-kilmaresh-quest.txt
   page: "Kilmaresh Quest" rev 443994 (2026-09-24T13:54:17Z), 43 transcripts of every mission but Saideh's
   sha256 9ee5951111700ab8628639ec2521cdf01eafa96cf10b36f62d6d698cce33192a, 101212 bytes
-  used for: Fafnar's Wrath (Eshaya, the Ambassador, Moe, the Librarian, Faloriel, the Empress); the other missions' lines
-  as they are repaired
+  used for: Fafnar's Wrath (Eshaya, the Ambassador, Moe, the Librarian, Faloriel, the Empress); Midnight Rituals (Kallimae,
+  Yonan, Narsai, Shimun, Tefrit); the other missions' lines as they are repaired
 
 Saved since 2026-10-08 (K2) through a page served from this PC (php -S) that fetched each wiki's api.php with origin=*
 and posted the text back byte for byte; the SHA-256 the browser computed matched the saved file. The CipSoft
@@ -24,7 +24,8 @@ fetched the same way from raw.githubusercontent.com.
 en-kilmaresh-quest-spoiler.txt
   page: TibiaWiki (tibia.fandom.com, CC BY-SA) "Kilmaresh Quest/Spoiler" rev 1199254 (2026-08-04)
   sha256 3a299993c30395bced88bce771c795d3b8359cd3353f851b6d1ea21cd5eab823, 38161 bytes
-  used for: the server messages ({{Server Message}}): the Ambassador's house
+  used for: the server messages ({{Server Message}}): the Ambassador's house; the Midnight Pilgrimage's owl, basin and
+  bleeding tree
 
 s2ward-ambassador-of-rathleton.txt
   CipSoft transcript, sha256 a2a11db2bd4ac7e4bf2d26150ebefa40f9c109dfbbd7749da26622b4c2daa658, 9216 bytes

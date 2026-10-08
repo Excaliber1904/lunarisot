@@ -1,17 +1,10 @@
-local augerfun = Action()
+-- LunarisOT (P0-F, 2026-10-08): the Hand Auger on a flowering cactus (Midnight Rituals; Kilmaresh.Rituals.onAuger,
+-- lib/quests/kilmaresh_rituals.lua). OTServBR's took only one of the cacti's ids.
+local auger = Action()
 
-function augerfun.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Eighth.Narsai) == 2 then
-		if table.contains({ 31377 }, target.itemid) then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You are gathering some catus milk.")
-			player:addItem(31335, 1)
-		end
-	else
-		player:sendTextMessage(MESSAGE_FAILURE, "Sorry, not possible.")
-	end
-
-	return true
+function auger.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Kilmaresh.Rituals.onAuger(player, item, target)
 end
 
-augerfun:id(31334)
-augerfun:register()
+auger:id(31334)
+auger:register()

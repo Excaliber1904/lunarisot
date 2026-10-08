@@ -32,6 +32,17 @@ local quest = {
 			},
 		},
 		[3] = {
+			name = "Midnight Rituals",
+			storageId = Storage.Quest.U12_20.KilmareshQuest.Rituals.Mission,
+			missionId = 59003,
+			startValue = 1,
+			endValue = 3,
+			-- the step's text (lib/quests/kilmaresh_rituals.lua): the members helped, the omens seen
+			description = function(player)
+				return Kilmaresh.Rituals.questLog(player)
+			end,
+		},
+		[4] = {
 			name = "The Revenge of the Ogres",
 			storageId = Storage.Quest.U12_20.KilmareshQuest.Ogres.Mission,
 			missionId = 59005,

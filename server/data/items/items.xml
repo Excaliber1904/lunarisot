@@ -53652,13 +53652,13 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="containersize" value="10"/>
 	</item>
 	<item id="28609" article="a" name="slain biting book">
-		<attribute key="fluidsource" value="blood"/>
+		<attribute key="fluidsource" value="ink"/>
 		<attribute key="duration" value="300"/>
 		<attribute key="decayTo" value="28608"/>
 		<attribute key="containersize" value="20"/>
 	</item>
 	<item id="28610" article="a" name="slain biting book">
-		<attribute key="fluidsource" value="blood"/>
+		<attribute key="fluidsource" value="ink"/>
 		<attribute key="duration" value="10"/>
 		<attribute key="decayTo" value="28609"/>
 		<attribute key="containersize" value="20"/>
