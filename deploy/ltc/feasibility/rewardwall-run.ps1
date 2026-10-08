@@ -3,8 +3,9 @@
 # deploy/tests/rw_wall_scene.lua (server 2's GOD) gives the character a known daily reward state. Results: the client's
 # "[RWALL]" lines and the server half's checks, in logs\rewardwall-run\<stamp>\.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\rewardwall-run.ps1 [-Client deploy\out\rewardwall\LunarisClient]
-# The test build logs in on server 2's login server:
-#   deploy\ltc\build-ltc.ps1 -Out <repo>\deploy\out\rewardwall -SettingsName lunarisclient-rewardwall -LoginUrl http://127.0.0.1:8188/login
+# The test build logs in on server 2's login server, with our own exe (the OTClient release's, build-ltc.ps1's default,
+# has none of our C++ fixes: this test's steps never start on it, 2026-10-08):
+#   deploy\ltc\build-ltc.ps1 -Out <repo>\deploy\out\rewardwall -SettingsName lunarisclient-rewardwall -LoginUrl http://127.0.0.1:8188/login -Exe C:\ltcb\bin\otclient_gl_x64.exe
 # "Reward Tester" is a test character of its own in server 2's database (account @rewardwall, made here the first time,
 # with the bot accounts' password: its hash copied, never read). Its daily reward state is the server half's; nothing
 # else of it changes. The credentials file the client reads exists only during the run (never printed).
@@ -14,7 +15,8 @@ $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\rewardwall\LunarisClient" }
 $exe = "$client\LunarisClient.exe"
-if (-not (Test-Path $exe)) { throw "no Lunaris Client at $client (deploy\ltc\build-ltc.ps1 -Out $R\deploy\out\rewardwall -SettingsName lunarisclient-rewardwall -LoginUrl http://127.0.0.1:8188/login)" }
+if (-not (Test-Path $exe)) { throw "no Lunaris Client at $client (deploy\ltc\build-ltc.ps1 -Out $R\deploy\out\rewardwall -SettingsName lunarisclient-rewardwall -LoginUrl http://127.0.0.1:8188/login -Exe C:\ltcb\bin\otclient_gl_x64.exe)" }
+if ((Get-Item $exe).VersionInfo.CompanyName -ne 'LunarisOT') { throw "$exe is the OTClient release's exe, not ours: build the test client with -Exe C:\ltcb\bin\otclient_gl_x64.exe (this test's steps never start on the release's)" }
 if (Get-Process LunarisClient -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) { throw "this client is already running: $exe" }
 $compact = [regex]::Match([IO.File]::ReadAllText("$client\init.lua"), 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
 if ($compact -eq 'lunarisclient') { throw 'a test build only (build-ltc.ps1 -SettingsName ...): this one shares the players'' settings' }

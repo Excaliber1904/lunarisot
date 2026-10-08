@@ -4,8 +4,13 @@
 --   "[rw-scene] open": the lane at day 3 (days 1-2 collected), streak 3, 2 jokers, 5 Instant Reward Access, today's
 --   reward not yet collected (yesterday's was);
 --   75 s later "[rw-scene] taken": today's reward collected (the lane at day 4);
---   60 s later the character's state is put back (nothing of the daily reward) and "[rw-scene] done".
+--   60 s later "[rw-scene] shrine" (2026-10-08): beside a reward shrine with day 7 open, the wall opened as the shrine
+--   opens it; the client clicks today's reward, and the claim must arrive within 45 s with no Instant Reward Access spent;
+--   then the character's state is put back (nothing of the daily reward; its XP boost, place and history rows as they
+--   were) and "[rw-scene] done".
 -- The client's half (deploy\ltc\feasibility\rewardwall_test\) waits for each line before it opens the wall again.
+dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/rw_crash_lib.lua")
+
 return function(t)
 	local name = "Reward Tester"
 	local S = DailyReward.storages
@@ -58,14 +63,67 @@ return function(t)
 				p2:kv():scoped("daily-reward"):set("streak", 4)
 				t.check(DailyReward.isRewardTaken(p2:getId()), "the taken state: today's reward collected, the lane at day 4, streak 4")
 				tell(p2, "taken")
+				-- (the reward wall chat, 2026-10-08) the wall opened from a reward shrine with day 7 open (a fixed reward,
+				-- the XP boost): the client's click claims it, free, with no Instant Reward Access box and none spent
 				t.after(60000, function(t)
 					local p3 = Player(name)
-					if p3 then
-						putBack(p3)
-						tell(p3, "done")
+					if not p3 then
+						t.check(false, name .. " stayed online for the shrine")
+						return t.done()
 					end
-					t.check(p3 ~= nil, name .. "'s daily reward state is put back")
-					t.done()
+					local back = p3:getPosition()
+					local boost = { time = p3:getXpBoostTime(), percent = p3:getXpBoostPercent(), left = p3:kv():get("daily-reward-xp-boost") or false,
+						untilTime = p3:kv():get("daily-reward-xp-boost-expires") or false }
+					local historyId = 0
+					local rid = db.storeQuery("SELECT MAX(`id`) AS `id` FROM `daily_reward_history`")
+					if rid then
+						historyId = Result.getNumber(rid, "id")
+						Result.free(rid)
+					end
+					local function finish(t, p)
+						if p then
+							db.query("DELETE FROM `daily_reward_history` WHERE `id` > " .. historyId .. " AND `player_id` = " .. p:getGuid())
+							p:setXpBoostTime(boost.time)
+							p:setXpBoostPercent(boost.percent)
+							for key, value in pairs({ ["daily-reward-xp-boost"] = boost.left, ["daily-reward-xp-boost-expires"] = boost.untilTime }) do
+								if value == false then
+									p:kv():remove(key)
+								else
+									p:kv():set(key, value)
+								end
+							end
+							p:teleportTo(back)
+							putBack(p)
+							tell(p, "done")
+						end
+						t.check(p ~= nil, name .. "'s daily reward state is put back")
+						t.done()
+					end
+					local spot = RwCrash.besideShrine(p3)
+					if not t.check(spot ~= nil, "a free square beside a reward shrine") then
+						return finish(t, p3)
+					end
+					p3:teleportTo(spot)
+					local lastSave = GetDailyRewardLastServerSave()
+					p3:setStorageValue(S.avoidDouble, lastSave - 86400)
+					p3:setStorageValue(S.currentDayStreak, 6)
+					p3:setStorageValue(S.collectionTokens, 5)
+					p3:kv():scoped("daily-reward"):set("streak", 6)
+					t.check(not DailyReward.isRewardTaken(p3:getId()), "the shrine state: day 7 open, 5 Instant Reward Access")
+					DailyReward.loadDailyReward(p3, 0) -- the wall as a shrine opens it
+					tell(p3, "shrine")
+					local waited = 0
+					local function claimed(t)
+						local p4 = Player(name)
+						if p4 and not DailyReward.isRewardTaken(p4:getId()) and waited < 45 then
+							waited = waited + 1
+							return t.after(1000, claimed)
+						end
+						t.check(p4 ~= nil and DailyReward.isRewardTaken(p4:getId()) and p4:getCollectionTokens() == 5,
+							"at the shrine the client's click claimed day 7, with no Instant Reward Access spent (" .. tostring(p4 and p4:getCollectionTokens()) .. " left)")
+						finish(t, p4)
+					end
+					t.after(1000, claimed)
 				end)
 			end)
 		end)

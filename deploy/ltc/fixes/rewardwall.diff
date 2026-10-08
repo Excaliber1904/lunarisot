@@ -39,7 +39,7 @@ index dfd5840..1566c27 100644
  
    <!-- Daily Rewards Panel -->
 diff --git a/modules/game_rewardwall/game_rewardwall.lua b/modules/game_rewardwall/game_rewardwall.lua
-index 29323fd..47d2550 100644
+index 29323fd..813c85f 100644
 --- a/modules/game_rewardwall/game_rewardwall.lua
 +++ b/modules/game_rewardwall/game_rewardwall.lua
 @@ -32,6 +32,11 @@ local bonuses = {}
@@ -338,7 +338,24 @@ index 29323fd..47d2550 100644
      if rewardWallController.ui:isVisible() then
          rewardWallController.ui:hide()
          ButtonRewardWall:setOn(false)
-@@ -577,9 +716,12 @@ end
+@@ -567,8 +706,15 @@ function rewardWallController:onClickDisplayWindowsPickRewardWindow(event)
+         end
+ 
+     elseif event.target.bundleType == bundleType.XPBOOST or event.target.bundleType == bundleType.PREY then
+-        hide()
+         actualUsed = {}
++        -- Lunaris Client: a fixed reward (days 3, 5 and 7) at a reward shrine is free, as the picked items are
++        -- (onClickBtnOk): no Instant Reward Access question (it asked whether to spend one, though the claim it then
++        -- sent was the shrine's). Canary expects 0 = shrine on the collect packet.
++        if bonusShrine == OPEN_WINDOWS.SHRINE then
++            g_game.requestGetRewardDaily(0, actualUsed)
++            return
++        end
++        hide()
+         managerMessageBoxWindow(CONST_WINDOWS_BOX.CONFIRMATION_IRA)
+     end
+ end
+@@ -577,9 +723,12 @@ end
  -- =            Call onHover css                  =
  -- =============================================*/
  
@@ -352,7 +369,7 @@ index 29323fd..47d2550 100644
          return
      end
  
-@@ -588,100 +730,69 @@ function rewardWallController:onhoverBonus(event)
+@@ -588,100 +737,69 @@ function rewardWallController:onhoverBonus(event)
      local bonus = bonuses[index]
  
      if not bonus then
@@ -485,7 +502,7 @@ index 29323fd..47d2550 100644
  end
  
  -- /*=============================================
-@@ -914,7 +1025,8 @@ function managerMessageBoxWindow(id)
+@@ -914,7 +1032,8 @@ function managerMessageBoxWindow(id)
          callback = okCallback
      }}
  

@@ -587,6 +587,41 @@ local function build()
 	addHover('timeLeft', 'taken state: the time left')
 	addHover('bonusIcon3', 'taken state: bonus 3')
 	addClose('taken state')
+	-- (the reward wall chat, 2026-10-08) the wall opened from a reward shrine with day 7 open: a click on today's fixed
+	-- reward claims it at once, with no Instant Reward Access box (the code before asked whether to spend one, though the
+	-- claim it then sent was the shrine's); the server half checks the claim and that no access was spent
+	waitScene('shrine', 150, 'the server opened the wall from a shrine ("[rw-scene] shrine")')
+	T.add(function()
+		T.waitFor(function()
+			return wall() ~= nil and opened and opened.bonusShrine == 1
+		end, 15, function(ok)
+			T.check(ok, 'the wall is open, from a shrine (the wall data says so)')
+			local current = ok and find('rewardButton' .. (opened.dayStreakDay + 1))
+			if not current then
+				return T.nextStep()
+			end
+			T.request('click', T.middle(current), function()
+				scheduleEvent(function()
+					local box
+					for _, c in ipairs(rootWidget:getChildren()) do
+						if c:isVisible() and c:getChildById('content') and c:getChildById('holder') then
+							box = c
+						end
+					end
+					T.check(box == nil, 'at a shrine, a click on today\'s fixed reward asks nothing (' .. (box and norm(box:getChildById('content'):getText()):sub(1, 80) or 'no box') .. ')')
+					local cancel = box and box:recursiveGetChildById('cancel')
+					if cancel then
+						T.request('click', T.middle(cancel), function()
+							scheduleEvent(T.nextStep, 600)
+						end)
+					else
+						T.nextStep()
+					end
+				end, 800)
+			end)
+		end)
+	end)
+	addClose('shrine state')
 	waitScene('done', 120, 'the server put the character back ("[rw-scene] done")')
 	T.add(function()
 		pcall(g_game.safeLogout)
