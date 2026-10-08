@@ -51,6 +51,7 @@ local DAILY_REWARD_TYPE_ITEM = 1
 local DAILY_REWARD_TYPE_STORAGE = 2
 local DAILY_REWARD_TYPE_PREY_REROLL = 3
 local DAILY_REWARD_TYPE_XP_BOOST = 4
+local DAILY_REWARD_TYPE_BUNDLE = 5 -- LunarisOT: fixed items, nothing to pick (day 5)
 
 -- Client Types
 local DAILY_REWARD_SYSTEM_SKIP = 1
@@ -65,13 +66,16 @@ local DAILY_REWARD_SYSTEM_TYPE_XP_BOOST = 3
 local DAILY_REWARD_STATUS_FREE = 0
 local DAILY_REWARD_STATUS_PREMIUM = 1
 
+-- LunarisOT (the reward wall chat, 2026-10-07; owner D98 (2); TibiaWiki "Daily Reward System": the runes and potions
+-- the vocation can use): the potions each vocation can drink by data/scripts/actions/items/potions.lua (the rules of
+-- 15.11). Great mana potions (238) were missing for paladins and monks, strong mana potions (237) for knights.
 local DailyRewardItems = {
 	[0] = { 266, 268 }, -- God/no vocation character
-	[VOCATION.BASE_ID.PALADIN] = { 266, 236, 268, 237, 7642, 23374, 3203, 3161, 3178, 3153, 3197, 3149, 3164, 3200, 3192, 3188, 3190, 3189, 3191, 3158, 3152, 3180, 3173, 3176, 3195, 3175, 3155, 3202 },
+	[VOCATION.BASE_ID.PALADIN] = { 266, 236, 268, 237, 238, 7642, 23374, 3203, 3161, 3178, 3153, 3197, 3149, 3164, 3200, 3192, 3188, 3190, 3189, 3191, 3158, 3152, 3180, 3173, 3176, 3195, 3175, 3155, 3202 },
 	[VOCATION.BASE_ID.DRUID] = { 266, 268, 237, 238, 23373, 3203, 3161, 3178, 3153, 3197, 3149, 3164, 3200, 3192, 3188, 3190, 3189, 3156, 3191, 3158, 3152, 3180, 3173, 3176, 3195, 3175, 3155, 3202 },
 	[VOCATION.BASE_ID.SORCERER] = { 266, 268, 237, 238, 23373, 3203, 3161, 3178, 3153, 3197, 3149, 3164, 3200, 3192, 3188, 3190, 3189, 3191, 3158, 3152, 3180, 3173, 3176, 3195, 3175, 3155, 3202 },
-	[VOCATION.BASE_ID.KNIGHT] = { 266, 236, 239, 7643, 23375, 268, 3203, 3161, 3178, 3153, 3197, 3149, 3164, 3200, 3192, 3188, 3190, 3189, 3191, 3158, 3152, 3180, 3173, 3176, 3195, 3175, 3155, 3202 },
-	[VOCATION.BASE_ID.MONK] = { 266, 236, 268, 237, 7642, 23374, 3203, 3161, 3178, 3153, 3197, 3149, 3164, 3200, 3192, 3188, 3190, 3189, 3191, 3158, 3152, 3180, 3173, 3176, 3195, 3175, 3155, 3202 },
+	[VOCATION.BASE_ID.KNIGHT] = { 266, 236, 239, 7643, 23375, 268, 237, 3203, 3161, 3178, 3153, 3197, 3149, 3164, 3200, 3192, 3188, 3190, 3189, 3191, 3158, 3152, 3180, 3173, 3176, 3195, 3175, 3155, 3202 },
+	[VOCATION.BASE_ID.MONK] = { 266, 236, 268, 237, 238, 7642, 23374, 3203, 3161, 3178, 3153, 3197, 3149, 3164, 3200, 3192, 3188, 3190, 3189, 3191, 3158, 3152, 3180, 3173, 3176, 3195, 3175, 3155, 3202 },
 }
 
 DailyReward = {
@@ -100,7 +104,7 @@ DailyReward = {
 		[4] = { text = "Stamina Regeneration" },
 		[5] = { text = "Double Hit Point Regeneration" },
 		[6] = { text = "Double Mana Regeneration" },
-		[7] = { text = "Soul Points Regeneration" },
+		[7] = { text = "Soul Point Regeneration" }, -- LunarisOT: the name in real Tibia (owner D98 (2); it said "Soul Points")
 	},
 
 	rewards = {
@@ -121,7 +125,7 @@ DailyReward = {
 			type = DAILY_REWARD_TYPE_PREY_REROLL,
 			systemType = DAILY_REWARD_SYSTEM_TYPE_TWO,
 			freeAccount = 1,
-			premiumAccount = 2,
+			premiumAccount = 3, -- LunarisOT: three since 2020 (tibia.com news 5739; owner D98 (2)); it was 2
 		},
 		[4] = {
 			type = DAILY_REWARD_TYPE_ITEM,
@@ -129,11 +133,14 @@ DailyReward = {
 			freeAccount = 10,
 			premiumAccount = 20,
 		},
+		-- LunarisOT (the reward wall chat, 2026-10-07; owner D98 (2); TibiaWiki "Daily Reward System", "Temple Teleport
+		-- Scroll"): a temporary gold converter of 100 charges, and for premium a temple teleport scroll too, both into the
+		-- Store inbox. It gave Prey Wildcards, a copy of day 3.
 		[5] = {
-			type = DAILY_REWARD_TYPE_PREY_REROLL,
+			type = DAILY_REWARD_TYPE_BUNDLE,
 			systemType = DAILY_REWARD_SYSTEM_TYPE_TWO,
-			freeAccount = 1,
-			premiumAccount = 2,
+			freeAccount = { { itemId = 25719, charges = 100 } },
+			premiumAccount = { { itemId = 25719, charges = 100 }, { itemId = 25718, charges = 1 } },
 		},
 		[6] = {
 			type = DAILY_REWARD_TYPE_ITEM,
@@ -581,6 +588,47 @@ function Player.sendCollectionResource(self, byte, value)
 	msg:sendToPlayer(self)
 end
 
+-- LunarisOT (reward wall chat, 2026-10-07): a reward's items into the Store inbox, all or nothing. The room was checked
+-- for one item only, an item that did not fit was skipped while the reward still counted as taken, and a non-stackable
+-- item picked twice (two training weapons of one kind) came once (addItem's count is the charges of such an item). Each
+-- piece is its own item, never stacked onto one already in the inbox, as the Store delivers (gamestore purchases.lua,
+-- B-08). FLAG_NOLIMIT: the Store inbox weighs nothing for the player (owner D19); without it a character near its
+-- capacity was refused, as the Store's own delivery is not (Player:addItemStoreInboxEx). Returns the items, or nil
+-- after telling the player why.
+local function deliverToStoreInbox(player, pieces)
+	if #pieces == 0 then
+		player:sendError("Please pick your reward items.")
+		return nil
+	end
+	local inbox = player:getStoreInbox()
+	if not inbox or #inbox:getItems(true) + #pieces > inbox:getMaxCapacity() then
+		player:sendError("You do not have enough space in your store inbox.")
+		return nil
+	end
+	local batchUpdate = BatchUpdate(player)
+	batchUpdate:add(inbox)
+	local delivered = {}
+	for _, piece in ipairs(pieces) do
+		local inboxItem = inbox:addItem(piece.itemId, piece.count, INDEX_WHEREEVER, FLAG_NOLIMIT + FLAG_IGNOREAUTOSTACK)
+		if not inboxItem then
+			for i = #delivered, 1, -1 do
+				local id = delivered[i]:getId()
+				if not delivered[i]:remove() then
+					logger.error("[DailyReward] could not take back item {} from the Store inbox of {} after a failed claim", id, player:getName())
+				end
+			end
+			batchUpdate:delete()
+			player:sendError("You do not have enough space in your store inbox.")
+			return nil
+		end
+		inboxItem:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
+		delivered[#delivered + 1] = inboxItem
+	end
+	batchUpdate:delete()
+	player:syncStoreInboxCapacity()
+	return delivered
+end
+
 function Player.selectDailyReward(self, msg)
 	local playerId = self:getId()
 
@@ -672,12 +720,7 @@ function Player.selectDailyReward(self, msg)
 			return false
 		end
 
-		-- Adding items to store inbox
-		-- LunarisOT (reward wall chat, 2026-10-07): all or nothing. The room was checked for one item only, an item that
-		-- did not fit was skipped while the reward still counted as taken, and a non-stackable item picked twice (two
-		-- training weapons of one kind) came once (addItem's count is the charges of such an item). Each piece is its
-		-- own item, never stacked onto one already in the inbox, as the Store delivers (gamestore purchases.lua, B-08).
-		local inbox = self:getStoreInbox()
+		-- Adding items to store inbox (LunarisOT: all or nothing, deliverToStoreInbox)
 		local pieces = {}
 		for _, v in ipairs(items) do
 			local itemType = ItemType(v.itemId)
@@ -694,38 +737,9 @@ function Player.selectDailyReward(self, msg)
 				end
 			end
 		end
-		if #pieces == 0 then
-			self:sendError("Please pick your reward items.")
+		if not deliverToStoreInbox(self, pieces) then
 			return false
 		end
-		if not inbox or #inbox:getItems(true) + #pieces > inbox:getMaxCapacity() then
-			self:sendError("You do not have enough space in your store inbox.")
-			return false
-		end
-
-		-- (FLAG_NOLIMIT: the Store inbox weighs nothing for the player, owner D19; without it a character near its
-		-- capacity was refused, as the Store's own delivery is not: Player:addItemStoreInboxEx)
-		local batchUpdate = BatchUpdate(self)
-		batchUpdate:add(inbox)
-		local delivered = {}
-		for _, piece in ipairs(pieces) do
-			local inboxItem = inbox:addItem(piece.itemId, piece.count, INDEX_WHEREEVER, FLAG_NOLIMIT + FLAG_IGNOREAUTOSTACK)
-			if not inboxItem then
-				for i = #delivered, 1, -1 do
-					local id = delivered[i]:getId()
-					if not delivered[i]:remove() then
-						logger.error("[DailyReward] could not take back item {} from the Store inbox of {} after a failed claim", id, self:getName())
-					end
-				end
-				batchUpdate:delete()
-				self:sendError("You do not have enough space in your store inbox.")
-				return false
-			end
-			inboxItem:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
-			delivered[#delivered + 1] = inboxItem
-		end
-		batchUpdate:delete()
-		self:syncStoreInboxCapacity()
 
 		local description = ""
 		for k, v in ipairs(items) do
@@ -734,6 +748,20 @@ function Player.selectDailyReward(self, msg)
 			description = description .. (k > 1 and ", " or "") .. v.count .. "x " .. ItemType(v.itemId):getName()
 		end
 		dailyRewardMessage = "Picked items: " .. description .. "."
+		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your daily reward is in your Store inbox: " .. description .. ".")
+	elseif dailyTable.type == DAILY_REWARD_TYPE_BUNDLE then
+		-- LunarisOT: the day's fixed items (rewardCount is the list for the account), nothing to pick
+		local pieces, names = {}, {}
+		for _, entry in ipairs(rewardCount) do
+			pieces[#pieces + 1] = { itemId = entry.itemId, count = entry.charges or 1 }
+			local charges = (entry.charges or 1) > 1 and string.format(" (%d charges)", entry.charges) or ""
+			names[#names + 1] = "1x " .. ItemType(entry.itemId):getName() .. charges
+		end
+		if not deliverToStoreInbox(self, pieces) then
+			return false
+		end
+		local description = table.concat(names, ", ")
+		dailyRewardMessage = "Received items: " .. description .. "."
 		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your daily reward is in your Store inbox: " .. description .. ".")
 	elseif dailyTable.type == DAILY_REWARD_TYPE_XP_BOOST then
 		local rewardCountReviewed = rewardCount
@@ -859,6 +887,15 @@ function Player.readDailyReward(self, msg, currentDay, state)
 			msg:addByte(DAILY_REWARD_SYSTEM_SKIP)
 			msg:addByte(DAILY_REWARD_SYSTEM_TYPE_XP_BOOST)
 			msg:addU16(itemsToPick)
+		elseif type == DAILY_REWARD_TYPE_BUNDLE then
+			-- LunarisOT: each item of the day (itemsToPick is the list): the type "item", its id, name and count
+			msg:addByte(#itemsToPick)
+			for _, entry in ipairs(itemsToPick) do
+				msg:addByte(DAILY_REWARD_SYSTEM_TYPE_OTHER)
+				msg:addU16(entry.itemId)
+				msg:addString(ItemType(entry.itemId):getName(), "Player.readDailyReward - bundle item")
+				msg:addByte(1)
+			end
 		end
 	end
 end
