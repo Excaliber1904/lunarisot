@@ -10,6 +10,7 @@
 --   called method(value) at load (any value when nil).
 -- KM.questLog(bot, catalog, name): one Quest Log mission by its name (the catalog's order may change).
 local KM = {}
+KM.LISTEN_FALLBACK = 30 * 60 * 1000 -- (ms) KM.listen's last resort; a test's finish stops listening long before
 
 function KM.quietSpot(center)
 	for radius = 0, 12 do
@@ -96,12 +97,13 @@ function KM.listen(bot)
 		return method(self, ...)
 	end)
 	listening = { real = real, heard = heard }
-	-- a fallback: never leave the wrapper in place
+	-- a last-resort fallback, should a test die without its finish (which stops listening first): longer than any test.
+	-- (It was 120 s: km2_fafnar's statue check comes about 120 s in and lost its message when a run was slower, L62.)
 	addEvent(function()
 		if listening and listening.heard == heard then
 			KM.stopListening()
 		end
-	end, 120000)
+	end, KM.LISTEN_FALLBACK)
 	return heard
 end
 

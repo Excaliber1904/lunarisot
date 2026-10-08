@@ -18,6 +18,8 @@ $tests = @(
 	'deploy\tests\tools_n3_apply_flags.php'
 	# deploy/tests/quest-regression.ps1 -List reads every test's header through (quest lane 2, P0-F, 2026-10-08)
 	'deploy\tests\tools_quest_regression_list.php'
+	# the shared test helpers' fallback timers outlast their tests: km_lib's KM.listen, qw_lib's walkthrough (lesson L62)
+	'deploy\tests\tools_test_fallbacks.php'
 )
 $failed = 0
 foreach ($t in $tests) {

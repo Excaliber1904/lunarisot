@@ -101,6 +101,16 @@ end
 
 local GREETINGS = { hi = true, hello = true, hail = true, ["hail king"] = true, ashari = true, ["djanni'hah"] = true }
 
+-- the walkthrough's fallback (ms): every step's own gap (s.gap or GAP) and a margin. It counted GAP for every step, so a
+-- walkthrough with longer gaps could be ended by its fallback before its last steps (quest lane 2, L62).
+function QW.fallbackDelay(steps)
+	local total = 0
+	for _, s in ipairs(steps) do
+		total = total + (s.gap or QW.GAP)
+	end
+	return total + 4 * QW.GAP + 15000
+end
+
 function QW.run(t, opts)
 	local bot = Player(opts.bot or "Bot Tester 1")
 	if not t.check(bot ~= nil, "Bot Tester 1 is online") then
@@ -140,7 +150,7 @@ function QW.run(t, opts)
 	end
 	addEvent(function()
 		finish("fallback: the walkthrough did not finish in time")
-	end, (#opts.steps + 4) * QW.GAP + 15000)
+	end, QW.fallbackDelay(opts.steps))
 
 	local function checkPending()
 		if not pending then

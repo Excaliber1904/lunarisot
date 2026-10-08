@@ -104,6 +104,7 @@ Template:
 | L59 | 2026-10-08 | Lua, timing | A rest measured with os.time() ended up to a second before its own timer: a chamber in that second started a second raid | The state the timer clears is the wait (never os.time() against the same end); timers carry a token; a test stubs os.time to the end; QUALITY-STANDARDS 2.2; memory | Closed (f99c0fc4, before the commit; sweep: no other case) |
 | L60 | 2026-10-08 | Canary, items | Items a script makes start no decay: our horns and excretions never expired, and the map's 89 excretions came back at every start | `item:decay()` where a script makes a decaying item; its test checks the time left drops; QUALITY-STANDARDS 2.2; memory | Open (sweep: 15 calls in 11 files, finding (108)) |
 | L61 | 2026-10-08 | Lua, engine API | Four Canary Lua functions in one design did not do what their names say | Read a function's binding (`src/lua/functions`: what it pushes, its metatable, nil cases) before a design relies on it; tests compare whole texts; memory `canary-engine-pitfalls` | Closed |
+| L62 | 2026-10-08 | Tests | A shared test helper's safety timer was shorter than a test that used it: km2's statue check lost its message 120 s in | A helper's fallback is computed from the test or outlasts any test; `tools_test_fallbacks.php` in `tools-suite.ps1` | Closed |
 
 ## The lessons
 
@@ -1521,3 +1522,24 @@ Template:
   `registerEvent` matters: only the familiars' (fixed). The search itself had a trap: the Grep tool on the folder
   `server` with a `*.lua` filter found nothing, also code that is there (two sweeps said "nothing calls it"); the
   folders were searched one by one (L19, seen again below).
+
+### L62: A shared test helper's safety timer was shorter than a test that used it (2026-10-08, tests)
+
+- **What happened:** `deploy/tests/km_lib.lua`'s `KM.listen` (K1, 9c58a260) recorded a bot's server messages and,
+  should a test die without its finish, stopped recording 120 s after it started. `km2_fafnar` (1e0a9866) checks the
+  statue message about 120 s in: it passed at 119.7-120.0 s, then failed at 120.015 s in K4's regression run (2026-10-08
+  08:23, "a statue twice: Your questlog has been updated."): the listener had stopped, and the check read an older
+  message. `qw_lib.lua`'s walkthrough fallback (P0-E) counted the default 1.3 s for every step, so a walkthrough whose
+  steps wait longer (the `gap` field) could be ended by its own fallback before its last steps.
+- **Why it got through:** the fallbacks were set by feel, not measured against the tests that use them; `km2_fafnar`
+  grew past 120 s after the listener was written, and passed on luck by fractions of a second.
+- **Fixed:** (the commit with this lesson) `KM.listen`'s fallback is 30 minutes (each test's finish stops listening
+  first); `QW.fallbackDelay` adds every step's own gap. Test `tools_test_fallbacks.php` in `tools-suite.ps1` loads both
+  helpers in LuaJIT with stand-ins and measures the delays (the old helpers: 120,000 ms; 72,200 ms for 129,000 ms of
+  steps).
+- **Prevention:** a check that blocks (`tools_test_fallbacks.php`); a shared helper's safety timer is computed from the
+  test's own length or outlasts any test; memory `quest-bot-testing`.
+- **Sweep:** the 25 shared helpers (`deploy/tests/*_lib.lua`): `addEvent` only in `km_lib.lua` and `qw_lib.lua`, both
+  fixed. Tests with their own fallback (21 single tests, e.g. `af3_rhargu` 85 s, `ciq_full` 120 s) size it for
+  themselves and were not checked one by one. One walkthrough fallback message stands in a server-1 log of 2026-10-07
+  (`si_gates`, after its own DONE: a second walkthrough in the same test, not looked into).
