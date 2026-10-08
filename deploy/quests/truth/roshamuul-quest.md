@@ -222,6 +222,22 @@ Fears" (59105, 59106) show the count; Ending the Horror (345) with the first han
 - **The reward:** the stony pond (20316-20319, 33719-33720,32397-32398,7) leads to a room with a chest (2472 at
   33718,32400,8; its stairs out 33720,32399,8): 2 essences of wishful thinking. Again 2 hours after. 100 butterflies
   (34 tasks) = Dream Wright. A killed shimmying butterfly: the Dream Butterfly curses at the next talk (TibiaWiki).
+- *BR's screenshots, read 2026-10-08 (P0-G2): a face used again within its 3 minutes: "The huge face seems tranquil, now.
+  Its dreams are whole... for a while."; a plant's rubbish: "You poke into the thing, but there's only some rubbish
+  inside."; the pond room's kick-out: "You took too long. You find yourself outside again." (the player beside the
+  pond). BR: the task "Hi - Mend - Free", again every 2 hours "Mend" -> "Yes"; the reward room is the floating aqueduct
+  on floor 8 below the pond (ours: 30 squares, 33716-33721,32395-32401,8, closed, the stairs its only way out).*
+- *Built (P0-G2, 2026-10-08;* `lib/quests/roshamuul_mend.lua`, `scripts/quests/roshamuul_quest/actions_mend.lua`,
+  `npc/dream_butterfly.lua`, test `rs12_mend`): the ten glimmering plants (20099-20108, 140 on our map) each turn plain
+  for 5 minutes after a use (20099->20118, 20100->20119, 20101->20116, 20102->20117, 20103->20111, 20104->20112,
+  20105->20109, 20106->20113, 20107->20114, 20108->20115: paired by the client's pictures; 20104-20106 and 20108 do not
+  glimmer, as BR says of the rooted evil); a broken dream used on the mouth of one of the five faces (TibiaWiki's and
+  BR's: 33585,32348; 33593,32374; 33659,32387; 33653,32400; 33651,32439; the sixth face of our map, 33680,32363, takes
+  none) crumbles, mends a nightmare or frees a shimmying butterfly (counted, at most three a task); "mend" with three
+  reports it; the pond (action id 41212, our four pieces only) leads into the room, the chest (unique id 41213) gives
+  the essences once a task, the stairs (action id 41214) lead beside the pond (33719,32396,7), and after a minute the
+  player is put there too; a login inside after it as well. Dream Wright at the report that brings the 100th butterfly;
+  the curse at the greeting after a shimmying butterfly was killed (either kind: the chamber's or a face's).
 
 ### Soothing Bad Dreams (Dream Butterfly)
 
@@ -406,6 +422,7 @@ raid. The world change's stages: none here (D-RS2).
 | P0-G2: A Cup of Tea could not be done: the pottery, the tea items, the river and Morax's bed did nothing, and his dream was on no map | the pottery, `npc/morax.lua`, the map | `lib/quests/roshamuul_tea.lua` and `actions_tea.lua`: the nine pottery pieces (each kind once per character, again after its name is said to Morax), the brew (the filled cup's custom attribute: watered, stirred; the river by its square's ground), the bed with an essence carried; the dream as its own map file (owner D-RS3: `world/custom/real-roshamuul.otbm`, by `deploy/maps/roshamuul/rs_maps.php`), the dreaming Morax (`npc/morax_dream.lua`): the tea for a cluster of solace, then 3 essences of dread or 2 of wishful thinking for one; the Quest Log's "Private Investeagator" |
 | P0-G2: Waters of Life could not be done: Morax had no "waters", the pendulum did nothing, two of the three levers were missing, "$" was shut, the chamber had no guardians, vortex or reward, and no shimmying butterfly existed | `npc/morax.lua`, the map, the monsters | `lib/quests/roshamuul_waters.lua`, `actions_waters.lua` and `shimmying_butterfly.lua` ("Waters of Life" above); the Quest Log's "Waters of Life" (catalog 060, 59104) |
 | P0-G2: the Dream Butterfly's A Retched Beginning and Face Your Fears could not be done: it had no task words and no kill of a retching horror or a choking fear was counted | `npc/dream_butterfly.lua`, the two monster files | `lib/quests/roshamuul_butterfly.lua` (the two tasks), the death event on both creatures (`creaturescripts_lower_roshamuul.lua`: each player who hurt it), the Quest Log's two missions (59105, 59106) |
+| P0-G2: Mend What's Broken could not be done: the glimmering plants, the faces, the pond and its room's chest did nothing, and the Dream Butterfly had no "mend" | the map's objects, `npc/dream_butterfly.lua` | `lib/quests/roshamuul_mend.lua`, `actions_mend.lua` ("Mend What's Broken" above); the pond's, the chest's and the stairs' ids at startup (41212-41214); the Quest Log's "Mend What's Broken" (59107) |
 
 ## Open Questions
 
@@ -444,6 +461,16 @@ raid. The world change's stages: none here (D-RS2).
   "mission" (the sources go on with "help"); "horrors" after the wait takes the task again at once, as the first time
   (the transcript records "again" for the fears only); a task word said during its question answered as such (as its
   plain topics are; the transcript's mumbling answers other words); Soul Pit kills counted; the Quest Log's texts.
+- P0-G2, Mend What's Broken, ours where no source tells: the chances (a plant: a broken dream 10 in 100, rubbish 30;
+  TibiaWiki: "fairly low"; a face: a butterfly 30, a nightmare 20, else the dream crumbles), which rubbish each plant
+  gives (TibiaWiki lists five messages without saying which plant gives which), the faces working only for a player
+  with the task and fewer than three freed, a freed butterfly flitting away after 30 seconds, at most three nightmares
+  of a face alive at once, the reward room's minute, the curse's damage (5 times 5 hit points) and its moment (the
+  greeting, every time; TibiaWiki: "when you next speak to it"; BR: "a chance" at the report, which must then be made
+  again), the curse for either kind of shimmying butterfly (BR's Waters of Life guide has players kill the hypnotised
+  ones: they are cursed too), "yes" taking the task as "free" does, "mend" while the chest waits (the second
+  half of its report) and during the wait, the chest's message ("You have found 2 essences of wishful thinking."), the
+  pond doing nothing without a reward waiting, the Quest Log's text.
 - The stairs and arrivals moved into the nearest squares of our truncated rooms (D, E, #, X): exact once a map chat adds
   the missing rows (finding).
 - The trough squares (33536,32499,5 and 33538,32499,5) are ours: the only sources are TibiaWiki BR's 2013 screenshots of

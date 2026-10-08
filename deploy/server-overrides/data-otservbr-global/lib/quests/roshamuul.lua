@@ -429,6 +429,12 @@ RS.UPPER_OBJECTS = {
 	{ what = "the chamber's instable vortex to the reward room (Waters of Life; a ruined stair no source names, there)", on = 20143, transform = 20122, pos = Position(33683, 32274, 10), aid = 41207 },
 	{ what = "the reward room's pile of bones (Waters of Life)", place = 4285, pos = Position(33682, 32271, 11), uid = 41208 },
 	{ what = "the reward room's stairs out (Waters of Life)", on = 20143, pos = Position(33682, 32273, 11), aid = 41209 },
+	{ what = "the stony pond's north-west piece (Mend What's Broken)", on = 20316, pos = Position(33719, 32397, 7), aid = 41212 },
+	{ what = "the stony pond's north-east piece (Mend What's Broken)", on = 20317, pos = Position(33720, 32397, 7), aid = 41212 },
+	{ what = "the stony pond's south-east piece (Mend What's Broken)", on = 20318, pos = Position(33720, 32398, 7), aid = 41212 },
+	{ what = "the stony pond's south-west piece (Mend What's Broken)", on = 20319, pos = Position(33719, 32398, 7), aid = 41212 },
+	{ what = "the pond room's chest (Mend What's Broken)", on = 2472, pos = Position(33718, 32400, 8), uid = 41213 },
+	{ what = "the pond room's stairs out (Mend What's Broken)", on = 20143, pos = Position(33720, 32399, 8), aid = 41214 },
 }
 
 -- Startup: places the objects and sets their ids. Returns the number done and a list of problems.

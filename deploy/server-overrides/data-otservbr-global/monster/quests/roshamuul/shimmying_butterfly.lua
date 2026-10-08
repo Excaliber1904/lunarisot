@@ -20,6 +20,11 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- killed, it brings the Dream Butterfly's curse at the next talk (Mend What's Broken, lib/quests/roshamuul_mend.lua)
+monster.events = {
+	"RoshamuulButterflyDeath",
+}
+
 monster.health = 20
 monster.maxHealth = 20
 monster.race = "venom"
