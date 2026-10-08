@@ -4,9 +4,10 @@
 -- bosstiary race id, like the boosted boss's extra bosstiary kills in Canary's C++. Changes: isBoostedBoss, the
 -- Hall of Fame gets the participant list (data/libs/systems/hall_of_fame.lua: the first kills of every boss), and
 -- An Ancient Feud's boss items for players on that step (AncientFeud.addBossItem), The Curse Spreads' alphas
--- (CurseSpreads.onAlphaKill), The Almanac of the Dark Orders' boss (Almanac.onBossReward) and the Phase Regalia's roll
--- (PhaseRegalia.onBossReward, by each participant's share: PhaseRegalia.shareOf, with the healing that landed); a
--- relogged player's damage counted once (with logout.lua's `damageSeen`).
+-- (CurseSpreads.onAlphaKill), Fafnar's Wrath's Ring of Secret Thoughts (Kilmaresh.addBossItem), The Almanac of the
+-- Dark Orders' boss (Almanac.onBossReward) and the Phase Regalia's roll (PhaseRegalia.onBossReward, by each
+-- participant's share: PhaseRegalia.shareOf, with the healing that landed); a relogged player's damage counted once
+-- (with logout.lua's `damageSeen`).
 
 local boostedBoss = { name = nil, raceId = 0 }
 
@@ -155,6 +156,14 @@ function bossDeath.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUn
 				-- LunarisOT: The Curse Spreads' five alpha leaders (data-otservbr-global/lib/quests/curse_spreads.lua)
 				if CurseSpreads then
 					pcall(CurseSpreads.onAlphaKill, monsterType, player)
+				end
+				-- LunarisOT (P0-F): Fafnar's Wrath, Urmahlullu's Ring of Secret Thoughts for every participant on that step
+				-- (data-otservbr-global/lib/quests/kilmaresh_fafnar.lua)
+				if Kilmaresh and Kilmaresh.addBossItem then
+					local hooked, hookError = pcall(Kilmaresh.addBossItem, monsterType, player, playerLoot)
+					if not hooked then
+						logger.error("[bossDeath] Kilmaresh.addBossItem for {} failed: {}", player:getName(), tostring(hookError))
+					end
 				end
 				-- LunarisOT: The Almanac of the Dark Orders' Antirra Grayhound: the full moon's extra roll of her equipment, the
 				-- quest step and the achievements (data-otservbr-global/lib/quests/almanac_fight.lua)

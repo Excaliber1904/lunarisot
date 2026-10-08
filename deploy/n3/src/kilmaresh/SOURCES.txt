@@ -9,3 +9,32 @@ br-saideh-kilmaresh-puzzle.txt
   sha256 b10fcdd1c1631f0984247433c3f63f5526d0744b1dab1002930804a29c10758a, 13491 bytes
   used for: Saideh's lines (The Revenge of the Ogres), the six tests, the doors, the reward (20,000 experience and the
   Golden Bijou)
+
+br-kilmaresh-quest.txt
+  page: "Kilmaresh Quest" rev 443994 (2026-09-24T13:54:17Z), 43 transcripts of every mission but Saideh's
+  sha256 9ee5951111700ab8628639ec2521cdf01eafa96cf10b36f62d6d698cce33192a, 101212 bytes
+  used for: Fafnar's Wrath (Eshaya, the Ambassador, Moe, the Librarian, Faloriel, the Empress); the other missions' lines
+  as they are repaired
+
+Saved since 2026-10-08 (K2) through a page served from this PC (php -S) that fetched each wiki's api.php with origin=*
+and posted the text back byte for byte; the SHA-256 the browser computed matched the saved file. The CipSoft
+transcripts come from github.com/s2ward/tibia (data/npcs/text/Issavi/, last changed in commit cfa256e5, 2024-06-26),
+fetched the same way from raw.githubusercontent.com.
+
+en-kilmaresh-quest-spoiler.txt
+  page: TibiaWiki (tibia.fandom.com, CC BY-SA) "Kilmaresh Quest/Spoiler" rev 1199254 (2026-08-04)
+  sha256 3a299993c30395bced88bce771c795d3b8359cd3353f851b6d1ea21cd5eab823, 38161 bytes
+  used for: the server messages ({{Server Message}}): the Ambassador's house
+
+s2ward-ambassador-of-rathleton.txt
+  CipSoft transcript, sha256 a2a11db2bd4ac7e4bf2d26150ebefa40f9c109dfbbd7749da26622b4c2daa658, 9216 bytes
+  used for: his thanks after the present ("ring / present"); his plain topics later (N3)
+
+s2ward-the-librarian.txt
+  CipSoft transcript, sha256 89ca9c6e7fdb6d638e4ce4cf1a5ae158f99714697dbe6cc2143aefb1232560bb, 14231 bytes
+  used for: "A Ring of Secret Thoughts is a powerful artefact." ("ring / Secret Thoughts / Shard / memory"); his plain
+  topics later (N3)
+
+s2ward-moe.txt
+  CipSoft transcript, sha256 73c8e3f67f79b179540ae0fac96d6f7525c00866eeb040070e7371872694a0c8, 6608 bytes
+  used for: his answer to "thief" off the quest's step; his plain topics later (N3)

@@ -60,32 +60,46 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-F, 2026-10-08): Fafnar's Wrath (lib/quests/kilmaresh_fafnar.lua): how to see the memories in the ring.
+-- His lines are CipSoft's (KilmareshLines.librarian: TibiaWiki BR's transcript; CipSoft's own "A Ring of Secret Thoughts
+-- is a powerful artefact." when the ring is not the player's business yet, for "ring / secret thoughts / shard /
+-- memory"). Ours: he repeats his instructions while the memories are sought.
+local F = Kilmaresh.Fafnar
+local LINES = KilmareshLines.librarian
+
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
-	local playerId = player:getId()
+	if not player then
+		return false
+	end
 
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
 	end
 
-	if MsgContains(message, "ring") then
-		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.Moe) == 5 then
-			npcHandler:say({
-				"To extract memories from the ring, you have to enter a trance-like state with the help of a hallucinogen. Like this you can see all memories that are stored in the ring. Ask Faloriel for a respective potion. ...",
-				"Drink it while wearing the ring in the Temple of Bastesh and say: 'Sa Katesa Tarsani na'. If the legends are true you will be able to take memories with you in the form of memory shards.",
-			}, npc, creature)
-			player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fifth.Memories, 1)
-			player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fifth.MemoriesShards, 0)
-			player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.Moe, 6)
+	if MsgContains(message, "ring") or MsgContains(message, "secret thoughts") or MsgContains(message, "shard") or MsgContains(message, "memory") then
+		local moe = player:getStorageValue(F.S.Moe)
+		if moe == 5 then
+			player:setStorageValue(F.S.Moe, 6)
+			if player:getStorageValue(F.S.Memories) < 1 then
+				player:setStorageValue(F.S.Memories, 1)
+			end
+			if player:getStorageValue(F.S.Shards) < 0 then
+				player:setStorageValue(F.S.Shards, 0)
+			end
+			F.logUpdated(player)
+			npcHandler:say(LINES.ring, npc, creature)
+		elseif moe == 6 and player:getStorageValue(F.S.Memories) < 4 then
+			npcHandler:say(LINES.ring, npc, creature)
 		else
-			npcHandler:say("You don't need any instructions about the ring right now.", npc, creature)
+			npcHandler:say(LINES.artefact, npc, creature)
 		end
 	end
 
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Greetings, dear guest. If you are interested in paperware such as books or scrolls, ask me for a trade.")
+npcHandler:setMessage(MESSAGE_GREET, LINES.greet)
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Well, bye then.")
 
 npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)

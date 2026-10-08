@@ -78,15 +78,9 @@ local lionsRock = {
 local gems = Action()
 
 function gems.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	-- Small emerald for Kilmaresh quest
-	-- see data\scripts\quests\kilmaresh\1-fafnars-wrath\7-four-masks.lua
-	if item.itemid == 3032 and target.uid == 40032 and player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.Favor) >= 1 and not testFlag(player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.FourMasks), 4) then
-		player:addItem(31371, 1) -- Ivory mask
-		item:remove(1)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You hear a *click*. You can now lift the floor tile and discover a secret compartment. A mask made of ivory lies in it.")
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.Favor, player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.Favor) + 1)
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.FourMasks, setFlag(player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.FourMasks), 4))
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.IvoryMask, 1)
+	-- Small emerald for Kilmaresh quest: the ivory mask under the ankh mosaic (LunarisOT P0-F: Kilmaresh.Fafnar.onAnkhMosaic,
+	-- lib/quests/kilmaresh_fafnar.lua: again whenever the player carries none, not only during the Empress's favour)
+	if item.itemid == 3032 and Kilmaresh.Fafnar.onAnkhMosaic(player, item, target) then
 		return true
 		-- Enchanted helmet of the ancients (TibiaOT P0-E2: only a small ruby, and with the achievement;
 		-- TheAncientTombs.enchantHelmet in lib/quests/the_ancient_tombs.lua)

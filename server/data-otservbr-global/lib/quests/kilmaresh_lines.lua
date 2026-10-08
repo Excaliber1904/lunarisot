@@ -2,6 +2,50 @@
 -- Do not edit by hand: change the build script or its sources and run it again (--check proves the file is current).
 -- LunarisOT (P0-F): the Kilmaresh Quest's NPC lines as CipSoft wrote them (TibiaWiki BR transcripts).
 KilmareshLines = {
+	eshaya = {
+		greet = { "Suon's and Bastesh's blessing, dear guest!" },
+		missionOffer = { "I'm willing to admit that I need help. And the help of someone who is not from Issavi at that. But the task could be dangerous and you would become embroiled in the politics and court intrigues of Kilmaresh. Will you help me anyhow?" },
+		missionAccepted = { "You are a noble soul! So listen: for many decades, over a century actually, the city of Rathleton had an Ambassador here in Issavi. ...", "Kilmaresh and Oramond maintain important commercial relations, and for this reason Rathleton has an envoy here. In the past, the relations were good but now ...", "I hate to admit it but I heavily suspect that the current Ambassador is a traitor and consorts with the forbidden cult of Fafnar. I have several hints and Kallimae saw it in one of her visions. ...", "But the vision of a Kilmareshian seer is no proof they will ever accept in Rathleton. And without proof we can't banish the Ambassador, this would cause major diplomatic fallout or even a war. I can't risk that. ...", "I need unequivocal evidence that the Ambassador conspires with the Fafnar cultists. Please go to his residence in the eastern part of the city and search for letters, journals ... anything that could prove him guilty." },
+		noEvidence = { "It seems that he destroyed every visible evidence of his treason. That's very unfortunate and I see only one remaining possibility: You need to see the Ambassador's memories. ...", "But there is only one way to achieve this: You have to find a Ring of Secret Thoughts. Legend has it that a monstrous being called Urmahlullu has such a ring. If the myths are true you can find this creature in a subterranean tomb south of Issavi." },
+		ringFound = { "You found the Ring of Secret Thoughts! Well done! Now give it to the Ambassador as a present. He's a peacock and will accept such a precious gift for sure. As soon as he wears it, his memories will be stored in the ring." },
+		ringGiven = { "Very good. But now you need the Ring of Secret Thoughts back in order to extract the Ambassador's memories." },
+		ringBack = { "I guess claiming back a present would be a bit suspicious. You'll have to find another way. I resent thinking about theft but sometimes, desperate times call for desperate measures." },
+		theft = { "I don't know whether you are experienced in such things. If not, you could ask somebody who is. But I'm not sure where in Issavi you should look to hire a thief." },
+		ringReturned = { "You got the ring back? Very well done! Now search for the memories that will prove the Ambassador's treason. I don't know much about ancient artefacts but you could ask the librarian in the palace. I'm sure he knows something helpful." },
+		proof = { "This is the proof we need! Very well done! You have to report this to our Empress. She will grant you an audience now." },
+	},
+	ambassador = {
+		greet = { "Greetings, friend." },
+		present = { "This is a very beautiful ring. Thank you for this generous present!" },
+		thanks = { "Thank you for again the beautiful ring!" },
+	},
+	moe = {
+		greet = { "Greetings, traveller. It seems, you're a guest here, just like me." },
+		offer = { "I guess I could do this, yes. But I have to impose a condition. If you bring me ten sphinx feathers I will steal this ring for you." },
+		feathers = { "Thank you! They look so pretty, I'm very pleased. Agreed, now I will steal the ring from the Ambassador of Rathleton. Just be patient, I have to wait for a good moment." },
+		ringStolen = { "You're arriving at the right time. I have the ring you asked for. It was not too difficult. I just had to wait until the Ambassador left his residence and then I climbed in through the window. Here it is." },
+		busy = { "Sorry, I'm busy. I have plenty of important things to do. Perhaps we can talk about it another time." },
+	},
+	librarian = {
+		greet = { "Greetings, dear guest. If you are interested in paperware such as books or scrolls, ask me for a trade." },
+		ring = { "To extract memories from the ring, you have to enter a trance-like state with the help of a hallucinogen. Like this you can see all memories that are stored in the ring. Ask Faloriel for a respective potion. ...", "Drink it while wearing the ring in the Temple of Bastesh and say: 'Sa Katesa Tarsani na'. If the legends are true you will be able to take memories with you in the form of memory shards." },
+		artefact = { "A Ring of Secret Thoughts is a powerful artefact." },
+	},
+	faloriel = {
+		greet = { "Greetings, dear guest and welcome to my potion shop." },
+		offer = { "So, the Librarian sent you. Well, yes, I have a vial of the hallucinogen you need. I'll give it to you for 1000 gold. Do you agree?" },
+		sold = { "Great. Here, take it." },
+	},
+	empress = {
+		audience = { "I see. There is enough and adequate evidence that the Ambassador of Rathleton is indeed an arch traitor. So, Eshaya was right. Well done, mortal being. You have proven your loyalty and bravery, therefore allow me to ask you one more favour. ...", "The Cult of Fafnar is a serious problem for Issavi. The cultists are roaming the sewers and catacombs beneath the city now and again but this time they are really up to something. ...", "As a member of the Sapphire Blade found out, they are planning to cause a major earthquake, that could severely damage or even destroy Issavi. You may wonder how. ...", "Well, they want to activate five Fafnar statues which they have already enchanted. They are hidden in the catacombs underneath the city. Please go down and search for the statues. ...", "Then use this sceptre to bless them in the name of Suon and Bastesh. This will destroy the disastrous enchantment and Issavi will be safe again." },
+		medal = { "You succeeded! Issavi is safe again. Take this as a sign of our grace and gratitude, brave mortal being. It is a precious relic from earlier times. More precisely, it is one of four parts of the relic called the Regalia of Suon. ...", "Should you ever find the other three parts, a talented jeweler might be able to combine them and recreate the regalia for you." },
+	},
+	messages = {
+		ambassadorScrolls = { "You examine the scrolls carefully. Those are orders from Rathleton for the Ambassador. No sign of treason here." },
+		ambassadorBurntScroll = { "Documents were burnt here recently. Only the part of one scroll still lies in front of the chimney but it's too sooted to read." },
+		ambassadorTornPaper = { "Paper scraps lie scattered on the floor. It takes some time to put them back together. But it's only a badly written poem." },
+		ambassadorRoof = { "You find nothing in the Ambassador's house. If he's in fact a traitor he got rid of any evidence that could incriminate him." },
+	},
 	saideh = {
 		greet = { "Hello, my name is Saideh. Once this was the entry of the crypt of our heroes. One of the graves belongs to our beloved hero Dayyan. Nowdays it is not a good idea to visit this place...", "Unfortunately hordes of ogres have hagged it. A brave adventurer could change this situation." },
 		missionOffer = { "I would like you to visit the grave of our beloved hero Dayyan. His remains have to be reburied, because a horde of ogres controls this place. Do you want to start this holy mission?" },

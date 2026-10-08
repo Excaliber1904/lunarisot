@@ -60,48 +60,64 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-F, 2026-10-08): Fafnar's Wrath, Gifts for Moe (lib/quests/kilmaresh_fafnar.lua): ten sphinx feathers, an
+-- hour, the charged Ring of Secret Thoughts. His lines are CipSoft's (KilmareshLines.moe, TibiaWiki BR's transcript); he
+-- answers "ring", "thief" (TibiaWiki: "ask if he is a thief") and "help" (TibiaWiki BR). Ours, where no source says:
+-- without the feathers and while he waits he repeats a sentence of his own; the ring comes only when it can be carried.
+-- (The lyre is Alyxo's mission: its part below is OTServBR's until that mission is repaired.)
+local F = Kilmaresh.Fafnar
+local LINES = KilmareshLines.moe
+
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
-	local playerId = player:getId()
+	if not player then
+		return false
+	end
 
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
 	end
 
-	if MsgContains(message, "help") then
-		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.Moe) == 1 then
-			npcHandler:say("I guess I could do this, yes. But I have to impose a condition. If you bring me ten sphinx feathers I will steal this ring for you.", npc, creature)
-			player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.Moe, 2)
+	local moe = player:getStorageValue(F.S.Moe)
+	if MsgContains(message, "ring") or MsgContains(message, "thief") or MsgContains(message, "help") then
+		if moe == 1 or moe == 2 then
+			player:setStorageValue(F.S.Moe, 2)
+			npcHandler:say(LINES.offer, npc, creature)
+		elseif moe == 3 then
+			if player:getStorageValue(F.S.MoeTimer) > os.time() then
+				npcHandler:say(LINES.feathers[1]:match("(Just be patient.*)$") or LINES.feathers, npc, creature)
+			elseif Kilmaresh.give(player, F.ITEM.CHARGED_RING, 1) then
+				player:setStorageValue(F.S.Moe, 4)
+				npcHandler:say(LINES.ringStolen, npc, creature)
+			end
+		elseif moe >= 4 and player:getStorageValue(F.S.Memories) <= 5 and player:getItemCount(F.ITEM.CHARGED_RING) == 0 then
+			-- ours: the charged ring lost before the Empress's audience (a death in the Ambassador's Mind can take it, and
+			-- only it leads there): Moe gets it back again, or the mission could not go on; one ring an hour at most, his
+			-- hour as the first time (a ring at every "ring" was an endless supply)
+			if player:getStorageValue(F.S.MoeTimer) > os.time() then
+				npcHandler:say(LINES.feathers[1]:match("(Just be patient.*)$") or LINES.feathers, npc, creature)
+			elseif Kilmaresh.give(player, F.ITEM.CHARGED_RING, 1) then
+				player:setStorageValue(F.S.MoeTimer, os.time() + F.MOE_WAIT)
+				npcHandler:say(LINES.ringStolen, npc, creature)
+			end
+		elseif MsgContains(message, "thief") then
+			-- CipSoft's transcript: his answer to anyone else
+			npcHandler:say(LINES.busy, npc, creature)
 		end
+		return true
 	elseif MsgContains(message, "feathers") then
-		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.Moe) == 2 then
-			if player:getItemById(31437, 10) then
-				npcHandler:say("Thank you! They look so pretty, I'm very pleased. Agreed, now I will steal the ring from the Ambassador of Rathleton. Just be patient, I have to wait for a good moment.", npc, creature)
-				player:removeItem(31437, 10)
-				player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.Moe, 3)
-				player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.MoeTimer, os.time() + 60 * 60)
+		if moe == 2 then
+			if player:getItemCount(F.ITEM.FEATHER) >= F.FEATHERS and player:removeItem(F.ITEM.FEATHER, F.FEATHERS) then
+				player:setStorageValue(F.S.Moe, 3)
+				player:setStorageValue(F.S.MoeTimer, os.time() + F.MOE_WAIT)
+				npcHandler:say(LINES.feathers, npc, creature)
 			else
-				npcHandler:say("If you bring me ten sphinx feathers, I will steal this ring for you.", npc, creature)
+				npcHandler:say(LINES.offer[1]:match("(If you bring me.*)$") or LINES.offer, npc, creature)
 			end
-		else
-			npcHandler:say("You already delivered the feathers. Be patient while I steal the ring.", npc, creature)
+		elseif moe == 3 then
+			npcHandler:say(LINES.feathers[1]:match("(Just be patient.*)$") or LINES.feathers, npc, creature)
 		end
-	elseif MsgContains(message, "ring") then
-		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.Moe) == 3 then
-			local timeLeft = player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.MoeTimer) - os.time()
-			if timeLeft <= 0 then
-				npcHandler:say("You're arriving at the right time. I have the ring you asked for. It was not too difficult. I just had to wait until the Ambassador left his residence and then I climbed in through the window. Here it is.", npc, creature)
-				player:addItem(31306, 1)
-				player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.Moe, 4)
-			else
-				npcHandler:say("I will steal it, promised. I'm just waiting for a good moment.", npc, creature)
-			end
-		elseif player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.Moe) == 1 then
-			npcHandler:say("I guess I could do this, yes. But I have to impose a condition. If you bring me ten sphinx feathers I will steal this ring for you.", npc, creature)
-			player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourth.Moe, 2)
-		else
-			npcHandler:say("You don't need this ring anymore.", npc, creature)
-		end
+		return true
 	elseif MsgContains(message, "lyre") then
 		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Lyre) == 1 then
 			npcHandler:say("I'm upset to accuse myself, the lyre is hidden in a tomb west of Kilmaresh.", npc, creature)
@@ -114,7 +130,7 @@ local function creatureSayCallback(npc, creature, type, message)
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Greetings, traveller. It seems, you're a {guest} here, just like me.")
+npcHandler:setMessage(MESSAGE_GREET, LINES.greet)
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Well, bye then.")
 
 npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)

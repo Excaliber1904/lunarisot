@@ -6,8 +6,8 @@
 | Tier, batch | P0 / P0-F |
 | Chat, date | quest lane 2 (P0-F), 2026-10-08 |
 | Static check | `tools/quest-audit`: the batch's 15 dead action and unique ids of the crypt gone with The Revenge of the Ogres; First.Access, First.JamesfrancisTask (only read) stay for the NPC missions |
-| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
-| Commit | The Revenge of the Ogres: (this commit) |
+| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
+| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: (this commit) |
 
 ## The Quest in Short
 
@@ -32,6 +32,33 @@ near Issavi open. Premium; no level required, 250 recommended. Real Tibia lists 
 | 5 | A Shark in Need | Ninev, "shark", "yes" | Ninev gives the Golden Sea Horse Figurine |
 | 6 | Aspiring Oracle (12.70) | Taya, "oracle", "yes" | Taya gives three parts of the Sun Mosaic |
 | 7 | Wanted (12.70) | Eshaya, "wanted", "yes" | Eshaya gives the Citizen of Issavi outfit |
+
+### Fafnar's Wrath and Gifts for Moe (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Kilmaresh Quest")
+
+1. Eshaya, north of the market one floor up (33916,31498,6): "mission", "yes". She suspects the Ambassador of Rathleton.
+2. The Ambassador's house on the city wall (door 33959,31501,4, a quest door open from the mission on): the pile of
+   scrolls (floor 4), the half burnt scroll and the torn paper (floor 3), each with its server message (TibiaWiki), then
+   the roof (floor 2): "You find nothing in the Ambassador's house. ..."
+3. Eshaya, "mission": the ring's legend. Urmahlullu the Immaculate (boss, up to 5 players, 20 h): "All participating
+   players will get a Ring of Secret Thoughts every time they defeat the boss until they complete this mission"
+   (TibiaWiki; the ring may come from elsewhere too).
+4. Eshaya, "mission" with the ring: give it to the Ambassador as a present. The Ambassador (palace, floor 3), "present".
+5. Eshaya, "mission", "ring of secret thoughts back", "theft". Moe (two floors up south-west of the depot), "ring" (or
+   "thief", "help"): ten sphinx feathers; "feathers": wait one hour ("Gifts for Moe", a mission of its own in the Quest
+   Log); "ring": the Ring of Secret Thoughts (Charged).
+6. Eshaya, "ring": ask the Librarian. The Librarian (palace, floor 5), "ring": a hallucinogen from Faloriel, drunk in the
+   Temple of Bastesh with the ring worn. Faloriel (market), "ring" (or "hallucinogen"), "yes": a flask for 1000 gold, as
+   many as wanted (for helpers too).
+7. The Ambassador's Mind (either side; the mirror neurons join them): earworms drop a blue, a violet and a green memory
+   shard; energy fields take a random shard; each shard once on the Memory Enlightener shows a memory; the exits lead
+   back to the temple.
+8. Eshaya, "mission": the proof; the Empress grants an audience. The Empress (palace, floor 3), greeted with the three
+   shards (she takes them): the Sceptre of Sun and Sea and the favour: bless the five statues of Fafnar in the catacombs.
+   Four masks open the catacombs' doors (the mirror mask in a sarcophagus under the sepulchre at 33796,31551; the ivory
+   mask with a small emerald on the ankh mosaic in the library; the silver mask in a palm on the island at 33780,31664;
+   the gryphon mask in the gryphon nest at 33840,31681,3). Whoever greets her without an audience is sent out of the
+   palace (TibiaWiki "The Empress").
+9. The Empress, greeted after the five statues: the Sun Medal.
 
 ### The Revenge of the Ogres (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Quest:Kilmaresh Puzzle")
 
@@ -67,12 +94,18 @@ near Issavi open. Premium; no level required, 250 recommended. Real Tibia lists 
 
 ## NPCs and Keywords
 
-Saideh's lines are CipSoft's as TibiaWiki BR records them, copied by `deploy/n3/p0f_build.php` from
-`deploy/n3/src/kilmaresh/br-saideh-kilmaresh-puzzle.txt` (hash in `SOURCES.txt` there) into
+The NPCs' lines are CipSoft's as TibiaWiki BR records them (and CipSoft's own transcripts where noted), copied by
+`deploy/n3/p0f_build.php` from `deploy/n3/src/kilmaresh/` (hashes in `SOURCES.txt` there) into
 `data-otservbr-global/lib/quests/kilmaresh_lines.lua`.
 
 | NPC | Position | Keyword -> answer (source) | Conditions / effects |
 |---|---|---|---|
+| Eshaya | 33916,31498,6 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer, "yes" (5 messages), the empty house (2), the ring found, "Very good. ...", the proof (BR blocks 1-6); "ring of secret thoughts back", "theft", "ring" (BR blocks 4, 5) | the mission: Title 1, Investigating 1; the audience only with the three shards in the bags; ours: while a step runs, "mission" repeats her own sentence that names what to do, and with every memory seen but a shard missing she asks for the three shards |
+| Ambassador of Rathleton | 33872,31490,3 | greeting "Greetings, friend."; "present" (BR); after it, "ring"/"present": "Thank you for again the beautiful ring!" (CipSoft's transcript) | takes the Ring of Secret Thoughts: Recovering 3 |
+| Moe | 33910,31494,5 | greeting; "ring"/"thief"/"help": ten sphinx feathers; "feathers"; "ring" after the hour (BR blocks 1, 2); "thief" off the step: "Sorry, I'm busy. ..." (CipSoft's transcript) | Moe 2, 3 (+1 h), 4: the charged ring into the bags or the step waits; ours: without the feathers and while he waits, a sentence of his own; a charged ring lost before the Empress's audience is given again, one an hour at most (a death in the Ambassador's Mind can take it, and only it leads there) |
+| The Librarian | 33872,31490,5 | greeting; "ring" (2 messages, BR); off the step "A Ring of Secret Thoughts is a powerful artefact." (CipSoft's transcript, for "ring / secret thoughts / shard / memory") | Moe 6, Memories 1; ours: he repeats his instructions while the memories are sought |
+| Faloriel | 33909,31513,7 | greeting; "ring"/"hallucinogen": the offer, "yes": "Great. Here, take it." (BR) | a flask for 1000 gold while Memories is 1-5 (until the Empress's favour): the flask into the bags first, then the gold through the engine's own payment, whose result is checked (both or neither) |
+| The Empress | 33870,31497,3 | greeting with the audience and the shards: 5 messages; after the five statues: 2 messages (BR) | takes the shards, gives the sceptre (Memories 6, Favor 1); the Sun Medal (Favor 11, Title 2); ours: "You have not been granted an audience, mortal being. Leave my palace!" and the palace's entrance (33887,31502,7) for anyone else, "Where is the proof of the Ambassador's treason, mortal being?" when the audience is granted but a shard is missing (no kick-out), and her request's two sentences about the statues while the favour runs |
 | Saideh | 33844,31638,7 (TibiaWiki 132.52,123.150) | greeting -> "Hello, my name is Saideh. Once this was the entry of the crypt of our heroes. ..." + "Unfortunately hordes of ogres have hagged it. ..." (BR, quest page); "mission" -> "I would like you to visit the grave of our beloved hero Dayyan. ... Do you want to start this holy mission?", "yes" -> "Well, I appreciate that. Good Luck!"; after the grave: "mission" -> "The grave has been violated? ..." (3 messages); "job", "ogres", "hero", "dayyan", "help", "grave"; greeting -> "Welcome stranger!" (BR, Saideh's page) | the mission: Ogres.Mission 1; the report: the Golden Bijou into the bags (or the report waits), 20,000 experience, Ogres.Mission 3 |
 
 ## Quest Log
@@ -82,6 +115,11 @@ tense (owner to confirm); the quest's name "Kilmaresh" (the catalog drops "Quest
 
 | Mission | Value | Text |
 |---|---|---|
+| Fafnar's Wrath | 1 (by step) | the step's instruction (`Kilmaresh.Fafnar.questLog`): the house, Eshaya, the ring, the present, the thief, the librarian, the Temple of Bastesh ("Memories seen: n/3"), Eshaya, the audience, the statues ("Statues blessed: n/5", "Masks found: n/4") |
+| | 2 | You exposed the Ambassador of Rathleton and saved Issavi from the cultists' earthquake. The Empress gave you the Sun Medal, one of the four parts of the Regalia of Suon. |
+| Gifts for Moe | 2 | Moe will steal the Ring of Secret Thoughts back from the Ambassador if you bring him ten sphinx feathers. |
+| | 3 | Moe has the feathers and waits for a good moment to steal the ring. Come back to him in an hour. |
+| | 4 | Moe stole the Ring of Secret Thoughts back from the Ambassador for you. |
 | The Revenge of the Ogres | 1 | Saideh, behind the waterfall in the Kilmaresh Mountains, asked you to visit the grave of the hero Dayyan in the crypt below. Ogres have taken the crypt. |
 | | 2 | Dayyan's grave is empty. Tell Saideh what you found. |
 | | 3 | You told Saideh that Dayyan's grave had been violated. She gave you the Golden Bijou, one of the four parts of the Regalia of Suon. |
@@ -119,6 +157,27 @@ pictured with the client's own sprites against TibiaWiki's and TibiaWiki BR's sc
 | The first test's landing | | 33822,31645,9 | | every later wrong guess lands here (our map's own teleport at 33792,31617 led here) |
 | Outside, after a wrong first test | | 33850,31655,7 | | ours: the river bank where players swim to the waterfall (BR: 33849,31655,7) |
 
+Fafnar's Wrath (startup tables and our map; the masks' and statues' items carry their unique ids from
+`startup/tables/item.lua`):
+
+| What | Item id | Position | Our id | Does |
+|---|---|---|---|---|
+| The Ambassador's door | 31568 (quest door) | 33959,31501,4 | aid = Second.Investigating | open from the mission on |
+| Pile of scrolls, half burnt scroll, torn paper | 31364, 31365, 644 | 33955,31502,4; 33955,31501,3; 33956,31504,3 | uids 40029-40031 | the clues (Second.Clues bits 1, 2, 4) |
+| The roof | ground | 33955,31503,2 | aid 50307 (`startup/tables/tile.lua`) | ends the search |
+| Urmahlullu's lever | 8911 | 33917,31626,8 | uid 9545 | the boss room (BossLever) |
+| Ring of Secret Thoughts, charged | 31263, 31306 | | | the present; the memories |
+| Sphinx Feather | 31437 | | | ten for Moe |
+| Flask of Hallucinogen | 31350 | | | drunk in the temple (centre 33865,31533,7) with the charged ring worn |
+| Mirror neurons | 31349 | 33899,31643,9 and 33936,31647,9 | uids 57505, 57506 | between the mind's two sides |
+| Memory shards | 31354 blue, 31355 violet, 31356 green | | | earworm loot; each once on the Memory Enlightener (31357, uid 57507, 33914,31639,9) |
+| Energy fields | 2126 | 33915,31635 / 33920,31638 / 33909,31642 / 33916,31642, 9 | aid 40004 | take a random shard |
+| The mind's exits | 1949 | 33905,31636,9 and 33928,31638,9 | | to the temple (33871,31533,7) |
+| Sceptre of Sun and Sea | 31414 | | | the five statues |
+| Masks | 31369 gryphon, 31370 silver, 31371 ivory, 31372 mirror | the nest 33841,31682,3 (uid 40033), the palm 33780,31664,7 (40034), the sarcophagus 33793,31553,8 (40035), the ankh mosaic 33879,31490,6 (40032, a small emerald 3032) | doors keyed to Sixth.*Mask | the catacombs' doors (e.g. the ivory doors 33911,31496,9 and 33855,31496,9) |
+| Statues of Fafnar | 31161, 31162 | 33854,31521 / 33879,31545 / 33891,31504 / 33853,31464 / 33874,31433, 9 | uids 40036-40040 | blessed with the sceptre |
+| Sun Medal | 31573 | | | the reward |
+
 ## Creatures and Bosses
 
 The ogres' cave (floor 8): ogre rowdies, ruffians, sages, clomps. The crypt (floors 9 and 10): burning gladiators,
@@ -126,7 +185,8 @@ priestesses of the wild sun, black sphinx acolytes; two mummies in the third tes
 
 ## Rewards
 
-The Revenge of the Ogres: the Golden Bijou (31575) and 20,000 experience (TibiaWiki BR), once.
+The Revenge of the Ogres: the Golden Bijou (31575) and 20,000 experience (TibiaWiki BR), once. Fafnar's Wrath: the Sun
+Medal (31573), once; Gifts for Moe: the charged Ring of Secret Thoughts (31306).
 
 ## Gates and Timers
 
@@ -155,7 +215,16 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | The Scorpion Grave missing on its floor; the key's box movable; the board's teleport carried a destination | the map | placed or set at startup (this commit) |
 | The key came from a unique id on no map item and needed Alyxo's storage | `actions_cagekey.lua` | from the box; the gate opens for good (this commit) |
 | The grave's sides used unique ids on no map item and only printed texts | `actions_tumulo.lua`, `actions_tumuloerro.lua` | the message and the mission; the trap (this commit) |
-| The grave hall's north door had no action id | `door_quest.lua` | keyed to Grave Danger like its south door (this commit) |
+| The grave hall's north door had no action id | `door_quest.lua` | keyed to Grave Danger like its south door (9c58a260) |
+| Fafnar's Wrath: Eshaya's lines typed by hand with slips; a Ring of Secret Thoughts in the bags skipped the mission's start; "Keep searching!" and an "empress" line of OTServBR's | `npc/eshaya.lua` | BR's lines by step, the ring only after the house (this commit) |
+| The house's clues only in one order ("You already investigated this." to any other) | `1-fafnars-wrath/2-ambassadors-treason.lua` | any order, the roof last (this commit) |
+| The Ring of Secret Thoughts dropped for 3.85% of Urmahlullu's kills (each 20 h apart) | `urmahlullu_the_weakened.lua` loot | every participant on the step gets one (`data/scripts/systems/reward_chest.lua` hook, as An Ancient Feud's) (this commit) |
+| Moe: no "thief"; the charged ring by `addItem` (dropped when full, the step counted anyway) | `npc/moe.lua` | "thief"/"ring"/"help", the ring only into the bags (this commit) |
+| Faloriel: one flask only (Memories 1); the gold taken before the flask (a full bag lost it) | `npc/faloriel.lua` | flasks while the memories are sought, flask first then gold (this commit) |
+| The Empress: no shard check, the sceptre and medal by `addItem`, "Greetings." to anyone | `npc/the_empress.lua` | the shards taken, both rewards only into the bags, the kick-out (this commit) |
+| The masks once per character, only during the favour (Wanted's "get a new one" impossible) | `1-fafnars-wrath/7-four-masks.lua`, `actions/other/gems.lua` | again whenever none is carried, at any time (this commit) |
+| The sceptre on anything but a statue: a Lua error; statues only after all four masks | `1-fafnars-wrath/8-blessing-the-statues.lua` | target checks (lesson L48), statues by bits during the favour (this commit) |
+| No Quest Log entries for Fafnar's Wrath and Gifts for Moe | catalog 059 | both (texts ours) (this commit) |
 
 ## Open Questions
 
@@ -167,6 +236,28 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 - The shrine in the grave hall: on our map its walled base (floor 10) holds a sealed copy of the Scorpion Grave, and
   its raised top (floor 9, up the hall's stairs) the sarcophagus Grave Danger uses; TibiaWiki BR's picture matches the
   top. Whether the copy below belongs there is not settled; nobody can reach it (Low, a note for a map chat).
+- **Fafnar's Wrath, ours, to confirm:** the house's clues in any order (no source gives one); Eshaya's, Moe's and the
+  Librarian's reminders (their own sentences), and Eshaya's words when a shard is missing; the Empress's kick-out line and place, and her reminder during the favour;
+  the masks findable at any time and again when lost; the Quest Log texts. The masks' and the statues' messages and the
+  Ambassador's Mind's teleport message and memories are OTServBR's (no source records them).
+- **Fafnar's Wrath, from the adversarial review (2026-10-08), fixed:** Eshaya granted the audience without the shards
+  and a shard lost afterwards could not be replaced (Faloriel stopped selling); a stale kick-out could end a newer talk
+  (now a token per kick-out, and only a player still near the Empress is moved); characters OTServBR had finished
+  (Favor 11/12, never Title 2) read as unfinished; the step keys refreshed neither the Quest Log message nor the tracker
+  (`Kilmaresh.Fafnar.logUpdated`); the reward hook's errors were thrown away (now logged); Faloriel's payment ignored the
+  engine's result; a fourth memory could skip Eshaya. Found there and recorded for the engine (not ours): `Game::removeMoney`
+  can pay change twice when a later coin stack does not fit (`game.cpp` `deliverChange`), through every NPC payment with
+  change (tracker finding (110), Critical; reproduced on server 2: 18,050 gold of change for 9,050).
+- **Fafnar's Wrath, from the second adversarial review (2026-10-08), fixed:** Moe gave a lost charged ring at every
+  "ring" (an endless supply; now one an hour, his hour as the first time); a shard lost after every memory was seen left
+  no hint (Eshaya now asks for the three shards, ours: "Bring me the three memory shards. They are the proof we need.",
+  and the Quest Log names them); a kick-out after a talk she answered could take an older one's token (now a count that
+  only goes up); a refused teleport still took the flask (the Ambassador's Mind) or still showed the effect (the
+  palace's entrance); characters OTServBR's code started never got the Quest Log's Kilmaresh entry (Eshaya's word and
+  every step's update now give it).
+- **Urmahlullu (a boss chat's):** OTServBR's five forms share thresholds of a 512,000-health pool and a form turns back
+  into the one before after 60 s without damage; TibiaWiki gives Urmahlullu the Immaculate 130,000 health and says nothing
+  of a return. Fafnar's Wrath no longer depends on the fight's details: the ring comes from the reward hook.
 - From the adversarial review (2026-10-08), kept as built: the Scorpion Grave's right side burns half the **maximum**
   health (TibiaWiki: "50% of your total hitpoints"), so it can kill a player below half health; the box gives a key to
   anyone who carries none and has not opened the gate (a key handed to a friend saves the friend the walk to the box;

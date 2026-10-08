@@ -24,7 +24,11 @@ function potion.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 
 		for i = 1, #spectators do
 			if spectators[i].uid == player.uid then
-				player:teleportTo(brainPositions[math.random(#brainPositions)])
+				-- LunarisOT (P0-F): the flask goes only when the way into the Mind is taken (a refused teleport took the
+				-- flask, 1000 gold, and moved nobody)
+				if not player:teleportTo(brainPositions[math.random(#brainPositions)]) then
+					return false
+				end
 				item:remove(1)
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You feel shaky and dizzy, the world turns dark around you. Then your sight clears again - and you are somewhere else.")
 				player:getPosition():sendMagicEffect(CONST_ME_ENERGYAREA)
@@ -95,6 +99,7 @@ function memoryShards.onUse(player, item, fromPosition, target, toPosition, isHo
 
 	if
 		memoryStorage >= 1 -- following the quest
+		and memoryStorage <= 3 -- LunarisOT (P0-F): three memories only (a fourth would skip Eshaya's audience)
 		and not hasUsedShard -- making sure we don't use the same shard twice
 		and target.uid == 57507 -- is it the shrine?
 	then
@@ -102,12 +107,14 @@ function memoryShards.onUse(player, item, fromPosition, target, toPosition, isHo
 		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fifth.Memories, memoryStorage + 1)
 		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fifth.MemoriesShards, setFlag(memoriesShardsStorage, memoryShardsItemIdsBitmasks[item:getId()]))
 		toPosition:sendMagicEffect(CONST_ME_ENERGYAREA)
+		-- LunarisOT (P0-F): the Quest Log counts the memories seen (lib/quests/kilmaresh_fafnar.lua)
+		Kilmaresh.Fafnar.logUpdated(player)
 		return true
 	end
 	return false
 end
 
-memoryShards:id(31354, 31355, 31356) -- Green, blue and purple memory shards
+memoryShards:id(31354, 31355, 31356) -- blue, violet and green memory shards (TibiaWiki)
 memoryShards:register()
 
 -- Energy fields

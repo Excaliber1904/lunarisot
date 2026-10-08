@@ -2947,6 +2947,8 @@ Storage = {
 				},
 				Second = {
 					Investigating = 46897,
+					-- LunarisOT (P0-F): the Ambassador's house's three clues found, one bit each (lib/quests/kilmaresh_fafnar.lua)
+					Clues = 46939,
 				},
 				Third = {
 					Recovering = 46898,

@@ -1,45 +1,11 @@
-local config = {
-	[40036] = {
-		itemId = 31162,
-		storage = 1,
-	},
-	[40037] = {
-		itemId = 31162,
-		storage = 2,
-	},
-	[40038] = {
-		itemId = 31161,
-		storage = 4,
-	},
-	[40039] = {
-		itemId = 31162,
-		storage = 8,
-	},
-	[40040] = {
-		itemId = 31161,
-		storage = 16,
-	},
-}
+-- LunarisOT (P0-F, 2026-10-08): Fafnar's Wrath, the Sceptre of Sun and Sea on the five statues of Fafnar in the
+-- catacombs (lib/quests/kilmaresh_fafnar.lua). OTServBR's version stopped with a Lua error when the sceptre was used on
+-- anything but a statue, and counted a statue only after all four masks were found.
+local sceptre = Action()
 
-local statuesActions = Action()
-
-function statuesActions.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	local key = config[target.uid]
-
-	if not table.contains({ key.itemId }, target.itemid) then
-		return false
-	end
-
-	if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.Favor) >= 5 and not testFlag(player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.BlessedStatues), key.storage) then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You bless the statue.")
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.Favor, player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.Favor) + 1)
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.BlessedStatues, player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.BlessedStatues) + key.storage)
-	else
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You already blessed this statue.")
-	end
-
-	return true
+function sceptre.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return Kilmaresh.Fafnar.onSceptre(player, item, target)
 end
 
-statuesActions:id(31414)
-statuesActions:register()
+sceptre:id(Kilmaresh.Fafnar.ITEM.SCEPTRE)
+sceptre:register()

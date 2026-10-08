@@ -60,37 +60,66 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-F, 2026-10-08): Fafnar's Wrath (lib/quests/kilmaresh_fafnar.lua): the flask of hallucinogen for 1000
+-- gold, as many as wanted while the memories are sought (TibiaWiki: "You can buy multiple Flasks of Hallucinogen, and give
+-- them to players that have already completed the mission"), until the Empress's favour. His lines are CipSoft's
+-- (KilmareshLines.faloriel, TibiaWiki BR's transcript); "hallucinogen" asks too (TibiaWiki: "by asking for it
+-- specifically"). The flask goes into the bags first and the gold is taken after it, both or neither (a full bag lost the
+-- gold before); OTServBR's "regarding a ring" answer was its own and is gone.
+local F = Kilmaresh.Fafnar
+local LINES = KilmareshLines.faloriel
+local TOPIC_FLASK = 1
+
+-- the flask for its price, both or neither; false after the reason was given
+local function sellFlask(npc, creature, player)
+	if player:getMoney() + player:getBankBalance() < F.FLASK_PRICE then
+		npcHandler:say(npcHandler:getMessage(MESSAGE_NEEDMONEY), npc, creature)
+		return false
+	end
+	local flask = Game.createItem(F.ITEM.FLASK, 1)
+	local ret = flask and player:addItemEx(flask, false) or RETURNVALUE_NOTPOSSIBLE
+	if ret ~= RETURNVALUE_NOERROR then
+		player:sendCancelMessage(ret)
+		return false
+	end
+	-- the engine's own payment (the bags' coins first, then the bank), with its result: Player.removeMoneyBank ignores it
+	if not player:removeMoney(F.FLASK_PRICE, 0, true) then
+		flask:remove()
+		npcHandler:say(npcHandler:getMessage(MESSAGE_NEEDMONEY), npc, creature)
+		return false
+	end
+	return true
+end
+
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
+	if not player then
+		return false
+	end
 	local playerId = player:getId()
 
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
 	end
 
-	if MsgContains(message, "ring") then
-		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fifth.Memories) == 1 then
-			npcHandler:say("So, the Librarian sent you. Well, yes, I have a vial of the hallucinogen you need. I'll give it to you for 1000 gold. Do you agree?", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		else
-			npcHandler:say("I don't have anything to offer you regarding a ring.", npc, creature)
+	-- from the Librarian's word until the Empress's favour (a shard lost after Eshaya's audience is fetched again)
+	local seeking = player:getStorageValue(F.S.Memories) >= 1 and player:getStorageValue(F.S.Memories) <= 5
+	if MsgContains(message, "ring") or MsgContains(message, "hallucinogen") then
+		if seeking then
+			npcHandler:say(LINES.offer, npc, creature)
+			npcHandler:setTopic(playerId, TOPIC_FLASK)
 		end
-	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 1 then
-		if player:getMoney() + player:getBankBalance() >= 1000 then
-			npcHandler:say("Great. Here, take it.", npc, creature)
-			player:removeMoneyBank(1000)
-			player:addItem(31350, 1)
-			npcHandler:setTopic(playerId, 0)
-		else
-			npcHandler:say("You do not have enough money.", npc, creature)
-			npcHandler:setTopic(playerId, 0)
+	elseif npcHandler:getTopic(playerId) == TOPIC_FLASK then
+		npcHandler:setTopic(playerId, 0)
+		if MsgContains(message, "yes") and seeking and sellFlask(npc, creature, player) then
+			npcHandler:say(LINES.sold, npc, creature)
 		end
 	end
 
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Greetings, dear guest and welcome to my {potion} shop.")
+npcHandler:setMessage(MESSAGE_GREET, LINES.greet)
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Well, bye then.")
 
 npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)

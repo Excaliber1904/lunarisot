@@ -9,6 +9,29 @@ local quest = {
 	startStorageValue = 1,
 	missions = {
 		[1] = {
+			name = "Fafnar's Wrath",
+			storageId = Storage.Quest.U12_20.KilmareshQuest.First.Title,
+			missionId = 59001,
+			startValue = 1,
+			endValue = 2,
+			-- the step's text (lib/quests/kilmaresh_fafnar.lua): the mission runs over several keys
+			description = function(player)
+				return Kilmaresh.Fafnar.questLog(player)
+			end,
+		},
+		[2] = {
+			name = "Gifts for Moe",
+			storageId = Storage.Quest.U12_20.KilmareshQuest.Fourth.Moe,
+			missionId = 59002,
+			startValue = 2,
+			endValue = 4,
+			states = {
+				[2] = "Moe will steal the Ring of Secret Thoughts back from the Ambassador if you bring him ten sphinx feathers.",
+				[3] = "Moe has the feathers and waits for a good moment to steal the ring. Come back to him in an hour.",
+				[4] = "Moe stole the Ring of Secret Thoughts back from the Ambassador for you.",
+			},
+		},
+		[3] = {
 			name = "The Revenge of the Ogres",
 			storageId = Storage.Quest.U12_20.KilmareshQuest.Ogres.Mission,
 			missionId = 59005,

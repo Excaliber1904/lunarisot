@@ -1,12 +1,14 @@
 -- Kilmaresh Quest test helpers (P0-F, quest lane 2, 2026-10-08; truth sheet deploy/quests/truth/kilmaresh-quest.md).
 --   local KM = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/km_lib.lua")
 -- KM.quietSpot(center): a free protection-zone square away from NPCs (for qw_lib's bring mode).
+-- KM.freeNear(center, radius): the nearest free square a player can stand on.
 -- KM.stepOnto(bot, target): onto `target` by one step from a free square beside it, as a player walks (a teleport straight
 --   onto a square whose step-in teleports again is refused as recursive). Returns true when the step was taken.
 -- KM.listen(bot) / KM.stopListening(): the bot's server messages (sendTextMessage) in a list, put back on every path.
 -- KM.saveStorages(bot, keys) / KM.restoreStorages(bot, saved): storages by key, -1 included.
 -- KM.captured(objects, kind, method, value): among a script's captured objects (t.capture), the one of `kind` that
 --   called method(value) at load (any value when nil).
+-- KM.questLog(bot, catalog, name): one Quest Log mission by its name (the catalog's order may change).
 local KM = {}
 
 function KM.quietSpot(center)
@@ -26,6 +28,24 @@ function KM.quietSpot(center)
 						if not npcNear then
 							return pos
 						end
+					end
+				end
+			end
+		end
+	end
+	return nil
+end
+
+-- KM.freeNear(center, radius): the nearest free square a player can stand on (no wall, stairs, teleport or creature)
+function KM.freeNear(center, radius)
+	for r = 0, radius do
+		for dx = -r, r do
+			for dy = -r, r do
+				if math.max(math.abs(dx), math.abs(dy)) == r then
+					local pos = Position(center.x + dx, center.y + dy, center.z)
+					local tile = Tile(pos)
+					if tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:hasFlag(TILESTATE_TELEPORT) and not tile:getTopCreature() then
+						return pos
 					end
 				end
 			end
@@ -104,6 +124,21 @@ function KM.restoreStorages(bot, saved)
 	for _, kv in ipairs(saved) do
 		bot:setStorageValue(kv[1], kv[2])
 	end
+end
+
+-- KM.questLog(bot, catalog, name): one mission of a Quest Log catalog module (dofile of lib/core/quests/catalog/<file>)
+-- as the client gets it: its text (nil before the quest starts), completed or not, the mission's catalog entry
+function KM.questLog(bot, catalog, name)
+	local questId = Game.getQuestIdByName(catalog.name)
+	for index, mission in ipairs(catalog.missions) do
+		if mission.name == name then
+			if not questId or not bot:questIsStarted(questId) then
+				return nil, false, mission
+			end
+			return bot:getMissionDescription(questId, index), bot:missionIsCompleted(questId, index), mission
+		end
+	end
+	return nil, false, nil
 end
 
 function KM.captured(objects, kind, method, value)

@@ -61,32 +61,39 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-F, 2026-10-08): Fafnar's Wrath (lib/quests/kilmaresh_fafnar.lua): the Ring of Secret Thoughts as a
+-- present. His lines are CipSoft's (KilmareshLines.ambassador: TibiaWiki BR's transcript, and CipSoft's own recorded after
+-- the present, "ring / present"); OTServBR's other two answers were its own and are gone.
+local F = Kilmaresh.Fafnar
+local LINES = KilmareshLines.ambassador
+
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
-	local playerId = player:getId()
+	if not player then
+		return false
+	end
 
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
 	end
 
-	if MsgContains(message, "present") then
-		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Third.Recovering) == 2 then
-			if player:getItemById(31263, true) then
-				npcHandler:say("This is a very beautiful ring. Thank you for this generous present!", npc, creature)
-				player:removeItem(31263, 1)
-				player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Third.Recovering, 3)
-			else
-				npcHandler:say("Didn't you bring my gift?", npc, creature)
+	if MsgContains(message, "present") or MsgContains(message, "ring") then
+		local recovering = player:getStorageValue(F.S.Recovering)
+		if recovering == 2 and player:getItemCount(F.ITEM.RING) > 0 then
+			if player:removeItem(F.ITEM.RING, 1) then
+				player:setStorageValue(F.S.Recovering, 3)
+				F.logUpdated(player)
+				npcHandler:say(LINES.present, npc, creature)
 			end
-		else
-			npcHandler:say("I don't need a present right now. Thank you.", npc, creature)
+		elseif recovering >= 3 then
+			npcHandler:say(LINES.thanks, npc, creature)
 		end
 	end
 
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Greetings, friend.")
+npcHandler:setMessage(MESSAGE_GREET, LINES.greet)
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Well, bye then.")
 
 npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)

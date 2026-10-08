@@ -62,10 +62,43 @@ function exchanges(string $body, string $npc): array {
     return $ex;
 }
 
+// A CipSoft transcript (github.com/s2ward/tibia): "Player: a / b" opens an exchange, "<Name>: text" lines answer it.
+// s2ward(<file>, <speaker>, <keyword>) -> the answer lines of the one exchange whose keywords hold <keyword>.
+function s2ward(string $file, string $speaker, string $keyword): array {
+    global $SRC;
+    $hits = [];
+    $cur = null;
+    foreach (preg_split('/\r?\n/', file_get_contents("$SRC/$file")) as $line) {
+        $line = rtrim($line);
+        if (preg_match('/^Player:\s*(.*)$/', $line, $m)) {
+            if ($cur && in_array(strtolower($keyword), $cur[0], true)) $hits[] = $cur[1];
+            $cur = [array_map(fn($k) => strtolower(trim($k)), explode('/', $m[1])), []];
+        } elseif ($cur && strpos($line, "$speaker: ") === 0) {
+            $cur[1][] = substr($line, strlen($speaker) + 2);
+        }
+    }
+    if ($cur && in_array(strtolower($keyword), $cur[0], true)) $hits[] = $cur[1];
+    if (count($hits) !== 1 || !$hits[0]) throw new RuntimeException("$file: $speaker keyword '$keyword' found " . count($hits) . " times");
+    return $hits[0];
+}
+
+// TibiaWiki's {{Server Message|...}}: serverMessage(<file>, <nth in the file, 1-based>, <the words it must start with>)
+// -> the message (the start is only a guard against a changed page: the text itself is copied).
+function serverMessage(string $file, int $n, string $start): array {
+    global $SRC;
+    preg_match_all('/\{\{Server Message\|(.*?)\}\}/u', file_get_contents("$SRC/$file"), $m);
+    $text = $m[1][$n - 1] ?? null;
+    if ($text === null || strpos($text, $start) !== 0) throw new RuntimeException("$file: server message $n does not start with '$start'");
+    return [$text];
+}
+
 // pick(<file>, <npc>, <nth block of that npc in the file, 1-based or 'falas'>, <keyword>) -> the NPC's lines
+// (an entry may also be ['s2ward', <file>, <speaker>, <keyword>] or ['msg', <file>, <n>, <start>])
 function pick(string $file, string $npc, $which, string $keyword): array {
     global $SRC;
     static $cache = [];
+    if ($file === 's2ward') return s2ward($npc, (string)$which, $keyword);
+    if ($file === 'msg') return serverMessage($npc, (int)$which, $keyword);
     $cache[$file] ??= blocks("$SRC/$file");
     $mine = array_values(array_filter($cache[$file], fn($b) => $b['npc'] === $npc && (($which === 'falas') === !empty($b['falas']))));
     $blk = $which === 'falas' ? ($mine[0] ?? null) : ($mine[$which - 1] ?? null);
@@ -78,7 +111,58 @@ function pick(string $file, string $npc, $which, string $keyword): array {
 
 // ---------------------------------------------------------------- what each NPC says (source, block, keyword)
 $S1 = 'br-saideh-kilmaresh-puzzle.txt';
+$Q = 'br-kilmaresh-quest.txt'; // TibiaWiki BR "Kilmaresh Quest": the transcripts of every mission but Saideh's
+$EN = 'en-kilmaresh-quest-spoiler.txt'; // TibiaWiki "Kilmaresh Quest/Spoiler": the server messages
 $spec = [
+    // Fafnar's Wrath (P0-F K2): BR's Eshaya blocks 1-6 follow the mission's steps
+    'eshaya' => [
+        'greet' => [$Q, 'Eshaya', 1, 'hi'],
+        'missionOffer' => [$Q, 'Eshaya', 1, 'mission'],
+        'missionAccepted' => [$Q, 'Eshaya', 1, 'yes'],
+        'noEvidence' => [$Q, 'Eshaya', 2, 'mission'],
+        'ringFound' => [$Q, 'Eshaya', 3, 'mission'],
+        'ringGiven' => [$Q, 'Eshaya', 4, 'mission'],
+        'ringBack' => [$Q, 'Eshaya', 4, 'ring of secret thoughts back'],
+        'theft' => [$Q, 'Eshaya', 4, 'theft'],
+        'ringReturned' => [$Q, 'Eshaya', 5, 'ring'],
+        'proof' => [$Q, 'Eshaya', 6, 'mission'],
+    ],
+    'ambassador' => [
+        'greet' => [$Q, 'Ambassador Of Rathleton', 1, 'hi'],
+        'present' => [$Q, 'Ambassador Of Rathleton', 1, 'present'],
+        // CipSoft's transcript, recorded after the present
+        'thanks' => ['s2ward', 's2ward-ambassador-of-rathleton.txt', 'Ambassador of Rathleton', 'present'],
+    ],
+    'moe' => [
+        'greet' => [$Q, 'Moe', 2, 'hi'],
+        'offer' => [$Q, 'Moe', 1, 'ring'],
+        'feathers' => [$Q, 'Moe', 1, 'feathers'],
+        'ringStolen' => [$Q, 'Moe', 2, 'ring'],
+        // CipSoft's transcript: "thief" from anyone not on that step
+        'busy' => ['s2ward', 's2ward-moe.txt', 'Moe', 'thief'],
+    ],
+    'librarian' => [
+        'greet' => [$Q, 'The Librarian', 1, 'hi'],
+        'ring' => [$Q, 'The Librarian', 1, 'ring'],
+        // CipSoft's transcript: his answer when the ring is not his business yet
+        'artefact' => ['s2ward', 's2ward-the-librarian.txt', 'The Librarian', 'ring'],
+    ],
+    'faloriel' => [
+        'greet' => [$Q, 'Faloriel', 1, 'hi'],
+        'offer' => [$Q, 'Faloriel', 1, 'ring'],
+        'sold' => [$Q, 'Faloriel', 1, 'yes'],
+    ],
+    'empress' => [
+        'audience' => [$Q, 'The Empress', 1, 'hi'],
+        'medal' => [$Q, 'The Empress', 2, 'hi'],
+    ],
+    'messages' => [
+        // the Ambassador's house (TibiaWiki's server messages, in the spoiler's order)
+        'ambassadorScrolls' => ['msg', $EN, 1, 'You examine the scrolls'],
+        'ambassadorBurntScroll' => ['msg', $EN, 2, 'Documents were burnt'],
+        'ambassadorTornPaper' => ['msg', $EN, 3, 'Paper scraps lie'],
+        'ambassadorRoof' => ['msg', $EN, 4, "You find nothing in the Ambassador's house"],
+    ],
     'saideh' => [
         // TibiaWiki BR "Quest:Kilmaresh Puzzle": the mission's start and its report (both start with her long greeting)
         'greet' => [$S1, 'Saideh', 1, 'hi'],

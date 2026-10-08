@@ -1,0 +1,1278 @@
+{{Infobox_Quest|List={{{1|}}}|GetValue={{{GetValue|}}}
+| premium     = sim
+| name        = Kilmaresh Quest
+| reward      = [[Arquivo:Outfit Citizen of Issavi Male.gif|link=]] [[Arquivo:Outfit Citizen of Issavi Female.gif|link=]]<br>[[Citizen of Issavi Outfits]], [[Experiência]], [[Golden Sea Horse Figurine]], [[Gryphon Mask]], [[Ivory Mask]], [[Mirror Mask]], [[Ring of Secret Thoughts (Charged)|Ring of Secret Thoughts]], [[Sceptre of Sun and Sea]], [[Silver Mask]], [[Sun Mosaic]], habilidade de negociar produtos de criaturas com [[Khanna]] e os 04 itens para montar a [[The Regalia of Suon]]: [[Blue and Golden Cordon]], [[Golden Bijou]], [[Sun Medal]] e [[Sunray Emblem]].
+| location    = [[Central Steppe]], [[Green Belt]], [[Issavi]], [[Kilmaresh Catacombs]], [[Kilmaresh Mountains]], [[Kilmaresh Puzzle]], [[Krailos Ruins]], [[Nykri Delta]], [[Ruins of Nuur]], [[Salt Caves]] e [[Southern Steppe]]. 
+| lvl         = 0
+| lvlreq      = 350+
+| duration    = Longa
+| team        = 5
+| teamnote    = 
+| dif         = 3
+| imgleg      = The Golden Path
+| implemented = 12.20
+| expanded1   = 12.70
+| expanded2   = 15.00.249ccc
+| quests      =
+| dangers     = [[Adult Goanna]]s, [[Bashmu]]s, [[Biting Book]]s, [[Black Sphinx Acolyte]]s, [[Burning Gladiator]]s, [[Clomp]]s, [[Cobra]]s, [[Crab]]s, [[Crocodile]]s, [[Crypt Warden]], [[Earworm]]s, [[Feral Sphinx]], [[Girtablilu Warrior]]s, [[Gryphon]], [[Juvenile Bashmu]]s, [[Lamassu]]s, [[Manticore]]s, [[Ogre Rowdy]], [[Ogre Ruffian]], [[Ogre Sage]], [[Priestess Of The Wild Sun]], [[Sphinx]], [[Venerable Girtablilu]]s, [[Young Goanna]].
+| mini        = Nenhum.
+| bosses      = [[Amenef The Burning]], [[Bragrumol]], [[Enusat The Onyx Wing]], [[Mozradek]], [[Neferi The Spy]], [[Sister Hetai]], [[Sun-marked Goanna]], [[Urmahlullu the Immaculate]] e [[Xogixath]].
+| legend      = A população da milenar Issavi precisa de ajuda para combater os cultistas de Fafnar que querem destruir a cidade.
+| spoiler     =
+__NOTOC__
+{{clear}}
+= Requerimentos =
+* 05 [[Vial]]s;
+* [[Bark Peeler]];
+* [[Hand Auger]];
+* [[Net (Ferramenta)]];
+* [[Pick (Enchanted)]];
+* [[Ritual Scissors]];
+* [[Scythe]] ou [[Secret Agent Tool|Canivete]];
+* Suprimentos.
+
+= Método =
+Os cidadãos de Kilmaresh precisam de ajuda. Você poderá realizar diferentes missões para restabelecer a ordem, impedir a destruição da cidade e curar um pobre tubarão, entre outras. Para começar, encontrar-se com o [[Eshaya]], que te contará sobre a situação da cidade e atribuirá a você uma grande responsabilidade. 
+
+== [[Arquivo:The Golden Path.gif|40px|link=]] Fafnar's Wrath [[Arquivo:The Golden Path.gif|40px|link=]] ==
+Encontre-se com [[Eshaya]], em [[Issavi]] ({{mapa|33916,31498,6:2|aqui}}). Diga '''Hi - Mission - Yes'''. Ele lhe dirá que precisa de provas de que o [[Ambassador Of Rathleton]] conspira, em parceria com os cultistas de Fafnar, contra a cidade de [[Kilmaresh]]. Inicialmente ele pede que você vá até a residência dele, na parte leste da cidade e procure por cartas, diários ou qualquer outra prova concreta de que ele é um traidor.
+
+'''Falando com Eshaya'''
+
+{{Transcrições|npc=Eshaya|texto=
+''Jogador:'' '''Hi'''<br>
+[[Eshaya]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Mission'''<br>
+[[Eshaya]]: I'm willing to admit that I need help. And the help of someone who is not from Issavi at that. But the task could be dangerous and you would become embroiled in the politics and court intrigues of Kilmaresh. Will you help me anyhow?<br>
+''Jogador:'' '''Yes'''<br>
+[[Eshaya]]: You are a noble soul! So listen: for many decades, over a century actually, the city of Rathleton had an Ambassador here in Issavi. ...<br>
+[[Eshaya]]: Kilmaresh and Oramond maintain important commercial relations, and for this reason Rathleton has an envoy here. In the past, the relations were good but now ...<br>
+[[Eshaya]]: I hate to admit it but I heavily suspect that the current Ambassador is a traitor and consorts with the forbidden cult of Fafnar. I have several hints and Kallimae saw it in one of her visions. ...<br>
+[[Eshaya]]: But the vision of a Kilmareshian seer is no proof they will ever accept in Rathleton. And without proof we can't banish the Ambassador, this would cause major diplomatic fallout or even a war. I can't risk that. ...<br>
+[[Eshaya]]: I need unequivocal evidence that the Ambassador conspires with the Fafnar cultists. Please go to his residence in the eastern part of the city and search for letters, journals ... anything that could prove him guilty.}}
+
+<gallery mode="nolines">
+Arquivo:Eshaya1.png|NPC Eshaya
+</gallery>
+
+<span class="titulo-quest">'''The Ambassador Of Rathleton'''</span><span style="display:inline-block; width:50px; margin: -25px 0 0 -50px; vertical-align:10px; padding-left:10px;">[[Arquivo:Ambassador Of Rathleton.gif|link=]]</span><br>
+Aceite a missão e vá até a casa do embaixador, que fica próxima ao tapete mágica da cidade ({{Mapa|33957,31501,4:2|aqui}}). O objetivo é vasculhar a casa e procurar evidências que mostrem uma '''possível''' traição.
+
+# Na sala de entrada, clique na pilha de pergaminhos [[Arquivo:Pile of Scrolls (A).gif|link=Pile of Scrolls (A)]], que contém a mensagem: "''Você examina os pergaminhos cuidadosamente. São ordens de Rathleton para o embaixador. Nenhum sinal de traição aqui.''"
+# No andar acima, clique no pergaminho queimado, [[Arquivo:Burnt Scroll.gif|link=]], que está no chão em frente a chaminé, a mensagem exibida é a seguinte: "''Documentos foram queimados aqui recentemente. Apenas parte de um pergaminho ainda está em frente à chaminé, mas está muito escurecido para ser lido.''"
+# Vá para o sul do quarto próximo aos pedaços de papeis rasgados e você receberá a mensagem: "''Restos de papel estão espalhados pelo chão. Demora algum tempo para juntá-los novamente. Mas é apenas um poema mal escrito.''"
+# Suba mais um andar e caminhe em direção aos livros [[Arquivo:Books (A).gif|link=]] no chão, onde você poderá ler: "''Você não encontrou nada na casa do Embaixador. Se ele é de fato um traidor, se livrou de qualquer evidência que pudesse incriminá-lo.''"
+
+<gallery mode="nolines">
+Arquivo:CasaEmbaixadorEntrada.png|Casa do Embaixador
+Arquivo:CasaEmbaixador1.png|1ª Evidência, pergaminhos em cima da mesa.
+Arquivo:CasaEmbaixador2.png|2ª Evidência, recente pedaço de papel queimado na lareira.
+Arquivo:CasaEmbaixador4.png|3ª Evidência, papel rasgado, porém apenas um poema ruim.
+Arquivo:CasaEmbaixador3.png|4ª Evidência, livros largados em um canto do ambiente.
+</gallery>
+
+Retorne a [[Eshaya]] dizendo '''Hi - Mission''', aparentemente o Embaixador destruiu todas as evidências de sua traição. Além disso, ele te contará que a única maneira de provar que ele é um traidor será analisar suas memórias. 
+
+'''Reportando a missão'''
+
+{{Transcrições|npc=Eshaya|texto=
+''Jogador:'' '''Hi'''<br>
+[[Eshaya]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Mission'''<br>
+[[Eshaya]]: It seems that he destroyed every visible evidence of his treason. That's very unfortunate and I see only one remaining possibility: You need to see the Ambassador's memories. ...<br>
+[[Eshaya]]: But there is only one way to achieve this: You have to find a Ring of Secret Thoughts. Legend has it that a monstrous being called Urmahlullu has such a ring. If the myths are true you can find this creature in a subterranean tomb south of Issavi.}}
+
+Após falar com [[Eshaya]], você precisará obter um [[Ring of Secret Thoughts|Anel de Pensamentos Secretos]]. Diz a lenda que uma criatura monstruosa chamada [[Urmahlullu the Immaculate|Urmahlullu]] tem esse anel. Ele diz ainda que se os mitos forem verdade, você poderá encontrar este ser em um túmulo subterrâneo ao sul de Issavi.
+
+<span class="titulo-quest">'''Urmahlullu the Immaculate'''</span><span style="vertical-align:10px; padding-left:8px;">[[Arquivo:Urmahlullu the Immaculate.gif|link=]]</span><br>
+Forme um time de 5 jogadores e siga até a saída sul da cidade, {{Mapa|33940,31535,7:2|aqui}}. Saia e continue indo em direção ao sul até encontrar um [[Ancient Sepulchre]] <span style="display:inline-block; width:50px; margin: -10px 0 0 -10px; vertical-align:10px; padding-left:10px;">[[Arquivo:Ancient Sepulchre.gif|45px|link=]]</span> ({{Mapa|33924,31609,7:2|aqui}}). Ao passar por cima do [[Ancient Sepulchre]], você irá acessar o andar inferior onde vai encontrar um teleport que leva a sala da alavanca do boss.
+
+{{DASH|'''Dica:''' Você pode trapar o boss ao lado do teleport de '''SAÍDA''' no norte da sala.}}
+
+Ao entrar em seu covil, o Boss estará em sua primeira forma, [[Urmahlullu the Immaculate]]. Conforme o time luta contra Urmahlullu, ele mudará de forma quatro vezes, baseando-se na quantidade de dano sofrido. Suas cinco formas são:
+
+<table style="width:100%"><tr>
+<td style="text-align:center">[[Arquivo:Urmahlullu the Immaculate.gif|link=]]</td>
+<td style="font-size:30px">'''&#x27A1;'''</td> 
+<td style="text-align:center">[[Arquivo:Wildness of Urmahlullu.gif|link=]]</td>
+<td style="font-size:30px">'''&#x27A1;'''</td> 
+<td style="text-align:center">[[Arquivo:Urmahlullu the Tamed.gif|link=]]</td>
+<td style="font-size:30px">'''&#x27A1;'''</td>  
+<td style="text-align:center">[[Arquivo:Wisdom of Urmahlullu.gif|link=]]</td>
+<td style="font-size:30px">'''&#x27A1;'''</td> 
+<td style="text-align:center">[[Arquivo:Urmahlullu the Weakened.gif|link=]]</td>
+</tr><tr>
+<td style="text-align:center">'''1º Forma:<br>[[Urmahlullu the Immaculate]]'''</td>
+<td>&nbsp;</td>
+<td style="text-align:center">'''2º Forma:<br>[[Wildness of Urmahlullu]]'''</td>
+<td>&nbsp;</td>
+<td style="text-align:center">'''3º Forma:<br>[[Urmahlullu the Tamed]]'''</td>
+<td>&nbsp;</td>
+<td style="text-align:center">'''4º Forma:<br>[[Wisdom of Urmahlullu]]'''</td>
+<td>&nbsp;</td>
+<td style="text-align:center">'''5º Forma:<br>[[Urmahlullu the Weakened]]'''</td>
+</tr></table>
+
+<span class="titulo-quest">'''Estratégia:'''</span><br>
+Todas as formas de [[Urmahlullu the Immaculate|Urmahlullu]] compartilham uma única vida, variando somente suas resistências, portanto é preciso causar bastante dano ao boss. Tendo em mente as suas resistências (imunidade à dano de [[Fire Damage|fogo]]), recomenda-se o uso [[Sudden Death Rune]]s, visto que a maioria de suas formas é vulnerável a [[Death Damage|dano de morte]].
+{{DASH| '''Notas:''' 
+* Fique atendo, pois, ao se tornar [[Wisdom of Urmahlullu]], o boss ficará '''imune à danos de [[Death Damage|morte]] e [[Fire Damage|fogo]]'''.
+* [[Knight]]s podem usar armas elementais para causar maiores danos.}}
+Após matá-lo todos os jogadores, que não tiverem concluído a missão, terão como recompensa o loot do boss juntamente com um [[Ring of Secret Thoughts]].
+
+<gallery mode="packed" widths="200px" heights="150px">
+Arquivo:Urmahlullu the Immaculate.png|Boss em sua forma inicial
+Arquivo:Trapando Urmahlullu.png|Como trapar o Boss
+Arquivo:Urmahlullu the Weakened.png|Boss morto e loot
+</gallery>
+
+Volte a falar com [[Eshaya]] sobre sua "'''Mission'''". Ele pedirá que você dê o anel ao Embaixador como um presente, pois assim que usá-lo, suas memórias serão armazenadas nele.
+
+'''Falando com Eshaya'''
+
+{{Transcrições|npc=Eshaya|texto=
+''Jogador:'' '''hi'''<br>
+[[Eshaya]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Mission'''<br>
+[[Eshaya]]: You found the Ring of Secret Thoughts! Well done! Now give it to the Ambassador as a present. He's a peacock and will accept such a precious gift for sure. As soon as he wears it, his memories will be stored in the ring.}}
+
+Vá para o quarto andar do palácio, {{mapa|33872,31490,3:2|aqui}}, e entregue o "'''Present'''" ao Embaixador. Ele ficará feliz com o presente, porém voltando até [[Eshaya]], descobriremos que vamos precisar do anel de volta. [[Eshaya]] dirá que precisaremos encontrar alguém que tenha habilidades de roubo, mas que não faz ideia de onde você vai encontrar alguém assim em [[Issavi]].
+
+'''Falando com o Ambassador Of Rathleton'''
+
+{{Transcrições|npc=Ambassador Of Rathleton|texto=
+''Jogador:'' '''Hi'''<br>
+[[Ambassador Of Rathleton]]: Greetings, friend.<br>
+''Jogador:'' '''Present'''<br>
+[[Ambassador Of Rathleton]]: This is a very beautiful ring. Thank you for this generous present!}}
+
+<gallery mode="nolines" widths="196px" heights="196px">
+Arquivo:RingAoEmbaixador.png|Entregando o anel.
+</gallery>
+
+'''Falando com Eshaya'''
+
+{{Transcrições|npc=Eshaya|texto=
+''Jogador:'' '''Hi'''<br>
+[[Eshaya]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Mission'''<br>
+[[Eshaya]]: Very good. But now you need the Ring of Secret Thoughts back in order to extract the Ambassador's memories.<br>
+''Jogador:'' '''Ring of Secret Thoughts back'''<br>
+[[Eshaya]]: I guess claiming back a present would be a bit suspicious. You'll have to find another way. I resent thinking about theft but sometimes, desperate times call for desperate measures.<br>
+''Jogador:'' '''Theft'''<br>
+[[Eshaya]]: I don't know whether you are experienced in such things. If not, you could ask somebody who is. But I'm not sure where in Issavi you should look to hire a thief.}}
+
+<span class="titulo-quest">'''Gifts for Moe'''</span><span style="vertical-align:text-bottom;padding-left:8px">[[Arquivo:Moe.gif|link=]]</span><br> 
+
+{{DASH|'''Nota:''' A missão '''Gifts for Moe''' aparece como uma missão separada no quest log, porém não é possível concluir a missão '''Fafnar's Wrath''' sem completar esta missão antes.}}
+
+Sua missão agora é encontrar alguém que possa "recuperar" o anel. Fale com [[Moe]], você o encontrará no primeiro edifício ao sul do [[Depot]], dois andares acima do térreo, {{mapa|33909,31495,5:2|aqui}}. Diga '''hi - help''' ou '''ring'''. [[Moe]] irá dizer que pode fazer isso, mas com a condição de que você lhe traga 10 [[Sphinx Feather]]s [[Arquivo:Sphinx Feather.gif|link=]] para ele. Você pode conseguir as penas caçando [[Sphinx]]es ou comprá-las no [[Market|mercado]]. Entregue-as  ao macaco dizendo '''hi - help'''. Ele ficará satisfeito e lhe pedirá que aguarde por '''1 hora''', pois ele precisa esperar uma oportunidade para roubar o anel.
+
+'''Falando com Moe'''
+
+{{Transcrições|npc=Moe|texto=
+''Jogador:'' '''Hi'''<br>
+[[Moe]]: Greetings, traveller. It seems, you're a guest here, just like me.<br>
+''Jogador:'' '''Ring'''<br>
+[[Moe]]: I guess I could do this, yes. But I have to impose a condition. If you bring me ten sphinx feathers I will steal this ring for you.
+
+
+''Entregando as sphinx feathers''
+
+
+''Jogador:'' '''Hi'''<br>
+[[Moe]]: Greetings, traveller. It seems, you're a guest here, just like me.<br>
+''Jogador:'' '''Feathers'''<br>
+[[Moe]]: Thank you! They look so pretty, I'm very pleased. Agreed, now I will steal the ring from the Ambassador of Rathleton. Just be patient, I have to wait for a good moment.}}
+
+Passado o tempo de espera necessário, retorne ao Moe e diga '''hi - ring'''. Ele te entregará o [[Ring of Secret Thoughts (Charged)|anel]], que agora contém as memórias do Embaixador. Fale novamente com [[Eshaya]], ele dirá que você deve vasculhar as memórias do embaixador mas diz que não sabe como usar o anel e que você talvez consiga alguma informação com o bibliotecário, [[The Librarian]].
+
+'''Falando com Moe após 1 hora'''
+
+{{Transcrições|npc=Moe|texto=
+''Jogador:'' '''Hi'''<br>
+[[Moe]]: Greetings, traveller. It seems, you're a guest here, just like me.<br>
+''Jogador:'' '''Ring'''<br>
+[[Moe]]: You're arriving at the right time. I have the ring you asked for. It was not too difficult. I just had to wait until the Ambassador left his residence and then I climbed in through the window. Here it is.}}
+
+<gallery mode="nolines" widths="196px" heights="196px">
+Arquivo:Moe.png|Entregando as penas para Moe.
+Arquivo:RingCarregado.png|Moe entregando o anel
+</gallery>
+
+'''Falando com Eshaya'''
+
+{{Transcrições|npc=Eshaya|texto=
+''Jogador:'' '''Hi'''<br>
+[[Eshaya]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Ring'''<br>
+[[Eshaya]]: You got the ring back? Very well done! Now search for the memories that will prove the Ambassador's treason. I don't know much about ancient artefacts but you could ask the librarian in the palace. I'm sure he knows something helpful.}}
+
+<span class="titulo-quest">'''The Ring of Secret Thoughts'''</span><span style="vertical-align:text-bottom">[[Arquivo:Ring of Secret Thoughts (Charged).gif|link=]]</span><br> 
+Leve o anel para o [[The Librarian]], que fica no segundo andar do palácio, {{mapa|33873,31489,5:2|aqui}}. Diga "'''ring'''" e ele vai explicar que para extrair memórias do anel, você tem que entrar em um tipo de estado de transe com a ajuda de um alucinógeno. Assim, ao entrar neste estado no Templo de Bastesh, você poderá ver todas as memórias que estão armazenadas ali. 
+
+'''Falando com The Librarian'''
+
+{{Transcrições|npc=The Librarian|texto=
+''Jogador:'' '''Hi'''<br>
+[[The Librarian]]: Greetings, dear guest. If you are interested in paperware such as books or scrolls, ask me for a trade.<br>
+''Jogador:'' '''Ring'''<br>
+[[The Librarian]]: To extract memories from the ring, you have to enter a trance-like state with the help of a hallucinogen. Like this you can see all memories that are stored in the ring. Ask Faloriel for a respective potion. ...<br>
+[[The Librarian]]: Drink it while wearing the ring in the Temple of Bastesh and say: 'Sa Katesa Tarsani na'. If the legends are true you will be able to take memories with you in the form of memory shards.}}
+
+Seu próximo passo é conseguir o alucinógeno, para isto, vá até o mercado no centro da cidade ({{mapa|33910,31513,7:2|aqui}}) e diga para [[Faloriel]] '''Hi - Ring - Yes'''. Ela te venderá um [[Flask of Hallucinogen]] por 1.000 gps.
+{{DASH|'''Dica:''' Você pode comprar múltiplos frascos de halucinógeno e entregá-los à outras pessoas que já concluíram esta parte da quest para que elas possam te ajudar.}}
+'''Falando com Faloriel'''
+
+{{Transcrições|npc=Faloriel|texto=
+''Jogador:'' '''Hi'''<br>
+[[Faloriel]]: Greetings, dear guest and welcome to my potion shop.<br>
+''Jogador:'' '''Ring'''<br>
+[[Faloriel]]: So, the Librarian sent you. Well, yes, I have a vial of the hallucinogen you need. I'll give it to you for 1000 gold. Do you agree?<br>
+''Jogador:'' '''Yes'''<br>
+[[Faloriel]]: Great. Here, take it.}}
+
+<gallery mode="nolines" widths="196px" heights="196px">
+Arquivo:The Librarian.png|O Bibliotecário
+Arquivo:Faloriel.png|Faloriel
+</gallery>
+{{DASH|'''Notas:''' 
+# Você precisará enfrentar muitos [[Earworm]]s, recomendamos que você vá em grupo e utilize proteções contra dano de [[Earth Damage|veneno]].
+# '''Não pise''' os [[Energy Field]], ou você perderá aleatoriamente um dos fragmentos de memória coletados.}}
+Vá para o Temple of Bastesh, localizado ao sul do lado leste da cidade ({{mapa|33865,31527,7:2|aqui}}). Equipe o [[Ring of Secret Thoughts (Charged)]] e use o [[Flask of Hallucinogen]] em si mesmo. Você será teleportado para dentro da mente do embaixador. O mapa tem o formato de um cérebro, possuindo dois lados, você pode ser enviado para qualquer um deles. 
+Se seu time for teleportado separado, vocês podem se encontrar usando os [[Mirror Neuron]], pisando um deles você passará para o outro lado. Sua missão aqui é matar [[Earworm]]s para coletar 01 [[Green Memory Shard]] [[Arquivo:Green Memory Shard.gif|link=]], 01 [[Violet Memory Shard]] [[Arquivo:Violet Memory Shard.gif|link=]] e 01 [[Blue Memory Shard]] [[Arquivo:Blue Memory Shard.gif|link=]] para cada jogador do time. 
+
+[[Arquivo:CérebroMarcacões.png]]
+
+Em posse dos 3 fragmentos, siga para o lado esquerdo do cérebro e use um por vez no basin [[Memory Englitener]]. Procure um dos [[Magic Forcefield (Azul)|portal]] de saída, que ficam ao norte do cérebro. Continue tomando cuidado para não pisar nos [[Energy Field]]s, você ainda precisará dos 3 fragmentos.<br>
+
+<gallery mode="nolines" widths="196px" heights="196px">
+Arquivo:Basin para Queimar as Pedras.png|Memory Englitener e os Memory Shards
+Arquivo:Usando os Crystais no Fogo.png|Descobrindo as Memorias do Ambassador
+</gallery>
+
+Ao usarmos os '''Memory Shards''' descobrimos as memorias ocultas do [[Ambassador Of Rathleton]], e de fato ele é um traidor.<br>
+'''1ª Memória:''' O embaixador diz a outro dignitário: "Rathleton nunca deve ser superado! Eu farei com que o Império vacile!"<br>
+'''2ª Memória:''' Através de um portão dimensional, você pode ver o embaixador de Rathleton vestindo uma capa com a marca da Esfinge Negra (Black Sphinx).<br>
+'''3ª Memória:''' Através de um portal dimensional, você pode ver como o embaixador de Rathleton está conversando com cultistas de Fafnar de uma maneira bastante familiar. A prova é absolutamente substantiva. O embaixador é um traidor!<br>
+
+{{DASH|'''Nota:''' Guarde os fragmentos com você, pois precisará deles ainda.}}
+
+Com a descoberta feita, retorne ao NPC [[Eshaya]] e reporte sua '''hi - mission'''. Ele dirá que aquela era a prova de que precisava e que a Imperatriz te concederá uma audiência.
+
+'''Falando com Eshaya'''
+
+{{Transcrições|npc=Eshaya|texto=
+''Jogador:'' '''Hi'''<br>
+[[Eshaya]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Mission'''<br>
+[[Eshaya]]: This is the proof we need! Very well done! You have to report this to our Empress. She will grant you an audience now.}}
+
+<gallery mode="nolines">
+Arquivo:EntregandoEshaya.png|Entregando a missão a Eshaya
+</gallery>
+
+<span class="titulo-quest">'''The Last Request'''</span><span style="display:inline-block; width:50px; margin: -32px 0 0 -25px; vertical-align:10px; padding-left:10px;">[[Arquivo:The Empress.gif|link=]]</span><br> 
+
+Encontre a [[The Empress]] no palácio, {{mapa|33871,31497,3:2|aqui}}. Diga "'''hi'''" e ela pegará seus fragmentos, que são as provas de que o Embaixador de Rathleton é de fato um traidor, portanto não os tire de sua backpack quando for falar com ela. Além disso, ela te pedirá um último favor. 
+
+'''Falando com a The Empress'''
+
+{{Transcrições|npc=The Empress|texto=
+''Jogador:'' '''Hi'''<br>
+[[The Empress]]: I see. There is enough and adequate evidence that the Ambassador of Rathleton is indeed an arch traitor. So, Eshaya was right. Well done, mortal being. You have proven your loyalty and bravery, therefore allow me to ask you one more favour. ...<br>
+[[The Empress]]: The Cult of Fafnar is a serious problem for Issavi. The cultists are roaming the sewers and catacombs beneath the city now and again but this time they are really up to something. ...<br>
+[[The Empress]]: As a member of the Sapphire Blade found out, they are planning to cause a major earthquake, that could severely damage or even destroy Issavi. You may wonder how. ...<br>
+[[The Empress]]: Well, they want to activate five Fafnar statues which they have already enchanted. They are hidden in the catacombs underneath the city. Please go down and search for the statues. ...<br>
+[[The Empress]]: Then use this sceptre to bless them in the name of Suon and Bastesh. This will destroy the disastrous enchantment and Issavi will be safe again.}}
+
+<gallery mode="nolines">
+Arquivo:The Empress.png|A Imperatriz
+</gallery>
+
+A Imperatriz explica que o culto de Fafnar é um problema sério para Issavi. Os cultistas estão vagando nos esgotos e catacumbas sob a cidade de vez em quando e estão planejando causar um grande terremoto, que poderia danificar seriamente ou até mesmo destruir Issavi. Eles querem ativar cinco estátuas Fafnar que estão escondidas nas catacumbas debaixo da cidade. Ela te entregará um [[Sceptre of Sun and Sea]] [[Arquivo:Sceptre of Sun and Sea.gif|link=]] e pedirá que você use-o nas estátuas para abençoá-las em nome de Suon e Bastesh. Isso destruirá o feitiço de desastre e Issavi estará a salvo novamente. Sua missão agora é obter acesso às catacumbas, você precisará coletar 4 máscaras que te permitirão passar pelas portas.
+
+<span class="titulo-quest">'''Obtendo as Máscaras'''</span><br>
+
+A localização de cada máscara pode ser descoberta ao ler instruções secretas, 3 delas podem ser coletadas como loot de [[Burning Gladiator]]s e [[Priestess Of The Wild Sun|Priestesses Of The Wild Sun]], a quarta encontra-se em uma garrafa localizada no mar ao sul do NPC [[Shimun]] ({{mapa|33739,31531,7:2|aqui}}). Porém não é necessário tê-las para pegar as máscaras.
+
+<table style="width:100%; margin:0px auto; border-spacing:0px">
+      <tr>
+         <td style="width:24.6%; padding: 5px 10px 10px 10px; border-radius: 12px; border: 1px dashed #CEDFF2; background-color:#E8F2F8;">
+            <table style="width:100%; border-collapse:collapse;">
+                  <tr>
+                     <td style="width:100%; height:48px; align:left; vertical-align:top; border-bottom: 1px solid #CEDFF2;">
+[[Arquivo:Ivory Mask.gif|link=]]<span style="padding-left:10px;"><span class="titulo-quest">'''[[Ivory Mask]]'''</span></span>
+                     </td>
+                  </tr>
+                  <tr>
+                     <td style="width:100%; height:200px; align:left; vertical-align:top; border-bottom: 1px solid #CEDFF2;">
+'''A instrução secreta é:'''<br>
+[[Arquivo:Secret Instruction (Ivory Mask).gif|link=]] ''The ivory mask is under the ankh mosaic in the library. Put the missing emerald in the tile to open the hidden compartment. This mask will open the ivory-adorned doors.''
+                     </td>
+                  </tr>
+                  <tr>
+                     <td style="width:100%; height:230px; align:left; vertical-align:top;">
+'''Localização:'''<br>
+Vá até a biblioteca do palácio ({{mapa|33879,31489,6:2|aqui}}), note que existem vários pisos [[Sun Mosaic (Piso)|Sun Mosaic]]s e [[Wave Mosaic]]s, mas somente um [[Ankh Mosaic]]. Use uma [[Small Emerald]] no piso com o desenho de um Ankh e você encontrará a máscara.
+                     </td>
+                  </tr> 
+            </table>
+         </td>
+         <td style="width:0.5%;></td>
+         <td style="width:24.6%; padding: 5px 10px 10px 10px; border-radius: 12px; border: 1px dashed #CEDFF2; background-color:#E8F2F8;">
+            <table style="width:100%; border-collapse:collapse;">
+                  <tr>
+                     <td style="width:100%; height:48px; align:left; vertical-align:top; border-bottom: 1px solid #CEDFF2;">
+[[Arquivo:Mirror Mask.gif|link=]]<span style="padding-left:10px;"><span class="titulo-quest">'''[[Mirror Mask]]'''</span></span>
+                     </td>
+                  </tr>
+                  <tr>
+                     <td style="width:100%; height:200px; align:left; vertical-align:top; border-bottom: 1px solid #CEDFF2;">
+'''A instrução secreta é:'''<br>
+[[Arquivo:Secret Instruction (Mirror Mask).gif|link=]] ''The mirror mask is hidden in a tomb near the northern oasis. It will open the mirror-behung door.''
+                     </td>
+                  </tr>
+                  <tr>
+                     <td style="width:100%; height:230px; align:left; vertical-align:top;">
+'''Localização:'''<br>
+Vá para a escada ao norte do palácio ({{mapa|33885,31460,7:2|aqui}}), siga para o sul até encontrar um [[Ancient Sepulchre]] ({{mapa|33796,31551,7:2|aqui}}), desça (basta andar por cima do sepulchre) e colete a [[Mirror Mask]] no sarcófago.
+                     </td>
+                  </tr> 
+            </table>
+         </td>
+         <td style="width:0.5%;></td>
+         <td style="width:24.6%; padding: 5px 10px 10px 10px; border-radius: 12px; border: 1px dashed #CEDFF2; background-color:#E8F2F8;">
+            <table style="width:100%; border-collapse:collapse;">
+                  <tr>
+                     <td style="width:100%; height:48px; align:left; vertical-align:top; border-bottom: 1px solid #CEDFF2;">
+[[Arquivo:Silver Mask.gif|link=]]<span style="padding-left:10px;"><span class="titulo-quest">'''[[Silver Mask]]'''</span></span>
+                     </td>
+                  </tr>
+                  <tr>
+                     <td style="width:100%; height:200px; align:left; vertical-align:top; border-bottom: 1px solid #CEDFF2;">
+'''A instrução secreta é:'''<br>
+[[Arquivo:Secret Instruction (Silver Mask).gif|link=]] ''The silver mask is hidden in the ruins of Nuur.''
+                     </td>
+                  </tr>
+                  <tr>
+                     <td style="width:100%; height:230px; align:left; vertical-align:top;">
+'''Localização:'''<br>
+Vá para o sul de Kilmaresh pelo lado esquerdo das montanhas até chegar em uma ilha onde você encontrará a [[Silver Mask]] em uma palmeira ({{mapa|33781,31660,7:2|aqui}}).
+                     </td>
+                  </tr> 
+            </table>
+         </td>
+         <td style="width:0.5%;></td>
+         <td style="width:24.6%; padding: 5px 10px 10px 10px; border-radius: 12px; border: 1px dashed #CEDFF2; background-color:#E8F2F8;">
+            <table style="width:100%; border-collapse:collapse;">
+                  <tr>
+                     <td style="width:100%; height:48px; align:left; vertical-align:top; border-bottom: 1px solid #CEDFF2;">
+[[Arquivo:Gryphon Mask.gif|link=]]<span style="padding-left:10px;"><span class="titulo-quest">'''[[Gryphon Mask]]'''</span></span>
+                     </td>
+                  </tr>
+                  <tr>
+                     <td style="width:100%; height:200px; align:left; vertical-align:top; border-bottom: 1px solid #CEDFF2;">
+'''A instrução secreta é:'''<br>
+[[Arquivo:Secret Instruction (Gryphon Mask).gif|link=]] ''You can find the gryphon mask high in the mountains. It will open the gryphon-guarded door.''
+                     </td>
+                  </tr>
+                  <tr>
+                     <td style="width:100%; height:230px; align:left; vertical-align:top;">
+'''Localização:'''<br>
+Vá para as montanhas até a entrada ({{mapa|33811,31656,7:2|aqui}}). Suba e vá para a direita e contorne a montanha seguindo para o norte até encontrar outra escada ({{mapa|33826,31658,6:2|aqui}}). Suba mais 3 andares e colete a máscara clicando em um ninho ({{mapa|33840,31681,3:2|aqui}}).
+                     </td>
+                  </tr> 
+            </table> 
+         </td>
+      </tr>
+</table>
+
+Cada máscara serve para o jogador poder atravessar um tipo de porta do [[Bastesh Temple]], e a [[Gryphon Mask]] e [[Ivory Mask]] além de abrirem duas das portas tem usos especiais específicos para cada uma que veremos mais adiante.
+
+<span class="titulo-quest">'''The Blessing of Bastesh and Suon'''</span><span style="vertical-align:text-bottom; padding-left:10px">[[Arquivo:Sceptre of Sun and Sea.gif|link=]]</span><br>
+
+Com todas as máscaras e o [[Sceptre of Sun and Sea|cetro]] em mãos, siga para as catacumbas abaixo da cidade ({{mapa|33858,31529,7:2|aqui}}). Desça 2 andares até encontrar as 5 [[Statue of Fafnar (Kilmaresh)]]. O caminho mais seguro é utilizar a entrada norte, após a ponte, na cripta das [[Sphinx]]es. Use o [[Sceptre of Sun and Sea]] em cada uma delas:
+
+<center><gallery mode="nolines" widths="350px" heights="350px">
+Arquivo:Mapa de Bastesh Temple.png|Mapa do local com as indicações
+</gallery></center>
+
+<center><gallery mode="nolines">
+Arquivo:Estátua1.png|A esquerda da porta de entrada ({{mapa|33855,31521,9:2|aqui}})
+Arquivo:Estátua2.png|Ao sul da porta de entrada ({{mapa|33880,31545,9:2|aqui}})
+Arquivo:Estátua3.png|Nordeste da porta de entrada ({{mapa|33892,31505,9:2|aqui}})
+Arquivo:Estátua4.png|Noroeste da porta de entrada ({{mapa|33854,31464,9:2|aqui}})
+Arquivo:Estátua5.png|Norte da porta de entrada ({{mapa|33874,31434,9:2|aqui}})
+</gallery></center>
+
+Após abençoar cada uma das estátuas, retorne à [[The Empress]] e relate sua missão falando '''Hi'''. Como recompensa por [[Issavi]] estar segura novamente, ela te dará um [[Sun Medal]] [[Arquivo:Sun Medal.gif|link=]] como um sinal de gratidão e irá explicar que essa medalha é uma preciosa relíquia dos tempos antigos. Esta é uma das quatro partes da [[Arquivo:The Regalia of Suon.gif|link=]] [[The Regalia of Suon]]. Se você encontrar as outras três partes, um joalheiro talentoso poderá combiná-las e recriar a regalia para você. O que permitirá que você dome um [[Gryphon]]. 
+
+'''Reportando a missão'''
+
+{{Transcrições|npc=The Empress|texto=
+''Jogador:'' '''Hi'''</br>
+[[The Empress]]: You succeeded! Issavi is safe again. Take this as a sign of our grace and gratitude, brave mortal being. It is a precious relic from earlier times. More precisely, it is one of four parts of the relic called the Regalia of Suon. ...</br>
+[[The Empress]]: Should you ever find the other three parts, a talented jeweler might be able to combine them and recreate the regalia for you.}}
+
+<gallery mode="nolines">
+Arquivo:Pegando Sun Medal.png|Finalizando a missão ''Fafnar's Wrath''.
+</gallery>
+
+{{DASH|Dito isso vamos atrás dos outros 3 pedaços da ''Regalia of Suon''!<br> 
+'''Notas:'''
+* Para conseguir as outras partes você deverá realizar a missões: '''Midnight Rituals''', '''The Boards that Mean the World''' e '''The Revenge of the Ogres''' em qualquer ordem. 
+* A missão '''A Shark in Need''' é opcional e não afeta o andamento da quest. 
+* No [[Update de Verão 2021]], duas missões foram adicionadas: '''Aspiring Oracle''' e '''Wanted'''.}}
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao completar as 4 missões que dão as partes da Regalia of Suon, você irá receber o Achievement '''"{{Achievement|Sun and Sea}}"'''.}}
+
+<span style="display:inline-block; width:100%; text-align:center; color:#000000; font-size:12px"><b>Clique no menu para ter mais informações abaixo.</b></span><br>
+
+{{Menu Quest
+| qtdBtn            = 6
+| altura            = 45
+| boss              = não
+<!------------------------------------------------------------------------------------------------------------------------------->
+| imgBtn01          = Shark
+| imgBtnSize01      = 50
+| txtBtn01          = A Shark in Need
+| tituloTxtBtn01    = A Shark in Need
+| spoilerTxtBtn01   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 --------------------------------------------------->
+== [[Arquivo:The Golden Path.gif|40px|link=]] A Shark in Need [[Arquivo:The Golden Path.gif|40px|link=]] ==
+{{DASH|'''Obs:''' Esta é uma missão opcional e não afeta o andamento da quest.}}
+Um pobre tubarão está seriamente ferido, pois foi atacado por uma serpente do mar. Ele teve a sorte de escapar vivo, mas agora precisa da sua ajuda. Converse com [[Ninev]], ({{mapa|33867,31527,7:2|aqui}}), pergunte a ela sobre o tubarão, dizendo: '''"Shark"''', e ela te contará que precisa de uma pomada curativa que seja resistente à água salgada. Sua missão é encontrar os ingredientes para então fabricar a pomada. Há um livro em uma tumba ({{mapa|33853,31431,9:2|aqui}}) com a "[[Recipe|receita]]", que só pode ser pega se estiver nessa missão.
+
+'''Falando com Ninev'''
+
+{{Transcrições|npc=Ninev|texto=
+''Jogador:'' '''Hi'''<br>
+[[Ninev]]: Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Shark'''<br>
+[[Ninev]]: This poor shark is seriously injured. It seems it was attacked by a sea serpent. Those dangerous creatures seldom stray into the coastal waters around Kilmaresh but sometimes it happens. ...<br>
+[[Ninev]]: This shark was lucky enough to escape alive but now it's in need of help. Unfortunately I don't have the needed medicine here in the temple. Would you keep an eye open and look for it while hurling yourself into adventures?<br>
+''Jogador:'' '''Yes'''<br>
+[[Ninev]]: You're a kind soul, Bastesh may bless you. What I need is a healing salve that resists salt water. Perhaps you can find some of it out there.}}
+
+Siga para o oeste de Nikry Delta, ({{mapa|33758,31498,7:2|aqui}}), onde você poderá encontrar algumas [[Sheep]]s. Use a [[Ritual Scissors]] em uma ovelha '''VIVA''' para coletar uma [[Greasy Wool]], pode ser que falhe e a ovelha fuja. Além disso, vamos precisar de uma [[Box with Balm]], que pode ser coletada clicando nas cinzas no cemitério ao norte da cidade ({{mapa|33878,31440,7:2|aqui}}).
+
+{{DASH|'''Nota:''' [[Ritual Scissors]] [[Arquivo:Ritual Scissors.gif|link=]] podem ser obtidas dentro de um sarcófago em uma tumba no cemitério ao norte da cidade. Desça ({{Mapa|33870,31446,7:2|aqui}}), e apenas dê "Use" no sarcófago ({{Mapa|33872,31446,8:2|aqui}}) para obtê-las.}}
+
+<center><gallery mode="nolines" widths="200px" heights="200px" perrow="3">
+Arquivo:Greasy Wool1.png|Usando a tesoura na ovelha
+Arquivo:Greasy Wool2.png|Coletando a Greasy Wool
+Arquivo:Ashes.png|Local da Box with Balm
+Arquivo:ItensPomada.png|Itens coletados
+Arquivo:ItensPomada2.png|Mensagem ao usar os Itens
+Arquivo:ItensPomada3.png|Pomada pronta
+</gallery></center>
+
+Use a [[Greasy Wool]] na [[Box with Balm]] para fazer uma [[Box with Waterproof Balm]] e entregue a pomada final a Ninev falando '''Hi - Mission - Yes'''. Como gratidão ela te dará um [[Golden Sea Horse Figurine]] [[Arquivo:Golden Sea Horse Figurine.gif|link=]].
+
+'''Reportando a missão'''
+
+{{Transcrições|npc=Ninev|texto=
+''Jogador:'' '''Hi'''<br>
+[[Ninev]]: Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Mission'''<br>
+[[Ninev]]: Did you find the cure?<br>
+''Jogador:'' '''Yes'''<br>
+[[Ninev]]: Yes, this seems to be exactly what I need. Thank you, friend, Bastesh may bless you! Take this as a sign of my temple's gratitude.}}
+{{Voltar|link=A_Shark_in_Need}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 ---------------------------------------------------->
+| imgBtn02          = Bashmu
+| imgBtnSize02      = 50
+| txtBtn02          = Aspiring Oracle
+| tituloTxtBtn02    = Aspiring Oracle
+| spoilerTxtBtn02   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 --------------------------------------------------->
+== [[Arquivo:The Golden Path.gif|40px|link=]] Aspiring Oracle [[Arquivo:The Golden Path.gif|40px|link=]] ==
+Para iniciar esta missão, vá até [[Taya]], ({{mapa|33815,31463,7:2|aqui}}) e fale '''Hi - Oracle - Yes'''. Ela nos contará que desde pequena sonha em se juntar ao círculo de profetas e videntes conhecido como Midnight Flame, porém, ela não nasceu clarividente e pede nossa ajuda para encontrar um artefato capaz de lhe dar esse dom. Ela também diz que devemos conversar com [[Narsai]], que fica nos jardim ao sul da praça central, {{mapa|33912,31529,7:2|aqui}}.
+
+'''Falando com Taya'''
+
+{{transcrições|npc=Taya|texto=
+''Jogador:'' '''Hi'''<br>
+[[Taya]]: Suon's blessing!<br>
+''Jogador:'' '''Oracle'''<br>
+[[Taya]]: Have you ever heard of the Circle of the Midnight Flame? They are an order of seers and prophets. Since I was a little girl it was my greatest dream to join them. ...<br>
+[[Taya]]: Sadly, I was not born with the gift of true seeing. But I firmly believe there is a way. I heard stories about an artefact that can grant the power of seeing. ...<br>
+[[Taya]]: But I have no idea how to get this artefact. I really want to be an oracle and join the Midnight Flame. Would you help me?<br>
+''Jogador:'' '''Yes'''<br>
+[[Taya]]: Suon be praised. Ask Narsai in Issavi about it. I guess she knows more.}}
+
+Agora devemos falar com Narsai, ela nos contará que há um artefato que pode conceder o dom da clarividência a quem usá-lo, ele se chama ''[[The Eye of Suon]]''. Narsai nos conta que o amuleto é feito de duas partes: uma gema e uma moldura dourada em formato de olho, porém, ele foi separado há muito tempo e está perdido. Usando seus dons, Narsai nos dirá que a moldura do amuleto está nas [[Salt Caves]], e que lá habitam [[Bashmu]]s. A gema, por sua vez, está ainda mais distante em algum lugar de [[Krailos]].
+
+'''Falando com Narsai'''
+
+{{transcrições|npc=Narsai|texto=
+''Jogador:'' '''Hi'''<br>
+[[Narsai]]: Greetings, dear guest!<br>
+''Jogador:'' '''Oracle'''<br>
+[[Narsai]]: The young woman is right. There is in fact an artefact that might bestow the power of true seeing on a mortal human being. It is called the Eye of Suon. ...<br>
+[[Narsai]]: The legends tell that it consists of two parts: a precious red gem and a golden frame shaped like an eye. But the two parts were separated long ago and are now lost. ...<br>
+[[Narsai]]: My second sight tells me that the frame is still here in Kilmaresh. But it is far away ... in the Salt Caves underneath the Green Belt. Be careful, they are inhabited by Bashmu. ...<br>
+[[Narsai]]: Although some of them are benevolent creatures they despise it if someone enters their lairs. The gem on the other hand is quite far away. ...<br>
+[[Narsai]]: You can find it in the former part of Kilmaresh, now known as Krailos. You can take a ship to get there, but there is also a secret tunnel in the Ruins of Nuur. ...<br>
+[[Narsai]]: It still connects the ruins to the lost part of the Old Empire. A sealed door prevents the ogres from coming through. ...<br>
+[[Narsai]]: But you can open it by drawing a sun symbol on the door with your finger, right above the door knob. You will find the gem in the ruins of the Old Empire underneath Krailos. ...<br>
+[[Narsai]]: Find the two parts and combine them to restore the Eye of Suon. Then return to me and I will tell you more.}}
+
+<span class="titulo-quest">'''The Eye of Suon'''</span> [[Arquivo:The Eye of Suon.gif|link=]]<br>
+{{DASH|'''Nota:''' A partir daqui, nós enfrentaremos criaturas perigosas como [[Bashmu]]s e [[Juvenile Bashmu]]s, portanto tome cuidado!}}
+Nossa missão agora é encontrar as duas peças que compõem o amuleto. Vamos começar pela [[Eye-Shaped Frame|moldura dourada]] [[Arquivo:Eye-Shaped Frame.gif|link=]]. Ela será encontrada nas [[Salt Caves]], para chegar lá, vá até a saída sul da cidade ({{mapa|33939,31536,7:2|aqui}}) e caminhe até {{mapa|33970,31652,7:2|aqui}}. Entrando na caverna, você já encontrará [[Bashmu]]s e [[Juvenile Bashmu]]s, cuidado. A moldura está dentro de um barril [[Arquivo:Floating_Barrel.gif|link=]] ({{mapa|34018,31672,8:2|aqui}}), ''use'' o barril para receber o item.
+
+<gallery mode="nolines">
+Arquivo:Kilmaresh Oracle 1-1.png|Entrada das Salt Caves
+Arquivo:Kilmaresh Oracle 1-2.png|Dê ''use'' no barril para obter o Eye-Shaped Frame
+</gallery>
+
+{{DASH|'''Nota:''' Neste momento ganhamos acesso a passagem subterrânea entre Kilmaresh e Krailos, ({{mapa|33775,31698,8:2|aqui}}).}}
+
+A segunda peça que compõe o amuleto (a [[Red Gem (Kilmaresh)|gema vermelha]] [[Arquivo:Red Gem (Kilmaresh).gif|link=]]), pode ser encontrada em [[Krailos]], mais especificamente nas [[Krailos Ruins]].<br>
+Você pode usar a passagem subterrânea, porem o caminho mais rápido para chegar lá é viajar de barco para Krailos e caminhar até ({{mapa|33580,31585,7:2|aqui}}). Entrando nas ruínas, você encontrará [[Nightmare]]s, [[Nightmare Scion]]s e [[Undead Gladiator]]s. A gema está dentro de um sarcófago [[Arquivo:Sarcophagus 1.gif|link=]] ({{mapa|33545,31554,9:2|aqui}}), ''use'' o sarcófago para coletar o item.
+
+<gallery mode="nolines">
+Arquivo:Kilmaresh Oracle 1-3.png|Entrada de Krailos Ruins
+Arquivo:Kilmaresh Oracle 1-4.png|Obtendo a Red Gem
+</gallery>
+
+Agora que temos as duas peças, use a gema [[Arquivo:Red Gem (Kilmaresh).gif|link=]] na moldura [[Arquivo:Eye-Shaped Frame.gif|link=]] para restaurar o amuleto, criando assim o [[The Eye of Suon]] [[Arquivo:The Eye of Suon.gif|link=]]. Volte até a [[Narsai]] e fale '''Hi - Oracle'''.
+
+'''Reportando a missão'''
+
+{{transcrições|npc=Narsai|texto=
+''Jogador:'' '''Hi'''<br>
+[[Narsai]]: Greetings, dear guest!<br>
+''Jogador:'' '''Oracle'''<br>
+[[Narsai]]: You really found the parts and restored the Eye of Suon! I'm impressed! But the artefact won't grant the second sight yet. It has to be activated by a special blessing. ...<br>
+[[Narsai]]: There have been several Anuma, all of them lamassu and sphinxes, who were patrons of seers and oracles. Each of them has a statue, some here in Issavi, some elsewhere in Kilmaresh. ...<br>
+[[Narsai]]: Take this wine and sacrifice it at each of the statues by pouring it out in front of them. Here is a scroll that lists the names of the holy Anuma whose statues you have to find. ...<br>
+[[Narsai]]: If you bring all sacrifices the Eye of Suon will awake.}}
+
+Narsai ficará surpresa que você conseguiu encontrar e restaurar o amuleto, mas dirá que ele ainda não funciona, pois precisa de uma benção especial. Para recuperar os poderes do amuleto, deveremos fazer uma oferenda com [[Sacramental Wine]] [[Arquivo:Sacramental Wine.gif|link=]] aos Anumas. Cada um dos sete Anumas é representado por uma estátua, que estão espalhadas por Kilmaresh. Narsai nos entregará um [[Old Parchment (Kilmaresh)|pergaminho]] [[Arquivo:Old Parchment (Kilmaresh).gif|link=]] contendo os nomes dos Anuma cuja as estátuas devemos procurar, são eles: '''Nasramet, Zabaya, Anunit, Nesertis, Kematef, Yaeta e Rimush'''.
+
+{{DASH|'''Atenção:'''
+* Para que o ritual funcione você '''''precisa'' estar equipado''' com o amuleto [[The Eye of Suon]] [[Arquivo:The Eye of Suon.gif|link=]]. Caso contrário, você verá uma animação '''vermelha''' ao usar o vinho na estátua indicando que o ritual falhou.
+* Se você tentar usar o vinho em qualquer estátua que não esteja na lista, você receberá a mensagem: '''Sacrificing the wine here will not bestow the blessing of any Anuma on the amulet.'''.
+* Ao usar o vinho nas estátuas corretas você receberá a mensagem: '''You pour out the sacramental wine in front of ''nome'' statue.'''.}}
+
+<span class="titulo-quest">'''As Estátuas'''</span> [[Arquivo:Lamassu Statue.gif|link=]] [[Arquivo:Sphinx Statue 3.gif|link=]]<br>
+
+'''Cidade:'''<br>
+[[Arquivo:Lamassu Statue.gif|left|link=]] <span class="titulo-quest">'''Kematef'''</span> - High Gardens, ({{mapa|33933,31477,3:2|aqui}}).<br>
+<span style="color:green; font-family: Arial; font-weight: bold;">
+You see a lamassu statue.
+You read: Kematef, Exarch of the Southern Lands.
+</span><br><br>
+
+[[Arquivo:Sphinx Statue 3.gif|left|link=]] <span class="titulo-quest">'''Nesertis'''</span> - Saída Sul, ({{mapa|33947,31526,7:2|aqui}}).<br>
+<span style="color:green; font-family: Arial; font-weight: bold;">
+You see a sphinx statue.
+You read: Nesertis, Sage of Sun and Sea.
+</span><br><br>
+
+'''Nykri Delta:'''<br>
+[[Arquivo:Sphinx Statue 3.gif|left|link=]] <span class="titulo-quest">'''Anunit'''</span> - Tumba, ({{mapa|33741,31505,8:2|aqui}}).<br>
+<span style="color:green; font-family: Arial; font-weight: bold;">
+You see a sphinx statue.
+You read: In honour of Anunit, Defender of Nuur.
+</span><br><br>
+[[Arquivo:Sphinx Statue 3.gif|left|link=]] <span class="titulo-quest">'''Yaeta'''</span> - [[Kilmaresh Catacombs]], ({{mapa|33896,31438,9:2|aqui}}).<br>
+<span style="color:green; font-family: Arial; font-weight: bold;">
+You see a sphinx statue.
+You read: In honour of Yaeta, Protectrix of the Northern Lands.
+</span><br><br>
+[[Arquivo:Lamassu Statue.gif|left|link=]] <span class="titulo-quest">'''Zabaya'''</span> - Cemitério, ({{mapa|33854,31480,7:2|aqui}}).<br>
+<span style="color:green; font-family: Arial; font-weight: bold;">
+You see a lamassu statue.
+You read: Zabaya, Herald of Suon.
+</span><br><br>
+
+'''Central Steppe:'''<br>
+[[Arquivo:Sphinx Statue 3.gif|left|link=]] <span class="titulo-quest">'''Nasramet'''</span> - [[Central Steppe]], ({{mapa|33848,31579,7:2|aqui}}).<br>
+<span style="color:green; font-family: Arial; font-weight: bold;">
+You see a sphinx statue.
+You read: Nasramet, Blessed Protector of Kilmaresh.
+</span><br><br>
+
+'''Southern Steppe:'''<br>
+[[Arquivo:Lamassu Statue.gif|left|link=]] <span class="titulo-quest">'''Rimush'''</span> - [[Ruins of Nuur]], ({{mapa|33836,31714,10:2|aqui}}).<br>
+<span style="color:green; font-family: Arial; font-weight: bold;">
+You see a lamassu statue.
+You read: Rimush, High King of the Mountains.
+</span><br><br>
+
+{{DASH|'''Nota:''' Caso não tenha feito ainda a missão ''Wanted'', aproveite para pegar o item necessário perto da Estátua Rimush. O espelho dourado fica na caixa [[Arquivo:Ornate Case.gif|link=]] localizada ({{mapa|33861,31712,10:2|aqui}})}}
+
+Após realizar a oferenda à todas as estátuas o vinho irá sumir, retorne até [[Taya]] e fale '''Hi - Oracle'''. Ela irá pegar o amuleto e agradecerá sua ajuda e diz que poderá finalmente se tornar um oráculo. Usando seus novos poderes, ela nos avisa que existe uma terrível criatura que ameaça o povo de Kilmaresh: o mantícora [[Enusat The Onyx Wing]], ela pede sua ajuda para que você encontre e elimine este monstro.
+
+'''Reportando a missão'''
+
+{{transcrições|npc=Taya|texto=
+''Jogador:'' '''Hi'''<br>
+[[Taya]]: Suon's blessing!<br>
+''Jogador:'' '''Oracle'''<br>
+[[Taya]]: You offered a sacrifice for the holy seer sphinxes and lamassu! The Eye of Suon is now blessed and I can be an oracle. ...<br>
+[[Taya]]: And, wait ... I already see a danger. Enusat the Onyx Wing! He is a black Manticore who threatens the people living in the small steppe villages. ...<br>
+[[Taya]]: Please, find and kill him to protect those people. He might be high up in the mountains but could also dwell in one of the old tombs underneath the steppe.}}
+
+<span class="titulo-quest">'''Enusat The Onyx Wing'''</span><span style="vertical-align: text-bottom; padding-left:10px">[[Arquivo:Enusat The Onyx Wing.gif|link=]]</span></br>
+
+Enusat está em uma tumba na [[Central Steppe]] ({{mapa|33795,31551,7:2|aqui}}), ele é acompanhado de duas [[Sphinx]]es e dois [[Crypt Warden]]s. O boss ataca a distância,  portanto é recomendável matar as outras criaturas da tumba para que não atrapalhem você e seu time. 
+{{DASH|'''Nota:''' Para concluir a missão é necessário que o jogador seja o responsável pela maior parte do dano causado ao [[Enusat The Onyx Wing]].}}
+
+[[Arquivo:BossEnusat.png|300px]]
+
+Após matar Enusat, volte até [[Taya]] e reporte a missão falando '''Hi - Oracle'''. Ela agradecerá  a sua ajuda e te dará 03 [[Sun Mosaic]]s [[Arquivo:Sun Mosaic.gif|link=]] como recompensa, em conjunto eles formam um mosaico [[Arquivo:Sun Mosaic 1.gif|link=]] que pode ser pendurado na parede.
+
+'''Reportando a missão'''
+
+{{transcrições|npc=Taya|texto=
+''Jogador:'' '''Hi'''<br>
+[[Taya]]: Suon's blessing!<br>
+''Jogador:'' '''Oracle'''<br>
+[[Taya]]: You killed the Onyx Wing! Well done, you saved the lives of many villagers out there! Please take this mosaic as a sign of my gratitude.}}
+{{Voltar|link=Aspiring_Oracle}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 ---------------------------------------------------->
+| imgBtn03          = Sun-marked Goanna
+| imgBtnSize03      = 50
+| txtBtn03          = Midnight Rituals
+| tituloTxtBtn03    = Midnight Rituals
+| spoilerTxtBtn03   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 --------------------------------------------------->
+== [[Arquivo:The Golden Path.gif|40px|link=]] Midnight Rituals [[Arquivo:The Golden Path.gif|40px|link=]] ==
+Após terminar a missão Fafnar's Wrath, você poderá ajudar [[Kallimae]] localizada ({{Mapa|33934,31482,5:2|aqui}}), falando '''Hi - Mission'''. Ela diz que alguns moradores estão precisando de ingredientes para terminar um ritual. Caso você concorde em ajudar, você deverá encontrar os NPCs [[Yonan]], [[Narsai]], [[Shimun]] e [[Tefrit]].
+
+{{Transcrições|npc=Kallimae|texto=
+''Jogador:'' '''Hi'''<br/>
+'''Kallimae:''' Suon's and Bastesh's blessing, dear guest!<br/>
+''Jogador:'' '''Mission'''<br/>
+'''Kallimae:''' You look like someone who is not afraid of a fight, so you might be exactly the person I'm looking for. Please let me explain the matter: Every member of the Midnight Flame has to perform a ritual once a year. ...<br/>
+'''Kallimae:''' The nature of this ritual as well as its purpose and needed ingredients - we call them paraphernalia - vary from member to member. Each summer solstice, the goddess Bastesh sends us a dream or vision which reveals our respective ritual. ...<br/>
+'''Kallimae:''' It is very important to perform the ritual within a month from receiving the dream or vision. Otherwise a member will lose the visionary gift for the year to come. Some of the paraphernalia are easier to obtain than others. ...<br/>
+'''Kallimae:''' Unfortunately, Kilmaresh is more dangerous these days than it used to be. Many members of my circle are afraid to leave the city or their huts in the Nykri delta to search for their ingredients. ...<br/>
+'''Kallimae:''' They fear the Fafnar cultists as well as the manticores and feral sphinxes. Some of the Anuma are currently more aggressive and irritable. ...<br/>
+'''Kallimae:''' I assume their ire is caused by the cultists' doings but unfortunately it affects all of Kilmaresh's mortal inhabitants. So, would you consent to help four of our members who still can't perform their rituals?<br/>
+''Jogador:'' '''Yes'''<br/>
+'''Kallimae:''' Bastesh be praised. The four members I'm talking about are Yonan, Tefrit, Narsai and Shimun. Please seek them out and ask them what paraphernalia they still need.<br/>
+}}
+
+<span class="titulo-quest">'''Conseguindo as Ferramentas'''</span><br>
+Antes de procurá-los, você já poderá ir adiantando as ferramentas necessárias para coleta dos itens, são elas:<br>
+* [[Ritual Scissors]] [[Arquivo:Ritual Scissors.gif|link=]] que pode ser obtida dentro de um sarcófago em uma tumba no cemitério ao norte da cidade. Desça ({{Mapa|33870,31446,7:2|aqui}}), e apenas dê "Use" no sarcófago ({{Mapa|33872,31446,8:2|aqui}}) para obter as [[Ritual Scissors]].
+Com ela iremos poder cortas as flores encontradas na região, além das teias de aranhas e até mesmo os pelos de uma ovelha.
+* [[Bark Peeler]] [[Arquivo:Bark Peeler.gif|link=]] que é encontrado dentro de uma caixa ao sul do barco de [[Issavi]] ({{Mapa|33897,31477,7:2|aqui}}). Com ele iremos conseguir pegar a casca de [[Honey Palm]]s, árvores típicas encontradas na região.
+* [[Hand Auger]] [[Arquivo:Hand Auger.gif|link=]] que pode ser comprado em lojas de ferramentas por '''25gps''', é com ela iremos tirar leite dos cactos.<br>
+
+Com as 3 ferramentas em mãos, podemos começar a coletar alguns dos itens.
+
+<span class="titulo-quest">'''Helping Yonan'''</span><span style="vertical-align:text-bottom">[[Arquivo:Yonan.gif|link=]]</span><br>
+Yonan é um habilidoso joalheiro da cidade, ele pode ser encontrado no mercado do centro de [[Issavi]]({{Mapa|33922,31513,7:2|aqui}}). Fale '''Hi - Mission''' ele te entregará a [[Yonan's List]], que é uma lista com os ingredientes que faltam para ele completar o seu ritual, além de uma [[Pick (Enchanted)]] [[Arquivo:Pick (Enchanted).gif|link=]].
+
+'''Falando com Yonan'''
+
+{{Transcrições|npc=Yonan|texto=
+''Jogador:'' '''Hi'''<br>
+[[Yonan]]: Greetings, dear guest! I'm looking forward to trade with you.<br>
+''Jogador:'' '''Mission'''<br>
+[[Yonan]]: Kallimae sent you to help me with my ritual? She is such a noble soul - and so are you, of course. I already have some of the ingredients but I still need three scorpion tails, twelve veldt flowers and ten nuggets of tagralt ore.}}
+
+'''Ingredientes:'''
+* 03 [[Scorpion Tail]]s [[Arquivo:Scorpion Tail.gif|link=]]
+* 12 [[Veldt Flowers]] [[Arquivo:Veldt Flowers.gif|link=]]
+* 10 [[Tagralt Nugget]] [[Arquivo:Tagralt Nugget.gif|link=]]
+
+'''Coletando os ingredientes:'''
+* As [[Scorpion Tail]]s você poderá coletar matando e dropando de [[Scorpion]]s, existem poucos na ilha então aconselhamos a ir em um local com maior número, como [[Drefia]], por exemplo. Outra opção é comprar este item no [[Market]] caso o preço seja acessível para você.
+* As [[Veldt Flowers]] se encontram espalhadas por quase toda Kilmaresh a aparência dela antes de ser cortada é [[Arquivo:Veldt Flowers (Objeto).gif|link=]], então quando ver uma dessas, use a [[Arquivo:Ritual Scissors.gif|link=]] para obter uma [[Arquivo:Veldt Flowers.gif|link=]].
+:[[Arquivo:Veldt Flowers (Objeto).gif|link=]] + [[Arquivo:Ritual Scissors.gif|link=]] = [[Arquivo:Veldt Flowers.gif|link=]]
+* Os [[Tagralt Nugget]]s iremos conseguir usando a [[Pick (Enchanted)|pick encantada]] em uma [[Veined Stone]] [[Arquivo:Veined Stone.gif|link=]], elas estão espalhadas por Kilmaresh, '''você poderá coletar apenas 3 por vez''', após isso a sua pick perderá o encanto, sendo necessário esperar cerca de '''5 minutos''' para que o encantamento volte à sua força normal.
+
+:[[Arquivo:Pick (Enchanted).gif|link=]] + [[Arquivo:Veined Stone.gif|link=]] = [[Arquivo:Tagralt Nugget.gif|link=]]
+
+<gallery mode="nolines">
+Arquivo:Entregando Itens Yonan.png
+</gallery>
+
+Coletando todos os itens basta falar com Yonan ('''hi - ritual - yes''').
+
+'''Entregando os Itens'''
+
+{{Transcrições|npc=Yonan|texto=
+''Jogador:'' '''Hi'''<br>
+[[Yonan]]: Greetings, dear guest! I'm looking forward to trade with you.<br>
+''Jogador:'' '''Ritual'''<br>
+[[Yonan]]: I need three scorpion tails, twelve veldt flowers and ten nuggets of tagralt ore. Did you already find my ingredients?<br>
+''Jogador:'' '''Yes'''<br>
+[[Yonan]]: Thank you, honourable traveller! Now I can perform my ritual as our order dictates. I am deeply indebted to you!}}
+
+<span class="titulo-quest">'''Helping Narsai'''</span><span style="vertical-align:text-bottom">[[Arquivo:Narsai.gif|link=]]</span><br>
+[[Narsai]] fica bem próxima à Yonan, ao sul do centro da cidade de [[Issavi]], ({{Mapa|33913,31530,7:2|aqui}}). Fale '''Hi - Mission''' e ela lhe entregará a [[Narsai's List]], uma lista com os ingredientes que faltam para que ela complete o ritual.
+
+'''Falando com Narsai'''
+
+{{Transcrições|npc=Narsai|texto=
+''Jogador:'' '''Hi'''<br>
+[[Narsai]]: Greetings, dear guest!<br>
+''Jogador:'' '''Mission'''<br>
+[[Narsai]]:  Kallimae sent you to help me with my ritual? She is such a noble soul - and so are you, of course. I already have some of the ingredients but I still need ten bottles of cactus milk, two pieces of crocodile leather and five jars of palm honey.}}
+
+'''Ingredientes:'''
+* 10 [[Vial of Cactus Milk]] [[Arquivo:Vial of Cactus Milk.gif|link=]]<br>
+* 02 [[Piece of Crocodile Leather]] [[Arquivo:Piece of Crocodile Leather.gif|link=]]<br>
+* 05 [[Jar of Honey]] [[Arquivo:Jar of Honey.gif|link=]]<br>
+
+'''Coletando os ingredientes:'''
+* Os [[Vial of Cactus Milk]] você irá precisar da ferramenta [[Hand Auger]], que pode ser comprada em lojas de ferramentas por 25 gps. Com ela em mãos, procure por pequenos cactos, os [[Flowering Cactus]]. Você poderá encontrá-los por toda parte em Kilmaresh e também em [[Krailos]].
+:[[Arquivo:Hand Auger.gif|link=]] + [[Arquivo:Flowering Cactus.gif|link=]] = [[Arquivo:Vial of Cactus Milk.gif|link=]]<br>
+* Os [[Piece of Crocodile Leather]] podem ser obtidos como loot de [[Crocodile]]s, há alguns na ilha, porém você pode comprar no [[Market]], se o preço for acessível.
+* Os [[Jar of Honey|Jars of Honey]] talvez seja o item mais difícil de se juntar. Você precisará enfrentar criaturas consideravelmente fortes tais como [[Black Sphinx Acolyte]], [[Burning Gladiator]]s e [[Priestess Of The Wild Sun]], para dropar o [[Empty Honey Glass]]. Um ''respawn''  dessas criaturas é encontrado ao norte do [[Depot]] da cidade em um buraco ({{mapa|33925,31466,7:2|aqui}}) Coletando 05 desses potes é hora de enche-los com o mel, basta usar em uma [[Honey Palm]] para obter a [[Jar of Honey]].
+
+{{DASH|'''Dica:''' Um [[Empty Honey Glass]] pode ser encontrado dentro de uma crate em [[Issavi]] ({{mapa|33903,31493,6:2|aqui}}) a cada Server Save. Este item também pode ser comercializado pelo [[Market]]}}
+
+:[[Arquivo:Empty Honey Glass.gif|link=]] + [[Arquivo:Honey Palm.gif|link=]] = [[Arquivo:Jar of Honey.gif|link=]]<br>
+
+{{DASH|'''Cuidado:''' Não clique nela, pois por se tratar de uma comida, ao clicar nela você irá comê-la e terá que conseguir outra para entregar para Narsai.}}
+
+<gallery mode="nolines">
+Arquivo:Narsai Itens List.png
+</gallery>
+
+Coletando todos os itens basta falar com Narsai novamente ('''hi - ritual - yes''').
+
+'''Entregando os Itens'''
+
+{{Transcrições|npc=Narsai|texto=
+''Jogador:'' '''Hi'''<br>
+[[Narsai]]: Greetings, dear guest!<br>
+''Jogador:'' '''Ritual'''<br>
+[[Narsai]]: I need ten bottles of cactus milk, two pieces of crocodile leather and five jars of palm honey. Did you already find my ingredients?<br>
+''Jogador:'' '''Yes'''<br>
+[[Narsai]]: Thank you, honourable traveller! Now I can perform my ritual as our order dictates. I am deeply indebted to you!}}
+
+<span class="titulo-quest">'''Helping Shimun'''</span><span style="vertical-align:text-bottom">[[Arquivo:Shimun.gif|link=]]</span><br>
+Partindo agora para ajudar os NPCs que se encontram fora da cidade, vamos atrás de [[Shimun]], ele fica ao noroeste de [[Issavi]] ({{mapa|33758,31494,7:2|aqui}}), cuidado pois no caminho você poderá enfrentar alguns [[Lamassu]]s, [[Sphinx]]es. Chegando lá, fale '''Hi - Mission''' ele te entregará a [[Shimun's List]], uma lista com os ingredientes que faltam para  que ele complete o seu ritual.
+
+'''Falando com Shimun'''
+
+{{Transcrições|npc=Shimun|texto=
+''Jogador:'' '''Hi'''<br>
+[[Shimun]]: Bastesh's blessings, dear guest!<br>
+''Jogador:'' '''Mission'''<br>
+[[Shimun]]: Kallimae sent you to help me with my ritual? She is such a noble soul - and so are you, of course. I already have some of the ingredients but I still need a lizard heart, twelve snake maws and five vials of ink.}}
+
+'''Ingredientes:'''
+* 01 [[Lizard Heart]] [[Arquivo:Lizard Heart.gif|link=]]
+* 12 [[Snake Maw]]s [[Arquivo:Snake Maw.gif|link=]]
+* 05 [[Vial of Ink]] [[Arquivo:Vial of Ink.gif|link=]]
+
+'''Coletando os ingredientes:'''
+* Para pegar o [[Lizard Heart]] o jogador precisará matar algumas [[Adult Goanna]]s e [[Young Goanna]]s, pois é loot delas. Este item também pode ser comercializado pelo [[Market]].
+* Para coletarmos os [[Snake Maw]]s iremos precisar novamente das [[Ritual Scissors]], e procurar pela planta [[Snake Maw (Object)]] para "cortar" e obter o item que precisamos.
+:[[Arquivo:Ritual Scissors.gif|link=]] + [[Arquivo:Snake Maw (Object).gif|link=]] = [[Arquivo: Snake Maw.gif|link=]]
+* Para coletarmos os 05 [[Vial of Ink]], 1° consiga 05 [[Vial]]s vazios, pois vamos precisar deles para encher com a tinta. Você pode comprar [[Fruit Juice|Vial of Fruit Juice]] da NPC [[Ramina]] em [[Issavi]]({{Mapa|33904,31498,7:2|aqui}}), basta esvaziá-los. Com os frascos vazios em mãos, siga para a biblioteca da cidade e tome '''muito cuidado''' pois enfrentaremos 02 [[Biting Book]]s. Desça as escadas ao sul({{Mapa|33863,31513,5:2|aqui}}), desça novamente preparado para enfrentar os monstros. Ao derrotar os [[Biting Book]]s, use os [[Vial]]s em seus corpos para obter [[Vial of Ink]]. 
+
+{{DASH|'''Dica:''' Pode-se coletar [[Vial of Ink]] do [[Ink Splash]], uma criatura muito mais fraca, encontrada na primeira missão da [[Between the Lines Quest]]}}
+
+<gallery mode="nolines">
+Arquivo:Shimun Itens List.png
+</gallery>
+
+Coletando todos os itens basta falar com Shimun novamente ('''hi - ritual - yes''').
+
+'''Entregando os Itens'''
+
+{{Transcrições|npc=Shimun|texto=
+''Jogador:'' '''Hi'''<br>
+[[Shimun]]: Bastesh's blessings, dear guest!<br>
+''Jogador:'' '''Ritual'''<br>
+[[Shimun]]: I need a lizard heart, twelve snake maws and five vials of ink. Did you already find my ingredients?<br>
+''Jogador:'' '''Yes'''<br>
+[[Shimun]]: Thank you, honourable traveller! Now I can perform my ritual as our order dictates. I am deeply indebted to you!}}
+
+<span class="titulo-quest">'''Helping Tefrit'''</span><span style="vertical-align:text-bottom">[[Arquivo:Tefrit.gif|link=]]</span><br>
+A NPC [[Tefrit]] é a que está localizada mais longe da cidade de [[Issavi]] e no local mais perigoso, pois o caminho está repleto de criaturas como: [[Adult Goanna]]s, [[Black Sphinx Acolyte]], [[Burning Gladiator]], [[Manticore]], [[Feral Sphinx]], [[Priestess Of The Wild Sun]], [[Young Goanna]] entre outros, portanto muito cuidado principalmente se for sozinho. Ela fica na montanha à sudoeste de [[Issavi]], para chegarmos lá devemos sair pelo sul da cidade ({{mapa|33939,31552,7:2|aqui}}), depois siga para oeste até encontrar uma escada, {{mapa|33884,31595,7:2|aqui}}, continue indo para oeste até chegar neste ponto {{mapa|33813,31594,7:2|aqui}}, use a magia [[Levitate]] para subir e cuidado para não ser "trapado" pelos monstros, depois siga para o sul também com cuidado até encontrar as escadas para subir ({{mapa|33840,31701,6:2|aqui}}). Chegando lá, fale '''Hi - Mission''', ela te entregará a [[Tefrit's List]], uma lista com os ingredientes que faltam para ela completar o seu ritual.
+
+'''Falando com Tefrit'''
+
+{{Transcrições|npc=Tefrit|texto=
+''Jogador:'' '''Hi'''<br>
+[[Tefrit]]: Greetings, traveller! May Bastesh bless you.<br>
+''Jogador:'' '''Mission'''<br>
+[[Tefrit]]: Kallimae sent you to help me with my ritual? She is such a noble soul - and so are you, of course. ...<br>
+[[Tefrit]]: I already have some of the ingredients but I still need five crab pincers, twenty pieces of honey palm bark, twenty-five shreds of spiderweb clouds and fifteen wild desert roses.}}
+
+'''Ingredientes:'''
+* 05 [[Crab Pincers]] [[Arquivo:Crab Pincers.gif|link=]]<br>
+* 20 [[Honey Palm Bark]]s [[Arquivo:Honey Palm Bark.gif|link=]]<br>
+* 25 [[Spiderweb Clouds Shreds]] [[Arquivo:Spiderweb Clouds Shreds.gif|link=]]<br>
+* 15 [[Wild Desert Rose]]s [[Arquivo:Wild Desert Rose.gif|link=]]<br>
+
+'''Coletando os ingredientes:'''
+* Os [[Crab Pincers]] conseguimos como loot de [[Crab]]s, há alguns em Kilmaresh, mas o jogador poderá optar por um outro respawn, outra opção é comprar no market.
+* As 20 [[Honey Palm Bark]] podem ser coletadas ao utilizar um [[Bark Peeler]] em uma [[Honey Palm]]. O [[Bark Peeler]] pode ser coletado próximo ao barco.
+:[[Arquivo:Bark Peeler.gif|link=]] + [[Arquivo:Honey Palm.gif|link=]] = [[Arquivo:Honey Palm Bark.gif|link=]]
+* Para coletar as [[Spiderweb Clouds Shreds]] iremos precisar das [[Ritual Scissors]] para cortar as [[Large Spider Webs]] quando encontrarmos elas no chão. Você irá conseguir cortar até 5 pedaços por teia, e terá que aguardar '''20 minutos''' para coletar novamente na mesma teia.
+* As [[Wild Desert Rose]]s se encontram espalhadas por quase toda Kilmaresh, mas principalmente no cemitério ao norte da cidade. A aparência dela antes de ser cortada é [[Arquivo:Wild Desert Roses.gif|link=]], então quando ver uma dessas, use a [[Arquivo:Ritual Scissors.gif|link=]] para obter uma [[Arquivo:Wild Desert Rose.gif|link=]].
+:[[Arquivo:Wild Desert Roses.gif|link=]] + [[Arquivo:Ritual Scissors.gif|link=]] = [[Arquivo:Wild Desert Rose.gif|link=]].
+
+<gallery mode="nolines">
+Arquivo:Tefrit Itens List.png
+</gallery>
+
+Coletando todos os itens basta falar com Tefrit novamente ('''hi - ritual - yes''').
+
+'''Entregando os Itens'''
+
+{{Transcrições|npc=Tefrit|texto=
+''Jogador:'' '''Hi'''<br>
+[[Tefrit]]: Greetings, traveller! May Bastesh bless you.<br>
+''Jogador:'' '''Ritual'''<br>
+[[Tefrit]]: I need five crab pincers, twenty pieces of honey palm bark, twenty-five shreds of spiderweb clouds and fifteen wild desert roses. Did you already find my ingredients?<br>
+''Jogador:'' '''Yes'''<br>
+[[Tefrit]]: Thank you, honourable traveller! Now I can perform my ritual as our order dictates. I am deeply indebted to you!}}
+
+Após entregar todos os itens aos NPCs, volte para [[Kallimae]] e fale '''Hi - Mission - Yes''', ela irá agradecer e dirá que agora você terá que fazer a peregrinação da meia noite, indo em 4 locais de presságios dados pela própria Deusa Bastesh, são eles:<br>
+
+'''Reportando a missão'''
+
+{{Transcrições|npc=Kallimae|texto=
+''Jogador:'' '''Hi'''<br>
+[[Kallimae]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Mission'''<br>
+[[Kallimae]]: Could you already help Yonan, Tefrit, Shimun and Narsai?<br>
+''Jogador:'' '''Yes'''<br>
+[[Kallimae]]: Praised be Bastesh - and you, dear guest. The circle of the Midnight Flame is deeply thankful. As a sign of our gratitude you are allowed to do the Midnight Pilgrimage. Usually, only our own members may set forth on this journey. ...<br>
+[[Kallimae]]: But in rare cases, we also allow strangers to go on this pilgrimage. If you want to do this, you will get the pilgrimage reward of our circle as well. The pilgrimage is a search for several omens once betokened by Bastesh herself. ...<br>
+[[Kallimae]]: The omens are: an owl, resting in a tree - a sign of sun and sea, lying in a basin of blood - a goanna, bearing the symbol of Suon - a tree that was hit by an arrow and is shedding real blood. ...<br>
+[[Kallimae]]: I'm not allowed to tell you where to find the omens. All pilgrims have to find them on their own. Find the owl and the tree, I will know whether you have seen them. ...<br>
+[[Kallimae]]: Bring me the goanna's hide and the sign of sun and sea. Then your pilgrimage will be successful.}}
+
+<span class="titulo-quest">'''The Tree with The Owl'''</span><span style="padding-left:10px">[[Arquivo:Juniper Tree (Owl).gif]]</span><br>
+Siga pela saída norte como se estivesse indo à "fazenda" de [[Shimun]]. Chegando lá, vá até esse ponto {{Mapa|33816,31459,7:2|aqui}}, você encontrará a árvore com a coruja.<br>
+
+<gallery mode="nolines">
+Arquivo:Árvore da Coruja.png|Árvore da Coruja
+</gallery>
+
+Dizem que esta árvore é um presságio, já que não existem corujas em Kilmaresh, essa é a única.<br>
+Ao chegar perto dela uma mensagem aparecerá pronto podemos seguir para o próximo ponto.<br>
+
+<span class="titulo-quest">'''The Bleeding Tree'''</span><span style="vertical-align:text-bottom">[[Arquivo:Sequoia Trunk.gif|60px|link=]]</span><br>
+Para chegar até a esse ponto, siga agora para o sul, até essa escada ({{Mapa|33869,31601,7:2|aqui}}), a árvore se encontra bem próximo da escada, basta ir para esquerda e você a encontrará. Tome cuidado, pois pode haver uma grande quantidade de criaturas como [[Manticore]]s, [[Feral Sphinx]], [[Adult Goanna]] e [[Young Goanna]].<br>
+
+<gallery mode="nolines">
+Arquivo:Árvore da Flecha.png
+</gallery>
+
+Diz-se que esta árvore é um presságio, pois ao ser atingida por uma flecha a árvore começou, e ainda continua a sangrar.<br>
+Assim como a árvore da coruja, basta chegar próximo do local para uma mensagem aparecer, tudo certo por aqui, podemos seguir para o próximo ponto.<br>
+
+<span class="titulo-quest">'''Sun-marked Goanna'''</span><span style="vertical-align:text-bottom">[[Arquivo:Sun-marked Goanna.gif|link=]]</span><br>
+
+Podemos agora seguir ao sul da árvore que sangra, atravesse uma ponte e siga para direita ({{Mapa|33903,31681,7:2|aqui}}), você encontrará a [[Sun-marked Goanna]] juntamente com outras Goannas, mate-a para obter um [[Goanna Hide with Sun Symbol]] [[Arquivo:Goanna Hide with Sun Symbol.gif|link=]].<br>Pronto, podemos seguir para o último ponto.<br>
+
+<gallery mode="nolines">
+Arquivo:Sun-marked Goanna Location.png|Boss Sun-marked Goanna
+</gallery>
+
+<span class="titulo-quest">'''The Basin Filled with Blood'''</span>[[Arquivo:Basin Filled with Blood.gif|link=]]<br>
+O [[Basin Filled with Blood]] fica localizado nas [[Kilmaresh Catacombs]], siga para o cemitério ao norte da cidade e desça {{mapa|33870,31446,7:2|aqui}}. Próximo do local onde você pegou sua [[Ritual Scissors]] você verá uma rachadura ({{mapa|33852,31442,8:2|aqui}}), pise-a para cair no andar debaixo, cuidado com as criaturas do local: [[Sphinx]], [[Crypt Warden]]. O basin está localizado logo a direita ({{mapa|33865,31442,9:2|aqui}}), diferentemente das árvores, aqui você deverá usar o basin para pegar o [[Symbol of Sun and Sea]] [[Arquivo:Symbol of Sun and Sea.gif|link=]].
+
+<gallery mode="nolines" widths="196px" heights="196px">
+Arquivo:Kilmaresh Midnight Basin 1-1.png
+Arquivo:Kilmaresh Midnight Basin 1-2.png
+Arquivo:Kilmaresh Midnight Basin 1-3.png
+</gallery>
+
+<gallery mode="nolines">
+Arquivo:Basin de Sangue.png|Basin de Sangue onde possível obter o [[Symbol of Sun and Sea]].
+</gallery>
+
+Com seu [[Symbol of Sun and Sea]] em mãos, e após ter encontrado os outros três pontos, podemos retornar para [[Kallimae]] e reportar a missão falando '''Hi - Mission - Yes'''.
+
+'''Reportando a missão'''
+
+{{Transcrições|npc=Kallimae|texto=
+''Jogador:'' '''Hi'''<br>
+[[Kallimae]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Mission'''<br>
+[[Kallimae]]: Did you already find all omens?<br>
+''Jogador:'' '''Yes'''<br>
+[[Kallimae]]: Indeed, you did. You completed the Midnight Pilgrimage and shall receive a reward. Take this, traveller, and cherish it. It's a precious relic from earlier times. More precisely, it's one of four parts of the relic called the Regalia of Suon. ...<br>
+[[Kallimae]]: Should you ever find the other three parts, a talented jeweller might be able to combine them and recreate the regalia for you.}}
+
+<gallery mode="nolines">
+Arquivo:Pegando o Blue and Golden Cordon.png|Finalizando a missão ''Midnight Rituals''.
+</gallery>
+
+Ela irá pegar [[Symbol of Sun and Sea]] e em troca irá te dar um [[Blue and Golden Cordon]] [[Arquivo:Blue and Golden Cordon.gif|link=]], uma das 4 partes necessárias para montarmos o [[The Regalia of Suon]].
+{{Voltar|link=Midnight_Rituals}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 ---------------------------------------------------->
+| imgBtn04          = Medusa
+| imgBtnSize04      = 50
+| txtBtn04          = The Boards that<br>Mean the World
+| tituloTxtBtn04    = The Boards that Mean the World
+| spoilerTxtBtn04   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 04 --------------------------------------------------->
+== [[Arquivo:The Golden Path.gif|40px|link=]] The Boards that Mean the World [[Arquivo:The Golden Path.gif|40px|link=]] ==
+Para essa missão procure pela Medusa a NPC [[Alyxo]], ela fica ao norte do depot de [[Issavi]] ({{Mapa|33941,31464,7:2|aqui}}), ela tem alguns trabalhos para você.
+
+<span class="titulo-quest">'''The Three Demons'''</span></br>
+Fale '''Hi - Mission''' para Alyxo, ela irá contar que demônios foram invocados durante uma peça de teatro. Ela pedirá sua ajuda para eliminar esses 3 demônios, já que estão causando problemas em Kilmaresh. 
+
+'''Falando com Alyxo'''
+
+{{Transcrições|npc=Alyxo|texto=
+''Jogador:'' '''Hi'''<br>
+[[Alyxo]]: Greetings, dear art lover! Welcome to the Seaside Theatre!<br>
+''Jogador:'' '''Mission'''<br>
+[[Alyxo]]: I wouldn't have been audacious enough to approach you, but as you ask: Yes, there is indeed something I require assistance with. Look, the Seaside Theatre ensemble performs most plays on this stage. ...<br>
+[[Alyxo]]: But we also happily accept guest actors in order to offer our audience a wide choice of plays. Besides, we also love to broaden our own horizons. Some weeks ago, we had some very talented guest actors and their performance was remarkable. ...<br>
+[[Alyxo]]: Half of Issavi was here this evening. Unfortunately some of the ballads in the play weren't mere songs. My beloved Narsai got an uneasy feeling about it, so I did some research in the library. ...<br>
+[[Alyxo]]: Imagine the horror when I found out that those ballads were actually ancient invocations to summon powerful demons! But at least the demons didn't manifest in the city but in the steppe outside of Issavi. ...<br>
+[[Alyxo]]: Apparently they quickly searched for some shelter to hide from the Sapphire Blade and are now covertly forging out sinister plans. You may wonder why I don't ask for the Sapphire Blade's help. ...<br>
+[[Alyxo]]: After all they are a group of very capable elite warriors. Well, you have to consider the fact that I'm still a medusa. It took some time and effort to convince Issavi's inhabitants that I'm not a threat to them. ...<br>
+[[Alyxo]]: Even though I'm living among them for decades now, some of them still fear me, even if they are too polite to say it out loud. ...<br>
+[[Alyxo]]: If they learn that I'm - albeit unknowingly - responsible for the summoning of several powerful demons they might turn against me. ...<br>
+[[Alyxo]]: But if you could seek out the demons discreetly and kill them, nobody will ever know about it and my reputation would not suffer. Would you do this for me?<br>
+''Jogador:'' '''Yes'''<br>
+[[Alyxo]]: I am deeply relieved to hear this. As I told you, the demons are currently in hiding but luckily my beloved Narsai has considerable visionary power. ...<br>
+[[Alyxo]]: She was able to learn something about the demons' hideouts but because of the demons' aura the vision stayed indistinct. One of the demons is called Xogixath, one Bragrumol and the last demon's name is Mozradek.}}
+
+<span class="titulo-quest">'''Mozradek'''</span><span style="vertical-align: text-bottom; padding-left:10px">[[Arquivo:Mozradek.gif|link=]]</span></br>
+O boss mais próximo é o [[Mozradek]], que fica em uma tumba a direita de [[Alyxo]] ({{mapa|33955,31467,7:2|aqui}}), desça com cuidado, pois no local encontraremos: [[Black Sphinx Acolyte]]s, [[Burning Gladiator]]s e [[Priestess Of The Wild Sun]], siga ao norte e no canto esquerdo você encontrará uma rachadura ({{mapa|33943,31450,8:2|aqui}}), pise-a para cair no local onde encontraremos o boss. Caso esteja sozinho, cuidado com os ataques em linha reta. Mate-o e poderemos seguir para os próximos.
+
+[[Arquivo:BossMozra.png|300px]]
+
+<span class="titulo-quest">'''Bragrumol'''</span><span style="vertical-align: text-bottom; padding-left:10px">[[Arquivo:Bragrumol.gif|link=]]</span></br>
+Siga para sudoeste de [[Issavi]], cuidado pois no caminho encontraremos diversas criaturas. [[Bragrumol]] esta localizado em uma caverna ({{Mapa|33793,31597,7:2|aqui}}) acessada por um [[Ancient Sepulchre]], se estiver sozinho, cuidado com seus ataques de reta que podem bater cerca de 1,300 de [[hp]]. Derrotando Bragrumol, podemos seguir para o próximo.
+
+[[Arquivo:BossBragru.png|300px]]
+
+<span class="titulo-quest">'''Xogixath'''</span><span style="vertical-align: text-bottom; padding-left:10px">[[Arquivo:Xogixath.gif|link=]]</span></br>
+Siga agora para o noroeste de [[Issavi]], até uma tumba ({{Mapa|33796,31478,8:2|aqui}}) que é acessada por um [[Ancient Sepulchre]]. Ao entrar na sala, você irá encontrar o boss [[Xogixath]] acompanhado de: 02 [[Crypt Warden]]s e 01 [[Sphinx]].
+
+[[Arquivo:BossXogi.png|300px]]
+
+Derrotando os três bosses, retorne a [[Alyxo]] e reporte o sucesso de sua missão falando '''Hi - Mission'''.
+
+'''Reportando a missão'''
+
+{{Transcrições|npc=Alyxo|texto=
+''Jogador:'' '''Hi'''<br>
+[[Alyxo]]: Greetings, dear art lover! Welcome to the Seaside Theatre!<br>
+''Jogador:'' '''Mission'''<br>
+[[Alyxo]]: Did you already find Xogixath, Bragrumol and Mozradek? Could you clear up this threat for good?<br>
+''Jogador:'' '''Yes'''<br>
+[[Alyxo]]: Praised be the Muses! You saved my reputation and my future in Issavi. Thank you so much! I must admit, you proved yourself very capable. Therefore, I would like to ask you another favour. Three, to be exact. ...<br>
+[[Alyxo]]: On the one hand, I ask you to deal with the '''Fafnar cultists''' who are constantly threatening the city. On the other hand, '''a precious and important object''' was stolen from the theatre. Please find the thief and bring it back. ...<br>
+[[Alyxo]]: And last but not least, I'm searching for a '''special present'''.}}
+
+Ela ficará satisfeita, porém diz que ainda temos trabalho a ser feito. Ela então pede novamente nossa ajuda com três tarefas que podem ser realizadas em qualquer ordem: 
+* Matar 300 membros do culto a Fafnar que são os [[Burning Gladiator]]s e as [[Priestess Of The Wild Sun]];
+* Ajudá-la a encontrar sua Lira, a [[Ivory Lyre]] [[Arquivo:Ivory Lyre.gif|link=]] que foi roubada;
+* Ajudá-la a encontrar um animal, para que ela o petrifique e o dê de presente para a sua amada, a NPC [[Narsai]].
+
+<span class="titulo-quest">'''Killing 300 Fafnar Cultists'''</span><span style="vertical-align: text-bottom">[[Arquivo:Priestess Of The Wild Sun.gif|link=]][[Arquivo:Burning Gladiator.gif|link=]]</span></br>
+{{DASH|'''Nota:''' Caso realize esta task em grupo, será necessário que cada jogador cause o maior dano nas criaturas para que morte da criatura}}
+A missão é um tanto quanto difícil se for sozinho, pois essas criaturas sempre estão acompanhadas, em grupo a tarefa se torna mais fácil e menos perigosa. O melhor local é próximo a [[Alyxo]], no buraco da esquerda ({{mapa|33925,31466,7:2|aqui}}), que nos leva aos bueiros da cidade de [[Issavi]]. Matando os 300 cultistas, reporte a missão para [[Alyxo]] falando '''Hi - Fafnar Cultists - Yes'''.
+
+'''Reportando a missão'''
+
+{{Transcrições|npc=Alyxo|texto=
+''Jogador:'' '''Hi'''<br>
+[[Alyxo]]: Greetings, dear art lover! Welcome to the Seaside Theatre!<br>
+''Jogador:'' '''Fafnar Cultists'''<br>
+[[Alyxo]]: I know, this was a brutal request but you have done the right thing. Otherwise, Issavi would have heavily suffered from those cultists.}}
+
+<span class="titulo-quest">'''Ivory Lyre'''</span><span style="vertical-align: text-bottom; padding-left:10px">[[Arquivo:Ivory Lyre.gif|link=]]</span></br>
+{{DASH|'''Notas:''' 
+* Você poderá optar por comprar a [[Ivory Lyre]] no NPC [[Black Bert]] caso lhe convenha.
+* Caso escolha pegar a lira, você só conseguirá passar pela porta selada após falar com o NPC [[Moe]].}}
+
+Sabemos que a [[Ivory Lyre]] foi roubada, e conhecemos apenas um ladrão em toda [[Issavi]], vá até [[Moe]] e pergunte sobre a lira falando '''Hi - Lyre''', ele ficará chateado por acusá-lo e meio a contra gosto dirá que a lira está escondida em uma tumba a oeste da cidade.
+
+'''Falando com Moe'''
+
+{{Transcrições|npc=Moe|texto=
+''Jogador:'' '''Hi'''<br>
+[[Moe]]: Greetings, traveller. It seems, you're a guest here, just like me.<br>
+''Jogador:'' '''Lyre'''<br>
+[[Moe]]: Oh well, I guess I can't deny being a thief, huh? A quite skilful one, if I may add in all modesty. Very well then, I feel no urge to become petrified by an angry medusa. I've hid away the lyre in a long forgotten burial chamber..<br>
+[[Moe]]: You can find it underneath an old tomb west of the Suon shrine at the coast.}}
+
+A lira está escondida em uma tumba a oeste da cidade ({{mapa|33791,31478,7:2|aqui}}), chegando lá desça no [[Ancient Sepulchre]], o local tem alguns [[Crypt Warden]]s e [[Sphinx]]s, procure por um buraco escondido no norte da tumba ({{mapa|33796,31472,8:2|aqui}}) e desça. No local haverá uma sala com uma porta selada, caso não tenha falado com Moe, ela não irá abrir, portanto fale com ele antes de ir até lá. Abrindo a porta a [[Ivory Lyre]] estará dentro de uma [[Bag]] que está no chão, ''use'' a bag para pegar a Lira. Com ela em mãos, reporte o seu progresso para [[Alyxo]] falando '''Hi - Lyre'''.
+
+'''Reportando a missão'''
+
+{{Transcrições|npc=Alyxo|texto=
+''Jogador:'' '''Hi'''<br>
+[[Alyxo]]: Greetings, dear art lover! Welcome to the Seaside Theatre!<br>
+''Jogador:'' '''Lyre'''<br>
+[[Alyxo]]: You found my lyre! Thanks to you, my performances will be as excellent as usual again. Of course you may visit the next play for free!}}
+
+<span class="titulo-quest">'''A Gift for Narsai'''</span><span style="vertical-align: text-bottom">[[Arquivo:Narsai.gif|link=]]</span></br>
+Para essa missão iremos precisar de uma [[Net (Ferramenta)]], comprada em lojas de ferramentas para podermos "pescar" e capturar alguns animais e entregar a ela como possível presente para sua amada. Usando a rede (Net) na água, poderemos pegar 1 [[Calamary (Item)]] ou 1 [[Small Tortoise]]. Alem disso a small tortoise é possível pegar em um ninho ({{Mapa|33841,31751,7:2|aqui}}), e também é loot raro de Goannas.
+
+'''Reportando a missão'''
+
+{{Transcrições|npc=Alyxo|texto=
+''Jogador:'' '''Hi'''<br>
+[[Alyxo]]: Greetings, dear art lover! Welcome to the Seaside Theatre!<br>
+''Jogador:'' '''Small Tortoise'''<br>
+[[Alyxo]]: Oh yes, this one looks interesting. Thank you, I will take it and create a beautiful figurine. If you find another one, I can petrify it for you, too.}}
+
+{{DASH|'''Nota:'''
+* Quando entregamos para ela a [[Small Tortoise]] avançamos na missão, porem caso entregue uma segunda [[Small Tortoise]] para ela (dizendo "Small Tortoise"), ela irá petrificá-la e te dará como presente uma [[Small Petrified Tortoise]] [[Arquivo:Small Petrified Tortoise.gif|link=]].
+* Alyxo aceita também como presente os itens:
+# [[Calamary (Item)]], que é pescado ao usar a "Net" na água;
+# [[Scared Frog]], que é loot de Goannas;
+# [[Scorpion (Objeto)]], capturado ao usar a "Net" na criatura [[Scorpion]];
+# [[Bat (Item)]], capturado ao usar a "Net" na criatura [[Bat]].}}
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao entregar os 5 possíveis presentes para Alyxo o jogador irá ganhar o Achievement '''"{{Achievement|Sculptor Apprentice}}"'''.}}
+
+<span class="titulo-quest">'''Sunray Emblem'''</span><span style="vertical-align: text-bottom">[[Arquivo:Sunray Emblem.gif|link=]]</span></br>
+Após entregar todas as missões para Alyxo, fale '''Hi - Mission - Yes''' para receber o [[Sunray Emblem]], uma das 4 partes necessárias para montarmos o [[The Regalia of Suon]].
+
+'''Reportando a missão'''
+
+{{Transcrições|npc=Alyxo|texto=
+''Jogador:'' '''Hi'''<br>
+[[Alyxo]]: Greetings, dear art lover! Welcome to the Seaside Theatre!<br>
+''Jogador:'' '''Mission'''<br>
+[[Alyxo]]: Have you been successful with the tasks I asked you to complete?<br>
+''Jogador:'' '''Yes'''<br>
+[[Alyxo]]: Wonderful. Please take this as a little thank you. It's a precious relic from earlier times. More precisely, it's one of four parts of the relic called the Regalia of Suon. ... <br>
+[[Alyxo]]: Should you ever find the other three parts, a talented jeweller might be able to combine them and recreate the regalia for you. Oh, and of course, free admission to the Seaside Theatre is henceforth granted.}}
+
+<gallery mode="nolines">
+Arquivo:Pegando Sunray Emblem.png|Finalizando a missão ''The Boards that Mean the World''.
+</gallery>
+{{Voltar|link=The_Boards_that_Mean_the_World}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 04 ---------------------------------------------------->
+| imgBtn05          = Ogre Ruffian
+| imgBtnSize05      = 50
+| txtBtn05          = The Revenge<br>of the Ogres
+| tituloTxtBtn05    = The Revenge of the Ogres
+| spoilerTxtBtn05   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 05 --------------------------------------------------->
+== [[Arquivo:The Golden Path.gif|40px|link=]] The Revenge of the Ogres [[Arquivo:The Golden Path.gif|40px|link=]] ==
+{{:Quest:Kilmaresh Puzzle}}
+{{Voltar|link=The_Revenge_of_the_Ogres}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 05 ---------------------------------------------------->
+| imgBtn06          = Venerable Girtablilu
+| imgBtnSize06      = 50
+| txtBtn06          = Wanted
+| tituloTxtBtn06    = Wanted
+| spoilerTxtBtn06   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 06 --------------------------------------------------->
+== [[Arquivo:The Golden Path.gif|40px|link=]] Wanted [[Arquivo:The Golden Path.gif|40px|link=]] ==
+Para iniciar esta missão, vá até [[Eshaya]], ({{mapa|33916,31498,6:2|aqui}}) e fale '''Hi - Wanted - Yes'''. Ele nos contará que há quatro indivíduos que são procurados pela Sapphire Blade (grupo do qual Eshaya é líder). Ele pede nossa ajuda para capturá-los, ao aceitar a missão ele nos avisa que um dos quatro procurados pode ser inocente. Para descobrirmos quem é, devemos conversar com a [[Kallimae]], ela fica nos jardins suspensos, ({{mapa|33939,31481,5:2|aqui}}).
+
+'''Falando com Eshaya'''
+
+{{transcrições|npc=Eshaya|texto=
+''Jogador:'' '''Hi'''<br>
+[[Eshaya]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Wanted'''<br>
+[[Eshaya]]: Ah, I see, you discovered the poster we put up. Yes, there are four persons, we are currently looking for: Amenef, a Burning Gladiator, as far as we know. ...<br>
+[[Eshaya]]: Neferi, an Issavi scribe, who is an alleged spy - Petaris the spice merchant, who seems to be secretly a wizard for the Fafnar cult and Hetai, who we believe is a Priestess of the Wild Sun. ...<br>
+[[Eshaya]]: They have to be consigned to the Sapphire Blade by all means! Will you help to find the wanted persons?<br>
+''Jogador:'' '''Yes'''<br>
+[[Eshaya]]: Great! Yet ... Well, there is a little problem. One of them might be innocent. One of the seers of the Midnight Flame told me to have a closer look. ...<br>
+[[Eshaya]]: And of course, no innocent must be harmed. Find the innocent one and bring the rest of them to justice. You could talk to Kallimae, perhaps she knows more thanks to her visionary power.}}
+
+Vá até [[Kallimae]], ({{Mapa|33934,31482,5:2|aqui}}), e fale '''Hi - Wanted'''. Ela nos contará de suas visões e como podemos obter a mesma capacidade de clarividência para ver o que aconteceu no passado, para isso devemos obter um [[Golden Hand Mirror]] [[Arquivo:Golden Hand Mirror.gif|link=]] e uma [[Ivory Mask]] [[Arquivo:Ivory Mask.gif|link=]]
+
+'''Falando com Kallimae'''
+
+{{transcrições|npc=Kallimae|texto=
+''Jogador:'' '''Hi'''<br>
+[[Kallimae]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Wanted'''<br>
+[[Kallimae]]: We are seeing things to yet happen. This is something that lies in the past. But there is a ritual that might grant you a glimpse of the past. ...<br>
+[[Kallimae]]: Find a precious golden hand mirror. It has to be made of gold, a silver mirror won't work as a component for this ritual. Then blacken it over a fire and cover it in soot. ...<br>
+[[Kallimae]]: You also have to find a mask made from ivory. Then go to the shrine of Suon on the shore north-west of Issavi. ...<br>
+[[Kallimae]]: There, in front of the Benevolent King's statue, you have to scratch the soot off the mirror whilst wearing the ivory mask by reciting the following words: ...<br>
+[[Kallimae]]: Suon, Benevolent Sun, grant me a glimpse of the past. Then name the four suspects and ask for the innocent one. ...<br>
+[[Kallimae]]: The face of the right person will appear in the mirror and the wind will whisper the name into your ear.}}
+
+<span class="titulo-quest">'''Ivory Mask'''</span> [[Arquivo:Ivory Mask.gif|link=]]<br>
+{{DASH|'''Nota:''' Caso você ainda tenha guardado a [[Ivory Mask]], pega durante a ''Fafnar's Wrath'', você não precisa pegar uma nova.}}
+
+Para obter a [[Ivory Mask]] [[Arquivo:Ivory Mask.gif|link=]] vá até a biblioteca do palácio ({{mapa|33879,31489,6:2|aqui}}), note que existem vários [[Sun Mosaic (Piso)|Sun Mosaic]]s e [[Wave Mosaic]]s, mas somente um [[Ankh Mosaic]]. Use uma [[Small Emerald]] no piso com o desenho de um Ankh e você encontrará a máscara.
+
+<gallery mode="nolines">
+Arquivo:Kilmaresh Wanted 1-1.png|Obtendo a Ivory Mask.
+</gallery>
+
+<span class="titulo-quest">'''Golden Hand Mirror'''</span> [[Arquivo:Golden Hand Mirror.gif|link=]]<br>
+Para obter o [[Golden Hand Mirror]] [[Arquivo:Golden Hand Mirror.gif|link=]] vá até as [[Ruins of Nuur|Ruínas de Nuur]] ({{mapa|33806,31692,7:2|aqui}}). No caminho, além de enfrentar praticamente todas as criaturas de Kilmaresh, enfrentaremos os Girtablilus, seres metade homem metade escorpião que não hesitarão em eliminar qualquer um que invada seus domínios, portanto tome cuidado. O espelho dourado está dentro de uma caixa [[Arquivo:Ornate Case.gif|link=]] localizada ({{mapa|33861,31712,10:2|aqui}}).
+
+<gallery mode="nolines">
+Arquivo:Kilmaresh Wanted 1-2.png|Entrada das Ruínas de Nuur.
+Arquivo:Kilmaresh Wanted 1-3.png|Obtendo o Golden Hand Mirror.
+</gallery>
+
+Com os dois itens em mãos, devemos escurecer o espelho com '''fuligem''', para isso bastar usar o espelho em '''qualquer''' [[Lit Wall Lamp]] [[Arquivo:Lit Wall Lamp.gif|link=]] ou [[Fire Bowl]] [[Arquivo:Fire Bowl.gif|link=]], você obterá um [[Blackened Hand Mirror]] [[Arquivo:Blackened Hand Mirror.gif|link=]]. Feito isto, vá ao santuário do deus Suon localizado em [[Nykri Delta]] ({{mapa|33811,31463,7:2|aqui}}), suba as escadas do santuário, '''equipe a máscara''' e use algum equipamento ([[Kitchen Knife|Kitchen Knives]] [[Arquivo:Kitchen Knife.gif|link=]], [[Obsidian Knife|Obsidian Knives]] [[Arquivo:Obsidian Knife.gif|link=]] ou canivetes [[Arquivo:Whacking Driller of Fate.gif|link=]] [[Arquivo:Squeezing Gear of Girlpower.gif|link=]] [[Arquivo:Sneaky Stabber of Eliteness.gif|link=]]) para retirar a fuligem do espelho.
+
+{{DASH|'''Nota:''' A NPC [[Taya]] fica no santuário de Suon, caso não tenha feito ainda, aproveite para iniciar a missão ''Aspiring Oracle'' com ela falando '''Hi - Oracle - Yes'''.}}
+
+<gallery mode="nolines">
+Arquivo:Kilmaresh Wanted 1-4.png|Sujando o Golden Hand Mirror com fuligem de uma [[Lit Wall Lamp]].
+Arquivo:Kilmaresh Wanted 1-5.png|Obtendo o Blackened Hand Mirror.
+Arquivo:Kilmaresh Wanted 1-6.png|Realizando o ritual no santuário de Suon.
+</gallery>
+
+Você receberá uma mensagem informando que dos quatro procurados, '''Petaris''' é inocente. Volte para a cidade e reporte a missão para [[Eshaya]] falando '''Hi - Wanted'''. Ele ficará feliz em saber quem é o inocente e pedirá que você encontre os outros três e faça a justiça. Os três procurados restantes são: [[Amenef The Burning]], [[Neferi The Spy]] e [[Sister Hetai]].
+
+'''Reportando a missão'''
+
+{{transcrições|npc=Eshaya|texto=
+''Jogador:'' '''Hi'''<br>
+[[Eshaya]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Wanted'''<br>
+[[Eshaya]]: Good to know that Petaris is innocent. My heart could not betray me! Bring the rest of them to justice now.}}
+
+Agora que sabemos quem são os verdadeiros criminosos, devemos encontrar seus esconderijos e enfrentá-los. [[Amenef The Burning]] se esconde dentro das [[Ruins of Nuur|ruínas de Nuur]], [[Neferi The Spy]] se esconde à vista de todos na própria cidade de Issavi e por fim [[Sister Hetai]] comanda os cultistas de Fafnar em sua batalha contra os Anuma nas [[Kilmaresh Catacombs]]. 
+
+{{DASH|'''Nota:'''
+* Para chegar até o portal que leva a sala de [[Sister Hetai]] nas Kilmaresh Catacombs, será necessário fazer a missão ''Fafnar's Wrath'' até conseguir as máscaras que dão acesso as portas seladas do local.
+* Dependendo do seu level, aconselhamos utilizar [[Energy Bomb Rune]] para se proteger do [[Skeleton Elite Warrior]] que a [[Neferi The Spy]] sumona.}}
+
+{{DASH Panel|
+| panelTitle00   = 
+| panelText00    = 
+| panelImg01     = Amenef The Burning
+| panelImgSize01 = 64
+| panelTitle01   = Amenef The Burning
+| panelText01    = 
+'''Localização:'''<br>
+O portal para este boss está localizado em [[Ruins of Nuur]] ({{mapa|33819,31772,10:2|aqui}}).
+<gallery mode="nolines">
+Arquivo:Kilmaresh Wanted Portal Amenef.png|Portal para o boss.
+Arquivo:Kilmaresh Wanted Amenef The Burning.png|Amenef
+</gallery>
+| panelImg02     = Neferi The Spy
+| panelImgSize02 = 64
+| panelTitle02   = Neferi The Spy
+| panelText02    = 
+'''Localização:'''<br>
+O portal para este boss está localizado em [[Issavi]] ({{mapa|33887,31477,6:2|aqui}}).
+<gallery mode="nolines">
+Arquivo:Kilmaresh Wanted Portal Neferi.png|Portal para o boss.
+Arquivo:Kilmaresh Wanted Neferi The Spy.png|Neferi
+</gallery>
+| panelImg03     = Sister Hetai
+| panelImgSize03 = 64
+| panelTitle03   = Sister Hetai
+| panelText03    = 
+'''Localização:'''<br>
+O portal para este boss está localizado em [[Kilmaresh Catacombs]] ({{mapa|33883,31467,9:2|aqui}}).
+<gallery mode="nolines">
+Arquivo:Kilmaresh Wanted Portal Hetai.png|Portal para o boss.
+Arquivo:Kilmaresh Wanted Sister Hetai.png|Sister Hetai
+</gallery>}}
+
+Após matar os três cultistas, volte até [[Eshaya]] e reporte a missão falando '''Hi - Wanted'''.
+
+'''Reportando a missão'''
+
+{{Transcrições|npc=Eshaya|texto=
+''Jogador:'' '''Hi'''<br>
+[[Eshaya]]: Suon's and Bastesh's blessing, dear guest!<br>
+''Jogador:'' '''Wanted'''<br>
+[[Eshaya]]: Well done! You spared our beautiful city great harm. Please take these robes. You are now allowed to wear the traditional Issavian clothing as a sign of our friendship, trust and gratitude.}}
+
+Ao reportar a missão para [[Eshaya]], ele irá agradecê-lo por livrar Issavi desta ameaça e como forma de gratidão irá lhe presentear com o [[Citizen of Issavi Outfits|Citizen of Issavi Outfit]].
+
+<span class="titulo-quest">'''Citizen of Issavi Outfits'''</span><br>
+
+'''Male/Female:'''
+
+[[Arquivo:Outfit Citizen of Issavi Male.gif|link=]] [[Arquivo:Outfit Citizen of Issavi Female.gif|link=]]<br>
+{{Voltar|link=Wanted}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 06 ---------------------------------------------------->
+}}
+
+= Extras =
+<span class="titulo-quest">'''Hippos Achievement'''</span><br>
+Por toda a Kilmaresh é possível encontrar Hipopótamos que vivem a beira dos rios, aparecendo e desaparecendo constantemente, é possível alimentá-los com [[Reed Balls]], assim ganhando um achievement após alimentá-los 100 vezes. Você pode, por exemplo, alimentar 100 Reed Balls para diversos hipopótamos ou alimentar o mesmo 100 vezes. É recomendável fazer este achievement com o hipopótamo que aparece no [[Bastesh Temple]] ({{mapa|33864,31529,7:2|aqui}}).
+<div class="toccolours mw-collapsible mw-collapsed" style="width:70%; margin: 4px 0px;">'''Como fazer Reed Balls'''<div class="mw-collapsible-content">
+<table><tr><td align=left>
+'''Ingredientes:'''
+*[[Bunch of Reed]] (pode ser obtido por colheita de [[Reed_(Objeto)|reed]])
+*[[Water]]
+*[[Baking Tray]]
+*[[Oven]]
+
+'''Modo de preparo:'''
+* '''Passo 1:''' Use o [[Bunch of Reed]] em um [[millstone]] para transformar em [[Ground Reed]]
+* '''Passo 2:''' Coloque a água em um [[trough]] ou [[bucket]].
+* '''Passo 3:''' Use [[Ground Reed]] com a água. Você vai tar um [[Lump of Reed Flour Dough]].
+* '''Passo 4:''' Use o [[Lump of Reed Flour Dough]] com [[Baking Tray]]. Você terá agora um [[Baking Tray (With Reed)|Baking Tray with reed flour dough]].
+* '''Passo 5:''' Use o [[Baking Tray (With Reed)|Baking Tray with reed flour dough]] em um [[Oven]] para fazer 1 [[Reed Balls]].
+</td></tr></table></div></div>
+
+<gallery mode="nolines">
+Arquivo:Kilmaresh Quest Hippos 1-1.gif
+Arquivo:Kilmaresh Quest Hippos 1-2.gif
+Arquivo:Kilmaresh Quest Hippos 1-3.png
+Arquivo:Kilmaresh Quest Hippos 1-4.gif
+Arquivo:Kilmaresh Quest Hippos 1-5.gif
+Arquivo:Kilmaresh Quest Hippos 1-6.png
+Arquivo:Kilmaresh Quest Hippos 1-7.png
+</gallery>
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após dar 100 Reed Balls para os Hippos, você receberá o achievement '''"{{Achievement|Hippofoddermus}}"'''.}} 
+ 
+<span class="titulo-quest">'''Nykri River Shortcuts'''</span><br>
+Ao completar todas as missões da Kilmaresh Quest ('''Fafnar's Wrath, Aspiring Oracle, Midnight Rituals, The Boards that Mean the World, The Revenge of the Ogres e Wanted''') você será capaz de usar dois atalhos de barco que levam para [[Southern Steppe]] / [[Ruins of Nuur]] e [[Green Belt]] / [[Salt Caves]].
+
+<div style="width:450px">
+{{DASH|img=Venerable Girtablilu|
+'''Atalho para [[Southern Steppe]] / [[Ruins of Nuur]]'''<br>
+* Ponto de partida ({{mapa|33809,31504,7:2|aqui}}).
+* Ponto de chegada ({{mapa|33784,31684,7:2|aqui}}).}}
+
+{{DASH|img=Bashmu|
+'''Atalho para [[Green Belt]] / [[Salt Caves]]'''<br>
+* Ponto de partida ({{mapa|33890,31566,7:2|aqui}}).
+* Ponto de chegada ({{mapa|33917,31655,7:2|aqui}}).}}
+</div>
+<span class="titulo-quest">'''Gryphon Mount'''</span><br>
+Completando as 4 missões principais ('''Fafnar's Wrath, Midnight Rituals, The Boards that Mean the World e The Revenge of the Ogres''') você terá juntado cada um dos itens:
+* [[Sun Medal]] [[Arquivo:Sun Medal.gif|link=]];
+* [[Blue and Golden Cordon]] [[Arquivo:Blue and Golden Cordon.gif|link=]];
+* [[Sunray Emblem]] [[Arquivo:Sunray Emblem.gif|link=]];
+* [[Golden Bijou]] [[Arquivo:Golden Bijou.gif|link=]].
+
+Com eles em mãos siga para o NPC [[Yonan]] que é o joalheiro da cidade, fale '''Hi -  The Regalia of Suon - Yes''' e ele irá criar o [[The Regalia of Suon]] [[Arquivo:The Regalia of Suon.gif|link=]] para você. Esse item juntamente com a [[Gryphon Mask]] [[Arquivo:Gryphon Mask.gif|link=]] serão necessários para domarmos o [[Gryphon]].
+
+'''Falando com Yonan - Criando Regalia of Suon'''
+
+{{Transcrições|npc=Yonan|texto=
+''Jogador:'' '''Hi'''<br/>
+'''Yonan:''' Greetings, dear guest! I'm looking forward to trade with you.<br/>
+''Jogador:'' '''The Regalia of Suon'''<br/>
+'''Yonan:''' You have all parts of the famous Regalia of Suon! Only a few of them were ever forged, back in the times of the old empire. You are holding a very rare and precious treasure, my friend. ...<br/>
+'''Yonan:''' As you have all four pieces, I could combine them into the full insignia. Shall I do this for you?<br/>
+''Jogador:'' '''Yes'''<br/>
+'''Yonan:''' Well then, let me have a look.}}
+
+'''Montaria:'''
+
+[[Arquivo:Gryphon (Mount).gif|link=]]
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após domar um Gryphon, você receberá o Achievement '''"{{Achievement|Gryphon Rider}}"'''.}}
+
+<span class="titulo-quest">'''Parabéns, você concluiu a quest!'''</span><br>
+
+Para addons do outfit, confira outros spoilers:
+
+* Addons 1 & 2: [[Citizen of Issavi Outfits Quest]].
+}}

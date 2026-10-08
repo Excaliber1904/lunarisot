@@ -5,11 +5,36 @@ Kilmaresh = Kilmaresh or {}
 
 -- (storage keys by their full paths: an alias of the whole KilmareshQuest table would hide its keys from the quest
 -- audit's read/write check)
--- the Quest Log's entry appears with the first mission a character takes (any of the six missions)
+-- the Quest Log's entry appears with the first mission a character takes (any of the six missions); true when it
+-- appeared now (the engine sent "Your questlog has been updated." for it)
 function Kilmaresh.startQuestLog(player)
 	if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Questline) < 1 then
 		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Questline, 1)
+		return true
 	end
+	return false
+end
+
+-- an item into the player's bags, never onto the floor: true, or false after the engine's reason (capacity, room) was
+-- sent; the quest step waits until it can be carried
+function Kilmaresh.give(player, itemId, count)
+	local item = Game.createItem(itemId, count or 1)
+	local ret = item and player:addItemEx(item, false) or RETURNVALUE_NOTPOSSIBLE
+	if ret ~= RETURNVALUE_NOERROR then
+		player:sendCancelMessage(ret)
+		return false
+	end
+	return true
+end
+
+-- whether the player carries each of the items (one of each)
+function Kilmaresh.hasAll(player, itemIds)
+	for _, itemId in ipairs(itemIds) do
+		if player:getItemCount(itemId) < 1 then
+			return false
+		end
+	end
+	return true
 end
 
 -- ================================================================ The Revenge of the Ogres (Saideh)

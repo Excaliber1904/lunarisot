@@ -53,35 +53,93 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-F, 2026-10-08): Fafnar's Wrath (lib/quests/kilmaresh_fafnar.lua, truth sheet
+-- deploy/quests/truth/kilmaresh-quest.md). Her lines are CipSoft's (KilmareshLines.empress, TibiaWiki BR's transcript).
+-- She speaks only to a player Eshaya sent with the proof (the three memory shards, which she takes: TibiaWiki BR) and to
+-- one on her favour; "If you talk to her without having been granted an audience, she will kick you out of the palace"
+-- (TibiaWiki): before, she said "Greetings." to anyone. The sceptre and the medal go into the bags or her answer waits.
+-- Ours, where no source says: her words to the one sent out and the place (the palace's entrance), her question when the
+-- audience is granted but the shards are missing (a lost shard can be fetched again: Faloriel still sells the flask), and,
+-- while the favour runs, the two sentences of her request that name the statues.
+local F = Kilmaresh.Fafnar
+local LINES = KilmareshLines.empress
+local KICK_OUT = "You have not been granted an audience, mortal being. Leave my palace!"
+local NO_PROOF = "Where is the proof of the Ambassador's treason, mortal being?" -- ours: the audience granted, the shards missing
+local KICK_DELAY = 1100 -- ms: after her words reach the player (NpcHandler:say sends them after one second)
+
+-- one token per kick-out (lesson L54), from a count that only goes up: a later greeting answered normally voids it, so a
+-- pending event never ends a newer talk, and a newer kick-out never takes an older one's token; the entry lives only for
+-- the event's 1.1 seconds
+local kickTokens, kickCount = {}, 0
+
+-- no talk: her words, then the talk ends (the greeting has already set it) and the player is moved out of the palace,
+-- unless the player has left her sight by then
+local function kickOut(npc, player)
+	npcHandler:say(KICK_OUT, npc, player)
+	local npcId, playerId = npc:getId(), player:getId()
+	kickCount = kickCount + 1
+	local token = kickCount
+	kickTokens[playerId] = token
+	addEvent(function()
+		if kickTokens[playerId] ~= token then
+			return
+		end
+		kickTokens[playerId] = nil
+		local n, p = Npc(npcId), Player(playerId)
+		if not n or not p then
+			return
+		end
+		npcHandler:removeInteraction(n, p)
+		local at, home = p:getPosition(), n:getPosition()
+		if at.z == home.z and at:getDistance(home) <= 7 and p:teleportTo(F.PALACE_DOOR) then
+			F.PALACE_DOOR:sendMagicEffect(CONST_ME_TELEPORT)
+		end
+	end, KICK_DELAY)
+	return false
+end
+
+-- the reward could not be carried (the engine's reason was sent): no talk now, she answers again at the next greeting
+local function noRoom(npc, player)
+	local npcId, playerId = npc:getId(), player:getId()
+	addEvent(function()
+		local n, p = Npc(npcId), Player(playerId)
+		if n and p then
+			npcHandler:removeInteraction(n, p)
+		end
+	end, 0)
+	return false
+end
+
 local function greetCallback(npc, creature)
 	local player = Player(creature)
-	local playerId = player:getId()
-
-	if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.Favor) == 10 then
-		npcHandler:setMessage(MESSAGE_GREET, {
-			"You succeeded! Issavi is safe again. Take this as a sign of our grace and gratitude, brave mortal being. It is a precious relic from earlier times. More precisely, it is one of four parts of the relic called the Regalia of Suon. ...",
-			"Should you ever find the other three parts, a talented jeweler might be able to combine them and recreate the regalia for you.",
-		})
-		player:addItem(31573, 1)
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.Favor, 11)
-	elseif player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fifth.Memories) == 5 then
-		player:addItem(31414, 1)
-		npcHandler:setMessage(MESSAGE_GREET, {
-			"I see. There is enough and adequate evidence that the Ambassador of Rathleton is indeed an arch traitor. So, Eshaya was right. Well done, mortal being. You have proven your loyalty and bravery, therefore allow me to ask you one more favour. ...",
-			"The Cult of Fafnar is a serious problem for Issavi. The cultists are roaming the sewers and catacombs beneath the city now and again but this time they are really up to something. ...",
-			"As a member of the Sapphire Blade found out, they are planning to cause a major earthquake, that could severely damage or even destroy Issavi. You may wonder how. ...",
-			"Well, they want to activate five Fafnar statues which they have already enchanted. They are hidden in the catacombs underneath the city. Please go down and search for the statues. ...",
-			"Then use this sceptre to bless them in the name of Suon and Bastesh. This will destroy the disastrous enchantment and Issavi will be safe again.",
-		})
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.Favor, 1)
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.FourMasks, 0)
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Sixth.BlessedStatues, 0)
-		player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fifth.Memories, 6)
-	else
-		npcHandler:setMessage(MESSAGE_GREET, "Greetings.")
+	if not player then
+		return false
 	end
-
-	return true
+	local memories, favor = player:getStorageValue(F.S.Memories), player:getStorageValue(F.S.Favor)
+	if memories == 5 and favor < 1 then
+		kickTokens[player:getId()] = nil
+		if not Kilmaresh.hasAll(player, F.ITEM.SHARDS) then
+			npcHandler:setMessage(MESSAGE_GREET, NO_PROOF)
+			return true
+		end
+		if not F.grantFavor(player) then
+			return noRoom(npc, player)
+		end
+		npcHandler:setMessage(MESSAGE_GREET, LINES.audience)
+		return true
+	elseif F.favorOpen(player) then
+		kickTokens[player:getId()] = nil
+		if not F.allStatues(player) then
+			npcHandler:setMessage(MESSAGE_GREET, { LINES.audience[4], LINES.audience[5] })
+			return true
+		end
+		if not F.reward(player) then
+			return noRoom(npc, player)
+		end
+		npcHandler:setMessage(MESSAGE_GREET, LINES.medal)
+		return true
+	end
+	return kickOut(npc, player)
 end
 
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Well, bye then.")

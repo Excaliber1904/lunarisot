@@ -55,14 +55,19 @@ local function closeDoor(name)
 	end
 end
 
--- the Quest Log as the client gets it: the mission's text, completed or not
+-- the Quest Log as the client gets it: the mission's text, completed or not (by its name: the catalog's order changes as
+-- the quest's missions are added)
 local CATALOG = dofile(DATA_DIRECTORY .. "/lib/core/quests/catalog/059_kilmaresh_quest.lua")
-local function questLog(bot)
-	local questId = Game.getQuestIdByName("Kilmaresh")
-	if not questId or not bot:questIsStarted(questId) then
-		return nil
+local MISSION = "The Revenge of the Ogres"
+local OGRES_LOG = { states = {} }
+for _, mission in ipairs(CATALOG.missions) do
+	if mission.name == MISSION then
+		OGRES_LOG = mission
 	end
-	return bot:getMissionDescription(questId, 1), bot:missionIsCompleted(questId, 1), bot:getMissionName(questId, 1)
+end
+local function questLog(bot)
+	local text, done = KM.questLog(bot, CATALOG, MISSION)
+	return text, done, MISSION
 end
 
 return function(t)
@@ -224,7 +229,7 @@ return function(t)
 				act = function(t, b)
 					t.check(b:getStorageValue(S.Mission) == O.MISSION_ACCEPTED, "the mission is taken (Ogres.Mission 1)")
 					local text, done, name = questLog(b)
-					t.check(b:getStorageValue(QUESTLINE) == 1 and text == CATALOG.missions[1].states[1] and not done, "the Quest Log: \"" .. tostring(name) .. "\": " .. tostring(text))
+					t.check(b:getStorageValue(QUESTLINE) == 1 and text == OGRES_LOG.states[1] and not done, "the Quest Log: \"" .. tostring(name) .. "\": " .. tostring(text))
 				end,
 			},
 			{ npc = "Saideh", say = "mission", expect = "I would like you to visit the grave of our beloved hero Dayyan." },
@@ -476,7 +481,7 @@ return function(t)
 					t.check(beside == Position(33811, 31599, 9), "the bot stood in front of the grave (" .. beside:toString() .. ")")
 					t.check(heard[before + 1] == O.GRAVE_MESSAGE, "the left side: \"" .. tostring(heard[before + 1]) .. "\"")
 					t.check(b:getStorageValue(S.Mission) == O.MISSION_GRAVE, "Saideh's mission moves on (Ogres.Mission 2)")
-					t.check(questLog(b) == CATALOG.missions[1].states[2], "the Quest Log: " .. tostring(questLog(b)))
+					t.check(questLog(b) == OGRES_LOG.states[2], "the Quest Log: " .. tostring(questLog(b)))
 					t.check(lost > 0 and lost <= math.floor(b:getMaxHealth() / 2), "the right side burns up to half the health (" .. lost .. " of " .. b:getMaxHealth() .. ")")
 				end,
 			},
@@ -618,7 +623,7 @@ return function(t)
 				act = function(t, b)
 					t.check(b:getStorageValue(S.Mission) == O.MISSION_DONE, "the mission is done (Ogres.Mission 3)")
 					local text, done = questLog(b)
-					t.check(text == CATALOG.missions[1].states[3] and done, "the Quest Log: the mission completed: " .. tostring(text))
+					t.check(text == OGRES_LOG.states[3] and done, "the Quest Log: the mission completed: " .. tostring(text))
 					t.check(b:getItemCount(O.REWARD_ITEM) == savedBijou + 1, "the Golden Bijou")
 					t.check(b:getExperience() - savedExp == O.REWARD_EXPERIENCE, "20,000 experience (" .. (b:getExperience() - savedExp) .. ")")
 				end,
