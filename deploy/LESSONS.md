@@ -103,11 +103,12 @@ Template:
 | L58 | 2026-10-08 | Release, tests | A new first step in `build-bundle.ps1` moved the owner's `deploy\out` files when another chat's test ran the real script there | A test builds only into a scratch `-Out`; read-only checks before any move or write; after changing a shared script, run every test that calls it first | Closed (sweep: every test that calls a build script) |
 | L59 | 2026-10-08 | Lua, timing | A rest measured with os.time() ended up to a second before its own timer: a chamber in that second started a second raid | The state the timer clears is the wait (never os.time() against the same end); timers carry a token; a test stubs os.time to the end; QUALITY-STANDARDS 2.2; memory | Closed (f99c0fc4, before the commit; sweep: no other case) |
 | L60 | 2026-10-08 | Canary, items | Items a script makes start no decay: our horns and excretions never expired, and the map's 89 excretions came back at every start | `item:decay()` where a script makes a decaying item; its test checks the time left drops; QUALITY-STANDARDS 2.2; memory | Open (sweep: 15 calls in 11 files, finding (108)) |
-| L61 | 2026-10-08 | Lua, engine API | Four Canary Lua functions in one design did not do what their names say | Read a function's binding (`src/lua/functions`: what it pushes, its metatable, nil cases) before a design relies on it; tests compare whole texts; memory `canary-engine-pitfalls` | Closed |
+| L61 | 2026-10-08 | Lua, engine API | Four Canary Lua functions in one design did not do what their names say | Read a function's binding (`src/lua/functions`: what it pushes, its metatable, nil cases) before a design relies on it; tests compare whole texts; memory `canary-engine-pitfalls` | Closed (seen again 2026-10-08: onDeath's mostDamageKiller, findings (114), (115)) |
 | L62 | 2026-10-08 | Tests | A shared test helper's safety timer was shorter than a test that used it: km2's statue check lost its message 120 s in | A helper's fallback is computed from the test or outlasts any test; `tools_test_fallbacks.php` in `tools-suite.ps1` | Closed |
 | L63 | 2026-10-08 | Canary, datapack | An Action registered by square on a square players can stand on: the items a player carries there find no Action (potions, runes, food do nothing) | Register by the item's unique or action id; the quest audit's `pitfall-position-action`; memory `canary-engine-pitfalls` | Closed for ours; 5 others recorded (Quests finding (113)) |
 | L64 | 2026-10-08 | NPC lib, tests | An NPC farewell set as a table of lines is never said (the talk's end cancels it), and the tests passed: they record what the script hands to `NpcHandler:say`, not what the player gets | A farewell or walk-away line is one line of text; the quest audit's `pitfall-npc-table-end`; `tools_npc_end_lines.php` in `tools-suite.ps1`; memory `canary-engine-pitfalls` | Closed |
 | L65 | 2026-10-08 | Login server, races | A request read the time before it waited for the row it judged: a forget that committed during the wait was judged by the earlier time | A time compared with a locked row is read after the lock, on every try: the clock passed as a function, a test whose clock moves at the lookup, a live test that ends the row during the wait | Closed (sweep: the login server's and the website's time comparisons) |
+| L66 | 2026-10-08 | Tests, client data | A use handler waited for a target the client can never send: the sacramental wine has no "use with", so the Aspiring Oracle's sacrifices could never count in the game, while its test passed a statue as the target | Tests call handlers as the engine does (`KM.onUse`: a plain use gets the engine's stand-in table, "use with" only for items with the multiuse flag); a quest item a player uses gets one real-client use in a test; the quest audit's check (next commit) | Closed for ours (sweep: the Kilmaresh items; the audit check for the rest) |
 
 ## The lessons
 
@@ -1563,6 +1564,13 @@ Template:
   `registerEvent` matters: only the familiars' (fixed). The search itself had a trap: the Grep tool on the folder
   `server` with a `*.lua` filter found nothing, also code that is there (two sweeps said "nothing calls it"); the
   folders were searched one by one (L19, seen again below).
+- **Seen again:** 2026-10-08 (quest lane 2, K6 Aspiring Oracle, its adversarial review): onDeath's `mostDamageKiller`
+  is not the creature that did the most damage. While a party shares experience, Canary names the party's leader
+  whatever the damage (`Creature::onDeath`, creature.cpp:557-560), and only attackers who hit within `pzLocked` count.
+  Enusat's kill credit used it: fixed before the commit with `Kilmaresh.mostDamagePlayer`, which sums the damage map.
+  K4's cultist count still does (finding (114), next); 70 datapack files read `mostDamage*` (finding (115)).
+  Strengthened: memory `canary-engine-pitfalls`. The Grep tool on `server` with a filter found nothing again; the
+  folder `server/data-otservbr-global` found the 70.
 
 ### L62: A shared test helper's safety timer was shorter than a test that used it (2026-10-08, tests)
 
@@ -1662,3 +1670,31 @@ Template:
   hour later). The website: Payments' VIP days read the time after the row's lock (`Payments.php:1001-1003`); the
   highscores cache compares with a time read before its lock (`Highscores.php:257-265`: a cache, at worst a list a few
   seconds older); the character-creation lock compares no time. Nothing else found.
+
+### L66: A use handler waited for a target the client can never send (2026-10-08, tests, client data)
+
+- **What happened:** the Aspiring Oracle's sacrifices (quest lane 2, K6, before its commit) went by the wine used on a
+  statue: `Kilmaresh.Oracle.onWine` waited for the statue as the use's target. The sacramental wine (36601) has no
+  "use with": no multiuse flag in the server's or the client's appearances. So the client offers no crosshair,
+  Canary's `Game::playerUseItemEx` refuses a "use with" of it (`game.cpp:4380`), and its plain use hands the Action
+  the engine's stand-in for no target (`Lua::pushThing(nullptr)`: a table, L61). No player could have finished the
+  mission, and `km6_oracle` passed 91 of 91: it captured the handler and passed a statue item as the target.
+- **Why it got through:** a test gap and a reading gap. The test fed the handler a call the game can never make, and
+  the item's client flags were not checked (they were for K1's key and holy water). TibiaWiki BR's walkthrough
+  ("usar o vinho na estátua") was read as "use with", while TibiaWiki's spoiler, saved in the same folder, says
+  "use the Sacramental Wine near each statue". A check of the item flags and K6's adversarial review found it the
+  same hour.
+- **Fixed:** the sacrifice goes by where the player stands (a listed statue within two squares, on the player's floor),
+  with the spoiler's words for each statue (the commit with this lesson). `km6_oracle` calls the handlers with the
+  engine's shapes, and `km6b_wine_setup` uses the wine through GOD's real client by its hotkey (the waiting version
+  counted nothing there).
+- **Prevention:** `KM.onUse` (`deploy/tests/km_lib.lua`): a plain use gets the engine's stand-in table, and a "use
+  with" call for an item without the multiuse flag fails the test. A quest item a player uses gets one real-client
+  use in a test (the `km3b`/`km6b` pattern: GOD's client, `"@use 65535,0,0,<id>,0"`). Next, a check that blocks: the
+  quest audit reports an Action on item ids whose handler reads its target while none of the ids has the multiuse
+  flag (its own commit). Memory `canary-engine-pitfalls` (use and use with, the stand-in table).
+- **Sweep:** every Kilmaresh item a handler uses on something: the sceptre 31414, the potion 31350, the shards
+  31354-31356, the pick 31613, the peeler 31328, the honey glass 31331, the auger 31334, the cage key 31379, the wool
+  31725, the net 31489, the small emerald 3032 and the gem 36706 have the flag; only the wine has not
+  (`server/data/items/appearances.dat` and both client assets agree). 93 test files call use handlers directly (285
+  calls in `deploy/tests`); they were not checked one by one: the audit check covers the code they test.

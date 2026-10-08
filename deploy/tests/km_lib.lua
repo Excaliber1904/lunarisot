@@ -9,6 +9,8 @@
 -- KM.captured(objects, kind, method, value): among a script's captured objects (t.capture), the one of `kind` that
 --   called method(value) at load (any value when nil).
 -- KM.questLog(bot, catalog, name): one Quest Log mission by its name (the catalog's order may change).
+-- KM.onUse(t, handler, player, item[, target[, toPosition]]): an Action's onUse with the arguments the engine gives it
+--   (a plain use: no target; "use with": only for items the client can use with something; lesson L66).
 local KM = {}
 KM.LISTEN_FALLBACK = 30 * 60 * 1000 -- (ms) KM.listen's last resort; a test's finish stops listening long before
 
@@ -112,6 +114,34 @@ function KM.stopListening()
 		rawset(Player, "sendTextMessage", listening.real)
 		listening = nil
 	end
+end
+
+-- KM.onUse: a plain use gets the engine's stand-in for "no target" (Lua::pushThing of nothing: a table whose uid,
+-- itemid, actionid and type are 0). A target is passed only for an item whose appearance has the multiuse flag: the
+-- client offers "use with" for no other item, and Canary's Game::playerUseItemEx refuses it, so a handler that waits
+-- for a target from such an item never runs in the game (the Aspiring Oracle's wine, lesson L66); calling it so is a
+-- failed check. Returns the handler's answer, or false after a Lua error (logged).
+function KM.onUse(t, handler, player, item, target, toPosition)
+	if not handler or type(handler.onUse) ~= "function" then
+		t.log("KM.onUse: no onUse handler")
+		return false
+	end
+	if target == nil then
+		target = { uid = 0, itemid = 0, actionid = 0, type = 0 }
+	else
+		local itemType = item and ItemType(item:getId())
+		if not (itemType and itemType:isMultiUse()) then
+			t.check(false, string.format("item %s used with something: the client cannot (no multiuse flag)", tostring(item and item:getId())))
+			return false
+		end
+	end
+	local fromPosition = player:getPosition()
+	local ok, result = pcall(handler.onUse, player, item, fromPosition, target, toPosition or fromPosition, false)
+	if not ok then
+		t.log("onUse: " .. tostring(result))
+		return false
+	end
+	return result
 end
 
 function KM.saveStorages(bot, keys)

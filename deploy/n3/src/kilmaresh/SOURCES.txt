@@ -25,7 +25,9 @@ en-kilmaresh-quest-spoiler.txt
   page: TibiaWiki (tibia.fandom.com, CC BY-SA) "Kilmaresh Quest/Spoiler" rev 1199254 (2026-08-04)
   sha256 3a299993c30395bced88bce771c795d3b8359cd3353f851b6d1ea21cd5eab823, 38161 bytes
   used for: the server messages ({{Server Message}}): the Ambassador's house; the Midnight Pilgrimage's owl, basin and
-  bleeding tree
+  bleeding tree; the Aspiring Oracle's (K6): the Eye of Suon restored, each statue's sacrifice (8-15 in the page's
+  order); its transcripts ({{Infobox_Transcript}}, K6): Narsai's third answer of the Aspiring Oracle ("You offered
+  all the sacrifices. ..."), her farewell and Taya's (their greetings there are the gryphon riders')
 
 s2ward-ambassador-of-rathleton.txt
   CipSoft transcript, sha256 a2a11db2bd4ac7e4bf2d26150ebefa40f9c109dfbbd7749da26622b4c2daa658, 9216 bytes
@@ -61,3 +63,9 @@ br-ninev.txt (K5, 2026-10-08, through the browser as above)
   sha256 e2f80dc4f63178bc7a54d58752dbe1f9686af5c358faa4f8839189205bfd5d90, 8378 bytes (the page's own text: sha256
   efe9f597..., 8318 bytes); its lines write her name "Nivev" (the build reads both)
   used for: Ninev's farewell, her answer "no" after "Did you find the cure?", and her plain topics (A Shark in Need)
+
+en-taya.txt (K6, 2026-10-08, with Invoke-WebRequest as above)
+  page: TibiaWiki "Taya" rev 1116953 (2025-07-26T13:13:16Z), after a "##### TibiaWiki" line
+  sha256 1461523ce6627aa516517f14149697580523d14fdf9ea603b4903448d0f534d8, 596 bytes (the page's own text: sha256
+  f7a83263..., 539 bytes)
+  used for: Taya's three sounds ({{Sound List}}) (Aspiring Oracle); her place (posx/posy: 33815,31464,7)

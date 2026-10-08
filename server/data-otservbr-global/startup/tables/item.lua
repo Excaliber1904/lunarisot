@@ -3455,6 +3455,12 @@ ItemUnique = {
 		itemId = 2469,
 		itemPos = { x = 33897, y = 31477, z = 7 },
 	},
+	-- LunarisOT (P0-F): Aspiring Oracle, the floating cask in the Salt Caves that holds the eye-shaped frame
+	-- (kilmaresh_quest/actions_oracle.lua; TibiaWiki BR 34018,31672,8: our map's cask stands one square off)
+	[57521] = {
+		itemId = 11516,
+		itemPos = { x = 34019, y = 31673, z = 8 },
+	},
 	[57505] = {
 		itemId = 31349,
 		itemPos = { x = 33899, y = 31643, z = 9 },

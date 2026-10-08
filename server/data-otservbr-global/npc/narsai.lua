@@ -55,7 +55,8 @@ end
 -- LunarisOT (P0-F, 2026-10-08): Midnight Rituals (lib/quests/kilmaresh_rituals.lua, truth sheet
 -- deploy/quests/truth/kilmaresh-quest.md): the list at "mission", the ingredients at "ritual" (CipSoft's lines,
 -- KilmareshLines.narsai: TibiaWiki BR's transcripts). OTServBR's lines and its greeting ("How could I help you?", from
--- another quest's NPC template) are gone; it also gave Shimun's list (31714 for her 31717).
+-- another quest's NPC template) are gone; it also gave Shimun's list (31714 for her 31717). The Aspiring Oracle's
+-- "oracle" (lib/quests/kilmaresh_oracle.lua; P0-F K6) is heard first; her farewell is the spoiler's.
 local R = Kilmaresh.Rituals
 local LINES = KilmareshLines.narsai
 
@@ -69,11 +70,15 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
-	R.memberSay(npcHandler, npc, creature, player, message, "Narsai")
+	if not Kilmaresh.Oracle.narsaiSay(npcHandler, npc, creature, player, message) then
+		R.memberSay(npcHandler, npc, creature, player, message, "Narsai")
+	end
 	return true
 end
 
 npcHandler:setMessage(MESSAGE_GREET, LINES.greet)
+-- (one line, as text: a farewell given as a table is never said, lesson L64)
+npcHandler:setMessage(MESSAGE_FAREWELL, LINES.farewell[1])
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Well, bye then.")
 
 npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)

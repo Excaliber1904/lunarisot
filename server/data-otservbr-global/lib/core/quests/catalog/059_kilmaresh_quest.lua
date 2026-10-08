@@ -76,6 +76,17 @@ local quest = {
 				return Kilmaresh.Shark.questLog(player)
 			end,
 		},
+		[7] = {
+			name = "Aspiring Oracle",
+			storageId = Storage.Quest.U12_20.KilmareshQuest.Oracle.Mission,
+			missionId = 59007,
+			startValue = 1,
+			endValue = 7,
+			-- the step's text (lib/quests/kilmaresh_oracle.lua): the sacrifices counted
+			description = function(player)
+				return Kilmaresh.Oracle.questLog(player)
+			end,
+		},
 	},
 }
 

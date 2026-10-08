@@ -6,8 +6,8 @@
 | Tier, batch | P0 / P0-F |
 | Chat, date | quest lane 2 (P0-F), 2026-10-08 |
 | Static check | `tools/quest-audit`: the batch's 15 dead action and unique ids of the crypt gone with The Revenge of the Ogres; First.Access, First.JamesfrancisTask (only read) stay for the NPC missions |
-| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km3b_carried_setup.lua` (a player's own items on the peeler's crates' squares, through GOD's real client), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
-| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id (this commit); The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73 |
+| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km3b_carried_setup.lua` (a player's own items on the peeler's crates' squares, through GOD's real client), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need), `km6_oracle.lua` (Aspiring Oracle), `km6b_wine_setup.lua` (the sacramental wine through GOD's real client); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
+| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id 6509c364; The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73; Aspiring Oracle: this commit |
 
 ## The Quest in Short
 
@@ -136,6 +136,35 @@ Optional: it "não afeta o andamento da quest" (TibiaWiki BR); no other mission 
 6. Ninev, "mission" (or "help", her page), "Did you find the cure?", "yes": she takes the balm and gives the Golden Sea
    Horse Figurine; "no": "It is suffering! Please hurry!" (her page).
 
+### Aspiring Oracle (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Kilmaresh Quest"; TibiaWiki "Taya")
+
+Since 12.70 (the Summer Update 2021); no other mission is needed first.
+
+1. Taya, a cleric near the small temple of the Nykri Delta (TibiaWiki 132.23,122.232 = 33815,31464,7; BR's walkthrough
+   33815,31463,7): "oracle" (3 messages), "yes": she would join the Circle of the Midnight Flame; ask Narsai.
+2. Narsai (the garden south of the central square): "oracle" (5 messages): the Eye of Suon; its eye-shaped frame in the
+   Salt Caves under the Green Belt (Bashmu), its red gem in the ruins of the Old Empire under Krailos (by ship, or the
+   secret tunnel in the Ruins of Nuur behind a sealed door).
+3. The frame: a floating barrel in the Salt Caves (BR 34018,31672,8; out of the south exit, down at 33970,31652,7), used.
+4. The gem: a sarcophagus in the Krailos Ruins (BR 33545,31554,9; the ruins' entrance 33580,31585,7), used: "You have
+   found a red gem." (BR's screenshot "Kilmaresh Oracle 1-4"); nightmares, nightmare scions and undead gladiators there.
+5. The gem used on the frame: the Eye of Suon (an amulet): "You put together the bright red gem and the golden frame.
+   The Eye of Suon is restored." (TibiaWiki's spoiler).
+6. Narsai, "oracle" (4 messages): the sacramental wine and an old parchment that names seven Anuma: Nasramet, Zabaya,
+   Anunit, Nesertis, Kematef, Yaeta and Rimush (TibiaWiki's item page).
+7. The wine used near each of their statues, the Eye worn (TibiaWiki's spoiler: "use the Sacramental Wine near each
+   statue"; the wine has no "use with" in the client): at each "You pour out the sacramental wine in front of Kematef's
+   statue." (the spoiler gives all seven: "Nesertis' statue", the others "'s"); without the Eye a red animation, the
+   ritual fails (BR); where none of the seven stands "Sacrificing the wine here will not bestow the blessing of any
+   Anuma on the amulet." (BR). The statues: Kematef 33933,31477,3 (the High Gardens), Nesertis 33947,31526,7 (the south
+   exit), Anunit 33741,31505,8 (a tomb), Yaeta 33896,31438,9 (the catacombs), Zabaya 33854,31480,7 (the cemetery),
+   Nasramet 33848,31579,7 (the Central Steppe), Rimush 33836,31714,10 (the Ruins of Nuur). After the seventh the wine is
+   gone.
+8. Narsai, "oracle": "You offered all the sacrifices. ..." (the spoiler). Taya, "oracle" (3 messages): she takes the Eye
+   and sees Enusat the Onyx Wing, a black manticore in a tomb under the Central Steppe (BR 33795,31551,7; with two
+   sphinxes and two crypt wardens; he attacks from a distance). The kill counts for whoever did the most damage (BR).
+9. Taya, "oracle": "You killed the Onyx Wing! ..." and the Sun Mosaic in three parts (BR).
+
 ### The Revenge of the Ogres (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Quest:Kilmaresh Puzzle")
 
 1. Saideh stands behind the waterfall in the Kilmaresh Mountains (33844,31638,7). "mission", "yes".
@@ -185,10 +214,11 @@ The NPCs' lines are CipSoft's as TibiaWiki BR records them (and CipSoft's own tr
 | Saideh | 33844,31638,7 (TibiaWiki 132.52,123.150) | greeting -> "Hello, my name is Saideh. Once this was the entry of the crypt of our heroes. ..." + "Unfortunately hordes of ogres have hagged it. ..." (BR, quest page); "mission" -> "I would like you to visit the grave of our beloved hero Dayyan. ... Do you want to start this holy mission?", "yes" -> "Well, I appreciate that. Good Luck!"; after the grave: "mission" -> "The grave has been violated? ..." (3 messages); "job", "ogres", "hero", "dayyan", "help", "grave"; greeting -> "Welcome stranger!" (BR, Saideh's page) | the mission: Ogres.Mission 1; the report: the Golden Bijou into the bags (or the report waits), 20,000 experience, Ogres.Mission 3 |
 | Kallimae | 33935,31484,5 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer (6 messages), "yes"; "Could you already help Yonan, Tefrit, Shimun and Narsai?", "yes": the pilgrimage (5); "Did you already find all omens?", "yes": the reward (2) (BR blocks 1-3) | after Fafnar's Wrath only (Title 2, or OTServBR's Favor 11/12); the members told (their keys 1); the pilgrimage (Rituals.Mission 2, Nine.Owl 1); takes the hide, gives the cordon into the bags (Rituals.Mission 3, Eleven.Basin 2); ours: "yes" without what a step needs brings a sentence of her own lines (the four's names, "Find the owl and the tree, ...", "Bring me the goanna's hide and the sign of sun and sea."); silence before Fafnar's Wrath and after the pilgrimage |
 | Yonan | 33922,31513,7 | greeting "Greetings, dear guest! I'm looking forward to trade with you."; "mission", "ritual", "yes" (BR blocks 1, 2) | his list (31715) and the enchanted pick (31613), both into the bags or neither; his ingredients taken only all together; ours: "yes" without them repeats the first sentence of his question; the list and pick again when lost |
-| Narsai | 33913,31530,7 | greeting "Greetings, dear guest!"; "mission", "ritual", "yes" (BR blocks 3, 4; 1-2 are the Aspiring Oracle's) | her list (31717); her ingredients as Yonan's |
+| Narsai | 33913,31530,7 | greeting "Greetings, dear guest!"; "mission", "ritual", "yes" (BR blocks 3, 4); "oracle" by step: the Eye of Suon (5 messages), the wine (4) (BR blocks 1, 2), "You offered all the sacrifices. ..." (the spoiler); her farewell "Farewell, friend." (the spoiler) | her list (31717); her ingredients as Yonan's; the Aspiring Oracle: Oracle.Mission 2; with the Eye carried the wine and the parchment into the bags (both or neither), Oracle.Mission 3; ours: "oracle" without the Eye repeats "Find the two parts and combine them...", during the sacrifices "If you bring all sacrifices the Eye of Suon will awake." and a new wine when none is carried; the oracle's word is heard before her Midnight Rituals words |
 | Shimun | 33758,31494,7 | greeting "Bastesh's blessings, dear guest!"; "mission", "ritual", "yes" (BR blocks 1, 2) | his list (31714); five vials of ink (empty vials do not count) |
 | Tefrit | 33839,31693,5 | greeting "Greetings, traveller! May Bastesh bless you."; "mission" (2 messages), "ritual", "yes" (BR blocks 1, 2) | her list (31716); her trade window unchanged |
 | Ninev | 33871,31528,7 (TibiaWiki 132.76,123.39) | greeting "Bastesh's blessing, dear guest!"; "shark" (2 messages), "yes"; "mission" -> "Did you find the cure?", "yes" (BR blocks 1, 2); her page: "help" (the same question), "no" -> "It is suffering! Please hurry!", her farewell "May Bastesh guard your dreams." and 29 plain topics | Shark.Mission 1 at the "yes"; the report: the figurine into the bags first, then the balm taken (or the figurine back), Shark.Mission 2; ours: "shark" while the mission runs and "yes" without the balm repeat her request's sentence ("What I need is a healing salve that resists salt water."), silence after the mission; her temple services stay (OTServBR's template of a Thais priest: healing, the twist of fate, the adventurer's stone; TibiaWiki: every temple NPC gives the last two), and their walk-away line |
+| Taya | 33815,31464,7 (TibiaWiki 132.23,122.232; new: OTServBR had no Taya) | greeting "Suon's blessing!"; "oracle" by step: the offer (3 messages), "yes"; the Eye blessed (3); Enusat killed (BR blocks 1-3); her farewell "May Suon bless your path with his light." (the spoiler); her three sounds (TibiaWiki "Taya") | Oracle.Mission 1 at the "yes" (and the Kilmaresh entry); with the Eye at step 4 she takes it, Oracle.Mission 5; the reward at step 6: the three parts of the Sun Mosaic into the bags (all or none), Oracle.Mission 7; ours: between the steps her request's sentence again ("Ask Narsai in Issavi about it. ...", "Please, find and kill him ..."), silence without the Eye at step 4, to "no", and after the mission; her walk-away line her farewell; her look matched to TibiaWiki's sprite on the client's own sprites (outfit 1199, 114/0/68/79, every frame exact) |
 | Alyxo | 33941,31465,7 | greeting "Greetings, dear art lover! Welcome to the Seaside Theatre!"; "mission"/"demon"/"help"/"quest"/"task" before Fafnar's Wrath: Eshaya first (2 messages, CipSoft's transcript); "mission" by step: the offer (10), "yes" (2); "Did you already find Xogixath, Bragrumol and Mozradek? ...", "yes" (3); "fafnar cultists"; "lyre"; "small tortoise"; "Have you been successful with the tasks I asked you to complete?", "yes" (2) (BR blocks 1-6); her farewell and 51 plain topics (CipSoft's transcript; "time" says the game's time) | after Fafnar's Wrath (Title 2, or OTServBR's Favor 11+); the demons' keys 1; Boards.Mission 2 and the cultists counted from 0; the favours' bits; the Sunray Emblem into the bags (or the report waits), Boards.Mission 3, once; the animals' bits and Sculptor Apprentice; the highlighted words of her lines in braces as our NPCs ({Fafnar cultists}; "a precious and important object" and "special present" left plain: no answer is recorded for them); ours: "yes" without the demons repeats their names (her own sentence), an open favour's word or "yes" without it repeats that favour's sentence from her request, the gifts' thanks are her tortoise thanks' first two sentences, "Here is your small petrified tortoise.", nothing after the emblem; the mission's words are heard before her topics (the keyword handler would answer "fafnar" before "fafnar cultists"); not built: her Royal Costume donation (P1-E) |
 
 ## Quest Log
@@ -211,6 +241,13 @@ tense (owner to confirm); the quest's name "Kilmaresh" (the catalog drops "Quest
 | | 3 | You did all Alyxo asked of you. She gave you the Sunray Emblem, one of the four parts of the Regalia of Suon. |
 | A Shark in Need | 1 | Ninev, priestess of Bastesh in the temple of Issavi, looks after a shark a sea serpent wounded. She needs a healing salve that resists salt water. A book in a tomb in the cemetery north of the city holds a recipe. |
 | | 2 | You brought Ninev a box with waterproof balm for the wounded shark in the temple of Issavi. She gave you the Golden Sea Horse Figurine. |
+| Aspiring Oracle | 1 | Taya, a cleric of the Nykri Delta, dreams of joining the Circle of the Midnight Flame. She asked you to find an artefact that grants true seeing. Narsai in Issavi may know more. |
+| | 2 | Narsai told you of the Eye of Suon: its eye-shaped frame lies in the Salt Caves underneath the Green Belt, its red gem in the ruins of the Old Empire underneath Krailos. Combine them and return to Narsai. |
+| | 3 | Wear the Eye of Suon and pour out Narsai's sacramental wine in front of the statues of the seven Anuma named on her parchment. ("Sacrifices: n/7") |
+| | 4 | The Eye of Suon is blessed. Tell Taya the good news and bring her the Eye. |
+| | 5 | With the Eye of Suon, Taya saw Enusat the Onyx Wing, a black manticore who threatens the steppe villages. Kill him: he might dwell in one of the old tombs underneath the steppe. |
+| | 6 | You killed Enusat the Onyx Wing. Tell Taya. |
+| | 7 | Taya became an oracle, and the steppe villages are safe from Enusat the Onyx Wing. She gave you a Sun Mosaic in three parts. |
 | The Revenge of the Ogres | 1 | Saideh, behind the waterfall in the Kilmaresh Mountains, asked you to visit the grave of the hero Dayyan in the crypt below. Ogres have taken the crypt. |
 | | 2 | Dayyan's grave is empty. Tell Saideh what you found. |
 | | 3 | You told Saideh that Dayyan's grave had been violated. She gave you the Golden Bijou, one of the four parts of the Regalia of Suon. |
@@ -313,6 +350,20 @@ A Shark in Need (our map, `tools/mapaudit`; the client's flags):
 | Greasy Wool | 31725 ("use with") | | | used with the Box with Balm (which has no "use with" flag): the box becomes the Box with Waterproof Balm (31634), one wool used |
 | Golden Sea Horse Figurine | 31911 | | | the reward |
 
+Aspiring Oracle (our map, `tools/mapaudit`; the client's flags; TibiaWiki's item pages):
+
+| What | Item id | Position | Our id | Does |
+|---|---|---|---|---|
+| The floating cask | 11516 (floating cask, on water) | 34019,31673,8 in the Salt Caves (TibiaWiki BR 34018,31672,8: our map's cask stands one square off) | uid 57521 (`startup/tables/item.lua`) | the eye-shaped frame for whoever Narsai told (Oracle.Mission 2 to 4) and carries neither the frame nor the Eye ("You have found an eye-shaped frame.", ours) |
+| The Krailos Ruins' sarcophagus | 1994 + 1995 (a closed sarcophagus's two halves; the head a container, both unmovable) | 33544,31554,9 and 33545,31554,9 (TibiaWiki BR 33545,31554,9; our map had no sarcophagus in the ruins: placed at startup, `StartupItems`, it blocks its squares) | aid 57522, set when it is placed | the red gem the same way ("You have found a red gem.", BR's screenshot); for anyone else it stays shut: "The sarcophagus is empty." (ours, the masks' sarcophagi's words) |
+| Red Gem | 36706 ("use with") | | | used on the frame (anywhere in the bags): the frame becomes the Eye of Suon, the gem is used up: "You put together the bright red gem and the golden frame. The Eye of Suon is restored." (TibiaWiki's spoiler) |
+| Eye-Shaped Frame | 36707 | | | the Eye's other part |
+| The Eye of Suon | 36708 (an amulet: the neck) | | | worn for the sacrifices; Taya takes it at step 4 |
+| Sacramental Wine | 36601 (used; no "use with": the client offers none and the engine refuses one, lesson L66) | | | Narsai's (one more while none is carried during the sacrifices); used near one of the seven statues (on the player's floor, within two squares: ours) with the Eye worn: that statue's words from TibiaWiki's spoiler ("You pour out the sacramental wine in front of Kematef's statue."), that statue's bit, a blue sparkle (ours); without the Eye a red effect, nothing counts (BR); where none of the seven stands "Sacrificing the wine here will not bestow the blessing of any Anuma on the amulet." (BR); after the seventh the wine is gone |
+| Old Parchment | 36586 | | | Narsai's; its text names the seven Anuma (TibiaWiki) |
+| The seven statues | 30454 (Nasramet, Anunit, Nesertis, Yaeta), 30462 (Zabaya), 30463 (Rimush), 30465 (Kematef): "sphinx statue" (30454-30469) | Nasramet 33848,31579,7; Zabaya 33854,31480,7; Anunit 33741,31505,8; Nesertis 33947,31526,7; Kematef 33933,31477,3; Yaeta 33896,31438,9; Rimush 33836,31714,10 (BR's walkthrough; each found on our map there, each with squares to stand on beside it; the spoiler's marked places stand up to two squares off) | the wine's Action by the wine's id, which looks for a statue near the player (no Action on their squares) | Oracle.Statues, one bit each in the parchment's order |
+| Sun Mosaic (Left, Middle, Right) | 36915, 36916, 36917 (10.00 oz each) | | | the reward |
+
 ## Creatures and Bosses
 
 The ogres' cave (floor 8): ogre rowdies, ruffians, sages, clomps. The crypt (floors 9 and 10): burning gladiators,
@@ -323,6 +374,14 @@ The Boards that Mean the World: the demons spawn on our map (OTServBR's spawns, 
 33800,31475,8 (with crypt wardens, a scorpion and a sphinx), Bragrumol at 33808,31597,8, Mozradek at 33932,31450,9
 (among cultists); each counts for every player who hurt it and was sent for it. The Fafnar cultists: Priestesses of the
 Wild Sun and Burning Gladiators (the catacombs, the sewers, the mountains). Their fights are a boss chat's.
+Aspiring Oracle: Enusat the Onyx Wing (TibiaWiki: 25,000 hitpoints, 21,500 experience, an Anuma and a Bane boss of the
+Bosstiary, race 2106; hits from a distance up to 650, immune to paralysis, sees the invisible), new: in the tomb under
+the Central Steppe at 33799,31552,8 with two sphinxes (one added: our tomb had one) and two crypt wardens (TibiaWiki
+places him on floor 7, 33795,31552; our tomb with his guards is the chamber below); his look matched to TibiaWiki's
+picture on the client's own sprites (the manticore, 1189, 95/114/94/76, every frame exact); his loot from TibiaWiki's
+loot statistics. The kill counts for the player who did the most damage (a summon's for its master; TibiaWiki BR),
+summed from his damage map among those who hit him within the in-fight time: the engine's mostDamageKiller is not
+that, as it names a party's leader while the party shares experience (Canary's Creature::onDeath).
 
 ## Rewards
 
@@ -330,7 +389,8 @@ The Revenge of the Ogres: the Golden Bijou (31575) and 20,000 experience (TibiaW
 Medal (31573), once; Gifts for Moe: the charged Ring of Secret Thoughts (31306). Midnight Rituals: the Blue and Golden
 Cordon (31572), once; the Symbol of Sun and Sea (31431), a keepsake. The Boards that Mean the World: the Sunray Emblem
 (31574), once; the Small Petrified Tortoise (31446) for every further tortoise; the achievement Sculptor Apprentice
-(id 488, secret) for the five animals. A Shark in Need: the Golden Sea Horse Figurine (31911), once.
+(id 488, secret) for the five animals. A Shark in Need: the Golden Sea Horse Figurine (31911), once. Aspiring Oracle:
+the Sun Mosaic's three parts (36915-36917), once, all three into the bags or the report waits.
 
 ## Gates and Timers
 
@@ -357,6 +417,14 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | TibiaWiki BR "Small Tortoise", "Net (Ferramenta)", "Ivory Lyre", "Alyxo" | as fetched 2026-10-08 | the nest (two places), the shops, the lyre's price |
 | TibiaWiki BR "Ninev" | rev 368336 (2022-08-17) | her greeting, farewell, "help", "no" and plain topics; saved as `br-ninev.txt` |
 | TibiaWiki BR "Greasy Wool", "Recipe", "Ritual Scissors", "Golden Sea Horse Figurine", "Iptar-Sin"; TibiaWiki "Ninev", "Greasy Wool", "Box with Balm", "Box with Waterproof Balm", "Recipe", "Twist of Fate", "Adventurer's Stone" | as fetched 2026-10-08 | the wool from the Ritual Scissors, the recipe's text, the item ids, which temple NPCs give the twist of fate and the stone |
+| TibiaWiki BR "Kilmaresh Quest" (above), its screenshots "Kilmaresh Oracle 1-2.png" and "Kilmaresh Oracle 1-4.png" | rev 443994; the screenshots as fetched 2026-10-08 | the Aspiring Oracle's walkthrough and places, Taya's three answers and Narsai's two, the wine's messages, the red effect without the Eye; the sarcophagus's look and place under the sun emblem, "You have found a red gem." |
+| TibiaWiki "Kilmaresh Quest/Spoiler" (above) | rev 1199254 | the Aspiring Oracle's walkthrough ("use the Sacramental Wine near each statue", the statues' marked places), its server messages: the Eye restored and each statue's words (8-15 in the page's order); Narsai's third answer and both farewells |
+| CipSoft's client data (`server/data/items/appearances.dat`, `client/assets/appearances-*.dat`) | 15.11 | the gem has "use with" (multiuse), the wine does not (lesson L66); the sarcophagus's halves unmovable, its head a container |
+| TibiaWiki "Taya" | rev 1116953 (2025-07-26); saved as `en-taya.txt` | her place (132.23,122.232 = 33815,31464,7), her three sounds |
+| TibiaWiki "Enusat the Onyx Wing"; "Loot Statistics:Enusat the Onyx Wing" | as fetched 2026-10-08; rev 1204664 (2026-09-01) | his hitpoints, experience, attack, immunities, Bosstiary class, place; his loot and its chances |
+| TibiaWiki "Red Gem", "Eye-Shaped Frame", "The Eye of Suon", "Sacramental Wine", "Old Parchment (Kilmaresh)" (rev 1116145), "Sun Mosaic (Left)", "(Middle)", "(Right)" (revs 1116142, 1116155, 1116154), "Sarcophagus" (rev 1015958) | as fetched 2026-10-08 | the item ids, the Eye an amulet, the parchment's seven names, the mosaics' weight, the sarcophagus's ids |
+| TibiaWiki "Krailos Ruins" (rev 1001071), "Ruins of Nuur" (rev 1167870) | as fetched 2026-10-08 | the ruins' entrance and creatures, the tunnel from the Ruins of Nuur |
+| TibiaWiki "Taya.gif" (2023-08-31), "Enusat the Onyx Wing.gif" (2022-05-30); the client's own sprites (`tools/npc-audit` outfitserver) | as fetched 2026-10-08 | Taya's and Enusat's looks, every frame matched (the overlap 1.0, the colours within 1.4) |
 
 ## Our Code Compared
 
@@ -393,7 +461,8 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | The net (31489) caught only cave rats (An Ancient Feud): no calamary, bat or scorpion could be had | `scripts/quests/grimvale/ancient_feud_items.lua` | its other targets handed to the Kilmaresh Quest (a6283db6) |
 | No Quest Log entry for The Boards that Mean the World | catalog 059 | the mission (texts ours) (a6283db6) |
 | A Shark in Need had no code: Ninev spoke a Thais priest's template (his greeting and farewell), nothing gave the recipe, the balm or the wool, and the wool and the box did nothing together | `npc/ninev.lua`; nothing else | the mission, her lines and topics, the book, the ashes, the sheep, the salve, the Quest Log (76f98b73) |
-| The peeler's crates went by their squares (ours, cf09f8af; OTServBR's unique id 57518 was on no map item), which players can stand on: a player standing there could use no potion, rune or food from the bags | `actions_peeler.lua` | by the unique ids 57518-57520 on the top crates (this commit); the quest audit's `pitfall-position-action` keeps the class out (lesson L63) |
+| The peeler's crates went by their squares (ours, cf09f8af; OTServBR's unique id 57518 was on no map item), which players can stand on: a player standing there could use no potion, rune or food from the bags | `actions_peeler.lua` | by the unique ids 57518-57520 on the top crates (6509c364); the quest audit's `pitfall-position-action` keeps the class out (lesson L63) |
+| Aspiring Oracle had no code: no Taya, no Enusat, nothing gave the frame, the gem, the wine or the mosaics, and the statues did nothing; Narsai knew nothing of it and had no farewell of her own (the library's "Good bye, <name>.") | nothing; `npc/narsai.lua` | the mission: Taya (new NPC), Narsai's three answers and the spoiler's farewell (as text, lesson L64), the cask by a unique id, the sarcophagus placed at startup, the Eye, the sacrifices, Enusat (new monster and spawn, a second sphinx), the mosaics, the Quest Log (this commit) |
 
 ## Open Questions
 
@@ -471,6 +540,28 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
   Bert's 50,000 gold): once per character now; the old code's finished count (300) and its first counter's 301 before
   the favours were asked carried over wrongly; a second tortoise's figurine stayed when the tortoise could not be taken;
   two highlighted words answered nothing.
+- **Aspiring Oracle, ours, to confirm:** the sealed door between the Ruins of Nuur and the Krailos Ruins (a gate of
+  expertise at 33775,31699,8, OTServBR's level 50) kept as it is, real Tibia's condition is not recorded; Enusat on
+  floor 8 in the tomb's chamber with his guards (TibiaWiki: floor 7), his respawn time (1,109 seconds, as the steppe's
+  demons), his speed, armour, defence and his rock as a projectile (TibiaWiki gives none of them), his loot in his
+  corpse (not the reward chest: no source says); "You have found an eye-shaped frame." (the gem's message's pattern);
+  "The sarcophagus is empty." for anyone else; the wine counted within two squares of a statue on the player's floor,
+  and a blue sparkle at the statue; the frame, the gem and the wine again whenever none is carried (none has a buyer
+  or a Market; a character could pass a finished Eye to another); Taya's answers between the steps (her request's
+  sentence again), her silence to "no", without the Eye and after the mission, her walk-away line (her farewell);
+  Narsai's answers between the steps and her new wine while none is carried during the sacrifices; the words again at
+  a statue already given its sacrifice; a tie for the most damage goes to the lower creature id; the Quest Log texts.
+  The floating cask (11516) has no "usable" flag in the client data: the server takes a use of it, but whether the
+  Standard Client and the Lunaris Client offer "Use" on it is for a playtest (TibiaWiki BR tells players to use it).
+  TibiaWiki's spoiler gives Taya and Narsai the greetings they say to a gryphon rider: not built yet (a later item of
+  this batch).
+- **Aspiring Oracle, from the adversarial review (2026-10-08), fixed before its commit:** the sacrifices could never
+  count in the game: the wine has no "use with" in the client data, so a player can only use it and the engine hands
+  the script no target, while the code waited for a statue as the target and the test passed one (lesson L66); it goes
+  by where the player stands now, with TibiaWiki's spoiler's words for each statue, and a real client's use of it is
+  tested (`km6b_wine_setup`). The kill went by the engine's mostDamageKiller, which names a party's leader while the
+  party shares experience: by the damage map now. The sarcophagus's head opened as an empty box for anyone not seeking
+  the gem. The gem's message (the spoiler's) was missing. The test's full bags never ran the wine's give-back.
 - **Urmahlullu (a boss chat's):** OTServBR's five forms share thresholds of a 512,000-health pool and a form turns back
   into the one before after 60 s without damage; TibiaWiki gives Urmahlullu the Immaculate 130,000 health and says nothing
   of a return. Fafnar's Wrath no longer depends on the fight's details: the ring comes from the reward hook.

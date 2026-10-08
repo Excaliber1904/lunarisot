@@ -3072,6 +3072,11 @@ Storage = {
 				Shark = {
 					Mission = 46948, -- 1 the salve asked for, 2 done (the Golden Sea Horse Figurine given)
 				},
+				-- LunarisOT (P0-F): Aspiring Oracle (data-otservbr-global/lib/quests/kilmaresh_oracle.lua)
+				Oracle = {
+					Mission = 46949, -- 1 asked, 2 Narsai: the Eye, 3 the wine, 4 sacrificed, 5 the Eye given (Enusat), 6 Enusat killed, 7 done
+					Statues = 46950, -- the seven statues the wine was poured out at, one bit each (Kilmaresh.Oracle.STATUES)
+				},
 			},
 			Orcsoberfest = {},
 		},

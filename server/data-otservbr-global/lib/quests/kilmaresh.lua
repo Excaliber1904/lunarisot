@@ -37,6 +37,35 @@ function Kilmaresh.hasAll(player, itemIds)
 	return true
 end
 
+-- the online player who did the most damage to a dying creature, a summon's damage counted for its master: summed from
+-- the creature's damage map (still whole in onDeath). Not the engine's mostDamageKiller: while a party shares
+-- experience that names the party's leader, whatever the damage (Creature::onDeath, creature.cpp). As the engine does,
+-- only attackers who hit it within the in-fight time (pzLocked) count; attackers gone from the world (logged out, a
+-- summon removed) are left out; a tie goes to the lower creature id (ours). Nil when no player hurt it.
+function Kilmaresh.mostDamagePlayer(creature)
+	local map = creature and creature:getDamageMap() or {}
+	local now, inFight = systemTime(), configManager.getNumber(configKeys.PZ_LOCKED)
+	local totals = {}
+	for id, entry in pairs(map) do
+		local attacker = Creature(id)
+		if attacker and not attacker:isPlayer() then
+			attacker = attacker:getMaster()
+		end
+		local ticks = tonumber(entry.ticks) or 0
+		if attacker and attacker:isPlayer() and ticks > 0 and now - ticks <= inFight then
+			local playerId = attacker:getId()
+			totals[playerId] = (totals[playerId] or 0) + math.max(0, tonumber(entry.total) or 0)
+		end
+	end
+	local best, bestTotal = nil, 0
+	for playerId, total in pairs(totals) do
+		if total > bestTotal or (total == bestTotal and best and playerId < best) then
+			best, bestTotal = playerId, total
+		end
+	end
+	return best and Player(best) or nil
+end
+
 -- ================================================================ The Revenge of the Ogres (Saideh)
 -- Saideh behind the waterfall in the Kilmaresh Mountains asks for Dayyan's grave; the way to it is the ogres' cave
 -- (floor 8: the wooden cage key in a box beside a fire pit, the cage gate it opens) and the crypt's six tests on floor 9

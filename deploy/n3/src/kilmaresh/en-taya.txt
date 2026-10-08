@@ -1,0 +1,16 @@
+##### TibiaWiki "Taya" rev 1116953 2025-07-26T13:13:16Z
+{{Infobox NPC|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name         = Taya
+| job          = Cleric
+| location     = Near the small temple of the Nykri Delta.
+| city         = Issavi
+| posx         = 132.23
+| posy         = 122.232
+| posz         = 7
+| gender       = Female
+| race         = Human
+| buysell      = no
+| sounds       = {{Sound List|Ah, the pleasures to be an oracle!|Praised be Suon, the Benevolent Sun.|The steppe is dangerous these days.}}
+| implemented  = 12.70.10953 
+| notes        = Part of the [[Kilmaresh Quest]].
+}}

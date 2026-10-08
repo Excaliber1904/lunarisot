@@ -109,6 +109,58 @@ function soundMessage(string $file, int $n, string $start): array {
     return [$text];
 }
 
+// TibiaWiki's {{Sound List|a|b|c}} (an NPC's or a creature's sounds): soundList(<file>) -> the lines (the file must hold
+// exactly one list)
+function soundList(string $file): array {
+    global $SRC;
+    if (!preg_match_all('/\{\{Sound List\|([^}]*)\}\}/u', file_get_contents("$SRC/$file"), $m) || count($m[1]) !== 1) throw new RuntimeException("$file: not one Sound List");
+    $lines = array_values(array_filter(array_map('trim', explode('|', $m[1][0])), 'strlen'));
+    if (!$lines) throw new RuntimeException("$file: an empty Sound List");
+    return $lines;
+}
+
+// TibiaWiki BR's bold sentences ('''...''', a walkthrough's messages): boldText(<file>, <the words it starts with>) -> the
+// sentence (exactly one in the file); its italic placeholder (''nome'': the statue's name) becomes %s
+function boldText(string $file, string $start): array {
+    global $SRC;
+    preg_match_all("/'''(.+?)'''/u", file_get_contents("$SRC/$file"), $m);
+    $hits = array_values(array_unique(array_filter($m[1], fn($t) => strpos($t, $start) === 0)));
+    if (count($hits) !== 1) throw new RuntimeException("$file: bold text '$start' found " . count($hits) . " times");
+    return [preg_replace("/''[^']+''/u", '%s', $hits[0])];
+}
+
+// TibiaWiki's {{Infobox_Transcript|...}} (the English spoiler): "Player: word" opens an exchange, "<Name>: text" lines
+// answer it. enTranscript(<file>, <npc>, <nth transcript the NPC speaks in, 1-based>, <keyword>) -> the NPC's lines
+function enTranscript(string $file, string $npc, int $n, string $keyword): array {
+    global $SRC;
+    preg_match_all('/\{\{Infobox_Transcript\|(.*?)\n\}\}/su', file_get_contents("$SRC/$file"), $m);
+    $mine = [];
+    foreach ($m[1] as $body) {
+        $ex = [];
+        $cur = null;
+        $speaks = false;
+        foreach (preg_split('/\r?\n/', $body) as $line) {
+            $line = trim(preg_replace('#<br\s*/?>\s*$#i', '', trim($line)));
+            if ($line === '') continue;
+            if (preg_match('/^player:\s*(.*)$/i', $line, $mm)) {
+                if ($cur) $ex[] = $cur;
+                $cur = [strtolower(trim($mm[1])), []];
+            } elseif (strpos($line, "$npc: ") === 0) {
+                $speaks = true;
+                if (!$cur) $cur = ['', []];
+                $cur[1][] = clean(substr($line, strlen($npc) + 2));
+            }
+        }
+        if ($cur) $ex[] = $cur;
+        if ($speaks) $mine[] = $ex;
+    }
+    $blk = $mine[$n - 1] ?? null;
+    if (!$blk) throw new RuntimeException("$file: no transcript $n for $npc");
+    $hits = array_values(array_filter($blk, fn($e) => $e[0] === strtolower($keyword)));
+    if (count($hits) !== 1 || !$hits[0][1]) throw new RuntimeException("$file: $npc transcript $n keyword '$keyword' found " . count($hits) . " times");
+    return $hits[0][1];
+}
+
 // An NPC's plain topics from a CipSoft transcript: every exchange whose keywords hold none of <skip> (the ones its quest
 // answers, the greeting, the farewell, what is not built), as [[keywords], [lines]] in the transcript's order. A time of
 // day in a line ("It is exactly 11:22 pm.") becomes |TIME|, the game's time, as in the N3 NPCs.
@@ -164,14 +216,18 @@ function falasTopics(string $file, string $npc, array $skip): array {
 }
 
 // pick(<file>, <npc>, <nth block of that npc in the file, 1-based or 'falas'>, <keyword>) -> the NPC's lines
-// (an entry may also be ['s2ward', <file>, <speaker>, <keyword>], ['msg', <file>, <n>, <start>] or
-// ['sound', <file>, <n>, <start>])
+// (an entry may also be ['s2ward', <file>, <speaker>, <keyword>], ['msg', <file>, <n>, <start>],
+// ['sound', <file>, <n>, <start>], ['soundlist', <file>, 0, ''], ['bold', <file>, 0, <start>], or
+// [<file>, <npc>, 'en<n>', <keyword>] for the n-th English {{Infobox_Transcript}} the NPC speaks in)
 function pick(string $file, string $npc, $which, string $keyword): array {
     global $SRC;
     static $cache = [];
     if ($file === 's2ward') return s2ward($npc, (string)$which, $keyword);
     if ($file === 'msg') return serverMessage($npc, (int)$which, $keyword);
     if ($file === 'sound') return soundMessage($npc, (int)$which, $keyword);
+    if ($file === 'soundlist') return soundList($npc);
+    if ($file === 'bold') return boldText($npc, $keyword);
+    if (is_string($which) && preg_match('/^en(\d+)$/', $which, $en)) return enTranscript($file, $npc, (int)$en[1], $keyword);
     $cache[$file] ??= blocks("$SRC/$file");
     $mine = array_values(array_filter($cache[$file], fn($b) => $b['npc'] === $npc && (($which === 'falas') === !empty($b['falas']))));
     $blk = $which === 'falas' ? ($mine[0] ?? null) : ($mine[$which - 1] ?? null);
@@ -188,6 +244,7 @@ $Q = 'br-kilmaresh-quest.txt'; // TibiaWiki BR "Kilmaresh Quest": the transcript
 $EN = 'en-kilmaresh-quest-spoiler.txt'; // TibiaWiki "Kilmaresh Quest/Spoiler": the server messages
 $NET = 'en-net-catches.txt'; // TibiaWiki "Calamary (Item)", "Scorpion (Item)", "Bat (Item)": what a net catches
 $NINEV = 'br-ninev.txt'; // TibiaWiki BR "Ninev": her plain topics (falas)
+$TAYA = 'en-taya.txt'; // TibiaWiki "Taya": her sounds
 $spec = [
     // Fafnar's Wrath (P0-F K2): BR's Eshaya blocks 1-6 follow the mission's steps
     'eshaya' => [
@@ -265,6 +322,35 @@ $spec = [
         'mission' => [$Q, 'Narsai', 3, 'mission'],
         'ritual' => [$Q, 'Narsai', 4, 'ritual'],
         'thanks' => [$Q, 'Narsai', 4, 'yes'],
+        // Aspiring Oracle (P0-F K6): BR's Narsai blocks 1-2, the spoiler's third answer and her farewell (EN)
+        'oracleEye' => [$Q, 'Narsai', 1, 'oracle'],
+        'oracleWine' => [$Q, 'Narsai', 2, 'oracle'],
+        'oracleDone' => [$EN, 'Narsai', 'en3', 'oracle'],
+        'farewell' => [$EN, 'Narsai', 'en1', 'bye'],
+    ],
+    // Aspiring Oracle (P0-F K6): BR's Taya blocks 1-3 follow the mission's steps; her farewell from the spoiler (EN), her
+    // sounds from her page
+    'taya' => [
+        'greet' => [$Q, 'Taya', 1, 'hi'],
+        'offer' => [$Q, 'Taya', 1, 'oracle'],
+        'accepted' => [$Q, 'Taya', 1, 'yes'],
+        'blessed' => [$Q, 'Taya', 2, 'oracle'],
+        'reward' => [$Q, 'Taya', 3, 'oracle'],
+        'farewell' => [$EN, 'Taya', 'en2', 'bye'],
+        'voices' => ['soundlist', $TAYA, 0, ''],
+    ],
+    // Aspiring Oracle (P0-F K6): the Eye restored and each statue's sacrifice (TibiaWiki's server messages, in the
+    // spoiler's order); the wine used where no listed statue stands (TibiaWiki BR's walkthrough, in bold)
+    'oracle' => [
+        'gemJoined' => ['msg', $EN, 8, 'You put together the bright red gem'],
+        'pouredKematef' => ['msg', $EN, 9, "You pour out the sacramental wine in front of Kematef's statue."],
+        'pouredNesertis' => ['msg', $EN, 10, "You pour out the sacramental wine in front of Nesertis' statue."],
+        'pouredZabaya' => ['msg', $EN, 11, "You pour out the sacramental wine in front of Zabaya's statue."],
+        'pouredYaeta' => ['msg', $EN, 12, "You pour out the sacramental wine in front of Yaeta's statue."],
+        'pouredNasramet' => ['msg', $EN, 13, "You pour out the sacramental wine in front of Nasramet's statue."],
+        'pouredRimush' => ['msg', $EN, 14, "You pour out the sacramental wine in front of Rimush's statue."],
+        'pouredAnunit' => ['msg', $EN, 15, "You pour out the sacramental wine in front of Anunit's statue."],
+        'wineWrong' => ['bold', $Q, 0, 'Sacrificing the wine here'],
     ],
     'shimun' => [
         'greet' => [$Q, 'Shimun', 1, 'hi'],

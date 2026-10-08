@@ -54872,6 +54872,10 @@
 	<monster centerx="33211" centery="31545" centerz="8" radius="3">
 		<monster name="Terramite" x="1" y="-1" z="8" spawntime="90" />
 	</monster>
+	<!-- LunarisOT (P0-F): Enusat's tomb under the Central Steppe, his second sphinx (TibiaWiki BR: two sphinxes, two crypt wardens) -->
+	<monster centerx="33803" centery="31549" centerz="8" radius="1">
+		<monster name="Sphinx" x="0" y="0" z="8" spawntime="60" />
+	</monster>
 	<monster centerx="33796" centery="31550" centerz="8" radius="1">
 		<monster name="Sphinx" x="0" y="0" z="8" spawntime="60" />
 	</monster>
@@ -54896,6 +54900,10 @@
 	</monster>
 	<monster centerx="33176" centery="31552" centerz="8" radius="3">
 		<monster name="Terramite" x="2" y="2" z="8" spawntime="90" />
+	</monster>
+	<!-- LunarisOT (P0-F): Enusat the Onyx Wing, the Aspiring Oracle's boss (TibiaWiki: a regular spawn; the time ours) -->
+	<monster centerx="33799" centery="31552" centerz="8" radius="1">
+		<monster name="Enusat the Onyx Wing" x="0" y="0" z="8" spawntime="1109" />
 	</monster>
 	<monster centerx="33796" centery="31554" centerz="8" radius="1">
 		<monster name="Crypt Warden" x="0" y="0" z="8" spawntime="60" />
