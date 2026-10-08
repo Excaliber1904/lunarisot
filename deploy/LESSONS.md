@@ -59,7 +59,7 @@ Template:
 | L14 | 2026-10-06 | Lua, performance | One query per online account every minute (VIP sync) | Hot-path rule; query-count tests | Open |
 | L15 | 2026-09-30 | Tests, data | A test's made-up day pruned today's real rows | Prune from the real day (rule) | Closed |
 | L16 | 2026-10-04 | Lua | `a and b() or c()` ran `c()` when `b()` returned false | Rule (a luacheck rule proposed 2026-10-06) | Closed; seen again 2026-10-06 (a test's setup; sweep: finding (55)) |
-| L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open |
+| L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open; seen again 2026-10-08 (the login server: a client that left wrote errors, X-06, fixed in 19342bfb) |
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open |
 | L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1; engine chat K: double quotes stripped from native arguments); seen again 2026-10-08 (quest lane 1: the runner reads 25 header lines; Set-Location persists; variable names ignore case) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
@@ -73,9 +73,9 @@ Template:
 | L28 | 2026-10-05 | Lunaris Client | A button called another module's local function: it never did anything | Click every control and check its effect (deep-run); call only a module's globals | Closed (sweep: every cross-module call) |
 | L29 | 2026-10-06 | Lunaris Client | A new layout was checked only at the sizes it was built at: text cut at 1020 x 644 | Every changed screen checked at 1020 x 644 by test | Closed (sweep: login, character list, What's New); seen again 2026-10-07 (client chat 2: the minimap's static map checked at two zooms; a news-card check cut by the window's width) |
 | L30 | 2026-10-06 | Lunaris Client | A guard listed the characters known to break the settings file, not the ones it keeps | Check text that becomes file structure against what the format allows | Closed (sweep: every `g_settings` write) |
-| L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests); seen again 2026-10-07 (client chat 2: a colour check whose item the old rule drew too); seen again 2026-10-08 (quest lane 1: a fail-first stopped at its first guard) |
+| L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests); seen again 2026-10-07 (client chat 2: a colour check whose item the old rule drew too); seen again 2026-10-08 (quest lane 1: a fail-first stopped at its first guard); seen again 2026-10-08 (the Astra 04 round-3 chat: a poll let a copy check run before the old build's second forget) |
 | L32 | 2026-10-07 | Tests, Canary | A test fed the code values the engine never sends (damage taken positive): a tank could never roll | Produce engine data through the engine at least once (a real hit, heal, kill), or cite its shape in the engine source; memory | Closed (441f9327; sweep: six handlers, tracker row "Findings (C4 Phase Regalia chat)" (12)); seen again 2026-10-07 (nine more handlers; quest-audit check `pitfall-damage-sign`) |
-| L33 | 2026-10-07 | Login server, security | Remember Me's steps were tested one at a time: two uses escaped the copy check, a revocation mid-login left a session, a failure mid-login left a replaced token | Test a token's whole life as chains on the real database; a second connection holds a step while a revocation lands | Closed (sweep: reset codes, recovery keys, Log Out Everywhere, the client's forget); seen again 2026-10-07 (Astra 04 round 2: a forget erased the evidence, A-08; a session failed after the commit, A-11) |
+| L33 | 2026-10-07 | Login server, security | Remember Me's steps were tested one at a time: two uses escaped the copy check, a revocation mid-login left a session, a failure mid-login left a replaced token | Test a token's whole life as chains on the real database; a second connection holds a step while a revocation lands | Closed (sweep: reset codes, recovery keys, Log Out Everywhere, the client's forget); seen again 2026-10-07 (Astra 04 round 2: a forget erased the evidence, A-08; a session failed after the commit, A-11); seen again 2026-10-08 (Astra 04 round 3: the cap's eviction took a mark before the forget, B-10; a time read before the lock, A-12 and L65) |
 | L34 | 2026-10-07 | Login server, database | The failed-login limits counted the e-mail as typed while MariaDB matched accents to the same account | A limit's key is the identity the database matches; refuse what the database would fold; a limit that counts after the work reserves room first | Closed (one Low left in the tracker: the e-mail and the account name are two keys) |
 | L35 | 2026-10-07 | Database | Revocations deleted by account from Canary's `account_sessions`, which has no index on that column: each one locked the whole table | EXPLAIN in the test for every WHERE we add on a table we didn't make; a missing index made online by the code that needs it | Open (sweep: the hourly prune, Low, tracker) |
 | L36 | 2026-10-07 | Login server, clients | A request filter was built from reading the Lunaris Client's code, not its traffic: its HTTP library adds an Origin, so every client request was refused for 9 minutes | Test a filter against each client's recorded requests; a real Lunaris Client login after every login-server install; keep the exe before for a rollback | Closed (sweep: the login server's other header checks) |
@@ -85,7 +85,7 @@ Template:
 | L40 | 2026-10-07 | N3 dialogue, quests | An N3 topic's question stayed open and answered the quest's "yes" | Reset the keyword handler in the message callback; test topic then quest; memory | Closed (sweep: 2 of 6 N3 NPCs, both fixed; 30 upstream NPCs, finding (76)) |
 | L41 | 2026-10-07 | NPC Lua | A plain `addKeyword` matched inside a name again ("rat" in "rata'mari") | Whole-word matcher on every new keyword; a gate check proposed | Closed (sweep: every keyword this batch added) |
 | L42 | 2026-10-07 | Boss art, tools | Our clean-up made a boss sprite look pixelated: a lean that shifted finished pixel rows, then an outline added around every bump | `art check` measures how cleanly each direction is drawn against 51 of CipSoft's bosses; `art lean` shears at 8x through an edge-aware scaler; `deploy/BOSS-SPRITES.md` section 8 | Closed for the class (her frames: S1d's art commit 4bab5132, approved as they are, D-S1.16) |
-| L43 | 2026-10-07 | Lunaris Client | Two windows each kept their own copy of Remember Me's device: one's old token looked copied, and the login server ended the device and the account's game sessions | The device in a file of its own, read fresh under a lock, one sign-in at a time; a token without an answer never sent again; the two-process test `twowin-run.ps1`; memory `otclient-ltc` | Closed (sweep: settings the last window writes, recorded; the minimap accepted) |
+| L43 | 2026-10-07 | Lunaris Client | Two windows each kept their own copy of Remember Me's device: one's old token looked copied, and the login server ended the device and the account's game sessions | The device in a file of its own, read fresh under a lock, one sign-in at a time; a token without an answer never sent again; the two-process test `twowin-run.ps1`; memory `otclient-ltc` | Closed (sweep: settings the last window writes, recorded; the minimap accepted); seen again 2026-10-08 (Astra 04 round 3: an unticked window used the other's token, A-13; a device file that could not be written, A-14) |
 | L44 | 2026-10-07 | Lunaris Client, security | An address check read a URL by how it starts: "http://127.0.0.1:80@other.host/" passed as this computer, and the client's HTTP library sends it to other.host | Check an address the way the library that uses it parses it, with a standalone test of the forms where parsers differ; a build checks the text as written | Closed (sweep: the update feed's local check, Low, fixed by client chat 3 in f3a6bcbf) |
 | L45 | 2026-10-07 | Quests, money | A buy-back took the item and paid nothing: `player:addMoney` adds only the coins that fit | Pay helpers credit the rest to the bank; a no-capacity test; QUALITY-STANDARDS line; memory | Open (sweep: finding (77)) |
 | L46 | 2026-10-07 | Tooling | A file that read a table while it loaded hung the quest audit: the harness's stand-in database never ran out of rows | The stand-in database returns no rows; `tools_quest_audit_harness` in `tools-suite.ps1` | Closed |
@@ -97,7 +97,7 @@ Template:
 | L52 | 2026-10-07 | Linux build, VPS | The list of downloads our VPS build may make was generated from one kind of download call; the first real build stopped twice (vcpkg's own patchelf, a licence file) | A list of allowed downloads is proven by one real run with everything else blocked; its generator stops on a download it can't classify | Closed (sweep: every cmake file of the 22 ports and 3 helper ports) |
 | L53 | 2026-10-07 | Boss art, process | A quality pass on an approved boss sprite redrew her face from an art review's notes; the owner sent it back to the original | A quality pass keeps the approved shapes; a shape change goes to the owner first, beside the original (`deploy/BOSS-SPRITES.md` section 8); art reviewers are told which shapes are approved; memory | Closed (4bab5132; sweep: no other case) |
 | L54 | 2026-10-07 | Lua, quests | A boss room's ten-minute timer cleared whoever was in the room, a later visit's boss too; eleven boxes missed squares | A delayed event carries a token and checks it; a test runs it after a second use | Closed (sweep: 15 uses of the shared room helpers, finding (91)); seen again 2026-10-08 (quest lane 1: the Walls' timers, lesson L59) |
-| L55 | 2026-10-07 | Tests, website | Website suites went stale unseen: two failed for two days after a refactor, one kept passing a claim D78 had made false | `deploy/tests/website-suite.ps1` runs the read-only website suites; a claim is checked against the code that makes it true now | Closed (sweep: the 10 read-only suites; the bot suites not run) |
+| L55 | 2026-10-07 | Tests, website | Website suites went stale unseen: two failed for two days after a refactor, one kept passing a claim D78 had made false | `deploy/tests/website-suite.ps1` runs the read-only website suites; a claim is checked against the code that makes it true now | Closed (sweep: the 10 read-only suites; the bot suites not run); seen again 2026-10-08 (`p5_game_logins.php` in no runner, now in `website-suite.ps1 -WithBots`) |
 | L56 | 2026-10-07 | Lua, game rules | A fallback we documented as rare ran at most starts: Canary's own boosted creature (the Horse) | A start-up step writes our pick first; a test starts the server after a simulated missed save; count a documented fallback in the logs | Closed (sweep: no other start-up fallback in our datapack) |
 | L57 | 2026-10-08 | Release, packages | The release build guarded its own command; a runbook, the by-hand tools, files left from an earlier build and a list read from the working folder could still put held content in front of players | A guard in every tool that publishes (a stable build, its signing, a Setup: the release check's stamp); runbooks name the checked output; a build moves earlier files aside and reads its inputs from the commit; the review asks "by any path" | Closed (sweep: every upload, sign and pack step in `deploy/*.md`); seen again 2026-10-08 (a marketing fact read from this PC's Hall of Fame counted the held Antirra: the fact checks the release now) |
 | L58 | 2026-10-08 | Release, tests | A new first step in `build-bundle.ps1` moved the owner's `deploy\out` files when another chat's test ran the real script there | A test builds only into a scratch `-Out`; read-only checks before any move or write; after changing a shared script, run every test that calls it first | Closed (sweep: every test that calls a build script) |
@@ -107,6 +107,7 @@ Template:
 | L62 | 2026-10-08 | Tests | A shared test helper's safety timer was shorter than a test that used it: km2's statue check lost its message 120 s in | A helper's fallback is computed from the test or outlasts any test; `tools_test_fallbacks.php` in `tools-suite.ps1` | Closed |
 | L63 | 2026-10-08 | Canary, datapack | An Action registered by square on a square players can stand on: the items a player carries there find no Action (potions, runes, food do nothing) | Register by the item's unique or action id; the quest audit's `pitfall-position-action`; memory `canary-engine-pitfalls` | Closed for ours; 5 others recorded (Quests finding (113)) |
 | L64 | 2026-10-08 | NPC lib, tests | An NPC farewell set as a table of lines is never said (the talk's end cancels it), and the tests passed: they record what the script hands to `NpcHandler:say`, not what the player gets | A farewell or walk-away line is one line of text; the quest audit's `pitfall-npc-table-end`; `tools_npc_end_lines.php` in `tools-suite.ps1`; memory `canary-engine-pitfalls` | Closed |
+| L65 | 2026-10-08 | Login server, races | A request read the time before it waited for the row it judged: a forget that committed during the wait was judged by the earlier time | A time compared with a locked row is read after the lock, on every try: the clock passed as a function, a test whose clock moves at the lookup, a live test that ends the row during the wait | Closed (sweep: the login server's and the website's time comparisons) |
 
 ## The lessons
 
@@ -406,6 +407,15 @@ Template:
   - On a live server these would bury the real errors.
 - **Fixed:** open, Phase 6 row "Findings (quality review 2026-10-06)" (15).
 - **Prevention:** `[error]` only for real errors (`CLAUDE.md` section 3); the log check after tests.
+- **Seen again** (2026-10-08, the Astra 04 round-3 verify chat, X-06 and B-11): the login server wrote `[ERRO]` for
+  every login whose player closed the client (a password login's gRPC call, a token login's character read, the login
+  screen's two reads), as `LOGIN_SERVICE_UNAVAILABLE` and `CHARACTER_LIST_LOAD_FAILED`. Fixed in 19342bfb
+  (`serviceerrors.ClientLeft`: a request cancelled because its client left writes nothing; one past its deadline still
+  does). Its adversarial review found the class's second trap: through gRPC the HTTP side's deadline mostly arrives as
+  a cancel (27 of 40 calls), so "cancelled" alone would have hidden real stalls; a cancel within the deadline's last
+  second counts as the deadline. Sweep: every error line the login server writes with a request's context (the gRPC
+  login, the four reads after a login's answer, the login screen's two reads, the livestream's line). Open: the
+  engine's own `[error]` for a refused game login (the tracker's "Findings (Astra 04 verify chat, round 3)" (1)).
 
 ### L18: Bugs in upstream files we override (2026-10-06, upstream code)
 
@@ -759,6 +769,13 @@ Template:
   the build with only the Lua fix failed the check (the negative control). Strengthened: before a test runs, name what
   differs between the old and the new code, and check that the test's data has it.
 - **Seen again (2026-10-08, quest lane 1, P0-G):** `rs4_walls` stopped at its first check on the old code (the functions it named did not exist yet), a fail-first that proved nothing. Each part now runs in its own pcall, and the old code failed 15 checks across every part (memory `quest-bot-testing`).
+- **Seen again** (2026-10-08, the Astra 04 round-3 verify chat): `twowin-run.ps1` step 13's copy check ran right after a
+  poll whose condition the old build's first forget had already met, before its second forget reached the server, so
+  the old build passed a check it fails (its copy alarm is in the login server's log a moment later). Found by running
+  the build before (the negative control). Fixed in e41fe9f4: a check that something did not happen waits 3 s first
+  (`Wait-Settle`), never a poll; the old build then failed 6. Strengthened: a poll can only wait for something to
+  happen; before a check that nothing happened, give the last request its time. (Also A-15's review: a check failed on
+  the old pages because the browser had been logged out, not for the reason it named: a re-login before it, dbc0f0d0.)
 
 ### L32: A test fed the code values the engine never sends (2026-10-07, tests and Canary)
 
@@ -819,6 +836,15 @@ Template:
   in (a login, a forget, the grace); `p5_astra04_r2.php` runs them in `login-suite.ps1`. Sweep: the website's
   revocations (Log Out Everywhere, the password pages) end the sessions with the devices (A-09's report fixed in
   029c1328); the case left open is the tracker's round-2 row (1).
+- **Seen again** (2026-10-08, the Astra 04 round-3 verify chat): Astra found two more gaps. B-10: the cap's eviction,
+  named in the strengthening above, took a thief's mark at the owner's own password login before the client sent its
+  old token as a forget, so the thief kept the game session. A-12: a request read its time before it waited for the
+  device's row, so a forget that landed during the wait was judged as if it had not (lesson L65). Why it got through:
+  the cap was checked by reading, never run as a chain with the forget after it, and no test held a request at its first
+  lock wait. Fixed: a40cf749 (the owner's "Close both": marks never count, at most 20 kept; the forget of a replaced
+  token ends its replacement's game session), 9710d767. Strengthened: each way a row ends runs as a chain with every
+  later request that can still name it, and a request is held at its first lock as well as its last
+  (`p5_astra04_r3.php`, in `login-suite.ps1`).
 
 ### L34: A limit counted another identity than the database matched (2026-10-07, login server)
 
@@ -1064,6 +1090,15 @@ Template:
     window only;
   - test runners: keys-run's clean start deleted `config.otml` only; it now deletes the device's file and `crashes\`
     too (a crash the two-window test causes left a "send a report?" question that took keys-run's keys once).
+- **Seen again** (2026-10-08, the Astra 04 round-3 verify chat): two windows and the device file again. A-13: a window
+  whose box was unticked since its start signed in with the other window's token and dropped the new one, so a token
+  already replaced stayed on disk unmarked, a copy 2 minutes later. A-14: a device file that could be read but not
+  written made the client forget the same replaced token twice, the second a copy; its review added a late answer that
+  forgot it a second time after another window had. Why it got through: the two-window test covered the windows' order,
+  not a window that never showed the device, a file another program holds, or an answer that comes late. Fixed:
+  a2fbeaf7, e41fe9f4 (a forget of a token kept on disk only once its removal is written; an answer forgets only within
+  its own turn). Strengthened: `twowin-run.ps1` steps 11-14 (the mod's `untick`, `heldtoken` and `deliver`; a file held
+  for reading only).
 
 ### L44: An address check read a URL by how it starts, not as the HTTP library does (2026-10-07, Lunaris Client)
 
@@ -1378,6 +1413,10 @@ Template:
   decides it today (after a design change such as D78, search the tests for the old claim too).
 - **Sweep:** the 10 read-only website suites, run on e0fb8987: two stale, both fixed. The suites that log in with bots or
   write test rows (`deploy/QUALITY-REVIEW-CHAT-PROMPT.md` section 9.1) were not run: they need agreed bot slots.
+- **Seen again** (2026-10-08, the Astra 04 round-3 verify chat): `deploy/tests/p5_game_logins.php` (the password pages'
+  game logins, Astra 04 round 2) was in no runner, so its checks protected nothing after their own commit. It is in
+  `website-suite.ps1 -WithBots` since dbc0f0d0 (A-15). Sweep: the `p5_*` tests the round-2 and round-3 chats added
+  (`p5_astra04_r2.php`, `p5_astra04_r3.php`: `login-suite.ps1`; `p5_game_logins.php`: now `website-suite.ps1`).
 
 ### L56: A fallback we documented as rare ran at most starts (2026-10-07, Lua, game rules)
 
@@ -1598,3 +1637,28 @@ Template:
 - **Sweep:** `setMessage(MESSAGE_FAREWELL` or `MESSAGE_WALKAWAY` with anything but a text in the datapack's NPC files
   and libs: Alyxo, Ninev (both fixed) and The Oracle (`T["Oracle:14"]`, a text). The audit over all 1027 NPC types finds
   none now. Not checked: an NPC callback that says a table and then ends the talk itself (the same cancel).
+
+### L65: A request read the time before it waited for the row it judged (2026-10-08, login server)
+
+- **What happened:** the login server's Remember Me login and its forget took `time.Now()` before their transaction,
+  then compared the device's row, read under its lock, with that time. A forget that committed while the request
+  waited for the row (or for a database connection, or between two deadlock tries) was judged by the earlier time: the
+  waiting login made the forgotten device work again, a lost reply's grace let the replaced token in after the device
+  ended, and the owner's forget of that token counted as an ordinary one, so the thief's game session lived on (Astra
+  04 round 3, A-12). The password login's 10-device cap had the same shape (A-12's review).
+- **Why it got through:** the Go tests passed one fixed time, so the order of "read the clock" and "lock the row" never
+  showed; the live race tests (L33) held a request at its last step, never at its first lock wait with an end landing
+  during it.
+- **Fixed:** 9710d767 (the token login and the forget read the clock once their lookup has returned, on every try),
+  a40cf749 (the cap's time once the account is locked).
+- **Prevention:** a time compared with a locked row is read after the lock, on every try. The clock is passed as a
+  function; the Go test's clock moves when the lookup runs (sqlmock's matcher counts the lookups: `lockedClock` in
+  `remember_tokens_test.go`); a live test holds the row from a second connection while the request waits and ends it
+  during the wait (`p5_astra04_r3.php`, in `login-suite.ps1`). Proposed for `deploy/QUALITY-STANDARDS.md` (for the
+  rules' owner to decide).
+- **Sweep:** every time the login server and the website compare with a row or a lock. The login server: the cap
+  (fixed with B-10); the failed-login limits read their time under their mutex already (`failures.go`); a new session's
+  expiry and the hourly prune only write or delete by time (an early time ends a session a wait sooner, or prunes it an
+  hour later). The website: Payments' VIP days read the time after the row's lock (`Payments.php:1001-1003`); the
+  highscores cache compares with a time read before its lock (`Highscores.php:257-265`: a cache, at worst a list a few
+  seconds older); the character-creation lock compares no time. Nothing else found.
