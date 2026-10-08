@@ -208,7 +208,12 @@ $feeds = (string)file_get_contents("$root/website/plugins/lunaris-discord/lib/Fe
 check(str_contains($discordConfig, 'public int $deathMinLevel = 150;') && str_contains($t('privacy'), 'news, deaths from level 150, Hall of Fame firsts and the players online'), 'Discord: news, deaths from level 150, firsts, players online (the bridge)');
 check(preg_match("~'fields' => \[\s*\['name' => 'Gold in the world'.*?\['name' => 'Open alerts'~s", $feeds) === 1 && str_contains($t('privacy'), 'anti-bot flags to review (the character\'s name and the reason) and the world\'s weekly gold totals'),
 	'Discord staff channel: anti-bot flags and the weekly gold totals (no names in the summary)');
-check(str_contains((string)file_get_contents("$root/website/plugins/lunaris-site/hooks/account-privacy.php"), "'Character Page'") && str_contains($t('privacy'), 'Account Management, Character Page'), 'hide equipment, outfits or mounts: Account Management, Character Page (D50)');
+// the parts the box can hide (lib/Privacy.php PARTS: D50's three, skills since D96), named on the page in that order
+$privacyLib = (string)file_get_contents("$root/website/plugins/lunaris-site/lib/Privacy.php");
+preg_match_all("~^\t\t'([a-z]+)' => \['[A-Z]~m", (string)strstr((string)strstr($privacyLib, 'public const PARTS = ['), '];', true), $parts);
+check(str_contains((string)file_get_contents("$root/website/plugins/lunaris-site/hooks/account-privacy.php"), "'Character Page'") && ($parts[1] ?? []) === ['equipment', 'outfits', 'mounts', 'skills']
+	&& str_contains($t('privacy'), 'Hide your equipment, outfits, mounts or skills from others on your character pages (the highscores still list skills): Account Management, Character Page.'),
+	'hide equipment, outfits, mounts or skills (Privacy::PARTS: ' . implode(', ', $parts[1] ?? []) . '), the highscores still listing skills: Account Management, Character Page (D50, D96)');
 // the Lunaris Client's problem reports (Privacy v5; client launch chat, owner 2026-10-04; deploy/PLAYER-REPORTS.md): sent only
 // when the player chooses, no IP address kept (a code that changes every day), deleted after 90 days, as the client asks
 // and the login server keeps them

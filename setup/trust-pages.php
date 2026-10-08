@@ -212,7 +212,7 @@ HTML],
 <ul>
 <li><b>A copy of your data, or your account deleted:</b> write to {$contact}.</li>
 <li><b>Deleting an account removes its characters.</b> Purchase records are kept as long as the law requires.</li>
-<li><b>Hide your equipment, outfits or mounts</b> from others on your character pages: <a href="/account/manage">Account Management</a>, Character Page.</li>
+<li><b>Hide your equipment, outfits, mounts or skills</b> from others on your character pages (the highscores still list skills): <a href="/account/manage">Account Management</a>, Character Page.</li>
 <li><b>Log out every remembered device and game login</b> at once: <a href="/account/manage">Account Management</a>, Game Logins. Changing your password does it too.</li>
 </ul>
 HTML],

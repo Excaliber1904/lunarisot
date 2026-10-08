@@ -630,6 +630,9 @@ foreach ([
 	['where-your-money-goes', '<li><b>Everyone plays with premium for free.</b> VIP adds comfort and +10% experience (every perk is on the <a href="/vip">VIP page</a>), never gear or damage.</li>',
 		'<li><b>Everyone plays with premium for free.</b> VIP is optional and paid: more experience, a little extra power and comfort, and its own outfit and mounts (every perk is on the <a href="/vip">VIP &amp; Loyalty page</a>).</li>'],
 	['terms', '<li><b>Money can\'t buy power</b> you can\'t earn by playing.</li>', '<li><b>No weapons or armor for money:</b> they come from playing.</li>'],
+	// D96 (owner, 2026-10-07): Privacy's "Your Choices" names the skills switch, inside v6 (no new version)
+	['privacy', '<li><b>Hide your equipment, outfits or mounts</b> from others on your character pages: <a href="/account/manage">Account Management</a>, Character Page.</li>',
+		'<li><b>Hide your equipment, outfits, mounts or skills</b> from others on your character pages (the highscores still list skills): <a href="/account/manage">Account Management</a>, Character Page.</li>'],
 ] as [$pageName, $old, $new]) {
 	$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([$old, $new, $pageName]);
 }
