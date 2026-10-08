@@ -1,8 +1,8 @@
 <?php
 /**
- * HOOK_ACCOUNT_MANAGE_BEFORE_ACCOUNT_LOGS: on Account Management, the box "Character Page" with the three switches that
- * hide the account's characters' equipment, outfits or mounts on the website (D50, lib/Privacy.php). Runs inside MyAAC's
- * Hook::execute (not the global scope).
+ * HOOK_ACCOUNT_MANAGE_BEFORE_ACCOUNT_LOGS: on Account Management, the box "Character Page" with the four switches that
+ * hide the account's characters' equipment, outfits, mounts or skills on the website (D50, D96; lib/Privacy.php). Runs
+ * inside MyAAC's Hook::execute (not the global scope).
  */
 defined('MYAAC') or die('Direct access not allowed!');
 

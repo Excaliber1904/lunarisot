@@ -81,17 +81,20 @@ if($player->isLoaded() && !$player->isDeleted())
 	if($config['characters']['outfit'])
 		$outfit = tibiaot_outfit_url((int)$player->getLookType(), $db->hasColumn('players', 'lookaddons') ? (int)$player->getLookAddons() : 0, (int)$player->getLookHead(), (int)$player->getLookBody(), (int)$player->getLookLegs(), (int)$player->getLookFeet()); // TibiaOT: our animated pictures
 
-	// LunarisOT (D50; three separate switches since 2026-10-03): an account can hide its characters' equipment, outfits
-	// and mounts, each on its own (plugins/lunaris-site/lib/Privacy.php). Others then see "Private" in its place (the
-	// outfit worn always shows) and nothing of it reaches the page; the owner (logged in) sees everything, with a note.
-	$privacy = ['equipment' => false, 'outfits' => false, 'mounts' => false];
+	// LunarisOT (D50; three separate switches since 2026-10-03, skills since 2026-10-07, D96): an account can hide its
+	// characters' equipment, outfits, mounts and skills, each on its own (plugins/lunaris-site/lib/Privacy.php). Others
+	// then see "Private" in its place (the outfit worn always shows) and nothing of it reaches the page; the owner (logged
+	// in) sees everything, with a note.
+	$privacy = ['equipment' => false, 'outfits' => false, 'mounts' => false, 'skills' => false];
 	$hiddenParts = $privacy;
 	$privateList = '';
 	if (is_file(PLUGINS . 'lunaris-site/lib/Privacy.php')) {
 		require_once PLUGINS . 'lunaris-site/lib/bootstrap.php';
 		require_once PLUGINS . 'lunaris-site/lib/Privacy.php';
 		$privacy = \LunarisSite\Privacy::hidden((int)$account->getId());
-		$privateList = \LunarisSite\Privacy::listOf($privacy);
+		// the owner's note names only what the page would show: with MyAAC's skills and magic level options off nobody
+		// sees skills, so no "Only you can see this character's skills"
+		$privateList = \LunarisSite\Privacy::listOf(['skills' => $privacy['skills'] && ($config['characters']['skills'] || $config['characters']['magic_level'])] + $privacy);
 		if (!($logged && isset($account_logged) && (int)$account_logged->getId() === (int)$account->getId())) {
 			$hiddenParts = $privacy;
 		}
@@ -190,7 +193,8 @@ if($player->isLoaded() && !$player->isDeleted())
 
 	$comment = $player->getComment();
 
-	if($config['characters']['skills'])
+	// LunarisOT (D96): hidden skills are never read for this visitor (the template shows "Private")
+	if($config['characters']['skills'] && !$hiddenParts['skills'])
 	{
 		if($db->hasColumn('players', 'skill_fist')) {// tfs 1.0+
 			$skills_db = $db->query('SELECT `maglevel`, `skill_fist`, `skill_club`, `skill_sword`, `skill_axe`, `skill_dist`, `skill_shielding`, `skill_fishing` FROM `players` WHERE `id` = ' . $player->getId())->fetch();
@@ -451,7 +455,7 @@ WHERE killers.death_id = '".$death['id']."' ORDER BY killers.final_hit DESC, kil
 		'portrait' => $portrait,
 		'wardrobe' => $wardrobe,
 		'slots' => $slots,
-		'hidden_parts' => $hiddenParts, // what this visitor may not see (D50): equipment, outfits, mounts ('hidden' below is MyAAC's own)
+		'hidden_parts' => $hiddenParts, // what this visitor may not see (D50, D96): equipment, outfits, mounts, skills ('hidden' below is MyAAC's own)
 		'private_list' => $privateList, // what the account hides, in words, for the owner's note
 		'skill_icons' => [POT::SKILL_MAGIC => 3059, POT::SKILL_FIST => 17828, POT::SKILL_CLUB => 3270, POT::SKILL_SWORD => 3264,
 			POT::SKILL_AXE => 3266, POT::SKILL_DIST => 3350, POT::SKILL_SHIELD => 3412, POT::SKILL_FISH => 3483],

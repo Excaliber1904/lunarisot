@@ -5,9 +5,9 @@
    time with JavaScript, every section one after another without it. MyAAC's hooks keep a place: BEFORE_INFORMATIONS
    above the card, AFTER_INFORMATIONS inside the General table (rows: VIP, Founder), AFTER_EQUIPMENT in Records (Hall of
    Fame and Moon Hunts), BEFORE/AFTER_SKILLS, BEFORE_DEATHS, AFTER_ACCOUNT and AFTER_CHARACTERS in their tabs.
-   An account can hide its characters' equipment, outfits and mounts, each on its own (D50, hidden_parts.*): others then see
-   "Private" in its place (the empty slots under a seal, a note in the tab, "Mount: Private", the outfit without its
-   mount); its owner sees everything with a note (private_list). #}
+   An account can hide its characters' equipment, outfits, mounts and skills, each on its own (D50, D96, hidden_parts.*):
+   others then see "Private" in its place (the empty slots under a seal, a note in the tab, "Mount: Private", the outfit
+   without its mount, no Magic Level row); its owner sees everything with a note (private_list). #}
 {% import _self as lx %}
 {% macro private(what) %}<div class="lx-private"><span class="lx-private__icon" aria-hidden="true"></span><p><b>Private</b><span>The player keeps this character's {{ what }} private.</span></p></div>{% endmacro %}
 {% set name = player.getName() %}
@@ -57,7 +57,7 @@
 			</dl>
 		</div>
 	</section>
-	{% if private_list and not (hidden_parts.equipment or hidden_parts.outfits or hidden_parts.mounts) %}
+	{% if private_list and not (hidden_parts.equipment or hidden_parts.outfits or hidden_parts.mounts or hidden_parts.skills) %}
 	<p class="lx-char__note">Only you can see this character's {{ private_list }}. <a href="{{ getLink('account/manage') }}#Character+Page">Change This</a></p>
 	{% endif %}
 
@@ -67,7 +67,7 @@
 			<button type="button" class="lx-tabs__tab" role="tab" data-tab="general"><img src="images/items/2821.png" width="32" height="32" alt=""/>General</button>
 			{% if slots is not empty or hidden_parts.equipment %}<button type="button" class="lx-tabs__tab" role="tab" data-tab="equipment"><img src="images/items/3357.png" width="32" height="32" alt=""/>Equipment{% if hidden_parts.equipment %}<small class="lx-tabs__private" title="Private"><span class="lx-sr">Private</span></small>{% endif %}</button>{% endif %}
 			{% if hasWardrobe %}<button type="button" class="lx-tabs__tab" role="tab" data-tab="outfits"><img src="images/items/2856.png" width="32" height="32" alt=""/>Outfits and Mounts{% if hidden_parts.outfits and hidden_parts.mounts %}<small class="lx-tabs__private" title="Private"><span class="lx-sr">Private</span></small>{% else %}<small>{{ wardrobe.outfits|length + wardrobe.mounts|length }}</small>{% endif %}</button>{% endif %}
-			{% if config.characters.skills %}<button type="button" class="lx-tabs__tab" role="tab" data-tab="skills"><img src="images/items/3264.png" width="32" height="32" alt=""/>Skills</button>{% endif %}
+			{% if config.characters.skills %}<button type="button" class="lx-tabs__tab" role="tab" data-tab="skills"><img src="images/items/3264.png" width="32" height="32" alt=""/>Skills{% if hidden_parts.skills %}<small class="lx-tabs__private" title="Private"><span class="lx-sr">Private</span></small>{% endif %}</button>{% endif %}
 			<button type="button" class="lx-tabs__tab" role="tab" data-tab="deaths"><img src="images/items/3114.png" width="32" height="32" alt=""/>Deaths<small>{{ deathsCount }}</small></button>
 			<button type="button" class="lx-tabs__tab" role="tab" data-tab="records"><img src="images/items/3011.png" width="32" height="32" alt=""/>Records</button>
 			{% if not player.isHidden() %}<button type="button" class="lx-tabs__tab" role="tab" data-tab="characters"><img src="images/items/4100.png" width="32" height="32" alt=""/>Characters<small>{{ account_players|length }}</small></button>{% endif %}
@@ -83,7 +83,7 @@
 					<tr><th scope="row">Vocation</th><td>{{ vocation }}</td></tr>
 					{% if config.characters.level %}<tr><th scope="row">Level</th><td>{{ player.getLevel() }}</td></tr>{% endif %}
 					{% if config.characters.experience %}<tr><th scope="row">Experience</th><td>{{ player.getExperience()|number_format }}</td></tr>{% endif %}
-					{% if config.characters.magic_level %}<tr><th scope="row">Magic Level</th><td>{{ player.getMagLevel() }}</td></tr>{% endif %}
+					{% if config.characters.magic_level and not hidden_parts.skills %}<tr><th scope="row">Magic Level</th><td>{{ player.getMagLevel() }}</td></tr>{% endif %}
 					{% if frags_enabled %}<tr><th scope="row">Frags</th><td>{{ frags_count }}</td></tr>{% endif %}
 					<tr><th scope="row">Residence</th><td>{{ town }}</td></tr>
 					{% if config.characters.balance %}<tr><th scope="row">Balance</th><td>{{ player.getBalance()|number_format }} gold coins</td></tr>{% endif %}
@@ -178,6 +178,9 @@
 		{% if config.characters.skills %}
 		<section class="lx-tabs__panel" id="skills" role="tabpanel" aria-labelledby="skills-title">
 			<h3 class="lx-char__title" id="skills-title">Skills</h3>
+			{% if hidden_parts.skills %}
+			{{ lx.private('skills') }}
+			{% else %}
 			{{ hook('HOOK_CHARACTERS_BEFORE_SKILLS') }}
 			<ul class="lx-char__skills">
 				{% for skill in skills %}
@@ -185,6 +188,7 @@
 				{% endfor %}
 			</ul>
 			{{ hook('HOOK_CHARACTERS_AFTER_SKILLS') }}
+			{% endif %}
 		</section>
 		{% endif %}
 

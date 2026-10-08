@@ -46,6 +46,17 @@
 		exit;
 	}
 
+	// LunarisOT (D96, 2026-10-07): a signature draws the skills and magic level, so a character whose account hides its
+	// skills (Account Management, Character Page) gets none, as an unknown name; before the cache, which may hold one
+	// drawn earlier. Signatures are off on our site (setup/myaac-bootstrap.php); this keeps them safe if turned on.
+	if(is_file(PLUGINS . 'lunaris-site/lib/Privacy.php')) {
+		require_once PLUGINS . 'lunaris-site/lib/Privacy.php';
+		if(\LunarisSite\Privacy::hidden((int)$player->getAccountId())['skills']) {
+			http_response_code(404);
+			exit;
+		}
+	}
+
 	if(!function_exists( 'imagecreatefrompng'))
 	{
 		header('Content-type: image/png');

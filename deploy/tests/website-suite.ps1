@@ -2,10 +2,11 @@
 # no runner for the website suites; a check went stale for two days unseen: p5_trust_pages' refund rule, fixed
 # 2026-10-07). Each runs on its own, one after another, its output kept in logs\website-suite\<name>.txt; a suite fails
 # on a non-zero exit. Needs the website on http://127.0.0.1:8080 and the database. About 3 minutes.
-#   powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1 [-Only p5_trust_pages,p5_landing_page]
-# Suites that log in with a bot or an admin, write test rows or start their own servers are not here (see
-# deploy/QUALITY-REVIEW-CHAT-PROMPT.md section 9.1): run those by hand, one at a time.
-param([string[]]$Only = @())
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1 [-Only p5_trust_pages,p5_landing_page] [-WithBots]
+# -WithBots adds the suites below that log in with a test account and put back what they set (agree the account with
+# the other chats first: they share it). Others that log in, write test rows or start their own servers are not here
+# (deploy/QUALITY-REVIEW-CHAT-PROMPT.md section 9.1): run those by hand, one at a time.
+param([string[]]$Only = @(), [switch]$WithBots)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
@@ -23,6 +24,10 @@ $suites = [ordered]@{
 	'p5_changelog_page' = 'the changelog'
 	'p3_events_page' = 'the Event Schedule and the Today box (the boosted pair)'
 	'p3_client_hints' = 'the client hints service'
+	'p5_privacy_schema' = 'the character pages'' privacy table and saves, on a scratch database it makes and drops'
+}
+if ($WithBots) {
+	$suites['p5_character_page'] = 'the character page and its privacy switches (Bot Tester 3''s account, the admin''s query count; all put back)'
 }
 $only = @($Only | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ })
 $failed = @()

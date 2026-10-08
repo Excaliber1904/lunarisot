@@ -5,11 +5,15 @@
 // layout with the item's name or "Empty", name, level, vocation, residence, online state), the tabs (General,
 // Equipment, Outfits and Mounts with its count, Skills, Deaths, Records, Characters; every section in the HTML, so the
 // page works without JavaScript), outfits and mounts checked against the game's own storage and XML files, MyAAC's
-// hooks still in place (the VIP and Founder rows), and the D50 switches that hide a character's equipment, outfits
-// or mounts from others, each on its own (Account Management): a guest then sees "Private" in that place and nothing
-// of it, the owner everything and a note. The switches are set and put back through the website (their own table,
-// myaac_lunaris_privacy); nothing of the game is written.
-// Needs the website (http://127.0.0.1:8080), the database and setup/bot-accounts.local.sql (Bot Tester 3's account).
+// hooks still in place (the VIP and Founder rows), and the D50 switches that hide a character's equipment, outfits,
+// mounts or skills (D96, 2026-10-07) from others, each on its own (Account Management): a guest then sees "Private" in
+// that place and nothing of it, the owner everything and a note; hidden skills are not even read (one query fewer),
+// and the highscores still list the character. The form is posted as a browser posts it (what it showed included): a
+// second tab's older form and a save that waits on a second database connection holding the row keep the other
+// switches (L02); a guest, a GET, a wrong token, an old form, arrays and a posted account id change nothing. The
+// switches are set and put back through the website (their own table, myaac_lunaris_privacy); nothing of the game is
+// written. Needs the website (http://127.0.0.1:8080), the database, setup/bot-accounts.local.sql (Bot Tester 3's
+// account) and setup/accounts.local.sql (the admin, who sees MyAAC's query count).
 //   tools\php\php.exe deploy\tests\p5_character_page.php
 // Helper mode (run by the test itself in a separate PHP process that loads MyAAC):
 //   --helper outfit-url   tibiaot_outfit_url() with and without a mount, as JSON
@@ -21,6 +25,23 @@ if (($argv[1] ?? '') === '--helper') {
 	require 'common.php';
 	require SYSTEM . 'functions.php';
 	require SYSTEM . 'init.php';
+	if (($argv[2] ?? '') === 'magic-row') {
+		// a guest's view of the character page with MyAAC's option characters.magic_level on, for this render only (it is
+		// off on our site): General's Magic Level row, the Skills tab
+		defined('BASE_URL') || define('BASE_URL', 'http://localhost:8080/');
+		$twig_loader->prependPath(TEMPLATES . 'tibiacom');
+		$config['characters']['magic_level'] = true;
+		$config['characters']['skills'] = true;
+		$twig->addGlobal('config', $config); // as index.php does
+		$logged = false;
+		$_REQUEST['name'] = (string)($argv[3] ?? '');
+		ob_start();
+		require SYSTEM . 'pages/characters.php';
+		$html = (string)ob_get_clean();
+		echo json_encode(['magicRow' => str_contains($html, '<th scope="row">Magic Level</th>'), 'skillsList' => str_contains($html, '<ul class="lx-char__skills">'),
+			'private' => str_contains($html, "The player keeps this character's skills private.")]);
+		exit;
+	}
 	echo json_encode(['plain' => tibiaot_outfit_url(128, 3, 78, 69, 58, 76), 'trim' => tibiaot_outfit_url(128, 3, 78, 69, 58, 76, true),
 		'mount' => tibiaot_outfit_url(128, 3, 78, 69, 58, 76, false, 1727)]);
 	exit;
@@ -71,6 +92,34 @@ final class Browser
 	public function get(string $url): array
 	{
 		return $this->request('GET', $url);
+	}
+
+	/** A POST started but not waited for (curl_multi): the caller runs it to the end with finish(). */
+	public function start(string $url, array $form): array
+	{
+		$ch = curl_init($url);
+		curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $this->jar, CURLOPT_COOKIEFILE => $this->jar, CURLOPT_FOLLOWLOCATION => false,
+			CURLOPT_TIMEOUT => 60, CURLOPT_HEADER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($form)]);
+		$mh = curl_multi_init();
+		curl_multi_add_handle($mh, $ch);
+		curl_multi_exec($mh, $running);
+		return [$mh, $ch];
+	}
+
+	public function finish(array $started): string
+	{
+		[$mh, $ch] = $started;
+		do {
+			curl_multi_exec($mh, $running);
+			if ($running) {
+				curl_multi_select($mh, 0.2);
+			}
+		} while ($running);
+		$body = (string)curl_multi_getcontent($ch);
+		curl_multi_remove_handle($mh, $ch);
+		curl_close($ch);
+		curl_multi_close($mh);
+		return $body;
 	}
 
 	public function login(string $email, string $password): bool
@@ -223,90 +272,222 @@ if ($founder !== false) {
 $urls = json_decode((string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --helper outfit-url 2>&1'), true);
 check(is_array($urls) && !str_contains($urls['plain'], 'mount') && !preg_match('~-m\d~', $urls['plain']) && $urls['plain'] !== $urls['mount'] && (str_contains($urls['mount'], 'mount=1727') || str_contains($urls['mount'], '-m1727')), 'tibiaot_outfit_url(): without a mount as before, with one it names it');
 
-// --- the D50 privacy switches (equipment, outfits, mounts, each on its own), through the website as the account's owner
-// would set them; a guest's view of each, and nothing hidden reaches the page ------------------------------------------
+// --- the D50 privacy switches (equipment, outfits, mounts) and D96's skills, each on its own, through the website as the
+// account's owner sets them: the form posted as a browser posts it (what it showed, the ticked boxes); a guest's view of
+// each, and nothing hidden reaches the page ------------------------------------------------------------------------------
 preg_match('/password: (\S+)/', (string)@file_get_contents($root . '/setup/bot-accounts.local.sql'), $m);
 $bot = $pdo->query("SELECT `id`, `account_id` FROM `players` WHERE `name` = 'Bot Tester 3'")->fetch();
 $owner = new Browser('bot3');
 if ($bot && check($owner->login('@bot3', $m[1] ?? ''), 'the account of Bot Tester 3 logs in')) {
 	$account = (int)$bot['account_id'];
+	$parts = ['equipment', 'outfits', 'mounts', 'skills'];
+	/** The Character Page form on Account Management now: its hidden fields (the token, what it shows) as a browser sends them. */
+	$form = static function () use ($owner): array {
+		$box = (string)strstr((string)strstr($owner->get(SITE . '/account/manage')['body'], '<form class="lx-privacy"'), '</form>', true);
+		$fields = [];
+		preg_match_all('~<input\b([^>]*)>~', $box, $inputs);
+		foreach ($inputs[1] as $attrs) {
+			if (preg_match('~\btype="hidden"~', $attrs) && preg_match('~\bname="([^"]+)"~', $attrs, $n) && preg_match('~\bvalue="([^"]*)"~', $attrs, $v)) {
+				$fields[$n[1]] = html_entity_decode($v[1]);
+			}
+		}
+		return $fields;
+	};
+	/** Posts a form read by $form() with these boxes ticked (unticked boxes are not sent, as in a browser). */
+	$send = static function (array $fields, array $tick) use ($owner): array {
+		foreach ($tick as $part) {
+			$fields['hide_' . $part] = '1';
+		}
+		return $owner->request('POST', SITE . '/character-privacy', $fields, false);
+	};
+	$post = static fn(array $tick): array => $send($form(), $tick);
 	$manage = $owner->get(SITE . '/account/manage')['body'];
+	$box = (string)strstr((string)strstr($manage, '<form class="lx-privacy"'), '</form>', true);
 	check(str_contains($manage, '<a name="Character+Page"></a>') && preg_match('~<form class="lx-privacy" action="[^"]*/character-privacy" method="post">~', $manage) === 1
-		&& str_contains($manage, 'name="hide_equipment"') && str_contains($manage, 'name="hide_outfits"') && str_contains($manage, 'name="hide_mounts"'), 'Account Management has the box "Character Page" with three switches: equipment, outfits, mounts');
-	/** The stored switches, e.g. "1,0,0" (equipment, outfits, mounts); '' without a row. */
+		&& count(array_filter($parts, static fn($p) => str_contains($box, 'name="hide_' . $p . '"') && str_contains($box, 'name="shown_' . $p . '"'))) === 4,
+		'Account Management has the box "Character Page" with four switches, each with what the form shows: equipment, outfits, mounts, skills');
+	check(str_contains($box, '<b>Hide Skills</b><small>Their skills and magic level (the highscores still list them)</small>'), 'the skills switch reads "Hide Skills", with a plain line on what it hides and what stays (the highscores)');
+	/** The stored switches, e.g. "1,0,0,0" (equipment, outfits, mounts, skills); '' without a row. */
 	$stored = static function () use ($pdo, $account): string {
-		$row = $pdo->query('SELECT `hide_equipment`, `hide_outfits`, `hide_mounts` FROM `myaac_lunaris_privacy` WHERE `account_id` = ' . $account)->fetch(PDO::FETCH_NUM);
+		$row = $pdo->query('SELECT `hide_equipment`, `hide_outfits`, `hide_mounts`, `hide_skills` FROM `myaac_lunaris_privacy` WHERE `account_id` = ' . $account)->fetch(PDO::FETCH_NUM);
 		return $row ? implode(',', array_map('intval', $row)) : '';
 	};
+	$others = static fn(): string => json_encode($pdo->query('SELECT * FROM `myaac_lunaris_privacy` WHERE `account_id` <> ' . $account . ' ORDER BY `account_id`')->fetchAll(PDO::FETCH_NUM));
 	$had = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'myaac_lunaris_privacy'")->fetchColumn() > 0 ? $stored() : '';
-	$post = static function (array $hide) use ($owner): array {
-		preg_match('~name="csrf_token" value="([a-f0-9]+)"~', $owner->get(SITE . '/account/manage')['body'], $t);
-		$form = ['csrf_token' => $t[1] ?? ''];
-		foreach ($hide as $part) {
-			$form['hide_' . $part] = '1';
-		}
-		return $owner->request('POST', SITE . '/character-privacy', $form, false);
-	};
 	$guest = static fn(): string => (new Browser('guest-' . uniqid()))->get(SITE . '/characters/' . rawurlencode('Bot Tester 3'))['body'];
 	$figure = static fn(string $html): string => preg_match('~<img class="lx-char__figure" src="([^"]+)"~', $html, $f) ? html_entity_decode($f[1]) : '';
 	$cardOf = static fn(string $html): string => (string)strstr((string)strstr($html, '<section class="lx-char__card"'), '</section>', true);
-	// the parts as a guest sees them while shown, to check that a hidden part leaves nothing of itself behind
-	$post([]);
-	$open = $guest();
-	preg_match_all('~<li class="lx-tile lx-char__slot[^"]*" title="([^"]+)"~', $open, $openSlots);
-	preg_match('~<section class="lx-tabs__panel" id="outfits".*?</section>~s', $open, $openWardrobe);
+	$skillsOf = static fn(string $html): string => preg_match('~<section class="lx-tabs__panel" id="skills".*?</section>~s', $html, $s) ? $s[0] : '';
+	$generalOf = static fn(string $html): string => preg_match('~<section class="lx-tabs__panel" id="general".*?</section>~s', $html, $s) ? $s[0] : '';
+	$othersBefore = $others();
+	// back as it was, on every exit path (also a fatal error or an exit: CLAUDE.md section 4), once
+	$restored = false;
+	$restore = static function () use (&$restored, $pdo, $account, $had): void {
+		if ($restored) {
+			return;
+		}
+		$restored = true;
+		if ($had === '') {
+			$pdo->exec('DELETE FROM `myaac_lunaris_privacy` WHERE `account_id` = ' . $account);
+		} else {
+			[$e1, $o1, $m1, $s1] = array_map('intval', explode(',', $had));
+			$pdo->exec("UPDATE `myaac_lunaris_privacy` SET `hide_equipment` = $e1, `hide_outfits` = $o1, `hide_mounts` = $m1, `hide_skills` = $s1 WHERE `account_id` = $account");
+		}
+		$pdo->exec("DELETE FROM `myaac_account_actions` WHERE `account_id` = $account AND `action` LIKE 'Character pages: %' AND `date` >= UNIX_TIMESTAMP() - 1800");
+	};
+	register_shutdown_function($restore);
+	try {
+		// the parts as a guest sees them while shown, to check that a hidden part leaves nothing of itself behind
+		$post([]);
+		$open = $guest();
+		preg_match_all('~<li class="lx-tile lx-char__slot[^"]*" title="([^"]+)"~', $open, $openSlots);
+		preg_match_all('~<li><img src="images/items/\d+\.png" width="32" height="32" alt=""/><span>([^<]+)</span><b>(\d+)</b></li>~', $skillsOf($open), $openSkills, PREG_SET_ORDER);
+		// General's Magic Level row is MyAAC's option characters.magic_level (off on our site: the Skills tab has it)
+		$magicRow = str_contains($generalOf($open), '<th scope="row">Magic Level</th>');
+		check(count($openSkills) === 8, 'shown: the Skills tab lists ' . count($openSkills) . ' skills (magic level and the seven); General\'s Magic Level row: ' . ($magicRow ? 'on' : 'off (MyAAC option)'));
 
-	$saved = $post(['equipment']);
-	check($saved['status'] === 303 && preg_match('~Location: [^\r\n]*account/manage#Character\+Page~i', $saved['body']) === 1, 'saving goes back to Account Management (303)');
-	check($stored() === '1,0,0', 'only the switch that was ticked is stored (equipment: ' . $stored() . ')');
-	$view = $guest();
-	$card = $cardOf($view);
-	check(str_contains($card, '<div class="lx-char__gear lx-char__gear--private" role="img" aria-label="Equipment: private">') && str_contains($card, '<p class="lx-char__lock"><b>Private</b></p>')
-		&& !str_contains($view, '<li class="lx-tile lx-char__slot') && !str_contains($view, 'class="lx-char__items"'), 'equipment hidden: the slots are empty under a "Private" seal, no item reaches the page');
-	check(preg_match('~data-tab="equipment"><img [^>]+/>Equipment<small class="lx-tabs__private" title="Private">~', $view) === 1 && str_contains($view, "The player keeps this character's equipment private."), 'equipment hidden: the tab shows a lock and the note in its place');
-	check(str_contains($view, 'Outfits <span class="lx-badge">') && str_contains($view, 'Mounts <span class="lx-badge">') && !str_contains($view, 'Only you can see'), 'equipment hidden: outfits and mounts still shown, no owner note for a guest');
+		$saved = $post(['equipment']);
+		check($saved['status'] === 303 && preg_match('~Location: [^\r\n]*account/manage#Character\+Page~i', $saved['body']) === 1, 'saving goes back to Account Management (303)');
+		check($stored() === '1,0,0,0', 'only the switch that was ticked is stored (equipment: ' . $stored() . ')');
+		$view = $guest();
+		$card = $cardOf($view);
+		check(str_contains($card, '<div class="lx-char__gear lx-char__gear--private" role="img" aria-label="Equipment: private">') && str_contains($card, '<p class="lx-char__lock"><b>Private</b></p>')
+			&& !str_contains($view, '<li class="lx-tile lx-char__slot') && !str_contains($view, 'class="lx-char__items"'), 'equipment hidden: the slots are empty under a "Private" seal, no item reaches the page');
+		check(preg_match('~data-tab="equipment"><img [^>]+/>Equipment<small class="lx-tabs__private" title="Private">~', $view) === 1 && str_contains($view, "The player keeps this character's equipment private."), 'equipment hidden: the tab shows a lock and the note in its place');
+		check(str_contains($view, 'Outfits <span class="lx-badge">') && str_contains($view, 'Mounts <span class="lx-badge">') && str_contains($view, '<ul class="lx-char__skills">') && !str_contains($view, 'Only you can see'), 'equipment hidden: outfits, mounts and skills still shown, no owner note for a guest');
 
-	$post(['outfits']);
-	check($stored() === '0,1,0', 'outfits alone stored (' . $stored() . ')');
-	$view = $guest();
-	preg_match('~<section class="lx-tabs__panel" id="outfits".*?</section>~s', $view, $wardrobe);
-	$wardrobe = $wardrobe[0] ?? '';
-	check(str_contains($wardrobe, "The player keeps this character's outfits private.") && !str_contains($wardrobe, 'Outfits <span class="lx-badge">') && !str_contains($wardrobe, 'starting outfits')
-		&& !preg_match('~<small>(Both Addons|First Addon|Second Addon|No Addons)</small>~', $wardrobe), 'outfits hidden: a note instead of the list, no count, no outfit names');
-	check(str_contains($wardrobe, 'Mounts <span class="lx-badge">') && str_contains($view, '<li class="lx-tile lx-char__slot'), 'outfits hidden: mounts and equipment still shown');
+		$post(['outfits']);
+		check($stored() === '0,1,0,0', 'outfits alone stored (' . $stored() . ')');
+		$view = $guest();
+		preg_match('~<section class="lx-tabs__panel" id="outfits".*?</section>~s', $view, $wardrobe);
+		$wardrobe = $wardrobe[0] ?? '';
+		check(str_contains($wardrobe, "The player keeps this character's outfits private.") && !str_contains($wardrobe, 'Outfits <span class="lx-badge">') && !str_contains($wardrobe, 'starting outfits')
+			&& !preg_match('~<small>(Both Addons|First Addon|Second Addon|No Addons)</small>~', $wardrobe), 'outfits hidden: a note instead of the list, no count, no outfit names');
+		check(str_contains($wardrobe, 'Mounts <span class="lx-badge">') && str_contains($view, '<li class="lx-tile lx-char__slot'), 'outfits hidden: mounts and equipment still shown');
 
-	$post(['mounts']);
-	check($stored() === '0,0,1', 'mounts alone stored (' . $stored() . ')');
-	$view = $guest();
-	preg_match('~<section class="lx-tabs__panel" id="outfits".*?</section>~s', $view, $wardrobe);
-	$wardrobe = $wardrobe[0] ?? '';
-	check(str_contains($cardOf($view), '<p class="lx-char__mount lx-char__private"><span>Mount</span><b>Private</b></p>') && !preg_match('~(mount=|-m\d)~', $figure($view)) && !str_contains($view, ' riding '),
-		'mounts hidden: "Mount: Private" under the picture, drawn without a mount');
-	check(str_contains($wardrobe, "The player keeps this character's mounts private.") && !str_contains($wardrobe, 'Mounts <span class="lx-badge">') && !str_contains($wardrobe, '<small>Riding</small>')
-		&& str_contains($wardrobe, 'Outfits <span class="lx-badge">'), 'mounts hidden: a note instead of the list; outfits still shown');
+		$post(['mounts']);
+		check($stored() === '0,0,1,0', 'mounts alone stored (' . $stored() . ')');
+		$view = $guest();
+		preg_match('~<section class="lx-tabs__panel" id="outfits".*?</section>~s', $view, $wardrobe);
+		$wardrobe = $wardrobe[0] ?? '';
+		check(str_contains($cardOf($view), '<p class="lx-char__mount lx-char__private"><span>Mount</span><b>Private</b></p>') && !preg_match('~(mount=|-m\d)~', $figure($view)) && !str_contains($view, ' riding '),
+			'mounts hidden: "Mount: Private" under the picture, drawn without a mount');
+		check(str_contains($wardrobe, "The player keeps this character's mounts private.") && !str_contains($wardrobe, 'Mounts <span class="lx-badge">') && !str_contains($wardrobe, '<small>Riding</small>')
+			&& str_contains($wardrobe, 'Outfits <span class="lx-badge">'), 'mounts hidden: a note instead of the list; outfits still shown');
 
-	$post(['equipment', 'outfits', 'mounts']);
-	check($stored() === '1,1,1', 'all three stored (' . $stored() . ')');
-	$view = $guest();
-	$leaks = array_filter($openSlots[1] ?? [], static fn($title) => !str_ends_with($title, ': Empty') && str_contains($view, $title));
-	check(preg_match_all('~<small class="lx-tabs__private" title="Private">~', $view) === 2 && substr_count($view, 'class="lx-private"') === 3 && !$leaks, 'all hidden: both tabs locked, three notes, none of the items shown before is on the page');
-	$forged = $owner->request('POST', SITE . '/character-privacy', ['csrf_token' => str_repeat('0', 32)], false);
-	check(!str_contains($forged['body'], '303 See Other') && !str_contains($forged['body'], 'Location:') && $stored() === '1,1,1', 'a post without the right token changes nothing');
-	$ownerView = $owner->get(SITE . '/characters/' . rawurlencode('Bot Tester 3'))['body'];
-	check(str_contains($ownerView, '<li class="lx-tile lx-char__slot') && str_contains($ownerView, "Only you can see this character's equipment, outfits and mounts.") && !str_contains($ownerView, 'class="lx-private"') && !str_contains($ownerView, 'lx-tabs__private'),
-		'all hidden: the owner still sees everything, with a note naming what is hidden');
+		// D96: the skills
+		$post(['skills']);
+		check($stored() === '0,0,0,1', 'skills alone stored (' . $stored() . ')');
+		$view = $guest();
+		$skills = $skillsOf($view);
+		$leaked = array_filter($openSkills, static fn($s) => str_contains($view, '<span>' . $s[1] . '</span><b>' . $s[2] . '</b>'));
+		check(preg_match('~data-tab="skills"><img [^>]+/>Skills<small class="lx-tabs__private" title="Private">~', $view) === 1 && str_contains($skills, "The player keeps this character's skills private.")
+			&& !str_contains($view, 'lx-char__skills') && !$leaked, 'skills hidden: the tab shows a lock and the note in its place, no skill or value reaches the page');
+		check(!str_contains($generalOf($view), 'Magic Level'), 'skills hidden: no Magic Level row in General' . ($magicRow ? ' (shown before)' : ' (the option is off on the site)'));
+		// with MyAAC's Magic Level option on (one render inside MyAAC, the site's setting untouched)
+		$withRow = json_decode((string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --helper magic-row "Bot Tester 3" 2>&1'), true);
+		check(is_array($withRow) && $withRow['magicRow'] === false && $withRow['skillsList'] === false && $withRow['private'] === true, 'skills hidden, with MyAAC\'s Magic Level option on: still no Magic Level row in General (' . json_encode($withRow) . ')');
+		check(str_contains($view, '<li class="lx-tile lx-char__slot') && str_contains($view, 'Outfits <span class="lx-badge">') && str_contains($view, 'Mounts <span class="lx-badge">') && !str_contains($view, 'Only you can see'),
+			'skills hidden: equipment, outfits and mounts still shown, no owner note for a guest');
+		$ownerView = $owner->get(SITE . '/characters/' . rawurlencode('Bot Tester 3'))['body'];
+		check(str_contains($ownerView, '<ul class="lx-char__skills">') && str_contains($generalOf($ownerView), '<th scope="row">Magic Level</th>') === $magicRow && str_contains($ownerView, "Only you can see this character's skills.") && !str_contains($ownerView, 'lx-tabs__private'),
+			'skills hidden: the owner still sees them, with a note');
+		$signature = $web->get(SITE . '/' . rawurlencode('Bot Tester 3') . '.png');
+		check(!str_starts_with($signature['body'], "\x89PNG"), 'skills hidden: the signature picture (it draws skills) serves no image (' . $signature['status'] . ': ' . substr(strip_tags($signature['body']), 0, 60) . ')');
+		// the highscores still list the character (the owner's decision, as in the real game)
+		$web->get(SITE . '/highscores?list=sword');
+		$position = (int)$pdo->query("SELECT `position` FROM `lunaris_highscores` WHERE `list` = 'sword' AND `player_id` = " . (int)$bot['id'])->fetchColumn();
+		$listed = $position > 0 && str_contains($web->get(SITE . '/highscores?list=sword&page=' . (int)ceil($position / 50))['body'], '>Bot Tester 3<');
+		check($listed, 'skills hidden: the highscores still list Bot Tester 3 (sword fighting, place ' . $position . ')');
+		// one query fewer: hidden skills are never read (MyAAC counts the queries for a super admin, who is not the owner)
+		$admin = new Browser('admin');
+		preg_match('/email: @admin\s+password: (\S+)/', (string)@file_get_contents($root . '/setup/accounts.local.sql'), $am);
+		if (check($admin->login('@admin', $am[1] ?? ''), 'the admin logs in (to read MyAAC\'s query count)')) {
+			$queries = static function () use ($admin): int {
+				$admin->get(SITE . '/characters/' . rawurlencode('Bot Tester 3')); // warm MyAAC's caches first
+				return preg_match('~<!-- Queries done: (\d+) -->~', $admin->get(SITE . '/characters/' . rawurlencode('Bot Tester 3'))['body'], $q) ? (int)$q[1] : -1;
+			};
+			$hiddenQueries = $queries();
+			$adminView = $admin->get(SITE . '/characters/' . rawurlencode('Bot Tester 3'))['body'];
+			$post([]);
+			$shownQueries = $queries();
+			check($hiddenQueries > 0 && $shownQueries > 0 && $hiddenQueries < $shownQueries && !str_contains($adminView, 'lx-char__skills'),
+				"the query count: $hiddenQueries with the skills hidden, $shownQueries shown (the skills query skipped); the admin's view of the page hides them too (the admin panel still shows them)");
+		}
 
-	$post([]);
-	$after = $guest();
-	check($stored() === '0,0,0' && str_contains($after, '<li class="lx-tile lx-char__slot') && !str_contains($after, 'class="lx-private"') && !str_contains($after, '<b>Private</b>'), 'shown again: a guest sees everything');
-	// back as it was
-	if ($had === '') {
-		$pdo->exec('DELETE FROM `myaac_lunaris_privacy` WHERE `account_id` = ' . $account);
-	} else {
-		[$e1, $o1, $m1] = array_map('intval', explode(',', $had));
-		$pdo->exec("UPDATE `myaac_lunaris_privacy` SET `hide_equipment` = $e1, `hide_outfits` = $o1, `hide_mounts` = $m1 WHERE `account_id` = $account");
+		$post(['equipment', 'outfits', 'mounts', 'skills']);
+		check($stored() === '1,1,1,1', 'all four stored (' . $stored() . ')');
+		$view = $guest();
+		$leaks = array_filter($openSlots[1] ?? [], static fn($title) => !str_ends_with($title, ': Empty') && str_contains($view, $title));
+		check(preg_match_all('~<small class="lx-tabs__private" title="Private">~', $view) === 3 && substr_count($view, 'class="lx-private"') === 4 && !$leaks, 'all hidden: three tabs locked, four notes, none of the items shown before is on the page');
+		$forged = $owner->request('POST', SITE . '/character-privacy', ['csrf_token' => str_repeat('0', 32)] + array_diff_key($form(), ['csrf_token' => 1]), false);
+		check(!str_contains($forged['body'], '303 See Other') && !str_contains($forged['body'], 'Location:') && $stored() === '1,1,1,1', 'a post without the right token changes nothing');
+		$ownerView = $owner->get(SITE . '/characters/' . rawurlencode('Bot Tester 3'))['body'];
+		check(str_contains($ownerView, '<li class="lx-tile lx-char__slot') && str_contains($ownerView, "Only you can see this character's equipment, outfits, mounts and skills.") && !str_contains($ownerView, 'class="lx-private"') && !str_contains($ownerView, 'lx-tabs__private'),
+			'all hidden: the owner still sees everything, with a note naming what is hidden');
+
+		$post([]);
+		$after = $guest();
+		check($stored() === '0,0,0,0' && str_contains($after, '<li class="lx-tile lx-char__slot') && str_contains($after, '<ul class="lx-char__skills">') && !str_contains($after, 'class="lx-private"') && !str_contains($after, '<b>Private</b>'), 'shown again: a guest sees everything');
+		$withRow = json_decode((string)shell_exec('"' . PHP_BINARY . '" "' . __FILE__ . '" --helper magic-row "Bot Tester 3" 2>&1'), true);
+		check(is_array($withRow) && $withRow['magicRow'] === true && $withRow['skillsList'] === true, 'shown again, with MyAAC\'s Magic Level option on: the Magic Level row is there (so its absence above means something)');
+
+		// two tabs (L02): an older form still open in another tab changes only what was changed on it
+		$tabA = $form();
+		$post(['equipment']); // tab B
+		$send($tabA, ['outfits']); // tab A, opened before tab B saved: outfits ticked, equipment as it showed it (shown)
+		check($stored() === '1,1,0,0', 'two tabs: the older tab\'s save (outfits) keeps the equipment switch the other tab set (' . $stored() . ')');
+		// twice in a row: the same form sent again changes nothing more
+		$twice = $form();
+		$send($twice, ['equipment', 'outfits', 'skills']);
+		$send($twice, ['equipment', 'outfits', 'skills']);
+		check($stored() === '1,1,0,1', 'the same form sent twice: the same result (' . $stored() . ')');
+
+		// a race: a second database connection holds the row (another save in flight) while the page saves; both switches stay
+		$post([]);
+		$tabRace = $form();
+		preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', (string)file_get_contents($root . '/server/config.lua'), $dbPass);
+		$holder = new PDO('mysql:host=127.0.0.1;dbname=canary;charset=utf8mb4', 'canary', $dbPass[1] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]); // a second connection
+		$holder->beginTransaction();
+		$holder->exec('UPDATE `myaac_lunaris_privacy` SET `hide_equipment` = 1 WHERE `account_id` = ' . $account);
+		$waited = false;
+		try {
+			$started = $owner->start(SITE . '/character-privacy', $tabRace + ['hide_outfits' => '1']);
+			for ($i = 0; $i < 100 && !$waited; $i++) {
+				usleep(100000);
+				curl_multi_exec($started[0], $running);
+				$waited = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE `INFO` LIKE '%INTO `myaac_lunaris_privacy`%' AND `ID` <> CONNECTION_ID()")->fetchColumn() > 0;
+			}
+		} finally {
+			$holder->commit();
+		}
+		$owner->finish($started);
+		check($waited && $stored() === '1,1,0,0', 'a race: the page\'s save waited on the row another connection held, then kept that connection\'s switch (' . $stored() . ($waited ? '' : '; the page never waited') . ')');
+
+		// what changes nothing: a guest, a GET, an old form without what it showed, arrays, an account id in the post
+		$post([]);
+		$stranger = new Browser('stranger');
+		preg_match('~name="csrf_token" value="([a-f0-9]+)"~', $stranger->get(SITE . '/account/manage')['body'], $t);
+		$guestPost = $stranger->request('POST', SITE . '/character-privacy', ['csrf_token' => $t[1] ?? '', 'shown_skills' => '0', 'hide_skills' => '1'], false);
+		check($stored() === '0,0,0,0' && $guestPost['status'] === 303 && preg_match('~Location: [^\r\n]*account/manage~i', $guestPost['body']) === 1, 'a guest\'s post (not logged in) goes to the login and changes nothing');
+		$owner->get(SITE . '/character-privacy?shown_skills=0&hide_skills=1');
+		check($stored() === '0,0,0,0', 'a GET with the fields changes nothing (it only shows the form)');
+		$fields = $form();
+		$old = $owner->request('POST', SITE . '/character-privacy', ['csrf_token' => $fields['csrf_token'] ?? '', 'hide_skills' => '1'], false);
+		check($stored() === '0,0,0,0' && $old['status'] === 303, 'a form without what it showed (an old page) changes nothing');
+		$arrays = $owner->request('POST', SITE . '/character-privacy', ['csrf_token' => $fields['csrf_token'] ?? '', 'shown_skills' => ['0'], 'hide_skills' => '1', 'shown_mounts' => '0', 'hide_mounts' => ['1']], false);
+		check($stored() === '0,0,0,0' && $arrays['status'] === 303 && !preg_match('/Warning|Notice|Fatal|Deprecated/', $arrays['body']), 'arrays instead of the fields: refused, no PHP message');
+		$send($form() + ['account_id' => '1', 'account' => '1'], ['skills']);
+		check($stored() === '0,0,0,1' && $others() === $othersBefore, 'an account id in the post is ignored: only the logged-in account\'s switch changed, no other account\'s row');
+		$post([]);
+		$unknown = $web->get(SITE . '/characters/' . rawurlencode('Nobody Here Xqz'));
+		$status = $unknown['status'];
+		$nobody = $unknown['body'];
+		check($status === 200 && str_contains($nobody, 'does not exist') && !preg_match('/Warning:|Notice:|Fatal error|Deprecated:/', $nobody) && !str_contains($nobody, 'lx-char__skills'), 'an unknown character: "does not exist", no PHP message, no skills');
+	} finally {
+		$restore();
 	}
-	$pdo->exec("DELETE FROM `myaac_account_actions` WHERE `account_id` = $account AND `action` LIKE 'Character pages: %' AND `date` >= UNIX_TIMESTAMP() - 600");
+	check($stored() === $had && $others() === $othersBefore, 'put back as it was (' . ($had === '' ? 'no row' : $had) . '), no other account touched');
 }
 
 echo "$passed passed, $failed failed\n";
