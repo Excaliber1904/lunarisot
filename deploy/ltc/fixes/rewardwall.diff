@@ -1,0 +1,497 @@
+diff --git a/modules/game_rewardwall/game_rewardwall.css b/modules/game_rewardwall/game_rewardwall.css
+index 668b44a..12907e5 100644
+--- a/modules/game_rewardwall/game_rewardwall.css
++++ b/modules/game_rewardwall/game_rewardwall.css
+@@ -213,15 +213,20 @@
+   font: cipsoftFont;
+   --text-auto-resize: true;
+ }
++/* Lunaris Client (rewardwall.diff): the buttons were laid out 20 x 10 px, their words squeezed out of them */
+ .close-button {
+   margin-left: 5px;
+   float: right;
+   text-align: center;
+   vertical-align: center;
++  width: 64px;
++  height: 20px;
+ }
+ .history-button {
+   float: right;
+   margin-right: 10px;
++  width: 64px;
++  height: 20px;
+ }
+ 
+ .imgBonusesCss {
+diff --git a/modules/game_rewardwall/game_rewardwall.html b/modules/game_rewardwall/game_rewardwall.html
+index dfd5840..1566c27 100644
+--- a/modules/game_rewardwall/game_rewardwall.html
++++ b/modules/game_rewardwall/game_rewardwall.html
+@@ -25,7 +25,9 @@
+       <div class="imgBonuses imgBonusesCss" id="bonusIcon6" onhover="self:onhoverBonus(event)"></div>
+     </div>
+ 
+-    <label id="streakWarning" class="info-label premium-message" text="Great! You benefit from the best possible rewards and bonuses  &#10;  due to your premium status"></label>
++    <!-- Lunaris Client (rewardwall.diff): the status line ("You already claimed your daily reward."), set from the server's
++         state; it held the premium line, which the premium panel below shows too -->
++    <label id="streakWarning" class="info-label premium-message"></label>
+   </div>
+ 
+   <!-- Daily Rewards Panel -->
+diff --git a/modules/game_rewardwall/game_rewardwall.lua b/modules/game_rewardwall/game_rewardwall.lua
+index 29323fd..47d2550 100644
+--- a/modules/game_rewardwall/game_rewardwall.lua
++++ b/modules/game_rewardwall/game_rewardwall.lua
+@@ -32,6 +32,11 @@ local bonuses = {}
+ local actualUsed = {}
+ -- @ variable
+ local bonusShrine = 0
++-- Lunaris Client (deploy/ltc/fixes/rewardwall.diff, the reward wall chat, 2026-10-07): what the server sent last (0xE4's
++-- days and bonuses, 0xE2's state), for the hover texts, the lit bonuses and the timer; the timer's refresh event
++local dailyData = nil
++local wallState = nil
++local timerEvent = nil
+ -- @ const
+ local COLORS = {
+     BASE_1 = "#484848",
+@@ -81,7 +86,12 @@ local BOX_CONFIGS = {
+     },
+     [CONST_WINDOWS_BOX.CONFIRMATION_IRA] = {
+         title = "Confirmation of using Instant Reward Access",
+-        content = "Remember! You can always collect your daily reward for free by visiting a reward shrine!\n\nYou Currently own 3x Instant Reward Access. Do you really want to use one to claim your daily reward now?",
++        -- Lunaris Client: the count the player owns (it always said "3x"); the server sends it as the resource 0x14
++        content = function()
++            local player = g_game.getLocalPlayer()
++            local owned = player and player:getResourceBalance(ResourceTypes.DAILYREWARD_STREAK) or 0
++            return string.format("Remember! You can always collect your daily reward for free by visiting a reward shrine!\n\nYou currently own %dx Instant Reward Access. Do you really want to use one to claim your daily reward now?", owned)
++        end,
+         okCallback = function()
+             -- Canary expects 0 = shrine / 1 = panel (inverse of the OpenRewardWall byte
+             -- stored in bonusShrine, where 1 = shrine / 0 = panel)
+@@ -121,32 +131,58 @@ local function destroyWindows(windows)
+     return nil
+ end
+ 
++-- Lunaris Client (rewardwall.diff): one text path for the info box. Every hover writes all three of its parts (the box's
++-- own words, the free and the premium column) through parseColoredText, which draws at once, an empty text too.
++-- setText("") on an HTML widget never redrew: OTClient's UIWidget::updateSize skips updateText for an empty text
++-- (uiwidgethtml.cpp), so the last words stayed drawn under the next hover (the owner's report, 2026-10-07)
++local function setInfo(main, free, premium)
++    local panel = rewardWallController.ui and rewardWallController.ui.infoPanel
++    if not panel then
++        return
++    end
++    local player = g_game.getLocalPlayer()
++    local isPremium = player and player:isPremium()
++    panel:parseColoredText(main or "")
++    panel.free:parseColoredText(free or "", isPremium and "#909090" or "#FFFFFF")
++    panel.premium:parseColoredText(premium or "", isPremium and "#FFFFFF" or "#909090")
++end
++
++-- a bonus is active (unlocked) from its streak day on; days 4 to 7 for premium accounts only
++local function bonusActive(id)
++    local player = g_game.getLocalPlayer()
++    local streak = wallState and wallState.streak or 0
++    return streak >= id and (id <= 3 or (player ~= nil and player:isPremium()))
++end
++
++-- the lit bonuses are the active ones (all six were lit for every premium account)
++local function updateBonusIcons()
++    for index, widget in ipairs(rewardWallController.ui.restingAreaPanel.bonusIcons:getChildren()) do
++        local bonus = bonuses[index]
++        widget:setOn(bonus ~= nil and bonusActive(bonus.id))
++    end
++end
++
+ local function premiumStatusWindwos(isPremium)
+     rewardWallController.ui.premiumStatus.premiumMessage:setText(isPremium and
+-                                                                     "Great! You benefit from the best possible rewards and bonuses due to your premium status." or
++                                                                     "Great! You benefit from the best possible rewards and bonuses due to your Premium status." or
+                                                                      "With a Premium account, you would benefit from even better rewards and bonuses.")
+     rewardWallController.ui.premiumStatus.premiumButton:setOn(not isPremium)
+-    rewardWallController.ui.infoPanel.free:setColor(isPremium and "#909090" or "#FFFFFF")
+-    rewardWallController.ui.infoPanel.premium:setColor(isPremium and "#FFFFFF" or "#909090")
+-    if isPremium then
+-        for i, widget in pairs(rewardWallController.ui.restingAreaPanel.bonusIcons:getChildren()) do
+-            if widget then
+-                widget:setOn(true)
+-            end
+-        end
+-    end
++    updateBonusIcons()
+ end
+ 
+ local function convert_timestamp(timestamp)
+     return os.date("%Y-%m-%d, %H:%M:%S", timestamp)
+ end
+ 
++-- the names of the active bonuses (it listed all six), or "none"
+ local function getBonusStrings(bonuses)
+     local result = {}
+     for _, bonus in ipairs(bonuses) do
+-        table.insert(result, bonus["name"])
++        if bonusActive(bonus.id) then
++            table.insert(result, bonus["name"])
++        end
+     end
+-    return table.concat(result, ", ")
++    return #result > 0 and table.concat(result, ", ") or "none"
+ end
+ 
+ local function visibleHistory(bool)
+@@ -164,6 +200,14 @@ end
+ 
+ local function updateDailyRewards(dayStreakDay, wasDailyRewardTaken)
+     local dailyRewardsPanel = rewardWallController.ui.dailyRewardsPanel
++    -- Lunaris Client (rewardwall.diff): the labels made for the last wall data go first (every 0xE2 added one more
++    -- under each reward, never removed)
++    for i = 1, 7 do
++        local holder = dailyRewardsPanel:recursiveGetChildById("rewardGold" .. i)
++        if holder then
++            holder:destroyChildren()
++        end
++    end
+     for i = 1, dayStreakDay do
+         local rewardWidget = dailyRewardsPanel:getChildById("reward" .. i)
+         local rewardArrow = dailyRewardsPanel:getChildById("arrow" .. i)
+@@ -185,13 +229,14 @@ local function updateDailyRewards(dayStreakDay, wasDailyRewardTaken)
+         test:setOn(true)
+         test:fill("parent")
+         test:setPhantom(true)
+-        test.text:setText(wasDailyRewardTaken)
+-        if wasDailyRewardTaken < g_game.getLocalPlayer():getResourceBalance(ResourceTypes.DAILYREWARD_STREAK) then
+-            test.text:setColor("white")
+-        else
+-            test.text:setColor("red")
+-        end
+-        test.gold:setImageSource("/game_rewardwall/images/icon-daily-reward-joker")
++        -- Lunaris Client (rewardwall.diff): what claiming today's reward costs: nothing at a shrine, one Instant
++        -- Reward Access from the button, red when the player owns none (it showed the "taken" flag, 0 or 1, with the
++        -- joker's picture)
++        local cost = bonusShrine == OPEN_WINDOWS.SHRINE and 0 or 1
++        local owned = g_game.getLocalPlayer():getResourceBalance(ResourceTypes.DAILYREWARD_STREAK)
++        test.text:setText(cost)
++        test.text:setColor((wasDailyRewardTaken == 0 and owned < cost) and "red" or "white")
++        test.gold:setImageSource("/game_rewardwall/images/instant-reward-access-icon")
+         test.gold:setImageSize("12 12")
+         test.gold:setImageOffset("-20 0")
+         currentReward:getChildById("rewardGold" .. dayStreakDay + 1).status = 2
+@@ -232,13 +277,88 @@ local function getDayStreakIcon(dayStreakLevel)
+     end
+ end
+ 
+-local function getBonusDescription(bonusName, streakCount, activeBonuses)
+-    local isPremium = g_game.getLocalPlayer():isPremium()
+-
++-- Lunaris Client (rewardwall.diff): real Tibia's words for a bonus (the Reward Wall as CipSoft's client shows it): its
++-- name (the server's), "(Locked)" in red while it is not active, the streak it needs (green once reached, red before),
++-- "are Premium and" for days 4 to 7, then the active bonuses. It said "Allow Allow ...", "is active because you are
++-- Premium" whatever the state, and listed all six as active
++local function getBonusDescription(bonus)
++    local player = g_game.getLocalPlayer()
++    local isPremium = player and player:isPremium()
++    local streak = wallState and wallState.streak or 0
+     return string.format(
+-        "Allow [color=#909090]%s[/color]%s\nThis bonus is active because you are [color=%s]Premium[/color] and reached a reward streak of at least [color=#44AD25]%d[/color].%s",
+-        bonusName, isPremium and "" or "[color=#ff0000](Locked)[/color]", isPremium and "#44AD25" or "#ff0000",
+-        streakCount, isPremium and ("\n\nActive bonuses: [color=#909090]%s[/color]."):format(activeBonuses) or "")
++        "%s%s\nThis bonus is active if you %sreached a reward streak of at least [color=%s]%d[/color].\n\nActive bonuses: [color=#909090]%s[/color].",
++        bonus.name, bonusActive(bonus.id) and "" or " [color=#ff0000](Locked)[/color]",
++        bonus.id >= 4 and string.format("are [color=%s]Premium[/color] and ", isPremium and "#44AD25" or "#ff0000") or "",
++        streak >= bonus.id and "#44AD25" or "#ff0000", bonus.id, getBonusStrings(bonuses))
++end
++
++-- what a reward of the lane gives, line by line, in TibiaWiki's words ("Choose 10 runes or potions.")
++local function getRewardLines(day)
++    if not day then
++        return ""
++    end
++    if day.redeemMode == 1 then
++        local training = day.selectableItems ~= nil and #day.selectableItems > 0
++        for _, item in ipairs(day.selectableItems or {}) do
++            if not tostring(item.name):find("training") then
++                training = false
++            end
++        end
++        local count = day.itemsToSelect or 0
++        if training then
++            return string.format("Choose %d training %s.", count, count == 1 and "weapon" or "weapons")
++        end
++        return string.format("Choose %d runes or potions.", count)
++    end
++    local lines = {}
++    for _, bundle in ipairs(day.bundleItems or {}) do
++        if bundle.bundleType == bundleType.ITEMS then
++            table.insert(lines, string.format("%d x %s", bundle.count, bundle.name))
++        elseif bundle.bundleType == bundleType.PREY then
++            table.insert(lines, string.format("%d %s", bundle.count, bundle.count == 1 and "Prey Wildcard" or "Prey Wildcards"))
++        elseif bundle.bundleType == bundleType.XPBOOST then
++            table.insert(lines, string.format("%d minutes of 50%% XP Boost", bundle.itemId))
++        end
++    end
++    return table.concat(lines, "\n")
++end
++
++-- the time left until the server's next save (it showed the raw time stamp), as hours:minutes
++local function getTimeLeftText()
++    if not wallState then
++        return ""
++    end
++    local value = wallState.taken and wallState.nextRewardTime or wallState.timeLeft
++    local left = (value or 0) - os.time()
++    if left <= 0 then
++        return "Expired"
++    end
++    return string.format("%d:%02d", math.floor(left / 3600), math.floor(left % 3600 / 60))
++end
++
++local function stopTimer()
++    if timerEvent then
++        removeEvent(timerEvent)
++        timerEvent = nil
++    end
++end
++
++local function refreshTimer()
++    timerEvent = nil
++    local ui = rewardWallController.ui
++    if not ui or ui:isDestroyed() or not ui:isVisible() then
++        return
++    end
++    ui.restingAreaPanel.restingAreaInfo.timeLeft:setText(getTimeLeftText())
++    timerEvent = scheduleEvent(refreshTimer, 20000)
++end
++
++-- the line under the bonuses (it showed the premium line, which the premium panel shows too)
++local function getStatusLine()
++    if wallState and wallState.taken then
++        return "You already claimed your daily reward."
++    end
++    return ""
+ end
+ 
+ local function checkRewards(data)
+@@ -311,6 +431,7 @@ end
+ 
+ local function onDailyReward(data)
+     bonuses = data.bonuses
++    dailyData = data
+     checkRewards(data)
+ end
+ 
+@@ -360,10 +481,21 @@ local function onOpenRewardWall(bonusShrines, nextRewardTime, dayStreakDay, wasD
+         rewardWallController.ui:focus()
+     end
+     bonusShrine = bonusShrines
++    -- Lunaris Client (rewardwall.diff): the state for the hover texts, the lit bonuses, the timer and the status line
++    wallState = {
++        taken = wasDailyRewardTaken ~= 0,
++        day = dayStreakDay,
++        streak = dayStreakLevel,
++        nextRewardTime = nextRewardTime,
++        timeLeft = timeLeft
++    }
+     updateDailyRewards(dayStreakDay, wasDailyRewardTaken)
+     rewardWallController.ui.restingAreaPanel.restingAreaInfo.rewardStreakIcon:setText(dayStreakLevel)
+-    rewardWallController.ui.restingAreaPanel.restingAreaInfo.timeLeft:setText(
+-        (timeLeft == 0 and "Expired") or (timeLeft == 90001 and "< 1 min") or timeLeft)
++    stopTimer()
++    refreshTimer()
++    rewardWallController.ui.restingAreaPanel.restingAreaInfo.timeLeft:setText(getTimeLeftText())
++    rewardWallController.ui.restingAreaPanel.streakWarning:parseColoredText(getStatusLine(), "#c0c0c0")
++    updateBonusIcons()
+     rewardWallController.ui.restingAreaPanel.restingAreaInfo.restingAreaGold.text:setText(tokens)
+     rewardWallController.ui.footerPanel.footerGold1.text:setText(tokens)
+     rewardWallController.ui.restingAreaPanel.restingAreaInfo.rewardStreakIcon:setImageSource(
+@@ -403,6 +535,7 @@ function show()
+     if not rewardWallController.ui then
+         return
+     end
++    setInfo()
+     g_game.sendOpenRewardWall()
+     rewardWallController.ui:show()
+     rewardWallController.ui:raise()
+@@ -418,6 +551,10 @@ function hide(bool)
+     if not rewardWallController.ui then
+         return
+     end
++    -- Lunaris Client (rewardwall.diff): no hover's words and no timer left behind (a click on a reward hides the wall
++    -- with the mouse still on it, so its leave never came)
++    setInfo()
++    stopTimer()
+     rewardWallController.ui:hide()
+     if ButtonRewardWall then
+         ButtonRewardWall:setOn(false)
+@@ -476,6 +613,7 @@ function rewardWallController:onInit()
+ end
+ 
+ function rewardWallController:onTerminate()
++    stopTimer()
+     generalBox, windowsPickWindow, ButtonRewardWall = destroyWindows({generalBox, windowsPickWindow, ButtonRewardWall})
+ end
+ 
+@@ -493,6 +631,7 @@ function rewardWallController:onGameStart()
+ end
+ 
+ function rewardWallController:onGameEnd()
++    stopTimer()
+     if rewardWallController.ui:isVisible() then
+         rewardWallController.ui:hide()
+         ButtonRewardWall:setOn(false)
+@@ -577,9 +716,12 @@ end
+ -- =            Call onHover css                  =
+ -- =============================================*/
+ 
++-- Lunaris Client (rewardwall.diff): every hover writes the whole info box through setInfo (one text path; a leave
++-- empties all of it), with real Tibia's words where they are known and plain ones of ours where they are not (the
++-- streak, the timer, the jokers: the module had placeholders such as "This explains the reward streak system ...")
+ function rewardWallController:onhoverBonus(event)
+     if not event.value then
+-        rewardWallController.ui.infoPanel:setText("")
++        setInfo()
+         return
+     end
+ 
+@@ -588,100 +730,69 @@ function rewardWallController:onhoverBonus(event)
+     local bonus = bonuses[index]
+ 
+     if not bonus then
+-        rewardWallController.ui.infoPanel:setText("Unknown bonus.")
++        setInfo()
+         return
+     end
+ 
+-    local isPremium = g_game.getLocalPlayer():isPremium()
+-    local bonusText = string.format(
+-        "Allow [color=#909090]%s[/color]%s\nThis bonus is active because you are [color=%s]Premium[/color] and reached a reward streak of at least [color=#44AD25]%d[/color].%s",
+-        bonus.name, isPremium and "" or "[color=#ff0000](Locked)[/color]", isPremium and "#44AD25" or "#ff0000",
+-        bonus.id,
+-        isPremium and ("\n\nActive bonuses: [color=#909090]%s[/color]."):format(getBonusStrings(bonuses)) or "")
+-
+-    rewardWallController.ui.infoPanel:parseColoredText(bonusText)
++    setInfo(getBonusDescription(bonus))
+ end
+ 
+ function rewardWallController:onhoverStatusPlayer(event)
+     if not event.value then
+-        rewardWallController.ui.infoPanel:setText("")
++        setInfo()
+         return
+     end
+ 
++    local player = g_game.getLocalPlayer()
++    local streak = wallState and wallState.streak or 0
++    local jokers = player and player:getResourceBalance(ResourceTypes.DAILYREWARD_JOKERS) or 0
+     local playerStatus = {
+-        rewardStreakIcon = "This explains the reward streak system. You need to claim your daily reward between regular server saves to maintain your streak. At a streak of 2+, your character gets resting area bonuses. Free accounts can reach a maximum bonus at streak level 3, while premium players can reach higher levels. Characters on the same account share the streak.",
+-        timeLeft = "This is an urgent notification to claim your daily reward within one minute (before the next server save) to raise your reward streak by 1. It mentions that 3 Daily Reward Jokers will be used to prevent resetting your streak. It also encourages raising your streak to benefit from bonuses in resting areas.",
+-        restingAreaGold = "This explains how Daily Reward Jokers work. They help you maintain your streak on days when you can't claim your daily reward. Each character receives one Daily Reward Joker on the first day of each month. The message recommends collecting rewards daily to stay safe."
++        rewardStreakIcon = string.format("Your reward streak: %d.\nClaim your daily reward once between two server saves to raise it by one. With a streak of 2 or more you get bonuses inside resting areas: temples, depots, houses and the Adventurers' Guild. Free accounts get them up to a streak of 3.", streak),
++        timeLeft = (wallState and wallState.taken) and "The time left until the next server save.\nThen you can claim your next daily reward." or
++            "The time left until the next server save.\nClaim your daily reward before it to keep your reward streak going.",
++        restingAreaGold = string.format("Daily Reward Jokers: %d of 3.\nEach character gets one at the first server save of a month. When you claim your daily reward after missing server save cycles, one joker is used up for each, so your reward streak goes on.", jokers)
+     }
+ 
+-    local DEFAULT_MESSAGE = "Unknown bonus."
+-
+-    local id = event.target:getId()
+-    local info = playerStatus[id]
+-    rewardWallController.ui.infoPanel:parseColoredText(info or DEFAULT_MESSAGE)
++    setInfo(playerStatus[event.target:getId()])
+ end
+ 
+ function rewardWallController:onhoverRewardType(event)
+     if not event.value then
+-        rewardWallController.ui.infoPanel.free:setText("")
+-        rewardWallController.ui.infoPanel.premium:setText("")
++        setInfo()
+         return
+     end
+ 
+-    local itemsToSelect = event.target.itemsToSelect or {1, 1}
+-    local freeAmount = 0
+-    local premiumAmount = 0
+-
+-    if type(itemsToSelect) == "table" then
+-        freeAmount = itemsToSelect[2] or 0
+-        premiumAmount = itemsToSelect[1] or 0
+-    else
+-        freeAmount = itemsToSelect
+-        premiumAmount = itemsToSelect
+-    end
+-
+-    local rewardType = event.target.bundleType
+-    local rewardTexts = {}
+-
+-    if rewardType == bundleType.ITEMS then
+-        rewardTexts = {
+-            free = string.format(
+-                "Reward for Free Accounts:\nPick %d items from the list. Among\nother items it contains: health\npotion, a fire bomb rune, a\nthundestorm rune.",
+-                freeAmount),
+-            premium = string.format(
+-                "Reward for Premium Accounts:\nPick %d items from the list. Among\nother items it contains: health\npotion, a fire bomb rune, a\nthundestorm rune.",
+-                premiumAmount)
+-        }
+-    elseif rewardType == bundleType.PREY then
+-        rewardTexts = {
+-            free = string.format("Reward for Free Accounts:\n * %d x Prey Wildcard", freeAmount),
+-            premium = string.format("Reward for Premium Accounts:\n * %d x Prey Wildcard", premiumAmount)
+-        }
+-    elseif rewardType == bundleType.XPBOOST then
+-        rewardTexts = {
+-            free = string.format("Reward for Free Accounts:\n * %d minutes 50%% XP Boost", freeAmount),
+-            premium = string.format("Reward for Premium Accounts:\n * %d minutes 50%% XP Boost", premiumAmount)
+-        }
+-    else
+-        print("WARNING: Unknown rewardType:", rewardType)
++    local index = tonumber(event.target:getId():match("%d+"))
++    if not dailyData or not index then
++        setInfo()
+         return
+     end
+-
+-    rewardWallController.ui.infoPanel.free:setText(rewardTexts.free)
+-    rewardWallController.ui.infoPanel.premium:setText(rewardTexts.premium)
++    setInfo(nil, "Reward for Free Accounts:\n" .. getRewardLines(dailyData.freeRewards[index]),
++        "Reward for Premium Accounts:\n" .. getRewardLines(dailyData.premiumRewards[index]))
+ end
+ 
+ function rewardWallController:onhoverStatusReward(event)
+     local statusReward = {
+-        [STATUS.COLLECTED] = "You have already collected this daily reward.\nThe daily rewards follow a specific cycle where each day you claim it, you get another reward. The cycle repeats after 7 claimed rewards. You will be able to claim this daily reward again as soon as you have reached this postion in the next cycle.",
+-        [STATUS.ACTIVE] = "The daily reward can be claimed now.\nIf you claim this reward now, it will cost you one Instant Reward Access.\nGet your daily reward for free by visiting a reward shrine.\nYou did not claim your daily reward in time.\nToo bad, you do not have enough Daily Reward Jokers.",
++        [STATUS.COLLECTED] = "You have already collected this daily reward.\nThe daily rewards follow a specific cycle where each day you claim it, you get another reward. The cycle repeats after 7 claimed rewards. You will be able to claim this daily reward again as soon as you have reached this position in the next cycle.",
+         [STATUS.LOCKED] = "This daily reward is still locked.\nFirst collect the previous daily rewards of this cycle."
+     }
+     if not event.value then
+-        rewardWallController.ui.infoPanel:setText("")
++        setInfo()
++        return
++    end
++    local status = event.target.status
++    if status == STATUS.ACTIVE then
++        -- (it showed every sentence of every state at once)
++        if wallState and wallState.taken then
++            setInfo("You already claimed your daily reward.\nYou can claim this one after the next server save.")
++        elseif bonusShrine == OPEN_WINDOWS.SHRINE then
++            setInfo("The daily reward can be claimed now.")
++        else
++            setInfo("The daily reward can be claimed now.\nIf you claim this reward now, it will cost you one Instant Reward Access.\nGet your daily reward for free by visiting a reward shrine.")
++        end
+         return
+     end
+-    rewardWallController.ui.infoPanel:setText(statusReward[event.target.status])
++    setInfo(statusReward[status])
+ end
+ 
+ -- /*=============================================
+@@ -914,7 +1025,8 @@ function managerMessageBoxWindow(id)
+         callback = okCallback
+     }}
+ 
+-    generalBox = displayGeneralBox3(config.title, config.content, standardButtons)
++    local content = type(config.content) == "function" and config.content() or config.content
++    generalBox = displayGeneralBox3(config.title, content, standardButtons)
+ 
+     rewardWallController.ui:hide()
+ 

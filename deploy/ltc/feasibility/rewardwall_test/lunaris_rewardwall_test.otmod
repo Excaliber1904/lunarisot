@@ -1,0 +1,10 @@
+Module
+  name: lunaris_rewardwall_test
+  description: The Lunaris Client's Reward Wall test with real mouse moves and clicks (test only, never shipped; deploy/ltc/feasibility/rewardwall-run.ps1)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ rewardwall_test ]
+  @onLoad: RewardWallTest.init()
+  @onUnload: RewardWallTest.terminate()
