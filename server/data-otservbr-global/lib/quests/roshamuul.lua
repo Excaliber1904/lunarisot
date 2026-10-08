@@ -141,3 +141,174 @@ function RS.setupCisternStairs()
 	end
 	return set, floors, problems
 end
+
+-- The Giant Traverse (Lower Roshamuul): mortar for Mortis's bridge. TibiaWiki "Roshamuul Quest/Spoiler" (rev 1104388):
+-- a pick on a gravel stone gives fine gravel half the time, else a frazzlemaw, and the stone is back after a minute;
+-- ten fine gravels used while an empty bucket is carried fill it, ten chalk spots likewise (a spot is back after 2
+-- minutes); gravel and chalk mixed, water added, and the bucket of mortar goes into a trough by Mortis (100 inquisition
+-- gold at Sandomo). The counts are the character's ("the variable applies to your character until you fill the
+-- bucket"): storages. The messages: TibiaWiki and TibiaWiki BR's 2013 screenshots.
+RS.BUCKET = 2873
+RS.PER_BUCKET = 10
+RS.GRAVEL = { STONE = 20135, FINE = 20133, CRUSHED = 20134, FILLED = 20053 }
+RS.CHALK = { SPOT = 20125, RESIDUE = 20136, FILLED = 20054 }
+RS.STONE_BACK_MS = 60 * 1000
+RS.STONE_WAIT_MS, RS.STONE_WAIT_TRIES = 5 * 1000, 12
+RS.CHALK_BACK_MS = 2 * 60 * 1000
+RS.FRAZZLEMAWS_PER_STONE = 3
+-- Lower Roshamuul's chalk caves (our map's 58 chalk squares there lie in x 33549-33578, y 32535-32570, z 8): the only
+-- chalk that counts (the map has chalk elsewhere too: The Secret Library's patch and 48 squares near 34060,31497,11)
+RS.CHALK_CAVES = { x1 = 33545, y1 = 32530, x2 = 33585, y2 = 32575, z = 8 }
+
+-- the stone back on its square a minute after the pick, its fine gravel used or not. A creature standing on the
+-- (walkable) fine gravel would end up inside the stone: then it waits, 5 s at a time, up to a minute more (addEvent:
+-- the position only)
+function RS.stoneBack(position, tries)
+	local tile = Tile(position)
+	local item = tile and (tile:getItemById(RS.GRAVEL.FINE) or tile:getItemById(RS.GRAVEL.CRUSHED))
+	if not item then
+		return
+	end
+	tries = tries or 0
+	if tile:getTopCreature() and tries < RS.STONE_WAIT_TRIES then
+		addEvent(RS.stoneBack, RS.STONE_WAIT_MS, position, tries + 1)
+		return
+	end
+	item:transform(RS.GRAVEL.STONE)
+end
+
+-- the frazzlemaws a stone's crushing brought, by stone square (at most nine stones, three ids each)
+local stoneFrazzlemaws = {}
+
+-- A cap of ours: a stone's frazzlemaws have no spawn, so they stay until killed, and the stone is back every minute;
+-- while three of its own are alive, a stone brings no more
+local function frazzlemawAt(position)
+	local key = position.x .. "," .. position.y .. "," .. position.z
+	local alive = {}
+	for _, id in ipairs(stoneFrazzlemaws[key] or {}) do
+		if Creature(id) then
+			alive[#alive + 1] = id
+		end
+	end
+	if #alive < RS.FRAZZLEMAWS_PER_STONE then
+		local monster = Game.createMonster("Frazzlemaw", position)
+		if monster then
+			alive[#alive + 1] = monster:getId()
+		end
+	end
+	stoneFrazzlemaws[key] = alive
+end
+
+-- a pick used on a gravel stone (scripts/lib/register_actions.lua, onUsePick)
+function RS.crushStone(player, stone)
+	local position = stone:getPosition()
+	if math.random(100) > 50 then
+		stone:transform(RS.GRAVEL.FINE)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Crushing the stone produces some fine gravel.")
+	else
+		stone:transform(RS.GRAVEL.CRUSHED)
+		frazzlemawAt(position)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Crushing the stone yields nothing but slightly finer, yet still unusable rubble.")
+	end
+	addEvent(RS.stoneBack, RS.STONE_BACK_MS, position)
+	return true
+end
+
+-- one more fine gravel or chalk spot for the character's bucket: the tenth fills the empty bucket carried (the count
+-- is kept in `key` until then); false without an empty bucket
+local function addToBucket(player, key, filledId)
+	local bucket = player:getItemById(RS.BUCKET, true, 0)
+	if not bucket then
+		return false
+	end
+	local count = math.max(0, player:getStorageValue(key)) + 1
+	if count >= RS.PER_BUCKET then
+		bucket:transform(filledId)
+		count = 0
+	end
+	player:setStorageValue(key, count)
+	return true
+end
+
+-- fine gravel used (scripts/quests/roshamuul_quest/actions_gravel.lua): it is gathered and the crushed stone stays
+function RS.gatherGravel(player, item)
+	if not addToBucket(player, Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Gravel_Count, RS.GRAVEL.FILLED) then
+		item:getPosition():sendMagicEffect(CONST_ME_POFF)
+		return true
+	end
+	item:transform(RS.GRAVEL.CRUSHED)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You gather some fine gravel.")
+	return true
+end
+
+-- chalk used (scripts/quests/roshamuul_quest/actions_chalk.lua): the spot turns into residues for 2 minutes; false
+-- outside Lower Roshamuul's caves (the engine's "You cannot use this object.")
+function RS.gatherChalk(player, item)
+	local p, c = item:getPosition(), RS.CHALK_CAVES
+	if p.z ~= c.z or p.x < c.x1 or p.x > c.x2 or p.y < c.y1 or p.y > c.y2 then
+		return false
+	end
+	if not addToBucket(player, Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Chalk_Count, RS.CHALK.FILLED) then
+		item:getPosition():sendMagicEffect(CONST_ME_POFF)
+		return true
+	end
+	item:transform(RS.CHALK.RESIDUE)
+	-- this residue's own 2 minutes: items.xml gives chalk residues 30 seconds, which The Secret Library's fine chalk
+	-- keeps (actions_chalk.lua), and item:setDuration would change the item type, every residue
+	item:setAttribute(ITEM_ATTRIBUTE_DURATION, RS.CHALK_BACK_MS)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You fill some of the fine chalk into a bucket.")
+	return true
+end
+
+-- The troughs for the mortar (20216, blocking): none on our map. TibiaWiki: "Located on the bridge in Roshamuul near
+-- Mortis". TibiaWiki BR's two screenshots (2013-11-27) show two troughs in one row, one square apart, on the bridge then
+-- being built, a few rows north of Mortis; our bridge (the finished one) is three squares wide, so they stand on its two
+-- outer lanes, four rows north of Mortis's square (he walks two squares at most), the middle lane free. The squares are
+-- ours: no source gives today's (truth sheet, open questions).
+RS.TROUGH = 20216
+RS.TROUGHS = { Position(33536, 32499, 5), Position(33538, 32499, 5) }
+
+-- Startup: places the troughs (none placed twice). Returns the number placed and a list of problems.
+function RS.setupTroughs()
+	local placed, problems = 0, {}
+	for _, pos in ipairs(RS.TROUGHS) do
+		local tile = Tile(pos)
+		if not tile or not tile:getGround() then
+			problems[#problems + 1] = "no square at " .. pos:toString()
+		elseif tile:getItemById(RS.TROUGH) then
+			placed = placed + 1
+		elseif Game.createItem(RS.TROUGH, 1, pos) then
+			placed = placed + 1
+		else
+			problems[#problems + 1] = "the trough could not be placed at " .. pos:toString()
+		end
+	end
+	return placed, problems
+end
+
+-- The cave ramps (the map's action id 1500 on its five ramp stairs; scripts/quests/roshamuul_quest/
+-- movements_lower_roshamuul.lua): a ramp leads into one of the caves below, not necessarily its own, and which one
+-- changes every 2 minutes (TibiaWiki: "Each ramp has a destination which changes every 2 minutes"). The sixth cave is the
+-- lava cave, left by its instable vortex.
+RS.RAMP_AID = 1500
+RS.RAMP_SECONDS = 2 * 60
+RS.RAMPS = { Position(33560, 32525, 7), Position(33554, 32545, 7), Position(33573, 32547, 7), Position(33543, 32562, 7), Position(33579, 32567, 7) }
+RS.CAVES = { Position(33560, 32523, 8), Position(33554, 32543, 8), Position(33573, 32545, 8), Position(33543, 32560, 8), Position(33579, 32565, 8), Position(33527, 32597, 8) }
+local rampWindow, rampCave = nil, {}
+
+-- the cave a ramp square leads to now (each ramp's cave drawn again when a new 2-minute window starts), or nil
+function RS.rampDestination(position)
+	local window = math.floor(os.time() / RS.RAMP_SECONDS)
+	if window ~= rampWindow then
+		rampWindow = window
+		for i = 1, #RS.RAMPS do
+			rampCave[i] = math.random(#RS.CAVES)
+		end
+	end
+	for i, ramp in ipairs(RS.RAMPS) do
+		if ramp == position then
+			return RS.CAVES[rampCave[i]]
+		end
+	end
+	return nil
+end

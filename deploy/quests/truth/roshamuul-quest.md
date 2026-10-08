@@ -6,7 +6,7 @@
 | Tier, batch | P0 / P0-G (Roshamuul repair), then P0-G2 |
 | Chat, date | quest lane 1, 2026-10-07 |
 | Static check | `tools/quest-audit`: see the commits' lines |
-| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), later rows for the Lower Roshamuul tasks and Eruaran (`quest-regression.ps1` row `rs`) |
+| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), `rs2_giant_traverse.lua` (the mortar, the troughs, the cave ramps); later ones for the Walls and Eruaran (`quest-regression.ps1` row `rs`) |
 | Commits | see the register row |
 
 ## The Quest in Short
@@ -132,7 +132,7 @@ Reached by ordinary stairs at 33690-33691,32348,7 (z8-z10, about 2,600 squares);
 | fine gravel | 20133 | on a crushed stone's square | - | use with an empty bucket carried: ten times = bucket filled with gravel 20053 (TibiaWiki; BR says 11) |
 | chalk | 20125 | 58 squares in the caves (z8, 33549-33564,32535-32566) | - | use with a bucket: ten spots = bucket filled with chalk 20054; a spot used recently does not count; back after 2 minutes |
 | cave ramps | (ground) | 33560,32525,7; 33554,32545,7; 33573,32547,7; 33543,32562,7; 33579,32567,7 | aid 55000 (startup table) | each ramp leads into a cave; its destination changes every 2 minutes |
-| troughs for mortar | 20216 | **none on our map** (two, side by side on the bridge north-east of Mortis: TibiaWiki BR screenshot) | - | "You fill the trough with the mortar from your bucket." (BR screenshot); 100 gold |
+| troughs for mortar | 20216 | **none on our map**: two placed at startup, 33536,32499,5 and 33538,32499,5 (ours: TibiaWiki BR's two 2013 screenshots show two troughs in one row, one square apart, on the bridge then being built, a few rows north of Mortis; our finished bridge is three squares wide, so its two outer lanes, the middle one free) | - | "You fill the trough with the mortar from your bucket." (BR screenshot); 100 gold |
 | mouthpiece box | 2469 (box) | 33502,32545,7 (TibiaMaps "Mouthpiece supply") | uid 9307 | a mouthpiece for a horn (20057) every 24 hours |
 | large pile of various bones | 20179 | 19 in Guzzlemaw Valley | - | a crude horn of bone (20055, 24 h) or a guzzlemaw; 2 minutes unusable |
 | silencer excretion | 20165 | 89 placed on our map | - | silencers make them at random while they have a target; they decay after 60 minutes |
@@ -174,11 +174,12 @@ raid. The world change's stages: none here (D-RS2).
 | Difference | Where | Done |
 |---|---|---|
 | 30 cistern stairs with destination 0,0,0 (MAP-003) | the map | the destinations set at startup (`lib/quests/roshamuul.lua`, `scripts/quests/roshamuul_quest/startup_cistern.lua`); D, E, T, U added |
-| no troughs on the bridge | the map | (Giant Traverse commit) |
-| gravel stones never come back (fine gravel and crushed stone have no decay); "rubber" | `scripts/lib/register_actions.lua:826-836` | (Giant Traverse commit) |
-| ramps: a random cave at every step | `movements_lower_roshamuul.lua` | (Giant Traverse commit) |
-| chalk counter: junk positions from another quest, any spot counts | `actions_chalk.lua` | (Giant Traverse commit) |
-| trough gives no message | `actions_trough.lua` | (Giant Traverse commit) |
+| no troughs on the bridge | the map | two placed at startup (`RS.TROUGHS`, `startup_troughs.lua`) |
+| gravel stones never come back (fine gravel and crushed stone have no decay); "rubber" | `scripts/lib/register_actions.lua:826-836` | back a minute after the pick (waiting while a creature stands on the fine gravel), "rubble" (`RS.crushStone`, `RS.stoneBack`); ours: a stone brings no more frazzlemaws while three of its own live (they have no spawn and stay until killed) |
+| any chalk on the map counted for Roshamuul (the Falcon patch's other four squares, 48 near 34060,31497,11) | `actions_chalk.lua` | only Lower Roshamuul's caves (`RS.CHALK_CAVES`); elsewhere no use |
+| ramps: a random cave at every step, the event twice a step (the startup table's aid 55000 on each ramp's ground and stairs) | `movements_lower_roshamuul.lua`, `startup/tables/item.lua` | each ramp keeps its cave for 2 minutes (`RS.rampDestination`), the map's own aid 1500 |
+| eleven gravels or chalk spots fill a bucket (TibiaWiki: ten); the counts in an in-memory table never emptied; a chalk spot back after 30 s (TibiaWiki: 2 minutes); the Falcon's chalk squares counted toward Roshamuul too | `actions_gravel.lua`, `actions_chalk.lua` | ten, storages 44405/44406, that residue's own 2 minutes; the Falcon's squares as before and counting nothing |
+| trough gives no message | `actions_trough.lua` | CipSoft's message |
 | Sandomo: no "destroying", no lore topics, older mortar and wall lines | `npc/sandomo.lua` | (Giant Traverse and Walls commits) |
 | horn + mouthpiece, horn on the wall, shrines, chamber gold, Sights gold, both achievements: missing; the plateau raid starts at the first success | scripts | (Walls commit) |
 | mouthpiece box: the boss cooldown (about 20 h), not 24 h | `bigfoot_burden/actions_mouthpiece.lua` | (Walls commit) |
@@ -189,7 +190,9 @@ raid. The world change's stages: none here (D-RS2).
 - The three cistern stairs no source names (above) and the Shiversleep chamber: P0-G2 (Waters of Life).
 - The stairs and arrivals moved into the nearest squares of our truncated rooms (D, E, #, X): exact once a map chat adds
   the missing rows (finding).
-- The trough squares (33537,32501,5 and 33538,32501,5) are read from a screenshot: ours to confirm.
+- The trough squares (33536,32499,5 and 33538,32499,5) are ours: the only sources are TibiaWiki BR's 2013 screenshots of
+  the bridge then being built (two troughs one square apart; measured from the pictures' scale, Mortis's sprite 50 px
+  for 64), CipSoft's satellite map is too coarse (2 px a square) and no other map has troughs. To confirm in a playtest.
 - Sandomo "will mark some of the spots" on the map (BR): which spots and texts is unknown; no marks added.
 - The chance of a horn from a bone pile (ours 20%) and of a resonating chamber breaking (BR: 50%) are not in CipSoft's
   data; the plateau's waves follow TibiaWiki (8, 11, 11, 15 silencers; 3-5 Sights).

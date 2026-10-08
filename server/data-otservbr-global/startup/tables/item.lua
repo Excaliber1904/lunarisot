@@ -2110,17 +2110,8 @@ ItemAction = {
 			{ x = 33660, y = 32627, z = 13 },
 		},
 	},
-	-- Roshamuul Quest
-	[55000] = {
-		itemId = false,
-		itemPos = {
-			{ x = 33560, y = 32525, z = 7 },
-			{ x = 33554, y = 32545, z = 7 },
-			{ x = 33573, y = 32547, z = 7 },
-			{ x = 33543, y = 32562, z = 7 },
-			{ x = 33579, y = 32567, z = 7 },
-		},
-	},
+	-- Roshamuul Quest: LunarisOT (P0-G) removed [55000] (the five cave ramps): it went on each ramp's ground and stairs, so
+	-- the ramp's event ran twice a step; the ramps keep the map's own action id 1500 (movements_lower_roshamuul.lua)
 	-- Spike Tasks
 	[56421] = {
 		itemId = 1949,

@@ -284,11 +284,6 @@ unhandled-map-id	aid=13004 uid=0 item=599 @32487,31928,7	register: The Paradox T
 unhandled-map-id	aid=1345 uid=0 item=231 @33161,32598,7	LAUNCH-PLAN Quests finding (4)	sand (231) at 33161,32598,7 on the main map has aid 1345 / uid 0: no script handles it
 unhandled-map-id	aid=13691 uid=0 item=1791 @33073,32566,7	LAUNCH-PLAN Quests finding (4)	stone (1791) at 33073,32566,7 on the main map has aid 13691 / uid 0: no script handles it
 unhandled-map-id	aid=14171 uid=0 item=599 @32497,31622,6	register: The Explorer Society Quest (P0-D)	strange carving (599) at 32497,31622,6 on the main map has aid 14171 / uid 0: no script handles it
-unhandled-map-id	aid=1500 uid=0 item=20328 @33554,32545,7	register: Dream Warden Outfits Quest (P0-G); Roshamuul Quest (P0-G)	stairs (20328) at 33554,32545,7 on the main map has aid 1500 / uid 0: no script handles it
-unhandled-map-id	aid=1500 uid=0 item=20329 @33560,32525,7	register: Dream Warden Outfits Quest (P0-G); Roshamuul Quest (P0-G)	stairs (20329) at 33560,32525,7 on the main map has aid 1500 / uid 0: no script handles it
-unhandled-map-id	aid=1500 uid=0 item=20331 @33579,32567,7	register: Dream Warden Outfits Quest (P0-G); Roshamuul Quest (P0-G)	stairs (20331) at 33579,32567,7 on the main map has aid 1500 / uid 0: no script handles it
-unhandled-map-id	aid=1500 uid=0 item=20332 @33543,32562,7	register: Dream Warden Outfits Quest (P0-G); Roshamuul Quest (P0-G)	stairs (20332) at 33543,32562,7 on the main map has aid 1500 / uid 0: no script handles it
-unhandled-map-id	aid=1500 uid=0 item=20332 @33573,32547,7	register: Dream Warden Outfits Quest (P0-G); Roshamuul Quest (P0-G)	stairs (20332) at 33573,32547,7 on the main map has aid 1500 / uid 0: no script handles it
 unhandled-map-id	aid=16007 uid=0 item=7062 @32727,31162,14	LAUNCH-PLAN Quests finding (4)	rock (7062) at 32727,31162,14 on the main map has aid 16007 / uid 0: no script handles it
 unhandled-map-id	aid=16007 uid=0 item=7065 @32727,31168,14	LAUNCH-PLAN Quests finding (4)	rock (7065) at 32727,31168,14 on the main map has aid 16007 / uid 0: no script handles it
 unhandled-map-id	aid=189 uid=0 item=470 @33231,31760,2	register: Troll Sabotage Quest (P2-C1)	RESERVED SPRITE (470) at 33231,31760,2 on the main map has aid 189 / uid 0: no script handles it

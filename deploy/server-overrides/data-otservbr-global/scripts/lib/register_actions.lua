@@ -824,16 +824,9 @@ function onUsePick(player, item, fromPosition, target, toPosition, isHotkey)
 			end
 		end
 	elseif target.itemid == 20135 then
-		local chance = math.random(100)
-		if chance > 50 then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Crushing the stone produces some fine gravel.")
-			target:transform(20133)
-		else
-			Game.createMonster("Frazzlemaw", toPosition)
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Crushing the stone yields nothing but slightly finer, yet still unusable rubber.")
-			target:transform(20134)
-		end
-		target:decay()
+		-- LunarisOT (P0-G): the Giant Traverse's gravel stones (lib/quests/roshamuul.lua: "rubble", the stone back after a
+		-- minute)
+		Roshamuul.crushStone(player, target)
 	else
 		return false
 	end

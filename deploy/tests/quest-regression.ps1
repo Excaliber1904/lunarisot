@@ -41,7 +41,7 @@ $Quests = [ordered]@{
 	'tt'    = @{ Name = 'The Travelling Trader (Rashid''s week, his places and day, the Outlaw Camp door, the cheese and the vase)'; Tests = @('tt_places', 'tt_door_setup', 'tt_full'); Full = @('tt_full'); AfterRestart = @() }
 	'pm'    = @{ Name = 'The Postman Missions (Kevin, the ten missions, the passages, the ranks, the post office prices)'; Tests = @('p0e2_postman', 'pm_full', 'pm_hall_of_fame'); Full = @('pm_full'); AfterRestart = @() }
 	'kn'    = @{ Name = 'Killing in the Name of... (the Quest Log, the boss rooms, Grizzly Adams'' bosses and ranks)'; Tests = @('kn_quest_log', 'p4_grizzly_data', 'kn_boss_rooms', 'kn_grizzly_boss', 'kn_djinn_reward', 'p4_grizzly_flow'); Full = @('kn_grizzly_boss'); AfterRestart = @() }
-	'rs'    = @{ Name = 'The Roshamuul Quest (the Roshamuul Cistern''s ruined stairs: every stair walked, the cistern a maze without traps)'; Tests = @('rs1_cistern_stairs'); Full = @(); AfterRestart = @() }
+	'rs'    = @{ Name = 'The Roshamuul Quest (the cistern''s stairs walked, a maze without traps; the Giant Traverse''s mortar, troughs and cave ramps)'; Tests = @('rs1_cistern_stairs', 'rs2_giant_traverse'); Full = @(); AfterRestart = @() }
 	'login' = @{ Name = 'The first login (the welcome first, then Customise Character)'; Tests = @('first_login_order', 'p1_welcome'); Full = @(); AfterRestart = @() }
 	'hc'    = @{ Name = 'Damage handlers (Soul War, Cults of Tibia, shared life: damage arrives negative, lesson L32)'; Tests = @('hc1_damage_sign'); Full = @(); AfterRestart = @() }
 	'pra'   = @{ Name = 'The Phase Regalia''s objects (S2: ids 64000-64025 in the server''s appearances: names, slots, Market rows, forge classification)'; Tests = @('s2_regalia_objects'); Full = @(); AfterRestart = @() }

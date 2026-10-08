@@ -2065,6 +2065,9 @@ Storage = {
 				Roshamuul_Killed_Frazzlemaws = 44402,
 				Roshamuul_Killed_Silencers = 44403,
 				Roshamuul_Gold_Record = 44404,
+				-- LunarisOT (P0-G): the Giant Traverse's fine gravels and chalk spots toward the character's next bucket
+				Roshamuul_Gravel_Count = 44405,
+				Roshamuul_Chalk_Count = 44406,
 			},
 		},
 		U10_37 = { -- update 10.37 - Reserved Storages 44501 - 44550

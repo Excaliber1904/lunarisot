@@ -19,15 +19,9 @@ lowerRoshamuul20122:type("stepin")
 lowerRoshamuul20122:id(20122)
 lowerRoshamuul20122:register()
 
-local roshamuulCaves = {
-	Position(33560, 32523, 8),
-	Position(33554, 32543, 8),
-	Position(33573, 32545, 8),
-	Position(33543, 32560, 8),
-	Position(33579, 32565, 8),
-	Position(33527, 32597, 8),
-}
-
+-- LunarisOT (P0-G): the cave ramps keep their cave for 2 minutes (lib/quests/roshamuul.lua, RS.rampDestination; it was a
+-- new random cave at every step). The map's own action id 1500 on the ramp stairs (the startup table's 55000 is gone: it
+-- went on the ground and the stairs, so the event ran twice a step).
 local lowerRoshamuul1500 = MoveEvent()
 
 function lowerRoshamuul1500.onStepIn(creature, item, position, fromPosition)
@@ -36,15 +30,15 @@ function lowerRoshamuul1500.onStepIn(creature, item, position, fromPosition)
 		return false
 	end
 
-	if item:getActionId() == 55000 then
-		player:teleportTo(roshamuulCaves[math.random(#roshamuulCaves)])
-		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+	local cave = Roshamuul.rampDestination(position)
+	if not cave or player:getPosition() ~= position then
 		return true
 	end
-
-	return false
+	player:teleportTo(cave)
+	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+	return true
 end
 
 lowerRoshamuul1500:type("stepin")
-lowerRoshamuul1500:aid(55000)
+lowerRoshamuul1500:aid(Roshamuul.RAMP_AID)
 lowerRoshamuul1500:register()
