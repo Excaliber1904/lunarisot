@@ -7,6 +7,10 @@ local config = {
 local goldConverter = Action()
 
 function goldConverter.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	-- LunarisOT (the reward wall chat, 2026-10-08; owner D98 (2)): a daily reward's item is gone 7 days after its claim
+	if DailyReward and DailyReward.removeIfExpired and DailyReward.removeIfExpired(player, item) then
+		return true
+	end
 	local coin = config[target.itemid]
 	if not coin then
 		return false

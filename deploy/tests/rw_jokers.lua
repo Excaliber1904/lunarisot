@@ -19,6 +19,7 @@ return function(t)
 	end
 	dofile("data/libs/systems/daily_reward.lua")
 	dofile("data/modules/scripts/daily_reward/daily_reward.lua")
+	local realExpire = DailyReward.expireAtLogin
 	local S = DailyReward.storages
 	local saved = {
 		avoidDouble = p:getStorageValue(S.avoidDouble),
@@ -85,6 +86,10 @@ return function(t)
 	end
 
 	local spot = RwCrash.besideShrine(p)
+	-- (the login's expiry of the rewards that last 7 days is rw_expiry's; held here, as this test's clock runs a month ahead)
+	DailyReward.expireAtLogin = function()
+		return 0
+	end
 	local ok, err = pcall(function()
 		rawset(Player, "sendTextMessage", function(self, type, text, ...)
 			if self:getId() == p:getId() then
@@ -281,6 +286,7 @@ return function(t)
 		end
 	end)
 	rawset(Player, "sendTextMessage", realSend)
+	DailyReward.expireAtLogin = realExpire
 	if not ok then
 		t.check(false, "error: " .. tostring(err))
 	end

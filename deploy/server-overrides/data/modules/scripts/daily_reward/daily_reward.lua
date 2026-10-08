@@ -141,6 +141,7 @@ DailyReward = {
 			systemType = DAILY_REWARD_SYSTEM_TYPE_TWO,
 			freeAccount = { { itemId = 25719, charges = 100 } },
 			premiumAccount = { { itemId = 25719, charges = 100 }, { itemId = 25718, charges = 1 } },
+			expiresInDays = 7, -- LunarisOT: days 5 to 7 last 7 days (DailyReward.stampExpiry)
 		},
 		[6] = {
 			type = DAILY_REWARD_TYPE_ITEM,
@@ -149,12 +150,14 @@ DailyReward = {
 			freeAccount = 1,
 			premiumAccount = 2,
 			itemCharges = 50,
+			expiresInDays = 7, -- LunarisOT
 		},
 		[7] = {
 			type = DAILY_REWARD_TYPE_XP_BOOST,
 			systemType = DAILY_REWARD_SYSTEM_TYPE_TWO,
 			freeAccount = 10,
 			premiumAccount = 30,
+			expiresInDays = 7, -- LunarisOT: the minutes not used by then
 		},
 		-- Storage reward template
 		--[[[5] = {
@@ -528,6 +531,12 @@ DailyReward.init = function(playerId)
 		player:setDailyReward(DAILY_REWARD_NOTCOLLECTED)
 	end
 	player:loadDailyRewardBonuses()
+	-- LunarisOT: the rewards whose 7 days have passed (DailyReward.expireAtLogin); an error there never stops the login's
+	-- reward state above
+	local ok, err = pcall(DailyReward.expireAtLogin, player)
+	if not ok then
+		logger.error("[DailyReward] the expired rewards of {} were not checked: {}", player:getName(), tostring(err))
+	end
 end
 
 DailyReward.processReward = function(playerId, target, missed)
@@ -588,14 +597,126 @@ function Player.sendCollectionResource(self, byte, value)
 	msg:sendToPlayer(self)
 end
 
+-- LunarisOT (the reward wall chat, 2026-10-08; owner D98 (2); TibiaWiki "Daily Reward System", "Temple Teleport
+-- Scroll"): the rewards of days 5, 6 and 7 last 7 days. Each item gets the time it expires (a custom attribute, kept
+-- with the item) and says so when looked at; it is gone when it is used after that time, and at the next login from the
+-- Store inbox (bags in it too), the character's slots and a Store container worn in one (the Moon Hunts' Moon Backpack
+-- takes reward items while it is in the inbox): the engine lets a Store item into no other container of the
+-- character's (game.cpp, Game::checkMoveItemToCylinder). In a depot or a house it stays until it is used: then it is
+-- gone. Day 7's XP boost: the minutes not yet used are taken back at the first login after their 7 days. The texts are
+-- ours.
+DailyReward.expiryKey = "daily-reward-expires"
+
+-- (the items' own look sentence from items.xml, kept before ours: an item's description replaces it, and Lua can't read
+-- it; ItemType:getDescription() gives the whole look text. The training weapons have none.)
+local expiryLookText = {
+	[25718] = "You bought this item in the Store or gained it as a daily reward. This item cannot be traded.",
+	[25719] = "You bought this item in the Store or gained it as a daily reward. This item cannot be traded.",
+}
+
+DailyReward.expiryTime = function(dailyTable)
+	return dailyTable.expiresInDays and (os.time() + dailyTable.expiresInDays * 24 * 60 * 60) or nil
+end
+
+DailyReward.expiryText = function(expires)
+	return string.format("It expires on %d %s, US Eastern.", tonumber(os.date("%d", expires)), os.date("%B %Y at %H:%M", expires))
+end
+
+DailyReward.stampExpiry = function(item, expires)
+	item:setCustomAttribute(DailyReward.expiryKey, expires)
+	local own = expiryLookText[item:getId()]
+	item:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, (own and (own .. " ") or "") .. DailyReward.expiryText(expires))
+end
+
+DailyReward.isExpired = function(item)
+	local expires = item:getCustomAttribute(DailyReward.expiryKey)
+	return type(expires) == "number" and expires > 0 and os.time() >= expires
+end
+
+-- (an item's use script: an expired reward is gone, and its use does nothing more)
+DailyReward.removeIfExpired = function(player, item)
+	if not DailyReward.isExpired(item) then
+		return false
+	end
+	local name = item:getName()
+	if item:remove() then
+		player:sendTextMessage(MESSAGE_FAILURE, "Your " .. name .. " from the daily reward has expired.")
+	end
+	return true
+end
+
+DailyReward.expireAtLogin = function(player)
+	local expired = {}
+	local function scan(container)
+		for _, item in ipairs(container:getItems(true)) do
+			if DailyReward.isExpired(item) then
+				expired[#expired + 1] = item
+			end
+		end
+	end
+	local inbox = player:getStoreInbox()
+	if inbox then
+		scan(inbox)
+	end
+	for slot = CONST_SLOT_HEAD, CONST_SLOT_AMMO do
+		local item = player:getSlotItem(slot)
+		if item then
+			if DailyReward.isExpired(item) then
+				expired[#expired + 1] = item
+			end
+			-- (a worn Store container; getSlotItem gives a container its Container methods, Item:getContainer() gives a
+			-- userdata with none in Canary 3.6.1)
+			if item:isContainer() and (tonumber(item:getAttribute(ITEM_ATTRIBUTE_STORE)) or 0) > 0 then
+				scan(item)
+			end
+		end
+	end
+	for _, item in ipairs(expired) do
+		local name = item:getName()
+		if item:remove() then
+			player:sendTextMessage(MESSAGE_FAILURE, "Your " .. name .. " from the daily reward has expired.")
+		end
+	end
+	DailyReward.expireXpBoost(player)
+	return #expired
+end
+
+-- (the minutes of day 7's boost not used within its 7 days: at the login, and before a new day 7 tops the boost up)
+DailyReward.expireXpBoost = function(player)
+	local playerKv = player:kv()
+	local boostUntil = playerKv:get("daily-reward-xp-boost-expires")
+	if type(boostUntil) ~= "number" then
+		return false
+	end
+	-- (no boost left: the daily minutes are spent, so their keys go; the minutes KV can stay 1-2 above what is left,
+	-- upstream's useStaminaXpBoost in data/events/scripts/player.lua, and would take a boost bought later)
+	if player:getXpBoostTime() <= 0 then
+		playerKv:remove("daily-reward-xp-boost")
+		playerKv:remove("daily-reward-xp-boost-expires")
+		return true
+	end
+	if os.time() < boostUntil then
+		return false
+	end
+	-- (never more than the boost has)
+	local left = math.min((playerKv:get("daily-reward-xp-boost") or 0) * 60, player:getXpBoostTime())
+	if left > 0 then
+		player:setXpBoostTime(player:getXpBoostTime() - left)
+		player:sendTextMessage(MESSAGE_FAILURE, "The XP boost from your daily reward has expired.")
+	end
+	playerKv:remove("daily-reward-xp-boost")
+	playerKv:remove("daily-reward-xp-boost-expires")
+	return true
+end
+
 -- LunarisOT (reward wall chat, 2026-10-07): a reward's items into the Store inbox, all or nothing. The room was checked
 -- for one item only, an item that did not fit was skipped while the reward still counted as taken, and a non-stackable
 -- item picked twice (two training weapons of one kind) came once (addItem's count is the charges of such an item). Each
 -- piece is its own item, never stacked onto one already in the inbox, as the Store delivers (gamestore purchases.lua,
 -- B-08). FLAG_NOLIMIT: the Store inbox weighs nothing for the player (owner D19); without it a character near its
 -- capacity was refused, as the Store's own delivery is not (Player:addItemStoreInboxEx). Returns the items, or nil
--- after telling the player why.
-local function deliverToStoreInbox(player, pieces)
+-- after telling the player why. expires: the time they expire (DailyReward.stampExpiry), or nil.
+local function deliverToStoreInbox(player, pieces, expires)
 	if #pieces == 0 then
 		player:sendError("Please pick your reward items.")
 		return nil
@@ -622,6 +743,9 @@ local function deliverToStoreInbox(player, pieces)
 			return nil
 		end
 		inboxItem:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
+		if expires then
+			DailyReward.stampExpiry(inboxItem, expires)
+		end
 		delivered[#delivered + 1] = inboxItem
 	end
 	batchUpdate:delete()
@@ -737,7 +861,7 @@ function Player.selectDailyReward(self, msg)
 				end
 			end
 		end
-		if not deliverToStoreInbox(self, pieces) then
+		if not deliverToStoreInbox(self, pieces, DailyReward.expiryTime(dailyTable)) then
 			return false
 		end
 
@@ -757,13 +881,14 @@ function Player.selectDailyReward(self, msg)
 			local charges = (entry.charges or 1) > 1 and string.format(" (%d charges)", entry.charges) or ""
 			names[#names + 1] = "1x " .. ItemType(entry.itemId):getName() .. charges
 		end
-		if not deliverToStoreInbox(self, pieces) then
+		if not deliverToStoreInbox(self, pieces, DailyReward.expiryTime(dailyTable)) then
 			return false
 		end
 		local description = table.concat(names, ", ")
 		dailyRewardMessage = "Received items: " .. description .. "."
 		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your daily reward is in your Store inbox: " .. description .. ".")
 	elseif dailyTable.type == DAILY_REWARD_TYPE_XP_BOOST then
+		DailyReward.expireXpBoost(self) -- LunarisOT: an expired boost's minutes go before this one tops it up
 		local rewardCountReviewed = rewardCount
 		local xpBoostLeftMinutes = self:kv():get("daily-reward-xp-boost") or 0
 		if xpBoostLeftMinutes > 0 then
@@ -773,6 +898,10 @@ function Player.selectDailyReward(self, msg)
 		self:setXpBoostTime(self:getXpBoostTime() + (rewardCountReviewed * 60))
 		self:kv():set("daily-reward-xp-boost", rewardCount)
 		self:setXpBoostPercent(50)
+		-- LunarisOT: what is left of these minutes is taken back at the first login after 7 days (DailyReward.expireAtLogin)
+		if dailyTable.expiresInDays then
+			self:kv():set("daily-reward-xp-boost-expires", DailyReward.expiryTime(dailyTable))
+		end
 		dailyRewardMessage = "Picked reward: XP Bonus for " .. rewardCount .. " minutes."
 	elseif dailyTable.type == DAILY_REWARD_TYPE_PREY_REROLL then
 		self:addPreyCards(rewardCount)

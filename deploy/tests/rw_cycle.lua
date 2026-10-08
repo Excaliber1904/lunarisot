@@ -21,6 +21,7 @@ return function(t)
 	end
 	dofile("data/libs/systems/daily_reward.lua")
 	dofile("data/modules/scripts/daily_reward/daily_reward.lua")
+	local realExpire = DailyReward.expireAtLogin
 	local S = DailyReward.storages
 	local key = S.lastServerSave
 	local storedBefore = RetrieveGlobalStorage(key)
@@ -71,6 +72,10 @@ return function(t)
 
 	local realTime = os.time
 	local spot = RwCrash.besideShrine(p)
+	-- (the login's expiry of the rewards that last 7 days is rw_expiry's; held here, as this test's clock runs a year ahead)
+	DailyReward.expireAtLogin = function()
+		return 0
+	end
 	local ok, err = pcall(function()
 		if not t.check(spot ~= nil, "a free square beside a reward shrine") then
 			return
@@ -214,6 +219,7 @@ return function(t)
 		t.check(#changes == 0 or (backs > 0 and forwards > 0), string.format("the clock changes found: %d back, %d forward (none in a time zone without them)", backs, forwards))
 	end)
 	os.time = realTime
+	DailyReward.expireAtLogin = realExpire
 	if not ok then
 		t.check(false, "error: " .. tostring(err))
 	end

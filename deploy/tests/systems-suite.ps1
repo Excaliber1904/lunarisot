@@ -26,6 +26,11 @@ $tests = @(
 	@{ Name = 'rw_ira_store'; Bots = 3; Seconds = 20 },
 	@{ Name = 'rw_lane'; Bots = 3; Seconds = 25 },
 	@{ Name = 'rw_scroll_rules'; Bots = 3; Seconds = 20 },
+	@{ Name = 'rw_expiry'; Bots = 3; Seconds = 30 },
+	@{ Name = 'rw_expiry_hooks'; Bots = 3; Seconds = 20 },
+	# (two halves: the bot logs out after the first, its save, and in again for the second)
+	@{ Name = 'rw_expiry_relog_a'; Bots = 3; Seconds = 20 },
+	@{ Name = 'rw_expiry_relog_b'; Bots = 3; Seconds = 20 },
 	@{ Name = 'rw_claim_race'; Bots = 3; Seconds = 40; Helper = 'rw_claim_race_locker.php' }
 )
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line and this many DONE lines of its own run.ps1 tests

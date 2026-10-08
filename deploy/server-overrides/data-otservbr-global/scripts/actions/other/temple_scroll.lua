@@ -1,6 +1,10 @@
 local templeScroll = Action()
 
 function templeScroll.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	-- LunarisOT (the reward wall chat, 2026-10-08; owner D98 (2)): a daily reward's item is gone 7 days after its claim
+	if DailyReward and DailyReward.removeIfExpired and DailyReward.removeIfExpired(player, item) then
+		return true
+	end
 	-- LunarisOT (the reward wall chat, 2026-10-08; TibiaWiki "Temple Teleport Scroll"): it can't be used in a no-logout
 	-- zone, nor with a logout block or a protection zone block. It could from any protection zone whatever the blocks,
 	-- and in a no-logout boss room or arena out of a fight; every premium player now gets one a week (day 5). It is used
