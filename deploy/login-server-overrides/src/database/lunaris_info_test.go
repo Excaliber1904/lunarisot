@@ -4,9 +4,7 @@ package database
 
 import (
 	"context"
-	"database/sql"
 	"regexp"
-	"strconv"
 	"testing"
 	"time"
 
@@ -25,25 +23,25 @@ func TestScheduledServerSaveIsTodaysOrYesterdays(t *testing.T) {
 	assert.Equal(t, time.Date(2026, 10, 31, 6, 0, 0, 0, time.Local).Unix(), ScheduledServerSave("06:00:00", first), "the last day of the month before")
 }
 
-func TestLastDailyRewardSaveIsTheLaterOfStoredAndScheduled(t *testing.T) {
-	db, mock, err := sqlmock.New()
-	assert.NoError(t, err)
-	defer db.Close()
-	ctx := context.Background()
-	now := time.Date(2026, 10, 5, 7, 0, 0, 0, time.Local)
-	scheduled := time.Date(2026, 10, 5, 6, 0, 0, 0, time.Local).Unix()
-	query := regexp.QuoteMeta("SELECT `value` FROM `global_storage` WHERE `key` = ?")
-
-	// the save did not run today (the server was down): the scheduled time, as the game does
-	mock.ExpectQuery(query).WithArgs("14110").WillReturnRows(sqlmock.NewRows([]string{"value"}).AddRow(strconv.FormatInt(scheduled-86400, 10)))
-	assert.Equal(t, scheduled, LastDailyRewardSave(ctx, db, "06:00:00", now))
-	// a save run later than the schedule (by hand): the stored time
-	mock.ExpectQuery(query).WithArgs("14110").WillReturnRows(sqlmock.NewRows([]string{"value"}).AddRow(strconv.FormatInt(scheduled+60, 10)))
-	assert.Equal(t, scheduled+60, LastDailyRewardSave(ctx, db, "06:00:00", now))
-	// nothing stored yet
-	mock.ExpectQuery(query).WithArgs("14110").WillReturnError(sql.ErrNoRows)
-	assert.Equal(t, scheduled, LastDailyRewardSave(ctx, db, "06:00:00", now))
-	assert.NoError(t, mock.ExpectationsWereMet())
+// LunarisOT (the reward wall chat, 2026-10-07): the nights the clocks change, in the VPS's time zone (install.sh) - the
+// game's own rule got the day before an hour wrong there (data/libs/systems/daily_reward.lua)
+func TestScheduledServerSaveWhenTheClocksChange(t *testing.T) {
+	zone, err := time.LoadLocation("America/New_York")
+	if err != nil {
+		t.Skip("no time zone data: ", err)
+	}
+	saved := time.Local
+	time.Local = zone
+	defer func() { time.Local = saved }()
+	// back: 2026-11-01 02:00 EDT is 01:00 EST; at 03:00 EST the day began 31 October 06:00 EDT
+	back := time.Date(2026, 11, 1, 3, 0, 0, 0, zone)
+	assert.Equal(t, time.Date(2026, 10, 31, 6, 0, 0, 0, zone).Unix(), ScheduledServerSave("06:00:00", back), "after the clocks went back: the day before at 06:00 summer time")
+	assert.Equal(t, int64(10*3600), time.Date(2026, 10, 31, 6, 0, 0, 0, zone).Unix()%86400, "(06:00 EDT is 10:00 UTC)")
+	assert.Equal(t, time.Date(2026, 11, 1, 6, 0, 0, 0, zone).Unix(), ScheduledServerSave("06:00:00", back.Add(4*time.Hour)), "and that day's save at 06:00 standard time")
+	// forward: 2027-03-14 02:00 EST is 03:00 EDT; at 04:30 EDT the day began 13 March 06:00 EST
+	forward := time.Date(2027, 3, 14, 4, 30, 0, 0, zone)
+	assert.Equal(t, time.Date(2027, 3, 13, 6, 0, 0, 0, zone).Unix(), ScheduledServerSave("06:00:00", forward), "after the clocks went forward: the day before at 06:00 standard time")
+	assert.Equal(t, int64(11*3600), time.Date(2027, 3, 13, 6, 0, 0, 0, zone).Unix()%86400, "(06:00 EST is 11:00 UTC)")
 }
 
 func TestLunarisAccountInfo(t *testing.T) {
@@ -52,7 +50,8 @@ func TestLunarisAccountInfo(t *testing.T) {
 	defer db.Close()
 	mock.ExpectQuery(regexp.QuoteMeta("SELECT `vip_until` FROM `accounts` WHERE `id` = ?")).WithArgs(uint32(9)).
 		WillReturnRows(sqlmock.NewRows([]string{"vip_until"}).AddRow(uint64(1800000000)))
-	mock.ExpectQuery(regexp.QuoteMeta("SELECT `p`.`name` FROM `players` `p` LEFT JOIN `player_storage` `s` ON `s`.`player_id` = `p`.`id` AND `s`.`key` = ? WHERE `p`.`account_id` = ? AND (`s`.`value` IS NULL OR `s`.`value` <> ?)")).
+	// ready: no claim yet, or a claim before the day's start (the game's mark is the start of the day it was made in)
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT `p`.`name` FROM `players` `p` LEFT JOIN `player_storage` `s` ON `s`.`player_id` = `p`.`id` AND `s`.`key` = ? WHERE `p`.`account_id` = ? AND (`s`.`value` IS NULL OR `s`.`value` < ?)")).
 		WithArgs(13412, uint32(9), int64(1759658400)).WillReturnRows(sqlmock.NewRows([]string{"name"}).AddRow("Fresh Hero"))
 	vip, ready, err := LunarisAccountInfo(context.Background(), db, 9, 1759658400)
 	assert.NoError(t, err)

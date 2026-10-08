@@ -17,9 +17,8 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// (the reward day's start is the scheduled server save alone: no question about the stored one, global storage 14110)
 func expectLunarisBlock(mock sqlmock.Sqlmock, vipUntil uint64, ready ...string) {
-	mock.ExpectQuery(regexp.QuoteMeta("SELECT `value` FROM `global_storage` WHERE `key` = ?")).WithArgs("14110").
-		WillReturnRows(sqlmock.NewRows([]string{"value"}).AddRow("100"))
 	mock.ExpectQuery(regexp.QuoteMeta("SELECT `vip_until` FROM `accounts` WHERE `id` = ?")).WithArgs(uint32(7)).
 		WillReturnRows(sqlmock.NewRows([]string{"vip_until"}).AddRow(vipUntil))
 	rows := sqlmock.NewRows([]string{"name"})

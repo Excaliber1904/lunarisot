@@ -12,17 +12,14 @@ import (
 	"time"
 )
 
-// the game's daily reward storages (data/modules/scripts/daily_reward/daily_reward.lua, DailyReward.storages)
-const (
-	// a character's: the server save after which it took its reward (avoidDouble)
-	dailyRewardTakenKey = 13412
-	// global: the last server save's time (lastServerSave)
-	dailyRewardLastSaveKey = "14110"
-)
+// a character's daily reward storage (data/modules/scripts/daily_reward/daily_reward.lua, DailyReward.storages): the
+// start of the reward day in which it took its reward (avoidDouble)
+const dailyRewardTakenKey = 13412
 
 // ScheduledServerSave is the time of the last daily server save by the clock: config.lua's globalServerSaveTime today,
 // or yesterday when that is still ahead (the game's GetScheduledLastServerSave, data/libs/systems/daily_reward.lua; the
-// same machine's local time as the game's os.time)
+// same machine's local time as the game's os.time). The reward day starts there (DailyReward.cycleStart). time.Date
+// works out each day's own daylight saving time.
 func ScheduledServerSave(saveTime string, now time.Time) int64 {
 	hour, minute, second := 6, 0, 0
 	parts := strings.Split(strings.TrimSpace(saveTime), ":")
@@ -47,28 +44,19 @@ func ScheduledServerSave(saveTime string, now time.Time) int64 {
 	return save.Unix()
 }
 
-// LastDailyRewardSave is the server save after which a daily reward counts as new: the later of the stored last save
-// and the scheduled one (the game's GetDailyRewardLastServerSave)
-func LastDailyRewardSave(ctx context.Context, db *sql.DB, saveTime string, now time.Time) int64 {
-	last := ScheduledServerSave(saveTime, now)
-	var stored string
-	if err := db.QueryRowContext(ctx, "SELECT `value` FROM `global_storage` WHERE `key` = ?", dailyRewardLastSaveKey).Scan(&stored); err == nil {
-		if v, err := strconv.ParseInt(strings.TrimSpace(stored), 10, 64); err == nil && v > last {
-			last = v
-		}
-	}
-	return last
-}
-
 // LunarisAccountInfo gives the account's VIP end (unix seconds, 0 for none) and its characters whose daily reward can be
-// collected: a character took it when its storage 13412 holds the last server save's time (DailyReward.isRewardTaken)
-func LunarisAccountInfo(ctx context.Context, db *sql.DB, accountID uint32, lastSave int64) (uint64, []string, error) {
+// collected: a character took it when its storage 13412 is at or after the reward day's start, dayStart
+// (DailyReward.isRewardTaken). LunarisOT (the reward wall chat, 2026-10-07): the game's day started at the later of
+// the scheduled save and the time the save stored (global storage 14110, five minutes later, or any time with
+// "/closeserver save"), and a claim matched only that time; the game now keeps the scheduled save alone, and so does
+// this list (it compared with 14110 too: after the 06:05 save every character that had claimed showed as ready).
+func LunarisAccountInfo(ctx context.Context, db *sql.DB, accountID uint32, dayStart int64) (uint64, []string, error) {
 	var vipUntil uint64
 	if err := db.QueryRowContext(ctx, "SELECT `vip_until` FROM `accounts` WHERE `id` = ?", accountID).Scan(&vipUntil); err != nil {
 		return 0, nil, err
 	}
-	rows, err := db.QueryContext(ctx, "SELECT `p`.`name` FROM `players` `p` LEFT JOIN `player_storage` `s` ON `s`.`player_id` = `p`.`id` AND `s`.`key` = ? WHERE `p`.`account_id` = ? AND (`s`.`value` IS NULL OR `s`.`value` <> ?)",
-		dailyRewardTakenKey, accountID, lastSave)
+	rows, err := db.QueryContext(ctx, "SELECT `p`.`name` FROM `players` `p` LEFT JOIN `player_storage` `s` ON `s`.`player_id` = `p`.`id` AND `s`.`key` = ? WHERE `p`.`account_id` = ? AND (`s`.`value` IS NULL OR `s`.`value` < ?)",
+		dailyRewardTakenKey, accountID, dayStart)
 	if err != nil {
 		return 0, nil, err
 	}

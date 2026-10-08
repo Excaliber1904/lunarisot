@@ -225,8 +225,8 @@ func (_api *Api) setLunarisInfo(ctx context.Context, response *models.ResponsePa
 			saveTime = v
 		}
 	}
-	lastSave := database.LastDailyRewardSave(ctx, _api.DB, saveTime, time.Now())
-	vipUntil, ready, err := database.LunarisAccountInfo(ctx, _api.DB, accountID, lastSave)
+	dayStart := database.ScheduledServerSave(saveTime, time.Now())
+	vipUntil, ready, err := database.LunarisAccountInfo(ctx, _api.DB, accountID, dayStart)
 	if err != nil {
 		logger.Error(fmt.Errorf("the Lunaris Client's account block was left out: %w", err))
 		return
