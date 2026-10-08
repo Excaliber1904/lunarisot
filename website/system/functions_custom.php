@@ -341,3 +341,17 @@ function tibiaot_game_logins_not_ended(bool $loggedIn): string
 	}
 	return 'We could not log out every game login just now.';
 }
+
+/**
+ * A killer in a death list (the reward wall chat, 2026-10-08; owner D98 (3)), as tibia.com names a player's summon:
+ * "a fire elemental of <Master>" (player_deaths.killed_by_summon / mostdamage_by_summon, written by the game's death
+ * script); a player as a link, a creature with its article, Canary's "field item" as "a field". HTML, escaped here.
+ */
+function tibiaot_death_killer(string $name, bool $isPlayer, string $summon = ''): string
+{
+	if ($isPlayer) {
+		$link = getPlayerLink($name);
+		return $summon !== '' ? htmlspecialchars($summon) . ' of ' . $link : $link;
+	}
+	return $name === 'field item' ? 'a field' : htmlspecialchars($name);
+}

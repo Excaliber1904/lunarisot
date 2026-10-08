@@ -635,12 +635,18 @@ final class Feeds
 	/** Public characters' deaths from the minimum level, the oldest first. */
 	private function deathRows(string $where, array $args, int $limit): array
 	{
-		return $this->store->rows('SELECT d.`player_id`, d.`time`, d.`level`, d.`killed_by`, d.`is_player`, d.`mostdamage_by`, d.`mostdamage_is_player`, p.`name`, p.`vocation`
+		// (LunarisOT, owner D98 (3): a player's summon by its own name, once the game's death script has added the columns)
+		$summons = $this->store->hasColumn('player_deaths', 'killed_by_summon') ? ', d.`killed_by_summon`, d.`mostdamage_by_summon`' : '';
+		return $this->store->rows('SELECT d.`player_id`, d.`time`, d.`level`, d.`killed_by`, d.`is_player`, d.`mostdamage_by`, d.`mostdamage_is_player`' . $summons . ', p.`name`, p.`vocation`
 			FROM `player_deaths` d JOIN `players` p ON p.`id` = d.`player_id` JOIN `accounts` a ON a.`id` = p.`account_id`
 			WHERE ' . $where . ' AND d.`level` >= ? AND ' . self::PUBLIC . ' ORDER BY d.`time`, d.`player_id` LIMIT ' . $limit, array_merge($args, [$this->config->deathMinLevel]));
 	}
 
-	/** Deaths at the hands of a staff or test character are not posted (staff never appear). */
+	/**
+	 * Deaths at the hands of a staff or test character are not posted (staff never appear). A staff character's summon
+	 * is written by the game as a plain creature (LunarisOT, owner D98 (3)): its kill is posted as a creature's, with no
+	 * staff name.
+	 */
 	private function withoutStaffKillers(array $deaths): array
 	{
 		$names = [];
@@ -673,23 +679,26 @@ final class Feeds
 		return $keep;
 	}
 
-	/** "<t:...:t> **Name** (level 213 elite knight) died to a dragon lord and a demon." */
+	/** "<t:...:t> **Name** (level 213 elite knight) died to a dragon lord and a demon." A player's summon: "a fire elemental of **Bob**". */
 	private function deathLine(array $d): string
 	{
 		$killer = trim((string)$d['killed_by']);
+		$killerSummon = trim((string)($d['killed_by_summon'] ?? ''));
 		$line = '<t:' . (int)$d['time'] . ':t> ' . $this->character((string)$d['name']) . ' (level ' . (int)$d['level'] . ' ' . Text::vocation((int)$d['vocation']) . ') '
-			. ((int)$d['is_player'] === 1 ? 'was killed by ' : 'died to ') . $this->killer($killer, (int)$d['is_player']);
+			. ((int)$d['is_player'] === 1 ? 'was killed by ' : 'died to ') . $this->killer($killer, (int)$d['is_player'], $killerSummon);
 		$most = trim((string)$d['mostdamage_by']);
-		if ($most !== '' && strcasecmp($most, $killer) !== 0) {
-			$line .= ' and ' . $this->killer($most, (int)$d['mostdamage_is_player']);
+		$mostSummon = trim((string)($d['mostdamage_by_summon'] ?? ''));
+		// (a summon's last hit and its master's most damage are two)
+		if ($most !== '' && (strcasecmp($most, $killer) !== 0 || strcasecmp($mostSummon, $killerSummon) !== 0)) {
+			$line .= ' and ' . $this->killer($most, (int)$d['mostdamage_is_player'], $mostSummon);
 		}
 		return $line . '.';
 	}
 
-	private function killer(string $name, int $isPlayer): string
+	private function killer(string $name, int $isPlayer, string $summon = ''): string
 	{
 		if ($isPlayer === 1) {
-			return $this->character($name);
+			return ($summon !== '' ? Text::safe($summon, 60) . ' of ' : '') . $this->character($name);
 		}
 		return Text::safe($name === 'field item' ? 'a field' : ($name === '' ? 'something' : $name), 60);
 	}

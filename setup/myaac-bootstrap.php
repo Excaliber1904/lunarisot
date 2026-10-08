@@ -248,6 +248,10 @@ function ensure_canary_myaac_columns(PDO $pdo): void
 	// (Canary's schema has none; an online change for InnoDB; Phase 5 row "On the VPS", overnight chat 2026-10-04)
 	if (table_exists($pdo, 'player_deaths')) {
 		$pdo->exec('ALTER TABLE `player_deaths` ADD INDEX IF NOT EXISTS `time` (`time`)');
+		// LunarisOT (the reward wall chat, 2026-10-08; owner D98 (3)): a player's summon by its own name beside its master's
+		// (the game's death script writes them and adds them at its start too); the death lists say "<summon> of <Master>"
+		add_column_if_missing($pdo, 'player_deaths', 'killed_by_summon', "VARCHAR(255) NOT NULL DEFAULT ''");
+		add_column_if_missing($pdo, 'player_deaths', 'mostdamage_by_summon', "VARCHAR(255) NOT NULL DEFAULT ''");
 	}
 }
 

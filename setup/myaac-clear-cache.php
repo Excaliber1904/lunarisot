@@ -9,6 +9,11 @@ require SYSTEM . 'init.php';
 
 clearCache();
 
+// LunarisOT (the reward wall chat, 2026-10-08): nor what MyAAC knows of the database's tables and columns (an hour's
+// cache for hasTable/hasColumn, OTS_DB_MySQL), so a column that setup/myaac-bootstrap.php or the game just added (the
+// death lists' summon columns) was not read for up to an hour: MyAAC's own switch drops it when this script ends.
+$db->setClearCacheAfter(true);
+
 // clearCache() does not cover the per-template menu cache (10 min TTL).
 $cache = \MyAAC\Cache\Cache::getInstance();
 if ($cache->enabled()) {

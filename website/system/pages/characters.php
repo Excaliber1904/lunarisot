@@ -345,6 +345,9 @@ WHERE killers.death_id = '".$death['id']."' ORDER BY killers.final_hit DESC, kil
 		$mostdamage = '';
 		if($db->hasColumn('player_deaths', 'mostdamage_by'))
 			$mostdamage = ', `mostdamage_by`, `mostdamage_is_player`, `unjustified`, `mostdamage_unjustified`';
+		// LunarisOT (owner D98 (3)): a player's summon by its own name (tibiaot_death_killer)
+		if($db->hasColumn('player_deaths', 'killed_by_summon'))
+			$mostdamage .= ', `killed_by_summon`, `mostdamage_by_summon`';
 		$deaths_db = $db->query('SELECT
 				`player_id`, `time`, `level`, `killed_by`, `is_player`' . $mostdamage . '
 				FROM `player_deaths`
@@ -354,16 +357,18 @@ WHERE killers.death_id = '".$death['id']."' ORDER BY killers.final_hit DESC, kil
 			$number_of_rows = 0;
 			foreach($deaths_db as $death)
 			{
-				$lasthit = ($death['is_player']) ? getPlayerLink($death['killed_by']) : ($death['killed_by'] === 'field item' ? 'a field' : $death['killed_by']); // TibiaOT: Canary's name for fire/poison/energy fields
+				// TibiaOT: Canary's "field item" (fire/poison/energy fields) as "a field"; LunarisOT: a summon "of" its master
+				$lasthit = tibiaot_death_killer((string)$death['killed_by'], (bool)$death['is_player'], (string)($death['killed_by_summon'] ?? ''));
 				$description =  'Killed at level ' . $death['level'] . ' by ' . $lasthit;
 				if($death['unjustified']) {
 					$description .=  ' <span style="color: red; font-style: italic;">(unjustified)</span>';
 				}
 
-				$mostdmg = ($death['mostdamage_by'] !== $death['killed_by']) ? true : false;
+				// (LunarisOT: a summon's last hit and its master's most damage are two)
+				$mostdmg = ($death['mostdamage_by'] !== $death['killed_by'] || ($death['mostdamage_by_summon'] ?? '') !== ($death['killed_by_summon'] ?? '')) ? true : false;
 				if($mostdmg)
 				{
-					$mostdmg = ($death['mostdamage_is_player']) ? getPlayerLink($death['mostdamage_by']) : ($death['mostdamage_by'] === 'field item' ? 'a field' : $death['mostdamage_by']);
+					$mostdmg = tibiaot_death_killer((string)$death['mostdamage_by'], (bool)$death['mostdamage_is_player'], (string)($death['mostdamage_by_summon'] ?? ''));
 					$description .=  ' and by ' . $mostdmg;
 
 					if ($death['mostdamage_unjustified']) {

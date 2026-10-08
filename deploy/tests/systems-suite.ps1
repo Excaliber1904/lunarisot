@@ -31,6 +31,11 @@ $tests = @(
 	# (two halves: the bot logs out after the first, its save, and in again for the second)
 	@{ Name = 'rw_expiry_relog_a'; Bots = 3; Seconds = 20 },
 	@{ Name = 'rw_expiry_relog_b'; Bots = 3; Seconds = 20 },
+	@{ Name = 'kt_corpse_text'; Bots = 0; Seconds = 15 },
+	# (a real death: Bot Tester 3 dies in the first half and is put back after its new login in the second; the death
+	# script as server 2 loaded it at its start)
+	@{ Name = 'kt_corpse_death_a'; Bots = 3; Seconds = 20 },
+	@{ Name = 'kt_corpse_death_b'; Bots = 3; Seconds = 20 },
 	@{ Name = 'rw_claim_race'; Bots = 3; Seconds = 40; Helper = 'rw_claim_race_locker.php' }
 )
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line and this many DONE lines of its own run.ps1 tests

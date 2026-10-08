@@ -500,6 +500,19 @@ try {
 	check(title($edits[0]) === 'First to reach level 200' && str_contains(description($edits[0]), 'Alice Moon') && title($edits[1]) === 'Corrected: first to reach level 200', 'Alice is shown as the first again; Eve\'s overall post says it is no longer the first');
 	check(ledger('hof:m:3:' . ($from + 5))['status'] === 'sent' && ledger('hof:m:4:' . ($from + 6))['status'] === 'corrected', 'ledger: sent again / corrected');
 
+	// ------------------------------------------------------------------------------------------- a player's summon
+	// (the reward wall chat, 2026-10-08; owner D98 (3)): the game's death script writes a player's summon beside its master
+	// (killed_by_summon, mostdamage_by_summon, columns it adds at its start); the line names it as tibia.com does. A
+	// summon's last hit and its master's own most damage are two killers, though both rows carry the master's name.
+	step('A player\'s summon: "a fire elemental of **Name**"');
+	q("ALTER TABLE @.`player_deaths` ADD COLUMN IF NOT EXISTS `killed_by_summon` VARCHAR(255) NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS `mostdamage_by_summon` VARCHAR(255) NOT NULL DEFAULT ''");
+	$summonTime = time() - 6;
+	q("INSERT INTO @.`player_deaths` (`player_id`, `time`, `level`, `killed_by`, `is_player`, `mostdamage_by`, `mostdamage_is_player`, `participants`, `killed_by_summon`, `mostdamage_by_summon`) VALUES (8, ?, 300, 'Zed Hunter', 1, 'Zed Hunter', 1, '', 'a fire elemental', '')", [$summonTime]);
+	$rs = run('a player\'s summon');
+	$summonLine = (string)(of($rs['requests'], '1002', 'POST')[0]['body']['content'] ?? '');
+	$zed = '**[Zed Hunter](' . SITE . '/characters/Zed+Hunter)**';
+	check(str_ends_with($summonLine, 'was killed by a fire elemental of ' . $zed . ' and ' . $zed . '.'), 'the summon "of" its master, and the master\'s own most damage beside it (' . $summonLine . ')');
+
 	// ---------------------------------------------------------------------------------------------------- 429
 	step('429: wait retry_after / Retry-After, then one more try');
 	$hooks['deaths'] = MOCK . '/api/v10/webhooks/2002/rl1-deaths-ffff';

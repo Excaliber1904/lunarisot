@@ -91,6 +91,18 @@ final class Store
 		return $this->tables[$table];
 	}
 
+	/** Whether a table has a column (once per run, as hasTable). */
+	public function hasColumn(string $table, string $column): bool
+	{
+		$key = $table . '.' . $column;
+		if (!isset($this->tables[$key])) {
+			$stmt = $this->pdo->prepare('SELECT COUNT(*) FROM `information_schema`.`columns` WHERE `table_schema` = DATABASE() AND `table_name` = ? AND `column_name` = ?');
+			$stmt->execute([$table, $column]);
+			$this->tables[$key] = (int)$stmt->fetchColumn() > 0;
+		}
+		return $this->tables[$key];
+	}
+
 	/** @return list<array<string, mixed>> */
 	public function rows(string $sql, array $args = []): array
 	{
