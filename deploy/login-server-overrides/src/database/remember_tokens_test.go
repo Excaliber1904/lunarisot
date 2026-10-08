@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	mysqlDriver "github.com/go-sql-driver/mysql"
 	"github.com/opentibiabr/login-server/src/serviceerrors"
 	"github.com/stretchr/testify/assert"
 )
@@ -147,6 +148,8 @@ func TestCreateSessionChecksThePasswordInOneTransaction(t *testing.T) {
 	}
 }
 
+// a good token is replaced, and the login's game session is stored in the same transaction, before its one commit
+// (Astra 04 A-11)
 func TestUseRememberTokenRotates(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	assert.NoError(t, err)
@@ -155,6 +158,7 @@ func TestUseRememberTokenRotates(t *testing.T) {
 	token := "aa" + fmt.Sprintf("%062d", 0)
 	hash := HashToken(token)
 	newID := &capture{}
+	sessionID := &capture{}
 	mock.ExpectBegin()
 	mock.ExpectQuery(q("FROM `lunaris_login_tokens` t INNER JOIN `accounts` a ON a.`id` = t.`account_id` WHERE t.`id` = ? FOR UPDATE")).
 		WithArgs(hash).WillReturnRows(tokenRowFor(hash, 0, "", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
@@ -162,19 +166,64 @@ func TestUseRememberTokenRotates(t *testing.T) {
 		WithArgs(newID, hash, tokenNow.Add(RememberTokenGrace).Unix(), "203.0.113.7", tokenNow.Unix(),
 			tokenNow.Add(RememberTokenLifetime).Unix(), "203.0.113.7", hash).
 		WillReturnResult(sqlmock.NewResult(0, 1))
+	// (with its own 3-second lock wait: a held account_sessions never keeps the device and the account locked for the
+	// whole login)
+	mock.ExpectExec(q("SET STATEMENT innodb_lock_wait_timeout = 3 FOR INSERT INTO `account_sessions` (`id`, `account_id`, `expires`) VALUES (?, ?, ?)")).
+		WithArgs(sessionID, uint32(7), tokenNow.Add(24*time.Hour).Unix()).WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectCommit()
 
-	acc, next, err := UseRememberToken(context.Background(), db, " Hero@Example.com", token, "203.0.113.7", tokenNow, nil)
+	acc, next, sessionKey, err := UseRememberToken(context.Background(), db, " Hero@Example.com", token, "203.0.113.7", tokenNow, nil)
 	assert.NoError(t, err)
 	assert.Equal(t, uint32(7), acc.ID)
 	assert.Equal(t, "hero@example.com", acc.Email)
-	assert.Equal(t, tokenPasswordHash, acc.AuthHash, "its game session is checked against the password hash read here")
 	assert.Regexp(t, `^[0-9a-f]{64}$`, next)
 	assert.NotEqual(t, token, next)
 	assert.Equal(t, heroChain, next[:32], "Astra 04 A-01: the next token starts with the device's chain too")
 	assert.Equal(t, HashToken(next), newID.value)
-	assert.Equal(t, HashToken(next), acc.TokenID, "Astra 04 A-02: its game session is kept only while this token exists")
-	assert.NoError(t, mock.ExpectationsWereMet())
+	assert.Regexp(t, `^[0-9a-f]{64}$`, sessionKey)
+	assert.Equal(t, HashToken(sessionKey), sessionID.value, "the session table keeps only the key's SHA-256")
+	assert.NoError(t, mock.ExpectationsWereMet(), "the new token and the session, then one commit")
+}
+
+// Astra 04 A-11: a game session that can't be stored rolls the new token back with it, so the device keeps the token it
+// has. It used to be stored after the new token's commit: the client got an error without the new token, and its next
+// try with the old one, more than 2 minutes later or from elsewhere, was taken for a copy
+func TestUseRememberTokenASessionThatFailsLeavesTheTokenAsItWas(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		err  error
+		code int
+	}{
+		{"a lock wait", &mysqlDriver.MySQLError{Number: 1205, Message: "Lock wait timeout exceeded"}, serviceerrors.CodeSessionCreateFailed},
+		{"no sessions table", &mysqlDriver.MySQLError{Number: 1146, Message: "Table 'canary.account_sessions' doesn't exist"}, serviceerrors.CodeSessionStorageUnavailable},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			assert.NoError(t, err)
+			defer db.Close()
+
+			token := heroChain + "0123456789abcdef0123456789abcdef"
+			hash := HashToken(token)
+			mock.ExpectBegin()
+			mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(hash).
+				WillReturnRows(tokenRowFor(hash, 0, "", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
+			mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `id` = ?")).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectExec(q("INSERT INTO `account_sessions`")).WillReturnError(tc.err)
+			mock.ExpectRollback()
+
+			acc, next, sessionKey, err := UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow, nil)
+			publicErr, ok := serviceerrors.FromError(err)
+			if assert.True(t, ok, "the session's own error: %v", err) {
+				assert.Equal(t, tc.code, publicErr.Code)
+			}
+			if assert.NotNil(t, acc, "the account comes with it (an admin's answer carries a hint)") {
+				assert.Equal(t, uint32(7), acc.ID)
+			}
+			assert.Empty(t, next, "no new token is handed out")
+			assert.Empty(t, sessionKey)
+			assert.NoError(t, mock.ExpectationsWereMet(), "no commit: the new token is rolled back with the session")
+		})
+	}
 }
 
 // Astra 04 (A-05's review): a login that fails before its new token is written (the world's name, the characters) keeps
@@ -194,7 +243,7 @@ func TestUseRememberTokenKeepsTheTokenWhenTheLoginFailsBeforeReplacing(t *testin
 
 	failed := errors.New("the character list could not be read")
 	var seen *Account
-	acc, next, err := UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow,
+	acc, next, sessionKey, err := UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow,
 		func(tx *sql.Tx, a *Account) error {
 			seen = a
 			return failed
@@ -202,88 +251,32 @@ func TestUseRememberTokenKeepsTheTokenWhenTheLoginFailsBeforeReplacing(t *testin
 	assert.ErrorIs(t, err, failed)
 	assert.Nil(t, acc)
 	assert.Empty(t, next)
+	assert.Empty(t, sessionKey)
 	if assert.NotNil(t, seen) {
 		assert.Equal(t, uint32(7), seen.ID, "it ran for the token's account")
 	}
 	assert.NoError(t, mock.ExpectationsWereMet(), "no UPDATE: the device keeps the token it has")
 }
 
-// Astra 04 A-02: a Remember Me login's game session is kept only while its device's new token still exists (read after
-// the session's insert, in its transaction): ended in between (a copy found, Log Out Everywhere), no session
-func TestCreateSessionKeepsATokenLoginsSessionOnlyWhileItsDeviceExists(t *testing.T) {
-	for _, tc := range []struct {
-		name    string
-		devices int
-	}{
-		{"the device still exists", 1},
-		{"the device was ended during the login", 0},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			db, mock, err := sqlmock.New()
-			assert.NoError(t, err)
-			defer db.Close()
+// a password login whose password changed during it is answered as a wrong password (code 3); a Remember Me login no
+// longer makes its session here (Astra 04 A-11: UseRememberToken stores it with the new token)
+func TestCreateSessionWhenThePasswordChangedDuringAPasswordLogin(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	assert.NoError(t, err)
+	defer db.Close()
+	mock.ExpectBegin()
+	mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
+		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow("b1b3773a05c0ed0176787a4f1574ff0075f7521e"))
+	mock.ExpectRollback()
 
-			mock.ExpectBegin()
-			mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
-				WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(tokenPasswordHash))
-			mock.ExpectExec(q("INSERT INTO `account_sessions` (`id`, `account_id`, `expires`) VALUES (?, ?, ?)")).
-				WithArgs(sqlmock.AnyArg(), uint32(7), sqlmock.AnyArg()).WillReturnResult(sqlmock.NewResult(0, 1))
-			mock.ExpectQuery(q("SELECT COUNT(*) FROM `lunaris_login_tokens` WHERE `id` = ?")).WithArgs("new-token-hash").
-				WillReturnRows(sqlmock.NewRows([]string{"n"}).AddRow(tc.devices))
-			if tc.devices > 0 {
-				mock.ExpectCommit()
-			} else {
-				mock.ExpectRollback()
-			}
-
-			acc := &Account{ID: 7, AuthHash: tokenPasswordHash, TokenID: "new-token-hash"}
-			key, err := acc.CreateSession(context.Background(), db)
-			if tc.devices > 0 {
-				assert.NoError(t, err)
-				assert.Regexp(t, `^[0-9a-f]{64}$`, key)
-			} else {
-				assert.Empty(t, key)
-				publicErr, ok := serviceerrors.FromError(err)
-				if assert.True(t, ok) {
-					assert.Equal(t, 32, publicErr.Code, "code 32: the client forgets its token")
-					assert.Equal(t, "Please log in with your password again.", publicErr.Message)
-				}
-			}
-			assert.NoError(t, mock.ExpectationsWereMet())
-		})
+	acc := &Account{ID: 7, AuthHash: tokenPasswordHash}
+	key, err := acc.CreateSession(context.Background(), db)
+	assert.Empty(t, key)
+	publicErr, ok := serviceerrors.FromError(err)
+	if assert.True(t, ok) {
+		assert.Equal(t, serviceerrors.CodeInvalidCredentials, publicErr.Code)
 	}
-}
-
-// a Remember Me login whose password changed during it: its device ended with the change, so the answer is code 32 (the
-// client forgets its token at once); a password login keeps code 3, a wrong password, as before
-func TestCreateSessionWhenThePasswordChangedDuringATokenLogin(t *testing.T) {
-	for _, tc := range []struct {
-		name    string
-		tokenID string
-		code    int
-	}{
-		{"a Remember Me login", "new-token-hash", 32},
-		{"a password login", "", serviceerrors.CodeInvalidCredentials},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			db, mock, err := sqlmock.New()
-			assert.NoError(t, err)
-			defer db.Close()
-			mock.ExpectBegin()
-			mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
-				WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow("b1b3773a05c0ed0176787a4f1574ff0075f7521e"))
-			mock.ExpectRollback()
-
-			acc := &Account{ID: 7, AuthHash: tokenPasswordHash, TokenID: tc.tokenID}
-			key, err := acc.CreateSession(context.Background(), db)
-			assert.Empty(t, key)
-			publicErr, ok := serviceerrors.FromError(err)
-			if assert.True(t, ok) {
-				assert.Equal(t, tc.code, publicErr.Code)
-			}
-			assert.NoError(t, mock.ExpectationsWereMet())
-		})
-	}
+	assert.NoError(t, mock.ExpectationsWereMet())
 }
 
 // Astra 04 X-03: the game sessions' index by account, made when missing (online, waiting at most 2 seconds for the
@@ -315,9 +308,10 @@ func TestUseRememberTokenAcceptsTheAccountName(t *testing.T) {
 	mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(hash).
 		WillReturnRows(tokenRowFor(hash, 0, "", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
 	mock.ExpectExec(q("UPDATE `lunaris_login_tokens`")).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec(q("INSERT INTO `account_sessions`")).WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectCommit()
 
-	_, _, err = UseRememberToken(context.Background(), db, "HeroName", token, "203.0.113.7", tokenNow, nil)
+	_, _, _, err = UseRememberToken(context.Background(), db, "HeroName", token, "203.0.113.7", tokenNow, nil)
 	assert.NoError(t, err, "the login takes the e-mail or the account name")
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
@@ -337,13 +331,16 @@ func TestUseRememberTokenGraceFromTheSameAddress(t *testing.T) {
 	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `id` = ?, `last_used` = ?, `expires` = ?, `last_ip` = ? WHERE `id` = ?")).
 		WithArgs(newID, tokenNow.Unix(), tokenNow.Add(RememberTokenLifetime).Unix(), "203.0.113.7", "current-hash").
 		WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec(q("INSERT INTO `account_sessions`")).WithArgs(sqlmock.AnyArg(), uint32(7), tokenNow.Add(24*time.Hour).Unix()).
+		WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectCommit()
 
-	acc, next, err := UseRememberToken(context.Background(), db, "hero@example.com", old, "203.0.113.7", tokenNow, nil)
+	acc, next, sessionKey, err := UseRememberToken(context.Background(), db, "hero@example.com", old, "203.0.113.7", tokenNow, nil)
 	assert.NoError(t, err, "a reply lost on a bad connection: the token before still works for 2 minutes")
 	assert.Equal(t, uint32(7), acc.ID)
 	assert.Equal(t, HashToken(next), newID.value)
 	assert.Equal(t, heroChain, next[:32])
+	assert.Regexp(t, `^[0-9a-f]{64}$`, sessionKey)
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
 
@@ -363,7 +360,7 @@ func TestUseRememberTokenGraceRefusedChangesNothing(t *testing.T) {
 	mock.ExpectRollback()
 
 	refused := errors.New("the character list could not be read")
-	acc, next, err := UseRememberToken(context.Background(), db, "hero@example.com", old, "203.0.113.7", tokenNow,
+	acc, next, _, err := UseRememberToken(context.Background(), db, "hero@example.com", old, "203.0.113.7", tokenNow,
 		func(*sql.Tx, *Account) error { return refused })
 	assert.ErrorIs(t, err, refused)
 	assert.Nil(t, acc)
@@ -404,7 +401,7 @@ func TestUseRememberTokenReplacedOneEndsTheDevice(t *testing.T) {
 			mock.ExpectExec(q("DELETE FROM `account_sessions` WHERE `account_id` = ?")).WithArgs(uint32(7)).WillReturnResult(sqlmock.NewResult(0, 2))
 			mock.ExpectCommit()
 
-			acc, next, err := UseRememberToken(context.Background(), db, "hero@example.com", old, tc.ip, tokenNow, neverPrepared(t))
+			acc, next, _, err := UseRememberToken(context.Background(), db, "hero@example.com", old, tc.ip, tokenNow, neverPrepared(t))
 			assert.ErrorIs(t, err, ErrRememberTokenReused, "the device's tokens end, and the account's game sessions too")
 			assert.Equal(t, uint32(7), acc.ID, "the account is named in the log")
 			assert.Empty(t, next)
@@ -432,7 +429,7 @@ func TestUseRememberTokenAnOlderTokenOfTheDeviceIsACopy(t *testing.T) {
 	mock.ExpectExec(q("DELETE FROM `account_sessions` WHERE `account_id` = ?")).WithArgs(uint32(7)).WillReturnResult(sqlmock.NewResult(0, 2))
 	mock.ExpectCommit()
 
-	acc, next, err := UseRememberToken(context.Background(), db, "hero@example.com", older, "203.0.113.7", tokenNow, neverPrepared(t))
+	acc, next, _, err := UseRememberToken(context.Background(), db, "hero@example.com", older, "203.0.113.7", tokenNow, neverPrepared(t))
 	assert.ErrorIs(t, err, ErrRememberTokenReused, "the device ends, and the account's game sessions with it")
 	if assert.NotNil(t, acc, "the account is named in the log") {
 		assert.Equal(t, uint32(7), acc.ID)
@@ -468,7 +465,7 @@ func TestUseRememberTokenACopyForAnotherEmailChangesNothing(t *testing.T) {
 			}
 			mock.ExpectRollback()
 
-			acc, next, err := UseRememberToken(context.Background(), db, "someone.else@example.com", older, "203.0.113.7", tokenNow, neverPrepared(t))
+			acc, next, _, err := UseRememberToken(context.Background(), db, "someone.else@example.com", older, "203.0.113.7", tokenNow, neverPrepared(t))
 			assert.ErrorIs(t, err, ErrRememberTokenInvalid)
 			assert.Nil(t, acc)
 			assert.Empty(t, next)
@@ -509,7 +506,7 @@ func TestUseRememberTokenEndsAfterAPasswordChangeOrExpiry(t *testing.T) {
 			mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs(heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
 			mock.ExpectCommit()
 
-			acc, next, err := UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow, neverPrepared(t))
+			acc, next, _, err := UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow, neverPrepared(t))
 			assert.ErrorIs(t, err, ErrRememberTokenInvalid)
 			assert.Nil(t, acc)
 			assert.Empty(t, next)
@@ -530,7 +527,7 @@ func TestUseRememberTokenForAnotherEmailChangesNothing(t *testing.T) {
 		WillReturnRows(tokenRowFor(hash, 0, "", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
 	mock.ExpectRollback()
 
-	_, _, err = UseRememberToken(context.Background(), db, "someone.else@example.com", token, "203.0.113.7", tokenNow, neverPrepared(t))
+	_, _, _, err = UseRememberToken(context.Background(), db, "someone.else@example.com", token, "203.0.113.7", tokenNow, neverPrepared(t))
 	assert.ErrorIs(t, err, ErrRememberTokenInvalid)
 	assert.NoError(t, mock.ExpectationsWereMet(), "no row deleted, none updated")
 }
@@ -541,7 +538,7 @@ func TestUseRememberTokenUnknownOrMalformed(t *testing.T) {
 	defer db.Close()
 
 	for _, bad := range []string{"", "short", "ZZ" + fmt.Sprintf("%062d", 0), fmt.Sprintf("%064d", 0) + "0"} {
-		_, _, err := UseRememberToken(context.Background(), db, "hero@example.com", bad, "203.0.113.7", tokenNow, neverPrepared(t))
+		_, _, _, err := UseRememberToken(context.Background(), db, "hero@example.com", bad, "203.0.113.7", tokenNow, neverPrepared(t))
 		assert.ErrorIs(t, err, ErrRememberTokenInvalid, "%q never reaches the database", bad)
 	}
 
@@ -552,7 +549,7 @@ func TestUseRememberTokenUnknownOrMalformed(t *testing.T) {
 	mock.ExpectQuery(q("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(hash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
 	mock.ExpectQuery(q("WHERE t.`chain` = ? FOR UPDATE")).WithArgs(token[:32]).WillReturnRows(sqlmock.NewRows(tokenColumns()))
 	mock.ExpectRollback()
-	_, _, err = UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow, neverPrepared(t))
+	_, _, _, err = UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow, neverPrepared(t))
 	assert.ErrorIs(t, err, ErrRememberTokenInvalid)
 	assert.NoError(t, mock.ExpectationsWereMet())
 }

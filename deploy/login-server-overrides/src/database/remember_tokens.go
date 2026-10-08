@@ -259,20 +259,24 @@ func sameAccount(row *tokenRow, email string) bool {
 	return email != "" && (strings.ToLower(row.account.Email) == email || strings.ToLower(row.accountName) == email)
 }
 
-// UseRememberToken checks a token for the e-mail it was made for and replaces it: the account and the new token.
-// ErrRememberTokenInvalid / ErrRememberTokenReused mean "log in with the password". beforeReplacing (may be nil) runs
-// for a good token inside this transaction, before the new token is written: its error ends the login with the token
-// as it was (Astra 04: a login that failed after the replacement left the client the old token, a copy two minutes on).
+// UseRememberToken checks a token for the e-mail it was made for, replaces it and makes the login's game session: the
+// account, the new token and the session's key. ErrRememberTokenInvalid / ErrRememberTokenReused mean "log in with the
+// password". beforeReplacing (may be nil) runs for a good token inside this transaction, before the new token is
+// written: its error ends the login with the token as it was (Astra 04: a login that failed after the replacement left
+// the client the old token, a copy two minutes on). The game session is stored in this transaction too (Astra 04 A-11:
+// it was made after the commit, so a session that failed left the client a token already replaced): one commit makes
+// both, and a failure before it leaves the device as it was. A session that can't be stored is a
+// *serviceerrors.PublicError; when its insert fails, it comes with the account (an admin's answer carries a hint).
 func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, now time.Time,
-	beforeReplacing func(tx *sql.Tx, acc *Account) error) (*Account, string, error) {
+	beforeReplacing func(tx *sql.Tx, acc *Account) error) (*Account, string, string, error) {
 	if !rememberTokenFormat.MatchString(token) {
-		return nil, "", ErrRememberTokenInvalid
+		return nil, "", "", ErrRememberTokenInvalid
 	}
 	hash := HashToken(token)
 
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
 	defer tx.Rollback()
 
@@ -285,22 +289,22 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 			// an older token of a device that still exists (Astra 04 A-01): a copy
 			row, err = scanTokenRow(tx.QueryRowContext(ctx, fmt.Sprintf(tokenRowQuery, "chain"), token[:rememberTokenChainLength]))
 			if errors.Is(err, sql.ErrNoRows) {
-				return nil, "", ErrRememberTokenInvalid
+				return nil, "", "", ErrRememberTokenInvalid
 			}
 			if err != nil {
-				return nil, "", err
+				return nil, "", "", err
 			}
 			return endCopiedDevice(ctx, tx, row, email, "an older token of the device")
 		}
 		if err != nil {
-			return nil, "", err
+			return nil, "", "", err
 		}
 		if now.Unix() > row.previousUntil || row.previousIP != ip {
 			return endCopiedDevice(ctx, tx, row, email, "the token it replaced, after its 2 minutes or from another address")
 		}
 		grace = true
 	} else if err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
 
 	valid := sameAccount(row, email) && now.Unix() <= row.expires &&
@@ -308,27 +312,31 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 	if !valid {
 		if !sameAccount(row, email) {
 			// a token offered for another e-mail: nothing changes for the real device
-			return nil, "", ErrRememberTokenInvalid
+			return nil, "", "", ErrRememberTokenInvalid
 		}
 		// expired, or the password changed: this device's token ends
 		if _, err := tx.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?", row.chain); err != nil {
-			return nil, "", err
+			return nil, "", "", err
 		}
 		if err := tx.Commit(); err != nil {
-			return nil, "", err
+			return nil, "", "", err
 		}
-		return nil, "", ErrRememberTokenInvalid
+		return nil, "", "", ErrRememberTokenInvalid
 	}
 
 	if beforeReplacing != nil {
 		if err := beforeReplacing(tx, &row.account); err != nil {
-			return nil, "", err
+			return nil, "", "", err
 		}
 	}
 
 	next, err := newTokenFor(row.chain)
 	if err != nil {
-		return nil, "", err
+		return nil, "", "", err
+	}
+	sessionKey, sessionID, sessionExpires, err := newSessionKey(now)
+	if err != nil {
+		return nil, "", "", err
 	}
 	created := time.Unix(row.created, 0)
 	if grace {
@@ -342,36 +350,40 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 			HashToken(next), hash, now.Add(RememberTokenGrace).Unix(), ip, now.Unix(), tokenExpiry(created, now), ip, row.id)
 	}
 	if err != nil {
-		return nil, "", err
+		return nil, "", "", err
+	}
+	// (the device's row and the account's row are locked since the lookup: no copy check, Log Out Everywhere or
+	// password change can end the device between the new token and this session. Its own lock wait of 3 seconds, a
+	// session's time before A-11: a held account_sessions never keeps both rows locked for the whole login)
+	if _, err := tx.ExecContext(ctx, "SET STATEMENT innodb_lock_wait_timeout = 3 FOR "+insertSessionStatement, sessionID, row.accountID, sessionExpires); err != nil {
+		return &row.account, "", "", sessionError(err)
 	}
 	if err := tx.Commit(); err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
-	row.account.AuthHash = row.passwordHash // the game session is made only while the password is still this one
-	row.account.TokenID = HashToken(next)   // ... and while this device still exists (Astra 04 A-02)
-	return &row.account, next, nil
+	return &row.account, next, sessionKey, nil
 }
 
 // endCopiedDevice: a token used again after it was replaced looks copied. The device's tokens end, and so does every game
 // session of the account (whoever used the copy may hold one; the player logs in with the password again). Only for its
 // own e-mail (the clients always send it with the token): a token or chain offered for another changes nothing. The
 // device's last address and time go to the log (the evidence: the row that held them is gone after this; Astra 04).
-func endCopiedDevice(ctx context.Context, tx *sql.Tx, row *tokenRow, email, which string) (*Account, string, error) {
+func endCopiedDevice(ctx context.Context, tx *sql.Tx, row *tokenRow, email, which string) (*Account, string, string, error) {
 	if !sameAccount(row, email) {
-		return nil, "", ErrRememberTokenInvalid
+		return nil, "", "", ErrRememberTokenInvalid
 	}
 	if _, err := tx.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?", row.chain); err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
 	if _, err := tx.ExecContext(ctx, "DELETE FROM `account_sessions` WHERE `account_id` = ?", row.accountID); err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
 	if err := tx.Commit(); err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
 	logger.Warn(fmt.Sprintf("Remember Me: account %d's device was ended as copied (%s); it was last used from [%s] at %s",
 		row.accountID, which, row.lastIP, time.Unix(row.lastUsed, 0).UTC().Format("2006-01-02 15:04:05 UTC")))
-	return &row.account, "", ErrRememberTokenReused
+	return &row.account, "", "", ErrRememberTokenReused
 }
 
 // ForgetRememberToken ends the device a token belongs to (the client's "Forget This Device"; any token of the chain, an

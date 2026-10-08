@@ -5,8 +5,9 @@
 //   X-02  the e-mail with an accent and the right password is refused (the database would match it to the real one)
 //   A-07  a web page's request (POST, text/plain, Sec-Fetch-Site) is refused before anything counts; the Lunaris
 //         Client's own request (its HTTP library adds an Origin of the server's own address) is answered
-//   A-02  a token login held at its session insert while Log Out Everywhere ends its device keeps no session (needs
-//         X-03's index on account_sessions.account_id, which the login server makes at its start)
+//   A-02  a token login held at its session insert while Log Out Everywhere ends its device keeps no session: since
+//         round 2 (A-11) the logout waits for the login's one commit, then ends both (needs X-03's index on
+//         account_sessions.account_id, which the login server makes at its start)
 //   X-03  with that index, an open DELETE of one account's sessions holds up no session insert outside that account's
 //         part of the index (only the gaps right beside it stay locked; the probe uses account 0); a scratch copy of the
 //         table shows it without the index too (every insert held), and the index statement's 2-second limit
@@ -146,16 +147,22 @@ try {
 	[, $j] = post(['type' => 'login', 'email' => $email, 'password' => 'a-guess'], ['Content-Type: text/plain;charset=UTF-8', 'Origin: https://evil.example']);
 	check(($j['errorCode'] ?? 0) === 33, "A-07: an older browser's request (another site's Origin, no Sec-Fetch-Site) is refused too (code " . ($j['errorCode'] ?? '-') . ')');
 
-	// A-02: a token login in flight while its device is ended (Log Out Everywhere) keeps no game session. A second
-	// connection holds the login's session insert (a lock on the account's range of account_sessions: it needs X-03's
-	// index, without which it would hold every account's inserts), ends the device and the sessions as
-	// GameLogins::endAll does, commits, and lets the insert go on.
+	// A-02: a token login in flight while Log Out Everywhere ends its device keeps no game session. Since round 2's A-11
+	// the login stores its session in its token's transaction, which holds the device's row: Log Out Everywhere
+	// (GameLogins::endAll: the devices, then the sessions) waits for that commit, then ends the device and the new
+	// session. A second connection holds the login at its session insert (a lock on the account's range of
+	// account_sessions: it needs X-03's index, without which it would hold every account's inserts); a third, async,
+	// starts Log Out Everywhere meanwhile; then the second lets go.
 	[, $j] = post(['type' => 'login', 'email' => $email, 'password' => $password, 'remember' => true]);
 	$ta = (string)($j['remembertoken'] ?? '');
 	$hasIndex = (int)db()->query("SELECT COUNT(*) n FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'account_sessions' AND INDEX_NAME = 'account_sessions_account'")->fetch()['n'] > 0;
 	check($ta !== '' && $hasIndex, 'A-02 setup: a device token, and account_sessions has its index by account (X-03)');
 	if ($ta !== '' && $hasIndex) {
 		$holder = newConnection();
+		$lua = (string)file_get_contents("$root/server/config.lua");
+		preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', $lua, $m);
+		$logout = new mysqli('127.0.0.1', 'canary', $m[1] ?? '', 'canary');
+		$logoutSent = false;
 		try {
 			$holder->beginTransaction();
 			$holder->query("SELECT id FROM account_sessions FORCE INDEX (account_sessions_account) WHERE account_id = $accountId FOR UPDATE")->fetchAll();
@@ -165,23 +172,30 @@ try {
 				CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
 				CURLOPT_POSTFIELDS => json_encode(['type' => 'login', 'email' => $email, 'token' => $ta, 'remember' => true])]);
 			curl_multi_add_handle($mh, $ch);
-			// until this login has replaced its token (committed: the device's row names $ta as the token it replaced)
-			// and a session insert has waited a while for the held lock (an insert takes milliseconds). Another
-			// account's insert can't pass for this one: before the replacement, this login inserts nothing.
-			$replaced = false;
+			// until this login waits at its session insert (an insert takes milliseconds)
 			$held = false;
 			for ($i = 0; $i < 150 && !$held; $i++) {
 				curl_multi_exec($mh, $running);
-				$replaced = $replaced || (int)db()->query("SELECT COUNT(*) n FROM lunaris_login_tokens WHERE account_id = $accountId AND previous_id = '" . hash('sha256', $ta) . "'")->fetch()['n'] === 1;
-				$held = $replaced && (int)db()->query("SELECT COUNT(*) n FROM information_schema.PROCESSLIST WHERE INFO LIKE 'INSERT INTO `account_sessions`%' AND TIME_MS > 300")->fetch()['n'] > 0;
+				$held = (int)db()->query("SELECT COUNT(*) n FROM information_schema.PROCESSLIST WHERE INFO LIKE '%INSERT INTO `account_sessions`%' AND TIME_MS > 300")->fetch()['n'] > 0;
 				usleep(20000);
 			}
-			check($held, 'A-02: the token login replaced its token, then waits at its session insert, held by a second connection');
-			$holder->exec("DELETE FROM lunaris_login_tokens WHERE account_id = $accountId");
-			// (by the account's index only: a scan of the table would reach the login's new row, already in the table and
-			// waiting for this connection, and MariaDB would end one of the two as a deadlock)
-			$holder->exec("DELETE s FROM account_sessions s FORCE INDEX (account_sessions_account) WHERE s.account_id = $accountId");
-			$holder->commit();
+			check($held, 'A-02: the token login waits at its session insert, held by a second connection');
+			// Log Out Everywhere's first statement, as GameLogins::endAll sends it: it waits for the login's device row
+			$logout->query("DELETE FROM `lunaris_login_tokens` WHERE `account_id` = $accountId", MYSQLI_ASYNC);
+			$logoutSent = true;
+			$waiting = false;
+			for ($i = 0; $i < 50 && !$waiting; $i++) {
+				curl_multi_exec($mh, $running);
+				$waiting = (int)db()->query("SELECT COUNT(*) n FROM information_schema.PROCESSLIST WHERE INFO LIKE 'DELETE FROM `lunaris_login_tokens` WHERE `account_id` = $accountId' AND TIME_MS > 300")->fetch()['n'] > 0;
+				usleep(20000);
+			}
+			check($waiting, "A-02: Log Out Everywhere's delete of the devices waits for the login's transaction (A-11: the new token and the session in one commit)");
+			$holder->rollBack();
+			// (the login commits, then the devices go; its answer comes after its commit)
+			$reads = $errors = $rejects = [$logout];
+			mysqli::poll($reads, $errors, $rejects, 15);
+			$logout->reap_async_query();
+			$logoutSent = false;
 			do {
 				curl_multi_exec($mh, $running);
 				curl_multi_select($mh, 0.1);
@@ -189,13 +203,25 @@ try {
 			$answer = json_decode((string)curl_multi_getcontent($ch), true) ?: [];
 			curl_multi_remove_handle($mh, $ch);
 			curl_multi_close($mh);
-			check(!isset($answer['session']) && ($answer['errorCode'] ?? 0) === 32, 'A-02: the login in flight gets no game session, and is told to use its password (code ' . ($answer['errorCode'] ?? '-') . ')');
-			check(sessions($accountId) === 0, 'A-02: no game session of the account is left (' . sessions($accountId) . ')');
+			$key = (string)($answer['session']['sessionkey'] ?? '');
+			$made = $key !== '' && (int)db()->query("SELECT COUNT(*) n FROM account_sessions WHERE id = '" . hash('sha256', $key) . "'")->fetch()['n'] === 1;
+			$devicesLeft = (int)db()->query("SELECT COUNT(*) n FROM lunaris_login_tokens WHERE account_id = $accountId")->fetch()['n'];
+			check($made && $devicesLeft === 0, "A-02: the login made its session first (one commit with its new token), and the logout's delete, which waited for it, then ended the device ("
+				. ($key !== '' ? 'a session' : 'code ' . ($answer['errorCode'] ?? '-')) . ", $devicesLeft devices left)");
+			// Log Out Everywhere's second statement then ends that session
+			$logout->query("DELETE FROM `account_sessions` WHERE `account_id` = $accountId");
+			check(sessions($accountId) === 0, "A-02: ... and the logout's delete of the sessions ends it: none is left (" . sessions($accountId) . ')');
 		} finally {
-			// (never left holding the lock: the clean-up below would wait for it)
+			// (never left holding a lock: the clean-up below would wait for it)
 			if ($holder->inTransaction()) {
 				$holder->rollBack();
 			}
+			if ($logoutSent) {
+				$reads = $errors = $rejects = [$logout];
+				mysqli::poll($reads, $errors, $rejects, 15);
+				$logout->reap_async_query();
+			}
+			$logout->close();
 		}
 	}
 
@@ -272,8 +298,5 @@ foreach ([$t0 ?? '', $t1 ?? '', $t2 ?? ''] as $t) {
 	$secretSeen = $secretSeen || ($t !== '' && (str_contains($log, $t) || str_contains($log, substr($t, 0, 32))));
 }
 check(!$secretSeen, 'the log holds no e-mail, password, token or device chain');
-if (isset($answer)) {
-	check(str_contains($log, 'made no game session: its device was ended during the login'), "A-02: the login in flight left its line in the log");
-}
 echo $failed === 0 ? "DONE all passed\n" : "DONE $failed failed\n";
 exit($failed === 0 ? 0 : 1);

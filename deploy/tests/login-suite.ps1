@@ -2,6 +2,8 @@
 # run in deploy\build-login-server.ps1). Against the login server at -LoginUrl: by default the shared one on 8088; a
 # test copy with -LoginUrl http://127.0.0.1:8288/login (its own .env, the same database) and -LoginLog <its log>.
 #   p5_astra04.php                   the round-1 fixes of Astra review 04 (a throwaway account; no game login)
+#   p5_astra04_r2.php                its round-2 fixes: a session that fails leaves the token, a forgotten device's mark
+#                                    (owner D94); a throwaway account, no game login, about 40 seconds
 #   login-session-check.php          sessions, tokens, refusals and failed logins; at the end Bot Tester 9 enters server 1's
 #                                    game with its session: announce the run to the chats using server 1 (CLAUDE.md 2)
 #   login-server-listener-check.ps1  -Exe (default the installed one) in a throwaway folder on test ports: it ends when
@@ -14,7 +16,7 @@ $results = @()
 $env:TIBIAOT_LOGIN_URL = $LoginUrl
 if ($LoginLog) { $env:TIBIAOT_LOGIN_LOG = $LoginLog }
 try {
-	foreach ($test in 'p5_astra04.php', 'login-session-check.php') {
+	foreach ($test in 'p5_astra04.php', 'p5_astra04_r2.php', 'login-session-check.php') {
 		Write-Host "=== $test"
 		& $php "$R\deploy\tests\$test"
 		$results += [pscustomobject]@{ Test = $test; Exit = $LASTEXITCODE }

@@ -35,8 +35,9 @@ func (ls *GrpcServer) Login(ctx context.Context, in *login_proto_messages.LoginR
 }
 
 // BuildAccountLogin answers the login of an account checked by its password (Login): the world, its characters and a new
-// game session. LunarisOT (Astra 04): the HTTP API's "Remember Me on This Device" login runs the same three steps around
-// its token's transaction: CheckGameWorld before it, LoadAccountCharacters inside it, FinishAccountLogin after it.
+// game session. LunarisOT (Astra 04): the HTTP API's "Remember Me on This Device" login runs the same steps around its
+// token's transaction: CheckGameWorld before it, LoadAccountCharacters inside it, and AccountLoginAnswer after it (its
+// game session is stored in that transaction, A-11).
 func BuildAccountLogin(ctx context.Context, db *sql.DB, acc *database.Account) *login_proto_messages.LoginResponse {
 	if refused := CheckGameWorld(acc); refused != nil {
 		return refused
@@ -78,7 +79,12 @@ func FinishAccountLogin(ctx context.Context, db *sql.DB, acc *database.Account, 
 	if err != nil {
 		return buildLoginErrorResponse(err, acc.IsAdmin())
 	}
+	return AccountLoginAnswer(acc, characters, sessionKey)
+}
 
+// AccountLoginAnswer: the answer of a login whose game session is stored (LunarisOT: split from FinishAccountLogin for
+// the Remember Me login, which stores its session with its new token, Astra 04 A-11)
+func AccountLoginAnswer(acc *database.Account, characters []*login_proto_messages.Character, sessionKey string) *login_proto_messages.LoginResponse {
 	session := acc.GetGrpcSession(sessionKey)
 	if configs.IsFreePremium() {
 		database.ApplyFreePremium(session, time.Now())

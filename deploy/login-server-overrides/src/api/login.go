@@ -260,7 +260,7 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 	}
 	var characters []*login_proto_messages.Character
 	var refused *login_proto_messages.LoginResponse
-	acc, next, err := database.UseRememberToken(ctx, _api.DB, email, payload.Token, ip, time.Now(), func(tx *sql.Tx, acc *database.Account) error {
+	acc, next, sessionKey, err := database.UseRememberToken(ctx, _api.DB, email, payload.Token, ip, time.Now(), func(tx *sql.Tx, acc *database.Account) error {
 		characters, refused = grpc_login_server.LoadAccountCharacters(ctx, tx, acc)
 		if refused != nil {
 			return errLoginRefused
@@ -270,6 +270,22 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 	if refused != nil {
 		_api.Failures.End(attempt) // (a good token; nothing is counted)
 		c.JSON(http.StatusOK, buildErrorPayloadFromMessage(refused))
+		return
+	}
+	if err != nil && c.Request.Context().Err() != nil && !errors.Is(err, database.ErrRememberTokenInvalid) &&
+		!errors.Is(err, database.ErrRememberTokenReused) {
+		// (the client went away during the token's transaction, which rolled back: nobody to answer, and a player who
+		// closes the client is no error, L17; the review of Astra 04's A-11)
+		return
+	}
+	if publicErr, ok := serviceerrors.FromError(err); ok {
+		// (Astra 04 A-11) a good token whose game session could not be stored: rolled back with its new token, so the
+		// device keeps on the server the token it has (the Lunaris Client still forgets it after this answer: tracker);
+		// nothing is counted
+		if acc.IsAdmin() {
+			publicErr = serviceerrors.WithHint(publicErr, serviceerrors.AdminHint(publicErr.Name))
+		}
+		writePublicError(c, publicErr)
 		return
 	}
 	if err != nil {
@@ -300,19 +316,8 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 	}
 	_api.Failures.End(attempt) // (a good token: the rest of the login needs no room)
 
-	// (Astra 04) the new token is committed: the session gets its own 3 seconds, whatever is left of the login's 10 and
-	// even if the client has gone. A session that failed here left the client a replaced token, taken for a copy at its
-	// next try more than 2 minutes on
-	res := grpc_login_server.FinishAccountLogin(context.WithoutCancel(ctx), _api.DB, acc, characters)
-	if res.GetError() != nil {
-		// (Astra 04 A-02: the device was ended while this login ran, by the copy check, Log Out Everywhere or a password
-		// change; not a failed login, but worth its line)
-		if res.GetError().GetCode() == CodeRememberTokenInvalid {
-			logger.Warn(fmt.Sprintf("Remember Me: account %d's login from [%s] made no game session: its device was ended during the login", acc.ID, ip))
-		}
-		c.JSON(http.StatusOK, buildErrorPayloadFromMessage(res))
-		return
-	}
+	// (Astra 04 A-11) the game session was stored in the token's transaction, with the new token
+	res := grpc_login_server.AccountLoginAnswer(acc, characters, sessionKey)
 	_api.Failures.Succeeded(ip, email)
 	response := buildPayloadFromMessage(res, payload)
 	_api.setPvpType(&response)

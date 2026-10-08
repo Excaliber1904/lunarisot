@@ -28,23 +28,13 @@ type Account struct {
 	LastLogin uint32
 	// LunarisOT (security review, 2026-10-04): the password hash this login was checked against. The game session (and
 	// a Remember Me token) is made only while the account still has it, so a password changed during the login can't
-	// leave one behind ("" for a login checked another way: no check)
+	// leave one behind ("" for a login checked another way: no check). A Remember Me login makes its session in its
+	// token's transaction instead (UseRememberToken, Astra 04 A-11)
 	AuthHash string `json:"-"`
-	// LunarisOT (Astra review 04, A-02): for a Remember Me login, the SHA-256 of the device's new token. The game session
-	// is kept only while that token still exists: the copy check or Log Out Everywhere, landing between the token's
-	// rotation and the session, used to leave this login a 24-hour session ("" for a password login: no check)
-	TokenID string `json:"-"`
 }
 
 // ErrPasswordChangedDuringLogin: the password changed between the login's check and its game session or token
 var ErrPasswordChangedDuringLogin = errors.New("the password changed during the login")
-
-// ErrDeviceEndedDuringLogin: a Remember Me login's device was ended (a copy found, Log Out Everywhere, a password
-// change) between its new token and its game session (Astra 04 A-02)
-var ErrDeviceEndedDuringLogin = errors.New("the remembered device was ended during the login")
-
-// codeRememberTokenEnded: the login API's code for a token the client must forget (api.CodeRememberTokenInvalid)
-const codeRememberTokenEnded = 32
 
 // PasswordHash is the hash the accounts table keeps for a password (Canary's SHA-1, lower-case hex)
 func PasswordHash(password string) string {
@@ -112,18 +102,10 @@ func (acc *Account) CreateSession(ctx context.Context, db *sql.DB) (string, erro
 		)
 	}
 
-	raw := make([]byte, 32)
-	if _, err := rand.Read(raw); err != nil {
-		return "", serviceerrors.LoginService(
-			serviceerrors.CodeSessionCreateFailed,
-			"SESSION_CREATE_FAILED",
-			err,
-		)
+	sessionKey, id, expires, err := newSessionKey(time.Now())
+	if err != nil {
+		return "", err
 	}
-
-	sessionKey := hex.EncodeToString(raw)
-	hash := sha256.Sum256([]byte(sessionKey))
-	expires := time.Now().Add(sessionDuration).Unix()
 
 	if ctx == nil {
 		ctx = context.Background()
@@ -132,30 +114,50 @@ func (acc *Account) CreateSession(ctx context.Context, db *sql.DB) (string, erro
 	writeCtx, cancel := context.WithTimeout(ctx, sessionPersistenceTimeout)
 	defer cancel()
 
-	if err := insertSession(writeCtx, db, acc, fmt.Sprintf("%x", hash), expires); err != nil {
-		// (a Remember Me login whose password changed meanwhile: its device has ended too, so code 32 makes the client
-		// forget the token at once; a password login is answered as a wrong password, as before)
-		if errors.Is(err, ErrPasswordChangedDuringLogin) && acc.TokenID == "" {
+	if err := insertSession(writeCtx, db, acc, id, expires); err != nil {
+		// (a password changed during the login: answered as a wrong password)
+		if errors.Is(err, ErrPasswordChangedDuringLogin) {
 			return "", serviceerrors.InvalidCredentials()
 		}
-		if errors.Is(err, ErrDeviceEndedDuringLogin) || errors.Is(err, ErrPasswordChangedDuringLogin) {
-			return "", serviceerrors.New(codeRememberTokenEnded, "REMEMBER_TOKEN_ENDED", "Please log in with your password again.", nil)
-		}
-		if isMissingAccountSessionsTable(err) {
-			return "", serviceerrors.LoginService(
-				serviceerrors.CodeSessionStorageUnavailable,
-				"SESSION_STORAGE_UNAVAILABLE",
-				fmt.Errorf("%w: %v", ErrAccountSessionStorageUnavailable, err),
-			)
-		}
-		return "", serviceerrors.LoginService(
+		return "", sessionError(err)
+	}
+
+	return sessionKey, nil
+}
+
+// insertSessionStatement stores a game session: the SHA-256 of its key, its account and when it ends
+const insertSessionStatement = "INSERT INTO `account_sessions` (`id`, `account_id`, `expires`) VALUES (?, ?, ?)"
+
+// newSessionKey: a new game session's key (handed to the client), the id the table keeps (its SHA-256) and when it ends.
+// LunarisOT: split from CreateSession, which a Remember Me login no longer calls (UseRememberToken, Astra 04 A-11)
+func newSessionKey(now time.Time) (key, id string, expires int64, err error) {
+	raw := make([]byte, 32)
+	if _, err := rand.Read(raw); err != nil {
+		return "", "", 0, serviceerrors.LoginService(
 			serviceerrors.CodeSessionCreateFailed,
 			"SESSION_CREATE_FAILED",
 			err,
 		)
 	}
+	key = hex.EncodeToString(raw)
+	hash := sha256.Sum256([]byte(key))
+	return key, fmt.Sprintf("%x", hash), now.Add(sessionDuration).Unix(), nil
+}
 
-	return sessionKey, nil
+// sessionError: the answer for a game session that could not be stored (CreateSession, UseRememberToken)
+func sessionError(err error) *serviceerrors.PublicError {
+	if isMissingAccountSessionsTable(err) {
+		return serviceerrors.LoginService(
+			serviceerrors.CodeSessionStorageUnavailable,
+			"SESSION_STORAGE_UNAVAILABLE",
+			fmt.Errorf("%w: %v", ErrAccountSessionStorageUnavailable, err),
+		)
+	}
+	return serviceerrors.LoginService(
+		serviceerrors.CodeSessionCreateFailed,
+		"SESSION_CREATE_FAILED",
+		err,
+	)
 }
 
 // insertSession stores a game session. With acc.AuthHash it does so in one transaction that holds the account row, and
@@ -163,9 +165,8 @@ func (acc *Account) CreateSession(ctx context.Context, db *sql.DB) (string, erro
 // then deletes the account's sessions, so a session made in between would have survived the change (security review,
 // 2026-10-04).
 func insertSession(ctx context.Context, db *sql.DB, acc *Account, id string, expires int64) error {
-	const insert = "INSERT INTO `account_sessions` (`id`, `account_id`, `expires`) VALUES (?, ?, ?)"
-	if acc.AuthHash == "" && acc.TokenID == "" {
-		_, err := db.ExecContext(ctx, insert, id, acc.ID, expires)
+	if acc.AuthHash == "" {
+		_, err := db.ExecContext(ctx, insertSessionStatement, id, acc.ID, expires)
 		return err
 	}
 	tx, err := db.BeginTx(ctx, nil)
@@ -180,24 +181,8 @@ func insertSession(ctx context.Context, db *sql.DB, acc *Account, id string, exp
 	if !strings.EqualFold(current, acc.AuthHash) {
 		return ErrPasswordChangedDuringLogin
 	}
-	if _, err := tx.ExecContext(ctx, insert, id, acc.ID, expires); err != nil {
+	if _, err := tx.ExecContext(ctx, insertSessionStatement, id, acc.ID, expires); err != nil {
 		return err
-	}
-	// (Astra 04 A-02) a Remember Me login keeps its session only while its device's new token still exists. A plain read,
-	// after the insert: it sees every revocation committed before it, and one committed after it finds this session to
-	// delete. That rests on two facts elsewhere: the copy check (endCopiedDevice) and the website's Log Out Everywhere
-	// (GameLogins::endAll, two statements in this order) end the device first, then the account's sessions; and the
-	// copy check's lookup locks the account row too. Never a locking read here: the copy check locks the token row and
-	// then the account row, which this transaction already holds. (The read view must open at this read: checked live on
-	// MariaDB 11.4 by p5_astra04.php's A-02; run it again on the VPS's 10.11 and after any MariaDB upgrade.)
-	if acc.TokenID != "" {
-		var devices int
-		if err := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM `lunaris_login_tokens` WHERE `id` = ?", acc.TokenID).Scan(&devices); err != nil {
-			return err
-		}
-		if devices == 0 {
-			return ErrDeviceEndedDuringLogin
-		}
 	}
 	return tx.Commit()
 }
