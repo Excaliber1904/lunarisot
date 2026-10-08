@@ -36,6 +36,7 @@ $tests = @(
 	# script as server 2 loaded it at its start)
 	@{ Name = 'kt_corpse_death_a'; Bots = 3; Seconds = 20 },
 	@{ Name = 'kt_corpse_death_b'; Bots = 3; Seconds = 20 },
+	@{ Name = 'sz_familiar_advance'; Bots = 3; Seconds = 15 },
 	@{ Name = 'rw_claim_race'; Bots = 3; Seconds = 40; Helper = 'rw_claim_race_locker.php' }
 )
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line and this many DONE lines of its own run.ps1 tests
