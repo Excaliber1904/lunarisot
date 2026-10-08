@@ -2,9 +2,12 @@ package database
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
+	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
 	"time"
 
@@ -84,6 +87,54 @@ func TestLoadCompendiumWithoutWebsiteTables(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, entries)
 	assert.Equal(t, int64(0), maxEdit)
+}
+
+// Astra 04 round 3 (X-06's sweep, L17): a player who closes the client while the login screen's numbers or news are read
+// is no error; a database that fails while the client still waits writes its line
+func TestTheLoginScreensReadsLogNothingForAClientThatLeft(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		query  string
+		handle func(*gin.Context, *sql.DB)
+		line   string
+	}{
+		{"players online", `SELECT COUNT`, HandleCacheInfo, "players online:"},
+		{"the Compendium", `SELECT id, title`, HandleNews, "compendium:"},
+	} {
+		for _, left := range []bool{true, false} {
+			name := tc.name + ", the client left"
+			if !left {
+				name = tc.name + ", the database failed"
+			}
+			t.Run(name, func(t *testing.T) {
+				logPath := logTo(t)
+				db, mock, err := sqlmock.New()
+				require.NoError(t, err)
+				defer db.Close()
+				if left {
+					mock.ExpectQuery(tc.query).WillDelayFor(3 * time.Second).WillReturnRows(sqlmock.NewRows([]string{"n"}))
+				} else {
+					mock.ExpectQuery(tc.query).WillReturnError(errors.New("down"))
+				}
+				w := httptest.NewRecorder()
+				c, _ := gin.CreateTestContext(w)
+				ctx, cancel := context.WithCancel(context.Background())
+				defer cancel()
+				c.Request = httptest.NewRequest(http.MethodGet, "/", nil).WithContext(ctx)
+				if left {
+					time.AfterFunc(200*time.Millisecond, cancel) // the client leaves during the read
+				}
+				tc.handle(c, db)
+
+				written, _ := os.ReadFile(logPath)
+				if left {
+					assert.NotContains(t, string(written), "ERRO", "no error line: %s", written)
+				} else {
+					assert.Contains(t, string(written), tc.line, "the database's failure is written: %s", written)
+				}
+			})
+		}
+	}
 }
 
 func TestHandleNewsFormat(t *testing.T) {

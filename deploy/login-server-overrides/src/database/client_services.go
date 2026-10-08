@@ -19,6 +19,7 @@ import (
 	"github.com/gin-gonic/gin"
 	mysqlDriver "github.com/go-sql-driver/mysql"
 	"github.com/opentibiabr/login-server/src/logger"
+	"github.com/opentibiabr/login-server/src/serviceerrors"
 )
 
 // staff from this level on, as the website counts (functions_custom.php TIBIAOT_STAFF_LEVEL): a character of group 4+
@@ -65,7 +66,9 @@ func HandleCacheInfo(c *gin.Context, db *sql.DB) {
 	defer cancel()
 	online, err := LoadPlayersOnline(ctx, db)
 	if err != nil {
-		logger.Error(fmt.Errorf("players online: %w", err))
+		if !serviceerrors.ClientLeft(ctx) { // (a client that left is no error: Astra 04 round 3, X-06's sweep)
+			logger.Error(fmt.Errorf("players online: %w", err))
+		}
 		online = 0
 	}
 	c.JSON(http.StatusOK, gin.H{
@@ -138,7 +141,7 @@ func HandleNews(c *gin.Context, db *sql.DB) {
 	ctx, cancel := readContext(c)
 	defer cancel()
 	entries, maxEdit, err := LoadCompendium(ctx, db, now)
-	if err != nil {
+	if err != nil && !serviceerrors.ClientLeft(ctx) { // (a client that left is no error: Astra 04 round 3, X-06's sweep)
 		logger.Error(fmt.Errorf("compendium: %w", err))
 	}
 	c.JSON(http.StatusOK, gin.H{

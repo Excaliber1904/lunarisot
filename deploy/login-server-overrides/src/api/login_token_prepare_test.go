@@ -205,6 +205,39 @@ func TestATokenLoginWhoseClientLeavesLogsNoError(t *testing.T) {
 	assertNothingCounted(t, api)
 }
 
+// ... and during the character read, after the token's lookup (Astra 04 round 3, B-11): the read's cancellation was
+// written as CHARACTER_LIST_LOAD_FAILED, an error line, and its refusal was answered to nobody
+func TestATokenLoginWhoseClientLeavesDuringTheCharactersLogsNoError(t *testing.T) {
+	t.Setenv(configs.EnvServerPathKey, "") // (no config.lua check)
+	logPath := filepath.Join(t.TempDir(), "login-server.txt")
+	logger.Init(logrus.InfoLevel, logPath)
+	t.Cleanup(func() { logger.Init(logrus.InfoLevel) })
+	db, mock, err := sqlmock.New()
+	assert.NoError(t, err)
+	defer db.Close()
+
+	mock.ExpectBegin()
+	mock.ExpectQuery(regexp.QuoteMeta("WHERE t.`id` = ? FOR UPDATE")).WithArgs(database.HashToken(prepareToken)).WillReturnRows(prepareTokenRow())
+	mock.ExpectQuery("SELECT name, level, sex, vocation").WillDelayFor(2 * time.Second).
+		WillReturnRows(sqlmock.NewRows([]string{"name", "level", "sex", "vocation", "looktype", "lookhead", "lookbody", "looklegs", "lookfeet", "lookaddons", "lastlogin"}))
+	mock.ExpectRollback()
+
+	api := &Api{DB: db, LuaConfigManager: luaConfig(t, "authType = \"session\"\n"), Failures: limiter.NewFailureLimiter()}
+	b, _ := json.Marshal(models.RequestPayload{Type: "login", Email: "hero@example.com", Token: prepareToken, Remember: true})
+	ctx, cancel := context.WithCancel(context.Background())
+	request := httptest.NewRequest(http.MethodPost, "/login", strings.NewReader(string(b))).WithContext(ctx)
+	request.RemoteAddr = "203.0.113.7:5000"
+	time.AfterFunc(150*time.Millisecond, cancel) // the client leaves during the character read
+	recorder := httptest.NewRecorder()
+	newTestRouter(api).ServeHTTP(recorder, request)
+
+	assert.Empty(t, recorder.Body.String(), "nobody to answer")
+	written, _ := os.ReadFile(logPath)
+	assert.NotContains(t, string(written), "ERRO", "no error line: %s", written)
+	assert.NoError(t, mock.ExpectationsWereMet(), "rolled back: the device keeps its token")
+	assertNothingCounted(t, api)
+}
+
 // recorded keeps the value a statement got (sqlmock's argument matcher)
 type recorded struct{ value string }
 

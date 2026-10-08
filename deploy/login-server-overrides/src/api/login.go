@@ -173,6 +173,11 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 	res, err := grpcClient.Login(ctx, &login_proto_messages.LoginRequest{Email: email, Password: payload.Password})
 
 	if err != nil {
+		if serviceerrors.ClientLeft(c.Request.Context()) {
+			// (the player closed the client, or its connection dropped: nobody to answer, and no error, L17; Astra 04
+			// round 3, our X-06)
+			return
+		}
 		writePublicError(c, serviceerrors.LoginService(
 			serviceerrors.CodeLoginServiceUnavailable,
 			"LOGIN_SERVICE_UNAVAILABLE",
@@ -207,7 +212,7 @@ func (_api *Api) loginAccount(c *gin.Context, payload models.RequestPayload) {
 	if payload.Client == "lunaris" && !livestream && _api.DB != nil {
 		if accountID, err := database.AccountIDBySession(ctx, _api.DB, res.GetSession().GetSessionKey()); err == nil {
 			_api.setLunarisInfo(ctx, &response, accountID)
-		} else {
+		} else if !serviceerrors.ClientLeft(ctx) {
 			logger.Error(fmt.Errorf("the Lunaris Client's account block was left out (session not found): %w", err))
 		}
 	}
@@ -229,7 +234,9 @@ func (_api *Api) setLunarisInfo(ctx context.Context, response *models.ResponsePa
 	dayStart := database.ScheduledServerSave(saveTime, time.Now())
 	vipUntil, ready, err := database.LunarisAccountInfo(ctx, _api.DB, accountID, dayStart)
 	if err != nil {
-		logger.Error(fmt.Errorf("the Lunaris Client's account block was left out: %w", err))
+		if !serviceerrors.ClientLeft(ctx) { // (a client that left is no error: Astra 04 round 3, X-06)
+			logger.Error(fmt.Errorf("the Lunaris Client's account block was left out: %w", err))
+		}
 		return
 	}
 	response.Lunaris = &models.LunarisInfo{VipUntil: vipUntil, DailyRewardReady: ready}
@@ -271,6 +278,11 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 	})
 	if refused != nil {
 		_api.Failures.End(attempt) // (a good token; nothing is counted)
+		if serviceerrors.ClientLeft(c.Request.Context()) {
+			// (the player closed the client during the character read: nobody to answer, and its refusal was built
+			// without an error line; Astra 04 round 3, B-11)
+			return
+		}
 		c.JSON(http.StatusOK, buildErrorPayloadFromMessage(refused))
 		return
 	}
@@ -342,12 +354,16 @@ func (_api *Api) newRememberToken(ctx context.Context, sessionKey, ip, authHash 
 	}
 	accountID, err := database.AccountIDBySession(ctx, _api.DB, sessionKey)
 	if err != nil {
-		logger.Error(fmt.Errorf("remember token not made (session not found): %w", err))
+		if !serviceerrors.ClientLeft(ctx) { // (a client that left is no error: Astra 04 round 3, X-06)
+			logger.Error(fmt.Errorf("remember token not made (session not found): %w", err))
+		}
 		return ""
 	}
 	token, err := database.CreateRememberToken(ctx, _api.DB, accountID, ip, time.Now, authHash)
 	if err != nil {
-		logger.Error(fmt.Errorf("remember token not made: %w", err))
+		if !serviceerrors.ClientLeft(ctx) {
+			logger.Error(fmt.Errorf("remember token not made: %w", err))
+		}
 		return ""
 	}
 	return token

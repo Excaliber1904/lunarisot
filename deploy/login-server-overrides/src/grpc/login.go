@@ -28,7 +28,7 @@ func (ls *GrpcServer) Login(ctx context.Context, in *login_proto_messages.LoginR
 	// LunarisOT (Astra 04 A-05): the login's context, its deadline from the HTTP side
 	acc, err := database.LoadAccount(ctx, in.Email, in.Password, ls.DB)
 	if err != nil {
-		return buildLoginErrorResponse(err, false), nil
+		return loginErrorResponse(ctx, err, false), nil
 	}
 
 	return BuildAccountLogin(ctx, ls.DB, acc), nil
@@ -68,7 +68,7 @@ func CheckGameWorld(acc *database.Account) *login_proto_messages.LoginResponse {
 func LoadAccountCharacters(ctx context.Context, q database.Queryer, acc *database.Account) ([]*login_proto_messages.Character, *login_proto_messages.LoginResponse) {
 	characters, err := database.LoadPlayers(ctx, q, acc) // LunarisOT (Astra 04 A-05): with the login's context
 	if err != nil {
-		return nil, buildLoginErrorResponse(err, acc.IsAdmin())
+		return nil, loginErrorResponse(ctx, err, acc.IsAdmin())
 	}
 	return characters, nil
 }
@@ -77,7 +77,7 @@ func LoadAccountCharacters(ctx context.Context, q database.Queryer, acc *databas
 func FinishAccountLogin(ctx context.Context, db *sql.DB, acc *database.Account, characters []*login_proto_messages.Character) *login_proto_messages.LoginResponse {
 	sessionKey, err := acc.CreateSession(ctx, db)
 	if err != nil {
-		return buildLoginErrorResponse(err, acc.IsAdmin())
+		return loginErrorResponse(ctx, err, acc.IsAdmin())
 	}
 	return AccountLoginAnswer(acc, characters, sessionKey)
 }
@@ -107,6 +107,13 @@ func AccountLoginAnswer(acc *database.Account, characters []*login_proto_message
 }
 
 func buildLoginErrorResponse(err error, includeAdminHint bool) *login_proto_messages.LoginResponse {
+	return loginErrorResponse(context.TODO(), err, includeAdminHint)
+}
+
+// loginErrorResponse: buildLoginErrorResponse with the login's context (LunarisOT, Astra 04 round 3, B-11): a login whose
+// client left writes no error line (its cancelled read is no error: L17; serviceerrors.ClientLeft); every other cause
+// still does
+func loginErrorResponse(ctx context.Context, err error, includeAdminHint bool) *login_proto_messages.LoginResponse {
 	publicErr, ok := serviceerrors.FromError(err)
 	if !ok {
 		publicErr = serviceerrors.LoginService(
@@ -116,7 +123,7 @@ func buildLoginErrorResponse(err error, includeAdminHint bool) *login_proto_mess
 		)
 	}
 
-	if publicErr.Cause != nil {
+	if publicErr.Cause != nil && !serviceerrors.ClientLeft(ctx) {
 		logger.Error(publicErr)
 	}
 	if includeAdminHint {
@@ -166,7 +173,9 @@ func toConfigurationError(err error) *configs.ConfigurationError {
 func (ls *GrpcServer) loginLivestream(ctx context.Context, password string) (*login_proto_messages.LoginResponse, error) {
 	characters, err := database.LoadLivestreamCasters(ctx, ls.DB)
 	if err != nil {
-		logger.Error(err)
+		if !serviceerrors.ClientLeft(ctx) { // LunarisOT (Astra 04 round 3, X-06's sweep): a client that left is no error
+			logger.Error(err)
+		}
 		if errors.Is(err, database.ErrLivestreamCastersUnavailable) {
 			return buildLivestreamUnavailableResponse(), nil
 		}
