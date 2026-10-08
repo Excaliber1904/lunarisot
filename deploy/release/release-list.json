@@ -1,0 +1,146 @@
+{
+    "about": [
+        "What of our own content reaches players and the VPS (the owner's D93, D99, D100, D101; deploy/RELEASE-BUILD-CHAT-PROMPT.md).",
+        "Every step of the release build reads this file: tools/boss-sprites release (the client files), deploy/release/release-datapack.php (the server files),",
+        "deploy/build-bundle.ps1 (the packages, the update feed, the VPS bundle). Everything of ours that no \"launch\" entry names is held: an object id",
+        "in our ranges (objects 64000-64998, outfits 4000-4998, effects 1000-1098, races 10000-10998), a custom map, a Quest Log module of ours",
+        "(100-124) or an achievement of ours (4000+). The \"held\" entries name what the server files must leave out and what the check looks for.",
+        "The repo, client\\ and the test servers keep everything (D93: nothing is deleted); only the release leaves it out.",
+        "\"stage\": \"beta\" until the launch build, then \"launch\" (minimap rows \"hiddenUntil\": \"launch\" come off the minimap then).",
+        "How to approve, pause or bring back something: deploy/BOSS-SPRITES.md, section \"The release\"."
+    ],
+    "stage": "beta",
+    "launch": [
+        {
+            "what": "The Hall of Phases, our map, with its spawns as a hunting area",
+            "decision": "D99",
+            "maps": [
+                "data-otservbr-global/world/custom/lunaris-hall-of-phases.otbm"
+            ]
+        },
+        {
+            "what": "The Almanac of the Dark Orders, on real Tibia creatures and a real Tibia boss (C5's rework): its Quest Log and its three achievements",
+            "decision": "D100",
+            "questLog": [
+                100
+            ],
+            "achievements": [
+                4001,
+                4002,
+                4003
+            ]
+        }
+    ],
+    "held": [
+        {
+            "what": "The Phase Regalia: its 26 items (pictures, records, items.xml), its code, the reward chest's roll, /regalia, achievement 4004, Suhayla's \"regalia\" answer",
+            "decision": "D93",
+            "objects": [
+                "object:64000-64025"
+            ],
+            "items": [
+                "64000-64025"
+            ],
+            "files": [
+                "data/libs/systems/phase_regalia.lua",
+                "data/scripts/systems/phase_regalia.lua",
+                "data/scripts/talkactions/god/phase_regalia.lua"
+            ],
+            "lines": [
+                {
+                    "file": "data/libs/systems/load.lua",
+                    "text": [
+                        "dofile(CORE_DIRECTORY .. \"/libs/systems/phase_regalia.lua\") -- LunarisOT: the Phase Regalia, Antirra's moon armor and weapons (D84)"
+                    ]
+                },
+                {
+                    "file": "data/scripts/lib/register_achievements.lua",
+                    "text": [
+                        "\t-- LunarisOT's own (C4, 2026-10-06): the Phase Regalia's Attunement (deploy/quests/phase-regalia.md 8; our line, the owner confirms)",
+                        "\t[4004] = { name = \"In Full Regalia\", grade = 2, points = 4, secret = true, description = \"Helmet, armor and legs of one face of the moon: you wear a whole regalia of the Dark Orders' moon-priests, and the moonlight knows it.\" },"
+                    ]
+                },
+                {
+                    "file": "data-otservbr-global/npc/suhayla.lua",
+                    "text": [
+                        "-- LunarisOT (C4): the Phase Regalia, the player's chance in plain numbers (data/libs/systems/phase_regalia.lua). A keyword",
+                        "-- registered before the N3 block, so \"phase regalia\" or \"moon regalia\" reach it before the N3 topics \"phase\" and \"moon\".",
+                        "keywordHandler:addKeyword({ \"regalia\", callback = FocusModule.messageMatcherDefault }, function(npc, creature, message, keywords, parameters, node)",
+                        "\tlocal player = Player(creature)",
+                        "\tif player and PhaseRegalia then",
+                        "\t\tnpcHandler:say(PhaseRegalia.suhaylaText(player), npc, creature)",
+                        "\tend",
+                        "\treturn true",
+                        "end)"
+                    ]
+                },
+                {
+                    "file": "data/items/items.xml",
+                    "text": [
+                        "\t<!-- LunarisOT (C4): the Phase Regalia's 26 pieces, written by deploy/content-research/phase-regalia/regalia-items.php (its write mode) from S2's ids (deploy/quests/phase-regalia.md 6) -->"
+                    ]
+                },
+                {
+                    "file": "data/items/items.xml",
+                    "text": [
+                        "\t<!-- LunarisOT (C4): the end of the Phase Regalia's pieces -->"
+                    ]
+                }
+            ],
+            "achievements": [
+                4004
+            ],
+            "globals": [
+                "PhaseRegalia"
+            ],
+            "talkactions": [
+                "/regalia"
+            ]
+        },
+        {
+            "what": "Antirra Grayhound's sprite and her Moon's Mark (made, approved, never installed)",
+            "decision": "D-S1.14, D-S1.17",
+            "sources": [
+                "antirra-grayhound",
+                "antirra-moon-mark"
+            ],
+            "objects": [
+                "outfit:4000",
+                "effect:1000",
+                "race:10001"
+            ]
+        },
+        {
+            "what": "The Almanac's custom creature types, and Antirra Grayhound as a creature (Bosstiary race 10001)",
+            "decision": "D100",
+            "files": [
+                "data-otservbr-global/monster/quests/almanac/*.lua"
+            ],
+            "creatures": [
+                "moonbound werehyaena",
+                "moonbound shaman",
+                "phase keeper",
+                "moonwailer",
+                "bound werehyaena",
+                "antirra's echo",
+                "antirra grayhound",
+                "antirra grayhound full moon"
+            ],
+            "objects": [
+                "race:10001"
+            ]
+        }
+    ],
+    "minimap": [
+        {
+            "what": "The Hall of Phases' inner parts, behind the Gate and the Door of Phases (D-AL32: only invited testers reach them during the beta)",
+            "decision": "D101",
+            "hiddenUntil": "launch",
+            "rows": [
+                "33037\t33088\t33088\t33124\t12\t12\t-\tthe Hall of Phases: the inner hall and the binding circle (behind the Door of Phases and the lever; D-AL32)",
+                "33005\t33141\t33113\t33179\t12\t12\t-\tthe Hall of Phases: the three wings (behind the Gate of Phases; D-AL32)",
+                "33005\t33141\t33113\t33179\t11\t11\t-\tthe Hall of Phases: the moon statues' tops above the wings (D-AL32)"
+            ]
+        }
+    ]
+}

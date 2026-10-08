@@ -20,6 +20,8 @@
 //	         [-allow-remove kind:id,...] [-allow-server-market kind:id,...|all]
 //	uninstall [-client client] [-backup backups\client-assets] -allow-remove kind:id,...|all
 //	recover  [-client client]   (after an install or uninstall cut off by a crash: every file back as before it)
+//	release  -out <folder> [-list deploy\release\release-list.json] [-client client] [-src ...]   (the client files that
+//	         reach players: CipSoft's base plus what the release list launches, and the server's appearances; release.go)
 //	diff     <appearances a> <appearances b>
 //	render   -assets <dir>[;<dir>...] -kind outfit|object|effect -id N -out <prefix>
 //	art lean|outline|palette  -in <png> -out <png> [-k 0.7] [-base -1] [-offset -1] [-color 040404] [-palette <png>]
@@ -371,6 +373,24 @@ func main() {
 		parse(fs, args)
 		// (the server files are the ones the install recorded in the manifest)
 		log, err := uninstall(*client, *backup, parseAllowRemove(*allowRemove))
+		for _, l := range log {
+			fmt.Println(l)
+		}
+		if err != nil {
+			die("%v", err)
+		}
+	case "release":
+		// the client files that reach players, from the release list (release.go; the owner's D101)
+		fs := flag.NewFlagSet("release", flag.ExitOnError)
+		list := fs.String("list", filepath.Join("deploy", "release", "release-list.json"), "the release list")
+		client := fs.String("client", "client", "the client folder (only read)")
+		src := fs.String("src", defSrc, "our objects' sources (a launch entry names their folders)")
+		out := fs.String("out", "", "the release folder (a scratch folder: client\\, server\\appearances.dat, release.json)")
+		parse(fs, args)
+		if *out == "" {
+			die("release needs -out (a scratch folder, e.g. deploy\\out\\release\\files)")
+		}
+		log, err := releaseBuild(*list, *client, *src, *out)
 		for _, l := range log {
 			fmt.Println(l)
 		}
