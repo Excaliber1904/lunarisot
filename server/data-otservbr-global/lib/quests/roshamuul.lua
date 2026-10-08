@@ -717,3 +717,154 @@ function RS.sightKilled(sight)
 		end
 	end
 end
+
+-- Umbral creation at Eruaran (npc/eruaran.lua; TibiaWiki "Umbral Creation", rev 1098261, 2025-04-08, and
+-- "Umbral Creation/Statistics", rev 875559, 2021-08-03). Create: a dream matter and 20 clusters of solace give a crude
+-- piece of any kind (the katar too, since the monks came); a failure loses the clusters and keeps the dream matter (the
+-- statistics: "Losing Clusters of Solace"; TibiaWiki "Dream Matter": more is needed when a piece breaks; and TibiaWiki's
+-- averages for a master piece, 12.7 dream matter and 2100 clusters, fit only that). Improve: a crude piece and 75
+-- clusters give its umbral piece; a failure loses the piece or the clusters. Transform: an umbral piece and 150 clusters give its
+-- master piece; a failure loses the piece, or makes it crude again for half the clusters (75). The chances are the
+-- statistics' (creation 121 of 191, improvement 96 of 248, transformation 23 of 292), a failure's two outcomes half each
+-- (78 and 74, 141 and 128). Only pieces the Exaltation Forge has not touched (tier 0; Eruaran says so).
+RS.DREAM_MATTER = 20063
+RS.UMBRAL_CLUSTERS = { create = 20, improve = 75, transform = 150 }
+RS.UMBRAL_CHANCE = { create = 63, improve = 39, transform = 8 } -- in 100
+-- each kind's crude, umbral and master piece
+RS.UMBRAL = {
+	blade = { 20064, 20065, 20066 },
+	slayer = { 20067, 20068, 20069 },
+	axe = { 20070, 20071, 20072 },
+	chopper = { 20073, 20074, 20075 },
+	mace = { 20076, 20077, 20078 },
+	hammer = { 20079, 20080, 20081 },
+	bow = { 20082, 20083, 20084 },
+	crossbow = { 20085, 20086, 20087 },
+	spellbook = { 20088, 20089, 20090 },
+	katar = { 50163, 50164, 50165 },
+}
+
+-- the player's first piece of that id the forge has not touched, and whether one it has touched was found
+local function unfusedPiece(player, itemId)
+	local found, fused = nil, false
+	local function look(item)
+		if item:getId() == itemId then
+			if item:getTier() > 0 then
+				fused = true
+			elseif not found then
+				found = item
+			end
+		end
+	end
+	for slot = CONST_SLOT_FIRST, CONST_SLOT_LAST do
+		local item = player:getSlotItem(slot)
+		if item then
+			look(item)
+			if item:isContainer() then
+				for _, inner in ipairs(item:getItems(true)) do
+					look(inner)
+				end
+			end
+		end
+	end
+	return found, fused
+end
+
+-- One step at Eruaran: "create", "improve" or "transform" a kind (RS.UMBRAL's key), all in this one call (the pieces,
+-- the clusters and the dream matter reach the database together, with the player's save). Returns what happened and
+-- the piece's id: "materials" (too few clusters, no dream matter, no piece), "fused" (only forged pieces), "room"
+-- (create: no capacity or free bag slot for the new piece; nothing taken), "success", "failed" (create: the clusters
+-- gone), "lost-piece", "lost-clusters" (improve), "lost-umbral", "downgraded" (transform).
+function RS.umbralStep(player, step, kind)
+	local ids, clusters = RS.UMBRAL[kind], RS.UMBRAL_CLUSTERS[step]
+	if not ids or not clusters or player:getItemCount(RS.CLUSTER) < clusters then
+		return "materials"
+	end
+	if step == "create" then
+		if player:getItemCount(RS.DREAM_MATTER) < 1 then
+			return "materials"
+		end
+		local backpack = player:getSlotItem(CONST_SLOT_BACKPACK)
+		if not backpack or not backpack:isContainer() or player:getFreeCapacity() < ItemType(ids[1]):getWeight() or clusterSlots(backpack) < 1 then
+			return "room", ids[1]
+		end
+		if math.random(100) > RS.UMBRAL_CHANCE.create then
+			player:removeItem(RS.CLUSTER, clusters)
+			return "failed", ids[1]
+		end
+		-- the piece first, never onto the floor (a bag that refuses it after all: nothing taken)
+		if not player:addItem(ids[1], 1, false) then
+			return "room", ids[1]
+		end
+		player:removeItem(RS.DREAM_MATTER, 1)
+		player:removeItem(RS.CLUSTER, clusters)
+		return "success", ids[1]
+	end
+	local from = step == "improve" and 1 or 2
+	local piece, fused = unfusedPiece(player, ids[from])
+	if not piece then
+		return fused and "fused" or "materials", ids[from]
+	end
+	if math.random(100) <= RS.UMBRAL_CHANCE[step] then
+		player:removeItem(RS.CLUSTER, clusters)
+		piece:transform(ids[from + 1])
+		return "success", ids[from + 1]
+	end
+	local half = math.random(2) == 1
+	if step == "improve" then
+		if half then
+			piece:remove(1)
+			return "lost-piece", ids[1]
+		end
+		player:removeItem(RS.CLUSTER, clusters)
+		return "lost-clusters", ids[1]
+	end
+	if half then
+		piece:remove(1)
+		return "lost-umbral", ids[2]
+	end
+	player:removeItem(RS.CLUSTER, clusters / 2)
+	piece:transform(ids[1])
+	return "downgraded", ids[1]
+end
+
+-- The Dream Warden addons at Eruaran (TibiaWiki "Dream Warden Outfits Quest/Spoiler", rev 975024, 2022-10-18): the mask
+-- (20276) for the first, the claw (20275) for the second, the claw only after the mask. The base outfit comes from four
+-- Upper Roshamuul missions (batch P0-G2, owner D-RS1). Canary cannot hold an addon without its outfit (an addon given
+-- makes the outfit: Player::addOutfit), so Eruaran takes the item and keeps the addon for the player
+-- (Storage.Quest.U10_30.DreamWardenOutfits); the base outfit's batch gives them with it. A player who has the base
+-- outfit already (from that batch, or a gamemaster) gets the addon at once too. (To confirm with the owner.)
+RS.DREAM_WARDEN = { MALE = 577, FEMALE = 578, MASK = 20276, CLAW = 20275 }
+
+-- the player has the base outfit (staff can wear every outfit: theirs never counts)
+local function hasDreamWardenBase(player)
+	return not player:getGroup():getAccess() and (player:hasOutfit(RS.DREAM_WARDEN.MALE) or player:hasOutfit(RS.DREAM_WARDEN.FEMALE))
+end
+
+-- addon 1 (the mask) or 2 (the claw): kept for the player, or already on the outfit
+function RS.hasDreamWardenAddon(player, addon)
+	local key = Storage.Quest.U10_30.DreamWardenOutfits[addon == 1 and "Mask" or "Claw"]
+	return player:getStorageValue(key) == 1 or (hasDreamWardenBase(player) and (player:hasOutfit(RS.DREAM_WARDEN.MALE, addon) or player:hasOutfit(RS.DREAM_WARDEN.FEMALE, addon)))
+end
+
+-- the mask (addon 1) or the claw (addon 2) handed in: "have", "need-mask" (the claw before the mask), "no-item", or the
+-- item taken and the addon kept: "kept", or also given at once to a player who has the base outfit: "given"
+function RS.dreamWardenAddon(player, addon)
+	if RS.hasDreamWardenAddon(player, addon) then
+		return "have"
+	end
+	if addon == 2 and not RS.hasDreamWardenAddon(player, 1) then
+		return "need-mask"
+	end
+	local itemId = addon == 1 and RS.DREAM_WARDEN.MASK or RS.DREAM_WARDEN.CLAW
+	if player:getItemCount(itemId) < 1 or not player:removeItem(itemId, 1) then
+		return "no-item"
+	end
+	player:setStorageValue(Storage.Quest.U10_30.DreamWardenOutfits[addon == 1 and "Mask" or "Claw"], 1)
+	if hasDreamWardenBase(player) then
+		player:addOutfitAddon(RS.DREAM_WARDEN.MALE, addon)
+		player:addOutfitAddon(RS.DREAM_WARDEN.FEMALE, addon)
+		return "given"
+	end
+	return "kept"
+end

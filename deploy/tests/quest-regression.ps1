@@ -41,7 +41,7 @@ $Quests = [ordered]@{
 	'tt'    = @{ Name = 'The Travelling Trader (Rashid''s week, his places and day, the Outlaw Camp door, the cheese and the vase)'; Tests = @('tt_places', 'tt_door_setup', 'tt_full'); Full = @('tt_full'); AfterRestart = @() }
 	'pm'    = @{ Name = 'The Postman Missions (Kevin, the ten missions, the passages, the ranks, the post office prices)'; Tests = @('p0e2_postman', 'pm_full', 'pm_hall_of_fame'); Full = @('pm_full'); AfterRestart = @() }
 	'kn'    = @{ Name = 'Killing in the Name of... (the Quest Log, the boss rooms, Grizzly Adams'' bosses and ranks)'; Tests = @('kn_quest_log', 'p4_grizzly_data', 'kn_boss_rooms', 'kn_grizzly_boss', 'kn_djinn_reward', 'p4_grizzly_flow'); Full = @('kn_grizzly_boss'); AfterRestart = @() }
-	'rs'    = @{ Name = 'The Roshamuul Quest (the cistern''s stairs walked, a maze without traps; the Giant Traverse''s mortar, troughs and cave ramps; the Walls'' horns, shrines, chambers and raid; the kills Sandomo pays for; Sandomo''s book and clusters, the camp''s lines)'; Tests = @('rs1_cistern_stairs', 'rs2_giant_traverse', 'rs4_walls', 'mon010_roshamuul_kills', 'rs3_sandomo', 'q2025_sandomo_record', 'n3_roshamuul_camp'); Full = @(); AfterRestart = @() }
+	'rs'    = @{ Name = 'The Roshamuul Quest (the cistern''s stairs walked, a maze without traps; the Giant Traverse''s mortar, troughs and cave ramps; the Walls'' horns, shrines, chambers and raid; the kills Sandomo pays for; Sandomo''s book and clusters, the camp''s lines; Eruaran''s Umbral creation and Dream Warden addons, his lines)'; Tests = @('rs1_cistern_stairs', 'rs2_giant_traverse', 'rs4_walls', 'mon010_roshamuul_kills', 'rs3_sandomo', 'q2025_sandomo_record', 'n3_roshamuul_camp', 'rs5_eruaran', 'n3_roshamuul_eruaran'); Full = @(); AfterRestart = @() }
 	'login' = @{ Name = 'The first login (the welcome first, then Customise Character)'; Tests = @('first_login_order', 'p1_welcome'); Full = @(); AfterRestart = @() }
 	'hc'    = @{ Name = 'Damage handlers (Soul War, Cults of Tibia, shared life: damage arrives negative, lesson L32)'; Tests = @('hc1_damage_sign'); Full = @(); AfterRestart = @() }
 	'pra'   = @{ Name = 'The Phase Regalia''s objects (S2: ids 64000-64025 in the server''s appearances: names, slots, Market rows, forge classification)'; Tests = @('s2_regalia_objects'); Full = @(); AfterRestart = @() }
@@ -65,6 +65,7 @@ $Defaults['p4_grizzly_flow'] = @('-Bots', '1', '-Seconds', '240') # (P0-C2) join
 $Defaults['n3_roshamuul_camp'] = @('-Bots', '1', '-Seconds', '150') # (P0-G) Sandomo, Mortis, Maun, Gederas: 64 lines; ~90 s
 $Defaults['mon010_roshamuul_kills'] = @('-Seconds', '20') # (P0-G) the GOD character only
 $Defaults['q2025_sandomo_record'] = @('-Seconds', '30') # (P0-G) the GOD character beside Sandomo; ~8 s
+$Defaults['n3_roshamuul_eruaran'] = @('-Bots', '1', '-Seconds', '90') # (P0-G) Eruaran: 34 lines; ~45 s
 
 # the run.ps1 arguments a test's header names (comment lines joined; "-- " markers removed)
 function Get-RunArgs([string]$test) {

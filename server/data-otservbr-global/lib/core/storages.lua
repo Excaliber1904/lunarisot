@@ -2059,7 +2059,11 @@ Storage = {
 			SpiritGroundsMiniWorldChange = {},
 		},
 		U10_30 = { -- update 10.30 - Reserved Storages 44401 - 44500
-			DreamWardenOutfits = {},
+			-- LunarisOT (P0-G): the Dream Warden addons handed in at Eruaran, kept for the base outfit (lib/quests/roshamuul.lua)
+			DreamWardenOutfits = {
+				Mask = 44411,
+				Claw = 44412,
+			},
 			RoshamuulQuest = {
 				Roshamuul_Mortar_Thrown = 44401,
 				Roshamuul_Killed_Frazzlemaws = 44402,

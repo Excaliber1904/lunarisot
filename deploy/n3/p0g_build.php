@@ -1,9 +1,10 @@
 <?php
-// Builds the N3 spec of batch P0-G (Roshamuul repair; quest lane 1, 2026-10-07): the plain topics of Lower Roshamuul's
-// camp (Sandomo, Mortis, Maun, Gederas) from CipSoft's transcripts in deploy/n3/src/roshamuul/ (SOURCES.txt there), so
-// no line is retyped. Same rules as deploy/n3/p0d_build.php:
-//   tools\php\php.exe deploy\n3\p0g_build.php                 (writes deploy/n3/roshamuul_camp.json)
+// Builds the N3 specs of batch P0-G (Roshamuul repair; quest lane 1, 2026-10-07): the plain topics of Lower Roshamuul's
+// camp (Sandomo, Mortis, Maun, Gederas) and of Eruaran (2026-10-08) from CipSoft's transcripts in deploy/n3/src/roshamuul/
+// (SOURCES.txt there), so no line is retyped. Same rules as deploy/n3/p0d_build.php:
+//   tools\php\php.exe deploy\n3\p0g_build.php    (writes deploy/n3/roshamuul_camp.json and roshamuul_eruaran.json)
 //   tools\php\php.exe tools\npc-audit\n3-apply.php . deploy\n3\roshamuul_camp.json
+//   tools\php\php.exe tools\npc-audit\n3-apply.php . deploy\n3\roshamuul_eruaran.json
 // Per NPC: "topics" maps a transcript keyword (as it stands after "Player: ", split at "/" and ",") to the whole words
 // that ask for it; "br" topics come from TibiaWiki BR's newer recording (Sandomo_BR.txt: "mortar" with "a pick or
 // similar tool", "wall" after the breach: our island is open from day one, owner D-RS2). Quest words (Sandomo's
@@ -178,40 +179,91 @@ function insideOwn(string $word, array $own): bool
 	return false;
 }
 
-$spec = [
-	'city' => 'Roshamuul camp',
-	'note' => 'Built by deploy/n3/p0g_build.php from CipSoft\'s transcripts in deploy/n3/src/roshamuul (P0-G, quest lane 1, 2026-10-07): the plain topics only; the quest steps and the trades are in each NPC\'s quest code, tested by the batch\'s quest tests. Edit the build script, not this file.',
-	'npcs' => [],
-];
-$skipped = [];
-foreach ($npcs as $name => $cfg) {
-	$path = __DIR__ . "/src/roshamuul/$name.txt";
-	$file = strtolower($name) . '.lua';
-	$own = ownWords($file);
-	$ex = exchanges($path, $name);
-	$entry = ['name' => $name, 'file' => $file, 'source' => $cfg['source'], 'greet' => answer($ex, $cfg['greet'], $path), 'farewell' => answer($ex, $cfg['farewell'], $path), 'keywords' => []];
-	$sources = [[$cfg['topics'], $ex, $path]];
-	if (!empty($cfg['br'])) {
-		$brPath = __DIR__ . "/src/roshamuul/{$name}_BR.txt";
-		$sources[] = [$cfg['br'], exchanges($brPath, $name), $brPath];
-	}
-	foreach ($sources as [$topics, $exs, $p]) {
-		foreach ($topics as $key => $words) {
-			$keep = array_values(array_filter($words, fn($w) => !in_array(strtolower($w), $own, true) && !insideOwn(strtolower($w), $own)));
-			foreach (array_diff($words, $keep) as $w) {
-				$skipped[] = "$name: \"$w\" (its own code answers it)";
-			}
-			if ($keep) {
-				$entry['keywords'][] = ['words' => $keep, 'text' => answer($exs, (string)$key, $p)];
+// one spec file (deploy/n3/<out>) from a list of NPCs; "braces" marks words of the greeting as keywords ({word}), as
+// the game shows the topics an NPC names
+function build(array $npcs, string $city, string $note, string $out): void
+{
+	$spec = ['city' => $city, 'note' => $note, 'npcs' => []];
+	$skipped = [];
+	foreach ($npcs as $name => $cfg) {
+		$path = __DIR__ . "/src/roshamuul/$name.txt";
+		$file = strtolower($name) . '.lua';
+		$own = ownWords($file);
+		$ex = exchanges($path, $name);
+		$greet = answer($ex, $cfg['greet'], $path);
+		foreach ($cfg['braces'] ?? [] as $word) {
+			$greet = preg_replace('/\b' . preg_quote($word, '/') . '\b/', '{' . $word . '}', $greet, 1);
+		}
+		$entry = ['name' => $name, 'file' => $file, 'source' => $cfg['source'], 'greet' => $greet, 'farewell' => answer($ex, $cfg['farewell'], $path), 'keywords' => []];
+		$sources = [[$cfg['topics'], $ex, $path]];
+		if (!empty($cfg['br'])) {
+			$brPath = __DIR__ . "/src/roshamuul/{$name}_BR.txt";
+			$sources[] = [$cfg['br'], exchanges($brPath, $name), $brPath];
+		}
+		foreach ($sources as [$topics, $exs, $p]) {
+			foreach ($topics as $key => $words) {
+				$keep = array_values(array_filter($words, fn($w) => !in_array(strtolower($w), $own, true) && !insideOwn(strtolower($w), $own)));
+				foreach (array_diff($words, $keep) as $w) {
+					$skipped[] = "$name: \"$w\" (its own code answers it)";
+				}
+				if ($keep) {
+					$entry['keywords'][] = ['words' => $keep, 'text' => answer($exs, (string)$key, $p)];
+				}
 			}
 		}
+		$spec['npcs'][] = $entry;
 	}
-	$spec['npcs'][] = $entry;
+	$json = json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+	file_put_contents(__DIR__ . "/$out", $json);
+	echo "written deploy/n3/$out: " . count($spec['npcs']) . " NPCs\n";
+	foreach ($skipped as $s) {
+		echo "  kept by the NPC's code: $s\n";
+	}
 }
 
-$json = json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
-file_put_contents(__DIR__ . '/roshamuul_camp.json', $json);
-echo 'written deploy/n3/roshamuul_camp.json: ' . count($spec['npcs']) . " NPCs\n";
-foreach ($skipped as $s) {
-	echo "  kept by the NPC's code: $s\n";
-}
+build($npcs, 'Roshamuul camp', 'Built by deploy/n3/p0g_build.php from CipSoft\'s transcripts in deploy/n3/src/roshamuul (P0-G, quest lane 1, 2026-10-07): the plain topics only; the quest steps and the trades are in each NPC\'s quest code, tested by the batch\'s quest tests. Edit the build script, not this file.', 'roshamuul_camp.json');
+
+// Eruaran (Upper Roshamuul; quest lane 1, 2026-10-08): his plain topics. Create, improve, transform, the weapon words,
+// outfit and its answers are his quest code's (npc/eruaran.lua, lib/quests/roshamuul.lua), so none of those words is
+// here. His greeting names his topics: they are marked as keywords.
+$eruaran = [
+	'Eruaran' => [
+		'greet' => 'hi',
+		'farewell' => 'bye',
+		'braces' => ['again', 'information', 'transform', 'improve', 'create', 'outfit', 'talk'],
+		'topics' => [
+			'again' => ['again'],
+			'talk' => ['talk'],
+			'doing' => ['doing', 'job'],
+			'phenomenon' => ['phenomenon'],
+			'frightening' => ['frightening'],
+			'place' => ['place'],
+			'amazing' => ['amazing'],
+			'apparatus' => ['apparatus'],
+			'shape' => ['shape'],
+			'stuff' => ['stuff'],
+			'dream matter' => ['dream matter'],
+			'clusters of solace' => ['clusters of solace', 'cluster of solace', 'solace'],
+			'dreamcatcher' => ['dreamcatcher'],
+			'city' => ['city'],
+			'dreams' => ['dreams'], // (not "dream": it would answer "dream warden mask" before his quest code)
+			'dreamwalking' => ['dreamwalking'],
+			'the dreamers' => ['dreamers'],
+			'elf' => ['elf', 'elves'],
+			'teshial' => ['teshial'],
+			"ab'dendriel" => ["ab'dendriel"],
+			'dwarfs' => ['dwarfs', 'dwarves', 'dwarf'],
+			'human' => ['human', 'humans'],
+			'ferumbras' => ['ferumbras'],
+			'nightmare knights' => ['nightmare knights', 'nightmare knight'],
+			'inquisition' => ['inquisition'],
+			'demons' => ['demons', 'demon'],
+			'ruthless seven' => ['ruthless seven'],
+			'information' => ['information'],
+			'process' => ['process'],
+			'ingredients' => ['ingredients'],
+		],
+		'source' => 'CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Roshamuul/Eruaran.txt; copy in deploy/n3/src/roshamuul): his plain topics (P0-G); the Umbral creation and the Dream Warden addons are his quest code',
+	],
+];
+build($eruaran, 'Roshamuul Eruaran','Built by deploy/n3/p0g_build.php from CipSoft\'s transcript in deploy/n3/src/roshamuul (P0-G, quest lane 1, 2026-10-08): Eruaran\'s plain topics only; his quest steps are in his quest code, tested by rs5_eruaran. Edit the build script, not this file.', 'roshamuul_eruaran.json');

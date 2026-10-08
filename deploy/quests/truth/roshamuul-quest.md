@@ -6,7 +6,7 @@
 | Tier, batch | P0 / P0-G (Roshamuul repair), then P0-G2 |
 | Chat, date | quest lane 1, 2026-10-07 |
 | Static check | `tools/quest-audit`: see the commits' lines |
-| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), `rs2_giant_traverse.lua` (the mortar, the troughs, the cave ramps), `rs4_walls.lua` (the box, the bones, the horns, the shrines, the excretions, the chambers and the raid, the Sights), `mon010_roshamuul_kills.lua` (the kills Sandomo pays for), `rs3_sandomo.lua` (Sandomo's tallies, book and clusters; Maun's trade words), `q2025_sandomo_record.lua` (the book adds to the record), `n3_roshamuul_camp.lua` (the camp's CipSoft lines); a later one for Eruaran (`quest-regression.ps1` row `rs`) |
+| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), `rs2_giant_traverse.lua` (the mortar, the troughs, the cave ramps), `rs4_walls.lua` (the box, the bones, the horns, the shrines, the excretions, the chambers and the raid, the Sights), `mon010_roshamuul_kills.lua` (the kills Sandomo pays for), `rs3_sandomo.lua` (Sandomo's tallies, book and clusters; Maun's trade words), `q2025_sandomo_record.lua` (the book adds to the record), `n3_roshamuul_camp.lua` (the camp's CipSoft lines), `rs5_eruaran.lua` (Eruaran's Umbral creation and the Dream Warden addons), `n3_roshamuul_eruaran.lua` (his CipSoft lines) (`quest-regression.ps1` row `rs`) |
 | Commits | see the register row |
 
 ## The Quest in Short
@@ -45,7 +45,7 @@ Lines are copied from the sources by script (`deploy/n3/src/roshamuul/`), never 
 | Mortis | 33536,32503,5 | s2ward `Lower_Roshamuul/Mortis.txt` | his CipSoft lines (N3; the N3 batch 15 missed s2ward's sub-folders) |
 | Maun | camp (33523,32563,7 per TibiaWiki 130.243,127.51) | s2ward `Lower_Roshamuul/Maun.txt`; TibiaWiki "Maun" (the list can be filtered by tools, potions, runes, ammunition; ammunition shows his distance weapons too) | his lines; his list matches CipSoft's trade data (`tools/npc-shops.php`: 0 differences); "trade", "supplies", "ammunition" and "runes" open the list or its part with the transcript's line ("tools" and "potions" have no recorded line: N4) |
 | Gederas | camp | s2ward `Lower_Roshamuul/Gederas.txt` | his lines |
-| Eruaran | 33618,32372,5 | s2ward `Eruaran.txt` (post-forge, pre-monk: katars added by TibiaWiki "Umbral Creation") | the whole talk |
+| Eruaran | 33618,32372,5 (TibiaWiki: 131.88,126.113,5 = 33624,32369,5) | s2ward `Eruaran.txt` (post-forge, pre-monk: katars added by TibiaWiki "Umbral Creation") | the whole talk: his topics (N3, `deploy/n3/roshamuul_eruaran.json`), the Umbral creation and the Dream Warden addons as CipSoft's lines; ours: the katar in his lists, a step's result (OTServBR's words, what a failure took added), the forge's refusal, no room, the claw before the mask, an addon he has already |
 | Morax, Dream Butterfly | Upper Roshamuul | s2ward `Upper_Roshamuul/*.txt`, TibiaWiki BR | P0-G2 |
 
 ## Quest Log
@@ -189,7 +189,7 @@ raid. The world change's stages: none here (D-RS2).
 | 89 silencer excretions on the map (free gold at every start) | the map | taken away at start-up (`startup_excretions.lua`) |
 | the bone pile's message misses a word ("you find  large"), and every use ended in "You cannot use this object." (the script answered nothing) | `actions_bone.lua` | TibiaWiki's "you find a large"; the use answers true |
 | mouthpiece box: the boss cooldown (about 20 h), not 24 h | `bigfoot_burden/actions_mouthpiece.lua` | 24 hours |
-| Eruaran: "or ... and" precedence (L16 class), the mask flag on Percht1's key (30043), no base outfit, rates 70/55/45% against TibiaWiki's measured 63/39/8%, no forge check, a failed creation keeps the clusters | `npc/eruaran.lua` | (Eruaran commit) |
+| Eruaran: "or ... and" precedence (L16 class: "blade" and "axe" answered at any time), the mask flag on Percht1's key (30043), no base outfit, rates 70/55/45% against TibiaWiki's measured 63/39/8%, no forge check, a failed creation took the dream matter and kept the clusters (the other way round), OTServBR's lines, no "one handed or two handed", a greeting that said "Welcome" the first time | `npc/eruaran.lua` | `RS.umbralStep` (TibiaWiki's materials, the statistics' chances, a failed creation takes the 20 clusters and keeps the dream matter, a failure's two outcomes half each, unfused pieces only, a created piece only with room for it: nothing taken otherwise), CipSoft's talk (one greeting: in the lore he met you in your dreams), the addons on their own keys (44411, 44412) and kept for the base outfit (`dream-warden-outfits.md`) |
 
 ## Open Questions
 
@@ -211,6 +211,13 @@ raid. The world change's stages: none here (D-RS2).
   its owner is online (it stops at logout and goes on at login: `player.cpp`, `iologindata_load_player.cpp`); whether
   CipSoft's count offline time too is not in the sources. Each horn's 24 hours start when it is made: the horn with
   mouthpiece starts its own (so a horn can last up to 48 hours from the bone pile).
+- A failed creation keeps the dream matter: TibiaWiki's statistics name only "Losing Clusters of Solace", its "Dream
+  Matter" page needs more only when a piece breaks, and its averages for a master piece (12.7 dream matter, 2100
+  clusters) fit only that (with a lost dream matter the same chances would give about 1340 clusters to 12.7). No source
+  says it in words.
+- A piece Eruaran transforms keeps its own attributes (Canary's transform changes the same item): an umbral piece with
+  an imbuement that falls back to a crude one keeps the imbuement hidden, and it shows again after the next
+  improvement. Whether CipSoft's does the same is not known (no gain either way).
 - A Sight of Surrender pays every player who hurt it, with no least share of the damage (TibiaWiki's "anyone
   participating" is the achievement's rule): several characters that each hit a Sight once each earn 10 gold. To
   confirm with the owner (a finding). A summon's hits count for its player only while the summon lives (the damage map
