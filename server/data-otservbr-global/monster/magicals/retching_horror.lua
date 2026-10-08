@@ -13,6 +13,11 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- LunarisOT (P0-G2): the Dream Butterfly's A Retched Beginning counts every kill (scripts/quests/roshamuul_quest/creaturescripts_lower_roshamuul.lua)
+monster.events = {
+	"RoshamuulKillsDeath",
+}
+
 monster.raceId = 1018
 monster.Bestiary = {
 	class = "Magical",

@@ -188,6 +188,17 @@ the land must breathe again, be easy again! Go now, go kill at will many a fear,
 shame, so lame, so lame. You are to blame!"; resting: "You killed many a fear, dear, many a fear. Rest now, don't be
 queasy, be easy." Kills before a task count; 100 or 500 are taken at the hand-in; again 3 hours after (TibiaWiki, 2021).
 
+*Built (P0-G2, 2026-10-08;* `lib/quests/roshamuul_butterfly.lua`, `npc/dream_butterfly.lua`, test `rs11_butterfly_kills`):
+"horrors" or "fears" takes the task at once (BR: "Hi - Horrors", "Hi - Fears"); asked again, its question; "kill" or "yes"
+hands A Retched Beginning in, "yes" Face Your Fears; "no" gets its answer and anything else its mumbling, and the question
+stays open (s2ward's transcript: "no", then "yes" still answers). After a hand-in, "fears" offers the task again once the
+3 hours are over: only "again" takes it ("no" ends the offer), and a "yes" after it hands it in at once (as s2ward
+recorded). Kills in the Soul Pit count too (the same creature types carry the death event); no source says whether
+real Tibia counts them. Each retching horror or choking fear counts for
+each player who hurt it (the death event, as the terrorsleeps); the Quest Log's "A Retched Beginning" and "Face Your
+Fears" (59105, 59106) show the count; Ending the Horror (345) with the first hand-in of A Retched Beginning. "mission" ->
+"Oh! You are here to help, help, help?", "help" -> the list of its four tasks (BR).
+
 ### Mend What's Broken (Dream Butterfly)
 
 - **Talk:** "mend" -> "The dreams, they are broken. Broken, broken! Will you find them, mend them, set my brethren free,
@@ -394,6 +405,7 @@ raid. The world change's stages: none here (D-RS2).
 | the counted kills (frazzlemaws, silencers; P0-G2: terrorsleeps) went to a shared-experience party's members who did not fight (`onDeathForParty`, tracker finding (90)), and without a party only to the most-damage killer | `creaturescripts_lower_roshamuul.lua` | each player who hurt the creature, once (`Roshamuul.hitters`, the damage map, as the Sights already were; a summon's hits count for its player); a tracked Not Afraid of the Dark shows each new count |
 | P0-G2: A Cup of Tea could not be done: the pottery, the tea items, the river and Morax's bed did nothing, and his dream was on no map | the pottery, `npc/morax.lua`, the map | `lib/quests/roshamuul_tea.lua` and `actions_tea.lua`: the nine pottery pieces (each kind once per character, again after its name is said to Morax), the brew (the filled cup's custom attribute: watered, stirred; the river by its square's ground), the bed with an essence carried; the dream as its own map file (owner D-RS3: `world/custom/real-roshamuul.otbm`, by `deploy/maps/roshamuul/rs_maps.php`), the dreaming Morax (`npc/morax_dream.lua`): the tea for a cluster of solace, then 3 essences of dread or 2 of wishful thinking for one; the Quest Log's "Private Investeagator" |
 | P0-G2: Waters of Life could not be done: Morax had no "waters", the pendulum did nothing, two of the three levers were missing, "$" was shut, the chamber had no guardians, vortex or reward, and no shimmying butterfly existed | `npc/morax.lua`, the map, the monsters | `lib/quests/roshamuul_waters.lua`, `actions_waters.lua` and `shimmying_butterfly.lua` ("Waters of Life" above); the Quest Log's "Waters of Life" (catalog 060, 59104) |
+| P0-G2: the Dream Butterfly's A Retched Beginning and Face Your Fears could not be done: it had no task words and no kill of a retching horror or a choking fear was counted | `npc/dream_butterfly.lua`, the two monster files | `lib/quests/roshamuul_butterfly.lua` (the two tasks), the death event on both creatures (`creaturescripts_lower_roshamuul.lua`: each player who hurt it), the Quest Log's two missions (59105, 59106) |
 
 ## Open Questions
 
@@ -427,6 +439,11 @@ raid. The world change's stages: none here (D-RS2).
   pendulum given back while the task runs; the Quest Log's text; the task once per character (BR: it cannot be taken
   again). A guardian killed instead of hypnotised clears the way too (the shiversleeps keep their experience and loot);
   no source says whether real Tibia allows it.
+- P0-G2, the Dream Butterfly's kill tasks, ours where no source tells: its answer to "horrors" during the 3-hour wait
+  (the transcript has one for "fears" only), to too few choking fears (one for too few horrors only), and to "yes" after
+  "mission" (the sources go on with "help"); "horrors" after the wait takes the task again at once, as the first time
+  (the transcript records "again" for the fears only); a task word said during its question answered as such (as its
+  plain topics are; the transcript's mumbling answers other words); Soul Pit kills counted; the Quest Log's texts.
 - The stairs and arrivals moved into the nearest squares of our truncated rooms (D, E, #, X): exact once a map chat adds
   the missing rows (finding).
 - The trough squares (33536,32499,5 and 33538,32499,5) are ours: the only sources are TibiaWiki BR's 2013 screenshots of

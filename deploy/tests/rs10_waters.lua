@@ -96,12 +96,13 @@ local function itemAt(pos, id)
 	return tile and tile:getItemById(id)
 end
 
--- Roshamuul.room answers "no room" for the pendulum until put back (finish puts it back too)
-local function noRoomForPendulum()
+-- Roshamuul.room answers "no room" for the bot's pendulum until put back (finish puts it back too; only the bot's, so a
+-- stub left by a run cut short harms no one else)
+local function noRoomForPendulum(bot)
 	saved.room = saved.room or Roshamuul.room
-	local real = saved.room
+	local real, botId = saved.room, bot:getId()
 	Roshamuul.room = function(player, itemId, count)
-		if itemId == PENDULUM then
+		if itemId == PENDULUM and player:getId() == botId then
 			return false, RETURNVALUE_NOTENOUGHROOM
 		end
 		return real(player, itemId, count)
@@ -326,7 +327,7 @@ return function(t)
 			act("no: nothing given", function(t, bot)
 				is(t, bot, K.WatersOfLife, -1, "Waters of Life")
 				t.check(bot:getItemCount(PENDULUM) == 0, "no pendulum")
-				noRoomForPendulum()
+				noRoomForPendulum(bot)
 			end),
 			talk("water", line(L.watersOffer)),
 			talk("yes", false),

@@ -57,12 +57,13 @@ local function counts(bot)
 	return string.format("dread %d, wishful %d, clusters %d", bot:getItemCount(DREAD), bot:getItemCount(WISHFUL), bot:getItemCount(CLUSTER))
 end
 
--- Roshamuul.room answers "no room" for a cluster until unstubbed (put back in finish too)
-local function noRoomForClusters()
+-- Roshamuul.room answers "no room" for the bot's cluster until unstubbed (put back in finish too; only the bot's, so a
+-- stub left by a run cut short harms no one else)
+local function noRoomForClusters(bot)
 	saved.room = saved.room or Roshamuul.room
-	local real = saved.room
+	local real, botId = saved.room, bot:getId()
 	Roshamuul.room = function(player, itemId, count)
-		if itemId == CLUSTER then
+		if itemId == CLUSTER and player:getId() == botId then
 			return false, RETURNVALUE_NOTENOUGHROOM
 		end
 		return real(player, itemId, count)
@@ -101,7 +102,7 @@ return function(t)
 			-- the other two tasks of Sleepwalking done: Ancient Dreams handed in, Waters of Life told
 			bot:setStorageValue(K.AncientDreamsNext, os.time() - 60)
 			bot:setStorageValue(K.WatersOfLife, 3)
-			noRoomForClusters()
+			noRoomForClusters(bot)
 		end),
 		talk("parched", false),
 		act("no room: the tea kept; room again", function(t, bot)
@@ -127,7 +128,7 @@ return function(t)
 		talk("yes", line(L.tradeYes)),
 		act("three essences of dread for a cluster", function(t, bot)
 			t.check(bot:getItemCount(DREAD) == 0 and bot:getItemCount(WISHFUL) == 2 and bot:getItemCount(CLUSTER) == 2, counts(bot))
-			noRoomForClusters()
+			noRoomForClusters(bot)
 		end),
 		talk("yes", false),
 		act("no room: nothing taken; room again", function(t, bot)

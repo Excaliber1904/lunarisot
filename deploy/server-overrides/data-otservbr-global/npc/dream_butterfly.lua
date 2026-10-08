@@ -60,6 +60,111 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-G2, quest lane 1): the Dream Butterfly's tasks (lib/quests/roshamuul_butterfly.lua; truth sheet
+-- deploy/quests/truth/roshamuul-quest.md). Its lines are CipSoft's (RoshamuulLines.butterfly, copied from the sources by
+-- deploy/n3/p0g2_build.php); its plain topics are the N3 block below (deploy/n3/roshamuul_upper.json). "horrors" or
+-- "fears" takes a task at once (TibiaWiki BR); asked again, it asks whether the creatures were killed: "kill" or "yes"
+-- hands it in; "no" gets its answer and anything else its mumbling, and in both cases the question stays open (s2ward's
+-- transcript: "no", then "yes" still hands in). After a hand-in, "fears" offers the task again once the 3 hours are
+-- over: "again" takes it ("no" ends that offer), and a "yes" after it hands it in, as recorded. Ours, no source having
+-- them: the answers to "horrors" during the wait and to too few fears; "horrors" after the wait taking the task again
+-- at once with its first line; "yes" to its "You are here to help?"; a task word said during a question answered as
+-- such (as its plain topics are) (tables, as its own lines: a talk that ends cancels them).
+local TOPIC = { MISSION = 1, HORRORS_REPORT = 2, FEARS_REPORT = 3, FEARS_AGAIN = 4 }
+local OURS = {
+	horrorsRest = { "You killed many a horror, many a horror. Rest now, rest, come back later, later!" },
+	fearsFew = { "Not enough, not enough! More fears to clear, my dear, my dear!" },
+}
+
+local function creatureSayCallback(npc, creature, type, message)
+	local player = Player(creature)
+	if not player or not npcHandler:checkInteraction(npc, creature) then
+		return false
+	end
+	local playerId = player:getId()
+	local topic = npcHandler:getTopic(playerId)
+	local L, B = RoshamuulLines.butterfly, Roshamuul.Butterfly
+
+	if MsgContains(message, "horrors") or MsgContains(message, "horror") then
+		-- A Retched Beginning
+		local state = B.taskState(player, "horrors")
+		if state == "report" then
+			npcHandler:say(L.horrorsReport, npc, creature)
+			npcHandler:setTopic(playerId, TOPIC.HORRORS_REPORT)
+		elseif state == "rest" then
+			npcHandler:say(OURS.horrorsRest, npc, creature)
+			npcHandler:setTopic(playerId, 0)
+		else
+			B.take(player, "horrors")
+			npcHandler:say(L.horrorsStart, npc, creature)
+			npcHandler:setTopic(playerId, 0)
+		end
+	elseif MsgContains(message, "fears") or MsgContains(message, "fear") then
+		-- Face Your Fears
+		local state = B.taskState(player, "fears")
+		if state == "report" then
+			npcHandler:say(L.fearsReport, npc, creature)
+			npcHandler:setTopic(playerId, TOPIC.FEARS_REPORT)
+		elseif state == "again" then
+			npcHandler:say(L.fearsAgain, npc, creature)
+			npcHandler:setTopic(playerId, TOPIC.FEARS_AGAIN)
+		elseif state == "rest" then
+			npcHandler:say(L.fearsRest, npc, creature)
+			npcHandler:setTopic(playerId, 0)
+		else
+			B.take(player, "fears")
+			npcHandler:say(L.fearsStart, npc, creature)
+			npcHandler:setTopic(playerId, 0)
+		end
+	elseif MsgContains(message, "mission") then
+		npcHandler:say(L.mission, npc, creature)
+		npcHandler:setTopic(playerId, TOPIC.MISSION)
+	elseif MsgContains(message, "help") or (topic == TOPIC.MISSION and MsgContains(message, "yes")) then
+		npcHandler:say(L.help, npc, creature)
+		npcHandler:setTopic(playerId, 0)
+	elseif topic == TOPIC.HORRORS_REPORT and (MsgContains(message, "kill") or MsgContains(message, "yes")) then
+		local result = B.turnIn(player, "horrors")
+		if result == "done" then
+			npcHandler:say(L.horrorsDone, npc, creature)
+		elseif result == "few" then
+			npcHandler:say(L.horrorsFew, npc, creature)
+		end
+		npcHandler:setTopic(playerId, 0)
+	elseif topic == TOPIC.FEARS_REPORT and MsgContains(message, "yes") then
+		local result = B.turnIn(player, "fears")
+		if result == "done" then
+			npcHandler:say(L.fearsDone, npc, creature)
+		elseif result == "few" then
+			npcHandler:say(OURS.fearsFew, npc, creature)
+		end
+		npcHandler:setTopic(playerId, 0)
+	elseif topic == TOPIC.FEARS_AGAIN and MsgContains(message, "again") then
+		B.take(player, "fears")
+		npcHandler:say(L.fearsAgainYes, npc, creature)
+		npcHandler:setTopic(playerId, TOPIC.FEARS_REPORT)
+	elseif MsgContains(message, "no") then
+		-- at a report question its answer, and the question stays open; the offer of the fears again ends
+		if topic == TOPIC.HORRORS_REPORT then
+			npcHandler:say(L.horrorsNo, npc, creature)
+		elseif topic == TOPIC.FEARS_REPORT then
+			npcHandler:say(L.fearsAgainNo, npc, creature)
+		elseif topic == TOPIC.FEARS_AGAIN then
+			npcHandler:say(L.fearsAgainNo, npc, creature)
+			npcHandler:setTopic(playerId, 0)
+		else
+			npcHandler:setTopic(playerId, 0)
+		end
+	elseif topic == TOPIC.HORRORS_REPORT then
+		-- anything else while it waits for "yes" or "no": its mumbling, and the question stays
+		npcHandler:say(L.horrorsMumble, npc, creature)
+	elseif topic == TOPIC.FEARS_REPORT or topic == TOPIC.FEARS_AGAIN then
+		npcHandler:say(L.fearsMumble, npc, creature)
+	end
+	return true
+end
+
+npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+
 -- N3 BEGIN (generated by tools/npc-audit/n3-apply.php from deploy/n3/roshamuul_upper.json: edit the JSON, not this block)
 -- CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Roshamuul/Upper_Roshamuul/Dream_Butterfly.txt; copy in deploy/n3/src/roshamuul): its plain topics (P0-G2); the words of its four tasks (mission, help, horrors, fears, fear, again, mend, free, soothe, pan) are not among them
 keywordHandler:addKeyword({ "sleepwalking", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Dancing between the heartbeats of time, time, time." })
