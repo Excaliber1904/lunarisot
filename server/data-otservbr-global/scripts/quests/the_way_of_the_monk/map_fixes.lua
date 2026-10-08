@@ -31,6 +31,15 @@ local SERENITY_DOOR = { pos = Position(32767, 31525, 9), from = 5124, to = 5131 
 -- The Adventurers' Guild: the enhanced guarded crystal sphere to the Blue Valley, beside the Reward Shrine (TibiaWiki BR,
 -- Crystal Server 4.1.7's 15.11 map); the square's action is blue_valley_teleport.lua's "adventurer".
 local GUILD_SPHERE = { pos = Position(32203, 32303, 6), id = 50310 }
+-- LunarisOT (P0-F, 2026-10-08): the quest audit (tools/quest-audit) reads this list: the sphere blocks its square once
+-- placed below, so that square's Action (blue_valley_teleport.lua's "adventurer") may go by the square (lesson L63)
+StartupItems = rawget(_G, "StartupItems") or {}
+for i = #StartupItems, 1, -1 do -- (a reload of this file replaces its own entry)
+	if StartupItems[i].by == "TheWayOfTheMonk.GUILD_SPHERE" then
+		table.remove(StartupItems, i)
+	end
+end
+StartupItems[#StartupItems + 1] = { itemId = GUILD_SPHERE.id, itemPos = GUILD_SPHERE.pos, by = "TheWayOfTheMonk.GUILD_SPHERE" }
 
 local mapFixes = GlobalEvent("TheWayOfTheMonkMapFixes")
 

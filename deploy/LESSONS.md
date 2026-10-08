@@ -105,7 +105,7 @@ Template:
 | L60 | 2026-10-08 | Canary, items | Items a script makes start no decay: our horns and excretions never expired, and the map's 89 excretions came back at every start | `item:decay()` where a script makes a decaying item; its test checks the time left drops; QUALITY-STANDARDS 2.2; memory | Open (sweep: 15 calls in 11 files, finding (108)) |
 | L61 | 2026-10-08 | Lua, engine API | Four Canary Lua functions in one design did not do what their names say | Read a function's binding (`src/lua/functions`: what it pushes, its metatable, nil cases) before a design relies on it; tests compare whole texts; memory `canary-engine-pitfalls` | Closed |
 | L62 | 2026-10-08 | Tests | A shared test helper's safety timer was shorter than a test that used it: km2's statue check lost its message 120 s in | A helper's fallback is computed from the test or outlasts any test; `tools_test_fallbacks.php` in `tools-suite.ps1` | Closed |
-| L63 | 2026-10-08 | Canary, datapack | An Action registered by square on a square players can stand on: the items a player carries there find no Action (potions, runes, food do nothing) | Register by the item's unique or action id; the quest audit's `pitfall-position-action`; memory `canary-engine-pitfalls` | Closed for ours; 7 others recorded (Quests finding (113)) |
+| L63 | 2026-10-08 | Canary, datapack | An Action registered by square on a square players can stand on: the items a player carries there find no Action (potions, runes, food do nothing) | Register by the item's unique or action id; the quest audit's `pitfall-position-action`; memory `canary-engine-pitfalls` | Closed for ours; 5 others recorded (Quests finding (113)) |
 
 ## The lessons
 
@@ -1572,3 +1572,6 @@ Template:
   (33014,32983,7), The Adventures of Galthen's Yselda shortcut (32419,32458,7; 32528,32488,11), An Ancient Feud's
   stump (33136,32353,5), The New Frontier's hidden note (33165,31249,11) and vine (33021,31536,4), and The Way of the
   Monk's Blue Valley teleport (32203,32303,6).
+- **Corrected (2026-10-08):** An Ancient Feud's stump (33136,32353,5) and The Way of the Monk's Blue Valley sphere
+  (32203,32303,6) are placed at startup and block their squares (the P0-B chat's catch): both are in `StartupItems`
+  now, and `startup_items_block` checks every entry on the running server. Five others remain (Quests finding (113)).

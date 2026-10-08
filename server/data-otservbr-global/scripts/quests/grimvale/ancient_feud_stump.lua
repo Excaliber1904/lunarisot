@@ -16,6 +16,16 @@ end
 stump:position(AncientFeud.POS.stump)
 stump:register()
 
+-- LunarisOT (P0-F, 2026-10-08): the quest audit (tools/quest-audit) reads this list: the stump blocks its square once the
+-- startup below places it, so the Action above may go by the square (lesson L63)
+StartupItems = rawget(_G, "StartupItems") or {}
+for i = #StartupItems, 1, -1 do -- (a reload of this file replaces its own entry)
+	if StartupItems[i].by == "AncientFeud.POS.stump" then
+		table.remove(StartupItems, i)
+	end
+end
+StartupItems[#StartupItems + 1] = { itemId = AncientFeud.ITEM.STUMP, itemPos = AncientFeud.POS.stump, by = "AncientFeud.POS.stump" }
+
 local startup = GlobalEvent("AncientFeudStumpStartup")
 
 function startup.onStartup()
