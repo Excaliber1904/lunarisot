@@ -14,6 +14,8 @@ $tests = @(
 	'deploy\tests\tools_git_stage_rows.php'
 	# deploy/assets/drafts/phase-regalia/make_items.php: the Phase Regalia's in-between tones and detail pass (S2, 2026-10-07)
 	'deploy\tests\tools_make_items.php'
+	# tools/npc-audit/n3-apply.php keeps an NPC's own trade flag (quest lane 1, P0-G, 2026-10-07)
+	'deploy\tests\tools_n3_apply_flags.php'
 )
 $failed = 0
 foreach ($t in $tests) {

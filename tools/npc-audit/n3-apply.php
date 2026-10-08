@@ -179,7 +179,9 @@ foreach ($spec['npcs'] as $npc) {
 		};
 		$emit($var, $children);
 	}
-	$flags = 'true, true, true';
+	// the NPC's own trade flag stays (P0-G, 2026-10-07): false means its own code answers "trade" (Sandomo's clusters);
+	// the library's trade keyword would answer first and, without a shop, say nothing. ($m[2]: the line's last flag)
+	$flags = 'true, true, ' . $m[2][0];
 	if (isset($npc['busy'])) {
 		$lines[] = 'keywordHandler:addBusyGreetKeyword(' . lua($npc['busy']) . ', npcHandler)';
 		$flags = 'false, false, false';
