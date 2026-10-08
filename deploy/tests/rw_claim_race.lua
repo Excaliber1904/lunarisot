@@ -81,7 +81,7 @@ return function(t)
 		end
 		local released = signal()
 		t.check(released == "released:1", "the save waited behind the second connection's lock (" .. released .. ")")
-		t.check(stored == GetDailyRewardLastServerSave() and swords == 2,
+		t.check(stored == DailyReward.cycleStart() and swords == 2,
 			string.format("after the lock: the database holds the reward and its mark together (mark %s, swords %d)", tostring(stored), swords))
 		RwCrash.claim(b)
 		t.check(RwCrash.swords(b) == 2, "a claim right after is refused (" .. RwCrash.swords(b) .. " swords)")

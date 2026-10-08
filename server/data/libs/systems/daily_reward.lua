@@ -88,12 +88,26 @@ function GetScheduledLastServerSave(now)
 	local hour, minute, second = configManager.getString(configKeys.GLOBAL_SERVER_SAVE_TIME):match("^(%d+):(%d+):?(%d*)$")
 	local date = os.date("*t", now)
 	date.hour, date.min, date.sec = tonumber(hour) or 6, tonumber(minute) or 0, tonumber(second) or 0
+	-- LunarisOT (the reward wall chat, 2026-10-07; its review): os.time works out each day's own daylight saving time.
+	-- With the flag of "now" the day before came out an hour off on the night after a change: 07:00 after the clocks
+	-- went back (that day's claims no longer counted: a second one), 05:00 after they went forward.
+	date.isdst = nil
 	local saveTime = os.time(date)
 	if saveTime > now then
 		date.day = date.day - 1 -- os.time normalises day 0 to the last day of the month before
+		date.isdst = nil
 		saveTime = os.time(date)
 	end
 	return saveTime
+end
+
+-- LunarisOT (the reward wall chat, 2026-10-07): the next daily server save by the clock, the day after the last one at
+-- the same hour (os.time works out a month's end and a change of daylight saving time)
+function GetScheduledNextServerSave(now)
+	local date = os.date("*t", GetScheduledLastServerSave(now))
+	date.day = date.day + 1
+	date.isdst = nil
+	return os.time(date)
 end
 
 -- TibiaOT: the stored value is only written when the server save runs, i.e. when the server is online at that time.

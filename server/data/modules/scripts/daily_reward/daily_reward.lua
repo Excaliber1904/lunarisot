@@ -266,9 +266,12 @@ DailyReward.pickedReward = function(playerId)
 	end
 
 	player:setStreakLevel(player:getStreakLevel() + 1)
-	player:setStorageValue(DailyReward.storages.avoidDouble, GetDailyRewardLastServerSave())
+	player:setStorageValue(DailyReward.storages.avoidDouble, DailyReward.cycleStart())
 	player:setDailyReward(DAILY_REWARD_COLLECTED)
-	player:setNextRewardTime(GetDailyRewardLastServerSave() + DailyReward.serverTimeThreshold)
+	-- LunarisOT: the next save plus an hour (the login counts a missed day once a later save stored its time, five
+	-- minutes after the scheduled one). The day's start plus 25 hours was the next save itself on the day the clocks
+	-- go back, a day of 25 hours: the day before's claims counted as missed after that save.
+	player:setNextRewardTime(GetScheduledNextServerSave() + 60 * 60)
 	player:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW)
 	return true
 end
@@ -312,16 +315,21 @@ DailyReward.isNextToShrine = function(player)
 	return false
 end
 
+-- LunarisOT (the reward wall chat, 2026-10-07; the adversarial review): the reward day starts at the scheduled server
+-- save (globalServerSaveTime by the clock), and a claim counts until the next one: its mark at or after the start. The
+-- day started at the later of that and the time the save stored (14110), but the save stores its own time, five
+-- minutes after the scheduled one (its warnings come first), and "/closeserver save" any time: a claim made in between
+-- no longer matched its mark and could be made again. (14110 stays for the login's boss timers, login.lua.)
+DailyReward.cycleStart = function()
+	return GetScheduledLastServerSave()
+end
+
 DailyReward.isRewardTaken = function(playerId)
 	local player = Player(playerId)
 	if not player then
 		return false
 	end
-	local playerStorage = player:getStorageValue(DailyReward.storages.avoidDouble)
-	if playerStorage == GetDailyRewardLastServerSave() then
-		return true
-	end
-	return false
+	return player:getStorageValue(DailyReward.storages.avoidDouble) >= DailyReward.cycleStart()
 end
 
 DailyReward.init = function(playerId)
@@ -383,10 +391,12 @@ function Player.sendOpenRewardWall(self, shrine)
 	local msg = NetworkMessage()
 	msg:addByte(ServerPackets.OpenRewardWall) -- initial packet
 	msg:addByte(shrine) -- isPlayer taking bonus from reward shrine (1) - taking it from a instant bonus reward (0)
+	-- LunarisOT: both times are the next scheduled server save, when a new reward comes and the day to keep the streak
+	-- ends (they were the last save's stored time plus 25 hours)
 	if DailyReward.testMode or not (DailyReward.isRewardTaken(self:getId())) then
 		msg:addU32(0)
 	else
-		msg:addU32(GetDailyRewardLastServerSave() + DailyReward.serverTimeThreshold)
+		msg:addU32(GetScheduledNextServerSave())
 	end
 	msg:addByte(self:getDayStreak()) -- current reward? day = 0, day 1, ... this should be resetted to 0 every week imo
 	if DailyReward.isRewardTaken(self:getId()) then -- state (player already took reward? but just make sure noone wpe)
@@ -401,7 +411,7 @@ function Player.sendOpenRewardWall(self, shrine)
 	else
 		msg:addByte(0)
 		msg:addByte(2)
-		msg:addU32(GetDailyRewardLastServerSave() + DailyReward.serverTimeThreshold) --timeLeft to pickUp reward without loosing streak
+		msg:addU32(GetScheduledNextServerSave()) --timeLeft to pickUp reward without loosing streak
 		msg:addU16(self:getJokerTokens())
 	end
 	msg:addU16(self:getStreakLevel()) -- day strike
