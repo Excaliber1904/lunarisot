@@ -14,6 +14,8 @@
 -- The module is loaded from disk at the start (dofile), so an old copy of the file can be tested without a restart.
 -- Uses Bot Tester 3 on server 2; puts its daily reward state, inbox, place and history rows back.
 -- Run: run.ps1 -Server 2 -Bots 3 -Seconds 40 rw_claim
+dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/rw_crash_lib.lua")
+
 return function(t)
 	local p = Player("Bot Tester 3")
 	if not t.check(p ~= nil, "Bot Tester 3 is online") then
@@ -68,6 +70,7 @@ return function(t)
 		else
 			p2:kv():scoped("daily-reward"):set("streak", saved.streak)
 		end
+		RwCrash.syncCollected(p2)
 	end
 
 	-- a claim as the client sends it: the byte "shrine" (0) or "panel" (1), then the picked items (id, count)

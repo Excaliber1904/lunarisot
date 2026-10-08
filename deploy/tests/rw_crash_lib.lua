@@ -95,6 +95,12 @@ function RwCrash.saveOriginal(bot)
 	return true
 end
 
+-- the reward's "collected" flag as the put-back mark says (players.isreward: every login and every server start set it
+-- again; a test's claim left it "collected", and the bot's snapshot saw it)
+function RwCrash.syncCollected(bot)
+	bot:setDailyReward(DailyReward.isRewardTaken(bot:getId()) and DAILY_REWARD_COLLECTED or DAILY_REWARD_NOTCOLLECTED)
+end
+
 -- puts the bot back (part c, or by hand after an interrupted run): no test sword, its daily reward state as before
 function RwCrash.restore(t, bot)
 	for _, item in ipairs(bot:getStoreInbox():getItems(true)) do
@@ -120,6 +126,7 @@ function RwCrash.restore(t, bot)
 		else
 			bot:kv():scoped("daily-reward"):set("streak", tonumber(s))
 		end
+		RwCrash.syncCollected(bot)
 		-- (back where it was, but never among monsters: a square outside a protection zone means its temple)
 		local pos = Position(tonumber(x), tonumber(y), tonumber(z))
 		local tile = Tile(pos)

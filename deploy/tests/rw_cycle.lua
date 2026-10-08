@@ -239,6 +239,7 @@ return function(t)
 	else
 		p:kv():scoped("daily-reward"):set("streak", saved.streak)
 	end
+	RwCrash.syncCollected(p)
 	t.check(RetrieveGlobalStorage(key) == storedBefore, "the stored server save time is put back")
 	t.check(p:getPreyCards() == saved.prey, "no prey wildcards added (" .. saved.prey .. " -> " .. p:getPreyCards() .. ")")
 	t.after(1600, function(t)
