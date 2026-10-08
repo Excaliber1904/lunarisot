@@ -6,8 +6,8 @@
 | Tier, batch | P0 / P0-F |
 | Chat, date | quest lane 2 (P0-F), 2026-10-08 |
 | Static check | `tools/quest-audit`: the batch's 15 dead action and unique ids of the crypt gone with The Revenge of the Ogres; First.Access, First.JamesfrancisTask (only read) stay for the NPC missions |
-| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
-| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: (this commit) |
+| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km4_boards.lua` (The Boards that Mean the World, the net); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
+| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af; The Boards that Mean the World: (this commit) |
 
 ## The Quest in Short
 
@@ -92,6 +92,34 @@ near Issavi open. Premium; no level required, 250 recommended. Real Tibia lists 
 5. Kallimae, "mission", "yes" (the owl and the tree seen, the hide carried): she takes the hide and gives the Blue and
    Golden Cordon (2 messages).
 
+### The Boards that Mean the World (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Kilmaresh Quest")
+
+1. After Fafnar's Wrath (TibiaWiki BR: Midnight Rituals, The Boards that Mean the World and The Revenge of the Ogres "em
+   qualquer ordem" after it; TibiaWiki "Sculptor Apprentice": "only after finishing Fafnar's Wrath"; before it Alyxo says
+   Eshaya's request comes first, CipSoft's transcript), the medusa Alyxo at the Seaside Theatre, north-east of the depot
+   (33941,31465,7): "mission" (10 messages), "yes": the ballads of a guest play summoned three demons into the steppe;
+   kill them discreetly.
+2. The demons (bosses): Mozradek in a tomb east of Alyxo (33955,31467,7), down and through the crack at 33943,31450,8;
+   Bragrumol in a cave on the Central Steppe under an Ancient Sepulchre (33793,31597,7); Xogixath in a tomb on the Nykri
+   Delta under an Ancient Sepulchre (33796,31478,8), with two crypt wardens and a sphinx.
+3. Alyxo, "mission", "yes": she thanks and asks three favours (3 messages), reported one by one at their words
+   (TibiaWiki: "fafnar cultists", "small tortoise", "lyre", then "mission"):
+   - **300 Fafnar cultists**: only Priestesses of the Wild Sun and Burning Gladiators count (TibiaWiki); in a group a
+     kill counts only for the one who did the most damage (TibiaWiki BR). "Fafnar cultists" when done.
+   - **The stolen lyre**: Moe, "lyre" (2 messages): he hid it in a forgotten burial chamber under an old tomb west of the
+     Suon shrine at the coast; the sealed door there opens only for those he told (TibiaWiki BR: "você só conseguirá
+     passar pela porta selada após falar com o NPC Moe"). The tomb at 33791,31478,7, its sepulchre, a hidden hole at
+     33796,31472,8, the sealed door; the Ivory Lyre in a bag on the floor. Black Bert also sells an Ivory Lyre (50,000
+     gold). Alyxo, "lyre".
+   - **A special present** for her beloved Narsai: a Small Tortoise (young and adult goannas, a net on the water; BR also
+     names a nest south of Issavi). Alyxo, "small tortoise". A second one she petrifies for the player: the Small
+     Petrified Tortoise.
+4. Alyxo, "mission", "yes": the Sunray Emblem (2 messages) and free admission to the Seaside Theatre.
+5. The achievement Sculptor Apprentice: give her a small tortoise, a calamary, a scared frog, a scorpion and a bat
+   (TibiaWiki). The Net (Fishing) (tool shops, 50 gold) catches a calamary or a small tortoise on the water, a scorpion or
+   a bat on the creature, each "after several attempts" (TibiaWiki's item pages and their messages); scared frogs drop
+   from goannas.
+
 ### The Revenge of the Ogres (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Quest:Kilmaresh Puzzle")
 
 1. Saideh stands behind the waterfall in the Kilmaresh Mountains (33844,31638,7). "mission", "yes".
@@ -134,7 +162,7 @@ The NPCs' lines are CipSoft's as TibiaWiki BR records them (and CipSoft's own tr
 |---|---|---|---|
 | Eshaya | 33916,31498,6 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer, "yes" (5 messages), the empty house (2), the ring found, "Very good. ...", the proof (BR blocks 1-6); "ring of secret thoughts back", "theft", "ring" (BR blocks 4, 5) | the mission: Title 1, Investigating 1; the audience only with the three shards in the bags; ours: while a step runs, "mission" repeats her own sentence that names what to do, and with every memory seen but a shard missing she asks for the three shards |
 | Ambassador of Rathleton | 33872,31490,3 | greeting "Greetings, friend."; "present" (BR); after it, "ring"/"present": "Thank you for again the beautiful ring!" (CipSoft's transcript) | takes the Ring of Secret Thoughts: Recovering 3 |
-| Moe | 33910,31494,5 | greeting; "ring"/"thief"/"help": ten sphinx feathers; "feathers"; "ring" after the hour (BR blocks 1, 2); "thief" off the step: "Sorry, I'm busy. ..." (CipSoft's transcript) | Moe 2, 3 (+1 h), 4: the charged ring into the bags or the step waits; ours: without the feathers and while he waits, a sentence of his own; a charged ring lost before the Empress's audience is given again, one an hour at most (a death in the Ambassador's Mind can take it, and only it leads there) |
+| Moe | 33910,31494,5 | greeting; "ring"/"thief"/"help": ten sphinx feathers; "feathers"; "ring" after the hour (BR blocks 1, 2); "thief" off the step: "Sorry, I'm busy. ..." (CipSoft's transcript); "lyre" (2 messages, BR block 3) | Moe 2, 3 (+1 h), 4: the charged ring into the bags or the step waits; ours: without the feathers and while he waits, a sentence of his own; a charged ring lost before the Empress's audience is given again, one an hour at most (a death in the Ambassador's Mind can take it, and only it leads there); "lyre" only while Alyxo's lyre is asked for and not given (Boards.LyreDoor 1: the sealed door opens); ours: nothing to "lyre" otherwise |
 | The Librarian | 33872,31490,5 | greeting; "ring" (2 messages, BR); off the step "A Ring of Secret Thoughts is a powerful artefact." (CipSoft's transcript, for "ring / secret thoughts / shard / memory") | Moe 6, Memories 1; ours: he repeats his instructions while the memories are sought |
 | Faloriel | 33909,31513,7 | greeting; "ring"/"hallucinogen": the offer, "yes": "Great. Here, take it." (BR) | a flask for 1000 gold while Memories is 1-5 (until the Empress's favour): the flask into the bags first, then the gold through the engine's own payment, whose result is checked (both or neither) |
 | The Empress | 33870,31497,3 | greeting with the audience and the shards: 5 messages; after the five statues: 2 messages (BR) | takes the shards, gives the sceptre (Memories 6, Favor 1); the Sun Medal (Favor 11, Title 2); ours: "You have not been granted an audience, mortal being. Leave my palace!" and the palace's entrance (33887,31502,7) for anyone else, "Where is the proof of the Ambassador's treason, mortal being?" when the audience is granted but a shard is missing (no kick-out), and her request's two sentences about the statues while the favour runs |
@@ -144,6 +172,7 @@ The NPCs' lines are CipSoft's as TibiaWiki BR records them (and CipSoft's own tr
 | Narsai | 33913,31530,7 | greeting "Greetings, dear guest!"; "mission", "ritual", "yes" (BR blocks 3, 4; 1-2 are the Aspiring Oracle's) | her list (31717); her ingredients as Yonan's |
 | Shimun | 33758,31494,7 | greeting "Bastesh's blessings, dear guest!"; "mission", "ritual", "yes" (BR blocks 1, 2) | his list (31714); five vials of ink (empty vials do not count) |
 | Tefrit | 33839,31693,5 | greeting "Greetings, traveller! May Bastesh bless you."; "mission" (2 messages), "ritual", "yes" (BR blocks 1, 2) | her list (31716); her trade window unchanged |
+| Alyxo | 33941,31465,7 | greeting "Greetings, dear art lover! Welcome to the Seaside Theatre!"; "mission"/"demon"/"help"/"quest"/"task" before Fafnar's Wrath: Eshaya first (2 messages, CipSoft's transcript); "mission" by step: the offer (10), "yes" (2); "Did you already find Xogixath, Bragrumol and Mozradek? ...", "yes" (3); "fafnar cultists"; "lyre"; "small tortoise"; "Have you been successful with the tasks I asked you to complete?", "yes" (2) (BR blocks 1-6); her farewell and 51 plain topics (CipSoft's transcript; "time" says the game's time) | after Fafnar's Wrath (Title 2, or OTServBR's Favor 11+); the demons' keys 1; Boards.Mission 2 and the cultists counted from 0; the favours' bits; the Sunray Emblem into the bags (or the report waits), Boards.Mission 3, once; the animals' bits and Sculptor Apprentice; the highlighted words of her lines in braces as our NPCs ({Fafnar cultists}; "a precious and important object" and "special present" left plain: no answer is recorded for them); ours: "yes" without the demons repeats their names (her own sentence), an open favour's word or "yes" without it repeats that favour's sentence from her request, the gifts' thanks are her tortoise thanks' first two sentences, "Here is your small petrified tortoise.", nothing after the emblem; the mission's words are heard before her topics (the keyword handler would answer "fafnar" before "fafnar cultists"); not built: her Royal Costume donation (P1-E) |
 
 ## Quest Log
 
@@ -160,6 +189,9 @@ tense (owner to confirm); the quest's name "Kilmaresh" (the catalog drops "Quest
 | Midnight Rituals | 1 | Help four members of the Midnight Flame with their yearly rituals: Yonan, Tefrit, Narsai and Shimun. Ask each of them for a mission. ("Members helped: n/4") |
 | | 2 | The Midnight Pilgrimage: find the owl resting in a tree and the tree that bleeds, and bring Kallimae the hide of the goanna that bears the symbol of Suon. The sign of sun and sea lies in a basin of blood. ("Omens seen: n/2") |
 | | 3 | You completed the Midnight Pilgrimage. Kallimae gave you the Blue and Golden Cordon, one of the four parts of the Regalia of Suon. |
+| The Boards that Mean the World | 1 | Alyxo of the Seaside Theatre asked you to kill three demons that the ballads of a play summoned into the steppe outside Issavi: Xogixath, Bragrumol and Mozradek. ("Demons killed: n/3") |
+| | 2 | Alyxo asked three favours of you. Tell her of each one when it is done, then ask her for the mission. (the cultists "n/300" or "reported", with which creatures count; her ivory lyre "brought back"/"not yet"; a small tortoise as a present for Narsai "given"/"not yet") |
+| | 3 | You did all Alyxo asked of you. She gave you the Sunray Emblem, one of the four parts of the Regalia of Suon. |
 | The Revenge of the Ogres | 1 | Saideh, behind the waterfall in the Kilmaresh Mountains, asked you to visit the grave of the hero Dayyan in the crypt below. Ogres have taken the crypt. |
 | | 2 | Dayyan's grave is empty. Tell Saideh what you found. |
 | | 3 | You told Saideh that Dayyan's grave had been violated. She gave you the Golden Bijou, one of the four parts of the Regalia of Suon. |
@@ -237,18 +269,39 @@ Midnight Rituals (our map, checked with `tools/mapaudit`; the items' names from 
 | Goanna Hide with Sun Symbol | 31428 | | | the Sun-Marked Goanna's loot (always) |
 | Blue and Golden Cordon | 31572 | | | the reward |
 
+The Boards that Mean the World (our map, `tools/mapaudit`; the client's flags from `client/assets/appearances-*.dat`):
+
+| What | Item id | Position | Our id | Does |
+|---|---|---|---|---|
+| The lyre's sealed door | 9558 (quest door) | 33793,31474,9 | aid = Boards.LyreDoor (46946) | opens for those Moe told; had no action id: sealed for everyone, the lyre out of reach |
+| The bag with the lyre | 2853 (bag) | 33792,31472,9, the closet behind the door | uid 57529 (`startup/tables/item.lua`, set by the audit fix 157c2335) | the Ivory Lyre (31447) once, for whoever Moe told while the favour is open ("You have found an ivory lyre.", ours; Boards.LyreDoor 2); else "It is empty." (ours); a lost lyre is Black Bert's to sell |
+| Ivory Lyre | 31447 | | | for Alyxo; Black Bert sells one (50,000 gold) |
+| Small Tortoise | 31445 | | | the present; goanna loot; the net |
+| Small Petrified Tortoise | 31446 | | | a second tortoise, petrified by Alyxo |
+| The other animals | 31486 calamary, 31488 scared frog, 31485 scorpion, 31487 bat | | | for Sculptor Apprentice |
+| Net (Fishing) | 31489 ("use with" in the client) | | | the tool shops sell it (50 gold); one Action, An Ancient Feud's (cave rats), which hands the water, scorpions and bats to the Kilmaresh Quest; used on an adjacent square (that registration has no far use; unchanged) |
+| Shallow water | 629-634, 4597-4602, 4609-4614 | Kilmaresh's sea | | the net's catches (the fishing rod's water ids without the special ones) |
+| Sunray Emblem | 31574 (marketable) | | | the reward |
+| The tortoise nest | | BR: 33857,31749,7 (item page) or 33841,31751,7 (quest page) | uid 57528 (registered, on no map item) | not on our map at either place: not built |
+
 ## Creatures and Bosses
 
 The ogres' cave (floor 8): ogre rowdies, ruffians, sages, clomps. The crypt (floors 9 and 10): burning gladiators,
 priestesses of the wild sun, black sphinx acolytes; two mummies in the third test's room. No boss in this mission.
 Midnight Rituals: the Sun-Marked Goanna (7,800 hitpoints, its hide always in its loot) at 33912,31679,7 among goannas
 (TibiaWiki's place; our map had no spawn of it: added, every five minutes, ours); two biting books under the library.
+The Boards that Mean the World: the demons spawn on our map (OTServBR's spawns, every 1,109 seconds): Xogixath at
+33800,31475,8 (with crypt wardens, a scorpion and a sphinx), Bragrumol at 33808,31597,8, Mozradek at 33932,31450,9
+(among cultists); each counts for every player who hurt it and was sent for it. The Fafnar cultists: Priestesses of the
+Wild Sun and Burning Gladiators (the catacombs, the sewers, the mountains). Their fights are a boss chat's.
 
 ## Rewards
 
 The Revenge of the Ogres: the Golden Bijou (31575) and 20,000 experience (TibiaWiki BR), once. Fafnar's Wrath: the Sun
 Medal (31573), once; Gifts for Moe: the charged Ring of Secret Thoughts (31306). Midnight Rituals: the Blue and Golden
-Cordon (31572), once; the Symbol of Sun and Sea (31431), a keepsake.
+Cordon (31572), once; the Symbol of Sun and Sea (31431), a keepsake. The Boards that Mean the World: the Sunray Emblem
+(31574), once; the Small Petrified Tortoise (31446) for every further tortoise; the achievement Sculptor Apprentice
+(id 488, secret) for the five animals.
 
 ## Gates and Timers
 
@@ -269,6 +322,10 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | CipSoft's transcripts (github.com/s2ward/tibia, commit cfa256e5) | 2024-06-26 | the Ambassador's thanks, the Librarian's artefact line, Moe's "thief" |
 | TibiaWiki "Ink (Liquid)", "Sun-Marked Goanna", "Veldt Flowers (Immobile)" | as fetched 2026-10-08 | the ink, the goanna's loot, the plants |
 | TibiaQA 14636 | 2020 (a comment 2021) | Midnight Rituals after Fafnar's Wrath; the symbol and the Gryphon mount |
+| CipSoft's transcript of Alyxo (github.com/s2ward/tibia, commit cfa256e5) | 2024-06-26 | her greeting, farewell, her answer before Fafnar's Wrath, her plain topics; saved as `deploy/n3/src/kilmaresh/s2ward-alyxo.txt` |
+| TibiaWiki "Calamary (Item)", "Scorpion (Item)", "Bat (Item)" | revs 1116032, 1116031, 1116033 (2025-07-26) | the net's catches and their messages; saved as `en-net-catches.txt` |
+| TibiaWiki "Net (Fishing)", "Small Tortoise", "Scared Frog", "Ivory Lyre", "Sunray Emblem", "Small Petrified Tortoise", "Sculptor Apprentice", "Alyxo" | as fetched 2026-10-08 | the net's shops and price, where the animals come from, Black Bert's lyre, the emblem marketable, the achievement and its condition, Alyxo's place |
+| TibiaWiki BR "Small Tortoise", "Net (Ferramenta)", "Ivory Lyre", "Alyxo" | as fetched 2026-10-08 | the nest (two places), the shops, the lyre's price |
 
 ## Our Code Compared
 
@@ -291,11 +348,19 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | The masks once per character, only during the favour (Wanted's "get a new one" impossible) | `1-fafnars-wrath/7-four-masks.lua`, `actions/other/gems.lua` | again whenever none is carried, at any time (1e0a9866) |
 | The sceptre on anything but a statue: a Lua error; statues only after all four masks | `1-fafnars-wrath/8-blessing-the-statues.lua` | target checks (lesson L48), statues by bits during the favour (1e0a9866) |
 | No Quest Log entries for Fafnar's Wrath and Gifts for Moe | catalog 059 | both (texts ours) (1e0a9866) |
-| Midnight Rituals could not be finished: the Sun-Marked Goanna had no spawn, a slain biting book gave blood (no ink for Shimun) | `world/otservbr-monster.xml`, `data/items/items.xml` | the spawn added, the corpse's fluid ink (this commit) |
-| Kallimae and the four members: OTServBR's own lines, every one greeting "How could I help you?" (a template from another quest; its `First.Access` is never set); Yonan and Narsai gave each other's lists | `npc/kallimae.lua`, `yonan.lua`, `narsai.lua`, `shimun.lua`, `tefrit.lua` | CipSoft's lines, the right lists, both or neither, all ingredients together (this commit) |
-| The tools once each and in an order (scissors, then peeler); the gathering only on the member's step, on one palm id, one cactus id, one stone id, unlimited shreds; the jars took any glass | `actions_scissors*.lua`, `actions_peeler*.lua`, `actions_augerfun.lua`, `actions_glasshoneyfun.lua`, `actions_pickenchanted.lua` | a tool for whoever carries none while the mission runs, every id, the webs' and the pick's rests, the glass used becomes the jar (this commit) |
-| The omens were Uses, each only after the one before; the symbol went into the bags | `actions_coruja.lua`, `actions_sangra.lua`, `actions_basin.lua` | walked up to (step-ins), any order; the symbol into an empty ring slot, once, a keepsake (this commit) |
-| No Quest Log entry for Midnight Rituals; Kallimae set Favor 12 | catalog 059 | the mission (texts ours); Favor left alone (this commit) |
+| Midnight Rituals could not be finished: the Sun-Marked Goanna had no spawn, a slain biting book gave blood (no ink for Shimun) | `world/otservbr-monster.xml`, `data/items/items.xml` | the spawn added, the corpse's fluid ink (cf09f8af) |
+| Kallimae and the four members: OTServBR's own lines, every one greeting "How could I help you?" (a template from another quest; its `First.Access` is never set); Yonan and Narsai gave each other's lists | `npc/kallimae.lua`, `yonan.lua`, `narsai.lua`, `shimun.lua`, `tefrit.lua` | CipSoft's lines, the right lists, both or neither, all ingredients together (cf09f8af) |
+| The tools once each and in an order (scissors, then peeler); the gathering only on the member's step, on one palm id, one cactus id, one stone id, unlimited shreds; the jars took any glass | `actions_scissors*.lua`, `actions_peeler*.lua`, `actions_augerfun.lua`, `actions_glasshoneyfun.lua`, `actions_pickenchanted.lua` | a tool for whoever carries none while the mission runs, every id, the webs' and the pick's rests, the glass used becomes the jar (cf09f8af) |
+| The omens were Uses, each only after the one before; the symbol went into the bags | `actions_coruja.lua`, `actions_sangra.lua`, `actions_basin.lua` | walked up to (step-ins), any order; the symbol into an empty ring slot, once, a keepsake (cf09f8af) |
+| No Quest Log entry for Midnight Rituals; Kallimae set Favor 12 | catalog 059 | the mission (texts ours); Favor left alone (cf09f8af) |
+| Alyxo: OTServBR's own lines ("Could you kill 3 bosses for me?"), the greeting "How could I help you?" (the template that also wrote a key nothing reads), two extra "mission"/"yes" rounds | `npc/alyxo.lua` | CipSoft's lines by step, her topics, the mission's words heard first (this commit) |
+| Her mission opened only after Midnight Rituals (Twelve.Boss 1, written by Kallimae's report) | `npc/alyxo.lua`, `lib/quests/kilmaresh_rituals.lua` | after Fafnar's Wrath, as the other two Regalia missions; Kallimae's write removed (this commit) |
+| The lyre's sealed door had no action id: sealed for everyone, the lyre could not be had (Black Bert's aside) | the map; `startup/tables/door_quest.lua` | keyed to Moe's word (this commit) |
+| The cultists' count began at 1 (299 kills made "300") and went to the whole party, with a chat line at every kill | `creaturescripts_fafnar.lua` | counted from 0 for the one who did the most damage (or a summon's master), silent, the Quest Log counts (this commit) |
+| The last report gave a Sunray Emblem (marketable) and the achievement call at every "mission" and "yes" | `npc/alyxo.lua` | once, into the bags or the report waits (this commit) |
+| The tortoise's petrification at any time for anyone; the other four animals and Sculptor Apprentice not built (the achievement was given at the emblem) | `npc/alyxo.lua` | from the favours on; the five animals once each give the achievement (this commit) |
+| The net (31489) caught only cave rats (An Ancient Feud): no calamary, bat or scorpion could be had | `scripts/quests/grimvale/ancient_feud_items.lua` | its other targets handed to the Kilmaresh Quest (this commit) |
+| No Quest Log entry for The Boards that Mean the World | catalog 059 | the mission (texts ours) (this commit) |
 
 ## Open Questions
 
@@ -338,6 +403,26 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 - **Midnight Rituals, not built:** the frayed plants (a kitchen knife or a secret agent tool on veldt flowers, a snake
   maw or wild desert roses gives 31618-31620, which wither in 30 seconds; TibiaWiki's item pages); the ritual scissors
   on a sheep (BR). Yonan's Regalia (OTServBR's) lets the regalia drop on the map with full bags (the Regalia's batch).
+- **The Boards that Mean the World, ours, to confirm:** the net's chances (10% a calamary, 2% a small tortoise on the
+  water, one in three for a scorpion or a bat; TibiaWiki: "several attempts") and the creature leaving the world when
+  caught; the net on any shallow water (TibiaWiki's spoiler says "the sea of Kilmaresh"); Alyxo's words for the four other
+  animals (her tortoise thanks' first two sentences) and for a petrified tortoise ("Here is your small petrified
+  tortoise."); her silence after the emblem and to an animal she has; the bag's "You have found an ivory lyre." and "It is
+  empty.", and one lyre per character from it (Black Bert sells another: real Tibia's limit is not recorded); Moe's
+  silence to "lyre" outside the favour; the gifts accepted from the favours on (TibiaWiki: after Fafnar's Wrath); the
+  net on an adjacent square only (An Ancient Feud's registration); the Quest Log texts. A demon's kill counts for
+  everyone who hurt it (OTServBR's; no source says). Her request's two highlighted words with no recorded answer ("a
+  precious and important object", "special present") are plain words, not highlights.
+- **The Boards that Mean the World, not built:** the tortoise nest (TibiaWiki BR: south of Issavi, two places; nothing
+  on our map; its unique id 57528 stays on no item, `actions_tortoise.lua` unchanged); Alyxo's Royal Costume donation in
+  her transcript (the outfit's batch, P1-E). OTServBR's tests `q2006_kilmaresh` and `q2007_fafnar_counter` (in no runner)
+  test the old flow; `km3_rituals` and `km4_boards` replace them.
+- **The Boards that Mean the World, from the adversarial review (2026-10-08), fixed:** a character the old code had
+  rewarded (it kept no "done" key) could take a second Sunray Emblem: Sculptor Apprentice, which the old code gave only
+  with the emblem, now marks it done; the bag gave a lyre at every use while none was carried (a lyre is worth Black
+  Bert's 50,000 gold): once per character now; the old code's finished count (300) and its first counter's 301 before
+  the favours were asked carried over wrongly; a second tortoise's figurine stayed when the tortoise could not be taken;
+  two highlighted words answered nothing.
 - **Urmahlullu (a boss chat's):** OTServBR's five forms share thresholds of a 512,000-health pool and a form turns back
   into the one before after 60 s without damage; TibiaWiki gives Urmahlullu the Immaculate 130,000 health and says nothing
   of a return. Fafnar's Wrath no longer depends on the fight's details: the ring comes from the reward hook.

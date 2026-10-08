@@ -39,3 +39,19 @@ s2ward-the-librarian.txt
 s2ward-moe.txt
   CipSoft transcript, sha256 73c8e3f67f79b179540ae0fac96d6f7525c00866eeb040070e7371872694a0c8, 6608 bytes
   used for: his answer to "thief" off the quest's step; his plain topics later (N3)
+
+Saved 2026-10-08 (K4) with PowerShell's Invoke-WebRequest, byte for byte (raw.githubusercontent.com and TibiaWiki's
+api.php both answer it; the method gave s2ward-moe.txt's exact hash again):
+
+s2ward-alyxo.txt
+  CipSoft transcript (s2ward/tibia data/npcs/text/Issavi/Alyxo.txt, commit cfa256e5),
+  sha256 e55b1efad04f6294f649bbe5e365105d2a474d6b5c49807e15ebe8435a566ada, 16973 bytes
+  used for: Alyxo's greeting, farewell, her answer before Fafnar's Wrath ("mission / demon / help / quest / task") and
+  her plain topics (The Boards that Mean the World)
+
+en-net-catches.txt
+  pages: TibiaWiki "Calamary (Item)" rev 1116032 (2025-07-26T12:23:26Z), "Scorpion (Item)" rev 1116031
+  (2025-07-26T12:23:25Z), "Bat (Item)" rev 1116033 (2025-07-26T12:23:28Z), each after a "##### TibiaWiki" line
+  sha256 1c46817fd8bd3dad3b33b3fda4321d66a2a8d8da1279260f4df253821d4b2814, 3053 bytes (the pages' own texts: sha256
+  66b1158b..., 330af036..., 75243f56...)
+  used for: what a Net (Fishing) catches and its messages ({{Server Message}}, {{Sound}})

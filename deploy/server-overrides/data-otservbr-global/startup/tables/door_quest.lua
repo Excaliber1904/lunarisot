@@ -904,6 +904,13 @@ QuestDoorAction = {
 		itemId = 9558,
 		itemPos = { { x = 33812, y = 31655, z = 9 } },
 	},
+	-- LunarisOT (P0-F): The Boards that Mean the World. The sealed door in front of the bag with Alyxo's lyre, two floors
+	-- below Xogixath's tomb, opens for those Moe told where he hid it (lib/quests/kilmaresh_boards.lua). It had no action
+	-- id: sealed for everyone, and the lyre could not be reached.
+	[Storage.Quest.U12_20.KilmareshQuest.Boards.LyreDoor] = {
+		itemId = 9558,
+		itemPos = { { x = 33793, y = 31474, z = 9 } },
+	},
 	[Storage.Quest.U12_60.APiratesTail.TentuglyDoor] = {
 		itemId = false,
 		itemPos = { { x = 33793, y = 31388, z = 6 } },

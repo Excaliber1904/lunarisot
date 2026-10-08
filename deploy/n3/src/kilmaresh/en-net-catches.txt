@@ -1,0 +1,69 @@
+##### TibiaWiki "Calamary (Item)" rev 1116032 2025-07-26T12:23:26Z
+{{Infobox Object|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Calamary (Item)
+| article       = a
+| actualname    = calamary
+| itemid        = 31486
+| objectclass   = Other Items
+| primarytype   = Quest Items
+| implemented   = 12.20.8834
+| immobile      = no
+| walkable      = yes
+| pickupable    = yes
+| usable        = no
+| weight        = 7.00
+| marketable    = no
+| droppedby     = {{Dropped By|}}
+| value         = Negotiable
+| npcvalue      = 0
+| npcprice      = 0
+| buyfrom       = --
+| sellto        = --
+| notes         = Can be obtained by using a [[Net (Fishing)]] on the water as you would do so for fishing. Note that it may take several attempts to be successful. A successful attempt will be shown with this message {{Server Message|You catch a calamary.}} You may also catch a [[Small Tortoise]] which will result in this message {{Server Message|You catch an almost drowned tortoise.}} Lastly a failed attempt will show this message {{Server Message|You catch nothing.}} This item is needed for the [[Sculptor Apprentice]] achievement.
+}}
+##### TibiaWiki "Scorpion (Item)" rev 1116031 2025-07-26T12:23:25Z
+{{Infobox Object|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Scorpion (Item)
+| article       = a
+| actualname    = scorpion
+| itemid        = 31485
+| objectclass   = Other Items
+| primarytype   = Quest Items
+| implemented   = 12.20.8834
+| immobile      = no
+| walkable      = yes
+| pickupable    = yes
+| usable        = no
+| weight        = 4.00
+| marketable    = no
+| droppedby     = {{Dropped By|}}
+| value         = Negotiable
+| npcvalue      = 0
+| npcprice      = 0
+| buyfrom       = --
+| sellto        = --
+| notes         = Can be obtained by using a [[Net (Fishing)]] on a [[Scorpion]]. Note that it may take several attempts to be successful. A successful attempt will show this message {{Sound|You have catched a scorpion.}} A failed attempt will show this message {{Sound|The scorpion scuttles through the net's holes and escapes.}} Item is needed for the [[Sculptor Apprentice]] achievement.
+}}
+##### TibiaWiki "Bat (Item)" rev 1116033 2025-07-26T12:23:28Z
+{{Infobox Object|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Bat (Item)
+| article       = a
+| actualname    = bat
+| itemid        = 31487
+| objectclass   = Other Items
+| primarytype   = Quest Items
+| implemented   = 12.20.8834
+| immobile      = no
+| walkable      = yes
+| pickupable    = yes
+| usable        = no
+| weight        = 7.00
+| marketable    = no
+| droppedby     = {{Dropped By|}}
+| value         = Negotiable
+| npcvalue      = 0
+| npcprice      = 0
+| buyfrom       = --
+| sellto        = --
+| notes         = Can be obtained by using a [[Net (Fishing)]] on a [[Bat]]. Note that it may take several attempts to be successful. A successful attempt will show this message {{Sound|You have catched a bat.}} A failed attempt will show this message {{Sound|The bat flutters away easily.}} Item is needed for the [[Sculptor Apprentice]] achievement.
+}}

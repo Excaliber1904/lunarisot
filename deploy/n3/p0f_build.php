@@ -40,6 +40,8 @@ function blocks(string $file): array {
 function clean(string $s): string {
     $s = preg_replace('#</?br\s*/?>#i', '', $s);
     $s = preg_replace('/\}\}\s*$/', '', $s);
+    // a word the NPC highlights (bold in the transcript) gets the braces our NPCs highlight with: {Fafnar cultists}
+    $s = preg_replace("/'''(.+?)'''/u", '{$1}', $s);
     return trim($s);
 }
 
@@ -92,13 +94,49 @@ function serverMessage(string $file, int $n, string $start): array {
     return [$text];
 }
 
+// TibiaWiki's {{Sound|...}} (a creature's or an object's orange text): soundMessage(<file>, <nth in the file>, <start>)
+function soundMessage(string $file, int $n, string $start): array {
+    global $SRC;
+    preg_match_all('/\{\{Sound\|(.*?)\}\}/u', file_get_contents("$SRC/$file"), $m);
+    $text = $m[1][$n - 1] ?? null;
+    if ($text === null || strpos($text, $start) !== 0) throw new RuntimeException("$file: sound $n does not start with '$start'");
+    return [$text];
+}
+
+// An NPC's plain topics from a CipSoft transcript: every exchange whose keywords hold none of <skip> (the ones its quest
+// answers, the greeting, the farewell, what is not built), as [[keywords], [lines]] in the transcript's order. A time of
+// day in a line ("It is exactly 11:22 pm.") becomes |TIME|, the game's time, as in the N3 NPCs.
+function s2wardTopics(string $file, string $speaker, array $skip): array {
+    global $SRC;
+    $out = [];
+    $cur = null;
+    $keep = function ($cur) use ($skip, $file) {
+        if (!$cur || array_intersect($cur[0], $skip)) return null;
+        if (!$cur[1]) throw new RuntimeException("$file: topic '" . implode(' / ', $cur[0]) . "' has no line");
+        return [$cur[0], array_map(fn($l) => preg_replace('/\b\d{1,2}:\d{2} ?[ap]m\b/', '|TIME|', $l), $cur[1])];
+    };
+    foreach (preg_split('/\r?\n/', file_get_contents("$SRC/$file")) as $line) {
+        $line = rtrim($line);
+        if (preg_match('/^Player:\s*(.*)$/', $line, $m)) {
+            if ($t = $keep($cur)) $out[] = $t;
+            $cur = [array_map(fn($k) => strtolower(trim($k)), explode('/', $m[1])), []];
+        } elseif ($cur && strpos($line, "$speaker: ") === 0) {
+            $cur[1][] = substr($line, strlen($speaker) + 2);
+        }
+    }
+    if ($t = $keep($cur)) $out[] = $t;
+    return $out;
+}
+
 // pick(<file>, <npc>, <nth block of that npc in the file, 1-based or 'falas'>, <keyword>) -> the NPC's lines
-// (an entry may also be ['s2ward', <file>, <speaker>, <keyword>] or ['msg', <file>, <n>, <start>])
+// (an entry may also be ['s2ward', <file>, <speaker>, <keyword>], ['msg', <file>, <n>, <start>] or
+// ['sound', <file>, <n>, <start>])
 function pick(string $file, string $npc, $which, string $keyword): array {
     global $SRC;
     static $cache = [];
     if ($file === 's2ward') return s2ward($npc, (string)$which, $keyword);
     if ($file === 'msg') return serverMessage($npc, (int)$which, $keyword);
+    if ($file === 'sound') return soundMessage($npc, (int)$which, $keyword);
     $cache[$file] ??= blocks("$SRC/$file");
     $mine = array_values(array_filter($cache[$file], fn($b) => $b['npc'] === $npc && (($which === 'falas') === !empty($b['falas']))));
     $blk = $which === 'falas' ? ($mine[0] ?? null) : ($mine[$which - 1] ?? null);
@@ -113,6 +151,7 @@ function pick(string $file, string $npc, $which, string $keyword): array {
 $S1 = 'br-saideh-kilmaresh-puzzle.txt';
 $Q = 'br-kilmaresh-quest.txt'; // TibiaWiki BR "Kilmaresh Quest": the transcripts of every mission but Saideh's
 $EN = 'en-kilmaresh-quest-spoiler.txt'; // TibiaWiki "Kilmaresh Quest/Spoiler": the server messages
+$NET = 'en-net-catches.txt'; // TibiaWiki "Calamary (Item)", "Scorpion (Item)", "Bat (Item)": what a net catches
 $spec = [
     // Fafnar's Wrath (P0-F K2): BR's Eshaya blocks 1-6 follow the mission's steps
     'eshaya' => [
@@ -140,6 +179,8 @@ $spec = [
         'ringStolen' => [$Q, 'Moe', 2, 'ring'],
         // CipSoft's transcript: "thief" from anyone not on that step
         'busy' => ['s2ward', 's2ward-moe.txt', 'Moe', 'thief'],
+        // The Boards that Mean the World (P0-F K4): where he hid Alyxo's lyre
+        'lyre' => [$Q, 'Moe', 3, 'lyre'],
     ],
     'librarian' => [
         'greet' => [$Q, 'The Librarian', 1, 'hi'],
@@ -201,6 +242,37 @@ $spec = [
         'ritual' => [$Q, 'Tefrit', 2, 'ritual'],
         'thanks' => [$Q, 'Tefrit', 2, 'yes'],
     ],
+    // The Boards that Mean the World (P0-F K4): BR's Alyxo blocks 1-6 follow the mission's steps (the demons, their
+    // report, the three favours one by one, the last report); her greeting, farewell, her answer before Fafnar's Wrath
+    // and her plain topics are CipSoft's transcript
+    'alyxo' => [
+        'greet' => [$Q, 'Alyxo', 1, 'hi'],
+        'offer' => [$Q, 'Alyxo', 1, 'mission'],
+        'accepted' => [$Q, 'Alyxo', 1, 'yes'],
+        'demonsAsk' => [$Q, 'Alyxo', 2, 'mission'],
+        // (two of its highlighted words have no recorded answer: plain words, so a click brings no silence)
+        'demonsDone' => [$Q, 'Alyxo', 2, 'yes', ['a precious and important object', 'special present']],
+        'cultists' => [$Q, 'Alyxo', 3, 'fafnar cultists'],
+        'lyre' => [$Q, 'Alyxo', 4, 'lyre'],
+        'tortoise' => [$Q, 'Alyxo', 5, 'small tortoise'],
+        'tasksAsk' => [$Q, 'Alyxo', 6, 'mission'],
+        'reward' => [$Q, 'Alyxo', 6, 'yes'],
+        'notYet' => ['s2ward', 's2ward-alyxo.txt', 'Alyxo', 'mission'],
+        'farewell' => ['s2ward', 's2ward-alyxo.txt', 'Alyxo', 'bye'],
+        // every other exchange of the transcript but the quest's words, the greeting, the farewell and the Royal Costume
+        // donation (the outfit's own batch, P1-E)
+        'topics' => ['s2ward-topics', 's2ward-alyxo.txt', 'Alyxo', ['hi', 'bye', 'mission', 'outfit', 'yes', 'shield', 'crown', 'armor']],
+    ],
+    // the Net (Fishing): TibiaWiki's item pages, the server messages and sounds of a catch
+    'net' => [
+        'calamary' => ['msg', $NET, 1, 'You catch a calamary'],
+        'tortoise' => ['msg', $NET, 2, 'You catch an almost drowned tortoise'],
+        'nothing' => ['msg', $NET, 3, 'You catch nothing'],
+        'scorpion' => ['sound', $NET, 1, 'You have catched a scorpion'],
+        'scorpionEscapes' => ['sound', $NET, 2, 'The scorpion scuttles'],
+        'bat' => ['sound', $NET, 3, 'You have catched a bat'],
+        'batEscapes' => ['sound', $NET, 4, 'The bat flutters'],
+    ],
     'saideh' => [
         // TibiaWiki BR "Quest:Kilmaresh Puzzle": the mission's start and its report (both start with her long greeting)
         'greet' => [$S1, 'Saideh', 1, 'hi'],
@@ -229,8 +301,29 @@ $lua = "-- GENERATED by deploy/n3/p0f_build.php from deploy/n3/src/kilmaresh/ (t
     . "KilmareshLines = {\n";
 foreach ($spec as $npc => $entries) {
     $lua .= "\t$npc = {\n";
-    foreach ($entries as $key => [$file, $name, $which, $kw]) {
+    foreach ($entries as $key => $entry) {
+        [$file, $name, $which, $kw] = $entry;
+        if ($file === 's2ward-topics') {
+            // { { words = { keywords }, lines = { lines } }, ... }
+            $lua .= "\t\t$key = {\n";
+            foreach (s2wardTopics($name, $which, $kw) as [$words, $lines]) {
+                $lua .= "\t\t\t{ words = { " . implode(', ', array_map('luaString', $words)) . " }, lines = { " . implode(', ', array_map('luaString', $lines)) . " } },\n";
+            }
+            $lua .= "\t\t},\n";
+            continue;
+        }
         $lines = pick($file, $name, $which, $kw);
+        // an entry's fifth element: highlighted words left plain (each must be found highlighted, or the build stops)
+        foreach ($entry[4] ?? [] as $plain) {
+            $found = 0;
+            $lines = array_map(function ($l) use ($plain, &$found) {
+                $n = 0;
+                $l = str_replace('{' . $plain . '}', $plain, $l, $n);
+                $found += $n;
+                return $l;
+            }, $lines);
+            if ($found !== 1) throw new RuntimeException("$npc.$key: highlighted '$plain' found $found times");
+        }
         $lua .= "\t\t$key = { " . implode(', ', array_map('luaString', $lines)) . " },\n";
     }
     $lua .= "\t},\n";

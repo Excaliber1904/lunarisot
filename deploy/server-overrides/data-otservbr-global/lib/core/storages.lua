@@ -3021,6 +3021,14 @@ Storage = {
 					PickUses = 46941, -- the enchanted pick's uses since its last rest
 					PickRest = 46942, -- until when it rests (os.time)
 				},
+				-- LunarisOT (P0-F): The Boards that Mean the World (data-otservbr-global/lib/quests/kilmaresh_boards.lua)
+				Boards = {
+					Mission = 46943, -- 1 the three demons, 2 the three favours, 3 done (the Sunray Emblem given)
+					Cultists = 46944, -- Fafnar cultists killed for Alyxo (up to 300)
+					Tasks = 46945, -- the favours done: 1 the cultists, 2 the lyre, 4 the small tortoise
+					LyreDoor = 46946, -- 1 Moe told where the lyre is, 2 the lyre taken from its bag (the action id of the sealed door 33793,31474,9: either opens it)
+					Gifts = 46947, -- the animals given to Alyxo: 1 tortoise, 2 calamary, 4 scared frog, 8 scorpion, 16 bat
+				},
 			},
 			Orcsoberfest = {},
 		},

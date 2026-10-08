@@ -24,7 +24,6 @@ R.S = {
 	Owl = Storage.Quest.U12_20.KilmareshQuest.Nine.Owl, -- 1 the pilgrimage told, 2 the owl seen
 	Tree = Storage.Quest.U12_20.KilmareshQuest.Tem.Bleeds, -- 1 the bleeding tree seen
 	Basin = Storage.Quest.U12_20.KilmareshQuest.Eleven.Basin, -- 1 the symbol taken, 2 the mission reported (the basin gives no more)
-	AlyxoBridge = Storage.Quest.U12_20.KilmareshQuest.Twelve.Boss, -- OTServBR's gate for Alyxo's mission (until it is repaired)
 }
 
 R.ITEM = {
@@ -137,10 +136,6 @@ function R.reward(player)
 	player:removeItem(R.ITEM.HIDE, 1)
 	player:setStorageValue(R.S.Mission, 3)
 	player:setStorageValue(R.S.Basin, 2)
-	-- OTServBR opened Alyxo's mission here (Twelve.Boss 1): kept until that mission no longer needs it (P0-F K4)
-	if player:getStorageValue(R.S.AlyxoBridge) < 1 then
-		player:setStorageValue(R.S.AlyxoBridge, 1)
-	end
 	return true
 end
 

@@ -43,6 +43,17 @@ local quest = {
 			end,
 		},
 		[4] = {
+			name = "The Boards that Mean the World",
+			storageId = Storage.Quest.U12_20.KilmareshQuest.Boards.Mission,
+			missionId = 59004,
+			startValue = 1,
+			endValue = 3,
+			-- the step's text (lib/quests/kilmaresh_boards.lua): the demons killed, the favours done
+			description = function(player)
+				return Kilmaresh.Boards.questLog(player)
+			end,
+		},
+		[5] = {
 			name = "The Revenge of the Ogres",
 			storageId = Storage.Quest.U12_20.KilmareshQuest.Ogres.Mission,
 			missionId = 59005,

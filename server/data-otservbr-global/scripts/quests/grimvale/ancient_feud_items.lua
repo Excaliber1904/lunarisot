@@ -11,14 +11,16 @@ end
 
 -- A net used on a cave rat catches it one time in five (TibiaWiki); a summoned one too. Said by the player
 -- (TibiaWiki's screenshots: "You have caught a cave rat." / "The rat slips through the net's holes and escapes.").
+-- LunarisOT (P0-F, 2026-10-08): the same net on the water, a scorpion or a bat is the Kilmaresh Quest's (the animals
+-- Alyxo petrifies: lib/quests/kilmaresh_boards.lua); an item has one Action, so this one hands those over.
 local net = Action()
 
 function net.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	if not target or not target.isCreature or not target:isCreature() or not target:isMonster() then
-		return false
+		return Kilmaresh.Boards.onNet(player, item, target, toPosition)
 	end
 	if target:getName():lower() ~= "cave rat" then
-		return false
+		return Kilmaresh.Boards.onNet(player, item, target, toPosition)
 	end
 	if math.random(100) <= AF.NET_CHANCE then
 		local pos = target:getPosition()

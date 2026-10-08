@@ -64,7 +64,7 @@ end
 -- hour, the charged Ring of Secret Thoughts. His lines are CipSoft's (KilmareshLines.moe, TibiaWiki BR's transcript); he
 -- answers "ring", "thief" (TibiaWiki: "ask if he is a thief") and "help" (TibiaWiki BR). Ours, where no source says:
 -- without the feathers and while he waits he repeats a sentence of his own; the ring comes only when it can be carried.
--- (The lyre is Alyxo's mission: its part below is OTServBR's until that mission is repaired.)
+-- "lyre" is Alyxo's mission (lib/quests/kilmaresh_boards.lua): where he hid it, while that favour is open (TibiaWiki BR).
 local F = Kilmaresh.Fafnar
 local LINES = KilmareshLines.moe
 
@@ -119,12 +119,7 @@ local function creatureSayCallback(npc, creature, type, message)
 		end
 		return true
 	elseif MsgContains(message, "lyre") then
-		if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Lyre) == 1 then
-			npcHandler:say("I'm upset to accuse myself, the lyre is hidden in a tomb west of Kilmaresh.", npc, creature)
-			player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Thirteen.Lyre, 2)
-		else
-			npcHandler:say("You already know about the lyre's location.", npc, creature)
-		end
+		Kilmaresh.Boards.moeSay(npcHandler, npc, creature, player)
 	end
 
 	return true
