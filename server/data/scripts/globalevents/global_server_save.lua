@@ -10,7 +10,7 @@ local function ServerSave()
 		-- TibiaOT: the boosted creature and boss of the day that starts now, which Canary loads at the restart (data/libs/systems/daily_boosts.lua)
 		local ok, err = pcall(DailyBoosts.prepareNext)
 		if not ok then
-			logger.error("[DailyBoosts] the next pick failed, Canary picks at the restart: {}", tostring(err))
+			logger.error("[DailyBoosts] the next pick failed, the start-up step picks at the restart: {}", tostring(err)) -- DailyBoosts.prepareStart (D97)
 		end
 		Game.setGameState(GAME_STATE_SHUTDOWN)
 	end
