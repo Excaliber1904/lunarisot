@@ -84,6 +84,9 @@ chats (the client launch chat changes `build-bundle.ps1`; wait for its commits b
    step 5's correction). `-Domain` replaces `deploy\out\LunarisClient` (the owner's test copy) and signs a stable release
    with stable-a: only for the real release. install.sh now turns custom maps on (the Hall of Phases loads), turns
    OTServBR's own off and moves out a held file an earlier bundle shipped. Proof: `deploy\tests\release-suite.ps1`.
+   Build only when `git status` shows no change under `deploy/canary/fixes`, `deploy/linux`, `deploy/config-settings.lua`,
+   `setup`, `website` and `deploy/SERVER-INFO.md`: those still come from the working folder, another chat's unsaved
+   work included (the release build chat's finding (12), 2026-10-08).
 5. **Closed until the beta:** the game in maintenance mode (LAUNCH-DAY.md 0.1), the payment providers off, until the
    owner opens them. Decide with the owner what the website shows meanwhile (it is the launch countdown page today).
 6. **Check it all:** `sudo tibiaot status`, `sudo tibiaot health`, `sudo tibiaot drill`, a login test, the client
