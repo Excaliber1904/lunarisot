@@ -23,7 +23,13 @@
 #   8. a sign-in whose answer never comes gives the turn up after 90 s, and the next window then never sends its token;
 #   9. a window's first sign-in, cancelled while its answer is held, then a new one at once: the held answer (a code 30)
 #      does not end the new one;
-#  10. an older boot step without the lock functions (an update it finished at that start): sign-ins still end their turn.
+#  10. an older boot step without the lock functions (an update it finished at that start): sign-ins still end their turn;
+#  11. a window that never showed the device (its box unticked since its start) signs in with an empty password after
+#      another window remembered it (Astra 04's A-13): its box follows the file and it keeps the new token, so the other
+#      window's sign-in by token, more than 2 minutes later, is no copy (the build before kept the token it had sent,
+#      already replaced, and that sign-in ended the device and every game session of the account); about 2.5 minutes;
+#  12. a box unticked in this window while another program held the file (the forget could neither read nor write it):
+#      the window asks for the password and sends no token (the build before signed in by the device's token anyway).
 # The test account (id 122, '@twowin', one character) is made for the run with a new random password and removed at the
 # end; nobody's real account is used. Sign-ins go through the login server on 8088 (never restarted). No game server.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\twowin-run.ps1 -Client <test build folder>
@@ -37,7 +43,7 @@ if (-not (Test-Path $exe)) { throw "no Lunaris Client at $client" }
 if (Get-Process LunarisClient -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) { throw "this client is already running: $exe" }
 $compact = [regex]::Match([IO.File]::ReadAllText("$client\init.lua"), 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
 if (-not $compact -or $compact -eq 'lunarisclient') { throw 'a test build only (build-ltc.ps1 -SettingsName ...): this one shares the players'' settings' }
-$steps = @(if ($Only) { ($Only -split ',') | ForEach-Object { [int]$_ } } else { 1..10 })
+$steps = @(if ($Only) { ($Only -split ',') | ForEach-Object { [int]$_ } } else { 1..12 })
 $settings = Join-Path $env:APPDATA "lunarisot\$compact\$compact"
 $deviceFile = "$settings\lunaris-device.json"
 $loginUrl = 'http://127.0.0.1:8088/login'
@@ -467,6 +473,57 @@ try {
 		$second = Send 'A' 'password' '0'
 		Check ($second -eq 'ok chars' -and ((Get-Date) - $started).TotalSeconds -lt 20) ("and the next one does not wait for a turn that never ended ($second, {0:N0} s)" -f ((Get-Date) - $started).TotalSeconds)
 		$null = Send 'A' 'back'
+		Stop-All
+	}
+
+	# --- 11. a window that never showed the device signs in with an empty password (Astra 04's A-13) ------------------
+	if ($steps -contains 11) {
+		Write-Host '11. a window that never showed the device signs in with an empty password: it follows the file and keeps the new token'
+		Start-Window 'A'
+		if ((Get-FileToken) -ne '') { $null = Send 'A' 'forget' }
+		Start-Window 'B'
+		Check ((Send 'B' 'state') -like 'remembered=0 box=0*') 'B starts with no device, its box unticked'
+		Check ((Send 'A' 'password' '1') -eq 'ok chars') 'A signs in with the password and Remember Me'
+		$null = Send 'A' 'back'
+		$b = Send 'B' 'token'
+		$signedIn = Get-Date
+		Check ($b -eq 'ok chars') "B, its box still unticked, signs in with an empty password: the device A remembered ($b)"
+		$state = Send 'B' 'state'
+		Check ($state -like 'remembered=1 box=1*') "B's box followed the file before it signed in ($state)"
+		# (-Among: step 6's damaged files leave devices on the server that no file holds)
+		Check (Test-DiskIsNewest -Among) 'the token on disk is one the server has now (the build before kept the one B had sent, already replaced)'
+		$null = Send 'B' 'back'
+		$sessions = Get-Sessions
+		# (the token it replaced works for 2 minutes from the same address: a copy shows only after them)
+		$wait = 125 - ((Get-Date) - $signedIn).TotalSeconds
+		if ($wait -gt 0) { Write-Host ('  waiting {0:N0} s (past the 2 minutes a replaced token still works from the same address)' -f $wait); Start-Sleep -Seconds ([int][Math]::Ceiling($wait)) }
+		$a = Send 'A' 'token'
+		Check ($a -eq 'ok chars') "A signs in by token more than 2 minutes later: no copy alarm ($a)"
+		$token = Get-FileToken
+		Check ((Test-ChainLive $token) -and (Get-Sessions) -ge $sessions) "the device and the account's game sessions live on ($(Get-Sessions) sessions, $sessions before)"
+		Check (Test-DiskIsNewest -Among) 'and the newest token is on disk'
+		$null = Send 'A' 'back'
+		Stop-All
+	}
+
+	# --- 12. a box unticked here whose forget could not be written (Astra 04's A-13, its review) ----------------------
+	if ($steps -contains 12) {
+		Write-Host '12. a box unticked here while the file was held: the window asks for the password and sends no token'
+		Start-Window 'A'
+		if ((Get-FileToken) -eq '') { $null = Send 'A' 'password' '1'; $null = Send 'A' 'back' }
+		$null = Send 'A' 'refresh'
+		$token = Get-FileToken
+		Check ($token -ne '' -and (Send 'A' 'state') -like 'remembered=1 box=1*') 'A shows the device remembered'
+		# (another program holds the file while the player unticks: the forget can neither read nor write it)
+		$held = [IO.File]::Open($deviceFile, 'Open', 'Read', 'None')
+		try { $null = Send 'A' 'untick' } finally { $held.Dispose() }
+		Check ((Get-FileToken) -eq $token -and (Test-ChainLive $token)) 'the forget could not go through: the device is still on the file and on the server'
+		$before = Send 'A' 'state'
+		$a = Send 'A' 'token'
+		$after = Send 'A' 'state'
+		Check ($a -eq 'err - Please enter your password.') "A, its box unticked here, asks for the password ($a)"
+		Check (([regex]::Match($before, 'tokens=(\d+)').Groups[1].Value) -eq ([regex]::Match($after, 'tokens=(\d+)').Groups[1].Value)) "and sends no token ($before / $after)"
+		if ($a -eq 'ok chars') { $null = Send 'A' 'back' }
 		Stop-All
 	}
 } catch {

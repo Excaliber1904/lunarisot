@@ -16,6 +16,7 @@
 --   nounlock       a password sign-in without Remember Me while the lock functions are gone (an older boot step)
 --   back           from the character list to the login screen (its back arrow)
 --   forget         Forget This Device (the Options button's call)
+--   untick         Remember Me unticked as a player does (its onCheckChange forgets the device; Astra 04's A-13 review)
 --   refresh        the login screen shown again (what a window does after a box or a game ends)
 --   state          "remembered=<0|1> box=<0|1> hint=<0|1> tokens=<sign-ins sent with a token> forgets=<forgettoken sent>"
 --   exit           closes the client as its close button does (the settings saved at the exit)
@@ -251,6 +252,10 @@ local actions = {
 	end,
 	forget = function(n)
 		EnterGame.forgetDevice()
+		answer(n, 'ok')
+	end,
+	untick = function(n)
+		enterGameWindow():getChildById('rememberEmailBox'):setChecked(false)
 		answer(n, 'ok')
 	end,
 	refresh = function(n)

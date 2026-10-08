@@ -13,7 +13,7 @@ index 2fb1639..5d6a55a 100644
  
      loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))
 diff --git a/modules/client_entergame/entergame.lua b/modules/client_entergame/entergame.lua
-index a7ed4f6..c48dfdd 100644
+index a7ed4f6..fa01366 100644
 --- a/modules/client_entergame/entergame.lua
 +++ b/modules/client_entergame/entergame.lua
 @@ -19,6 +19,9 @@ local motdEnabled = true
@@ -79,7 +79,7 @@ index a7ed4f6..c48dfdd 100644
      else
          enterGame:setText("Enter Game")
          enterGame:getChildById('emailLabel'):setText("Acc Name:")
-@@ -177,7 +172,389 @@ local function fitLunarisLogo()
+@@ -177,7 +172,390 @@ local function fitLunarisLogo()
      lunarisLogo:setSize({ width = width, height = math.floor(width * 150 / 540) })
  end
  
@@ -376,9 +376,10 @@ index a7ed4f6..c48dfdd 100644
 +    return getDevice(host or currentHost()) ~= nil
 +end
 +
-+-- this window's box and hint after the device file (true when they changed): when the login screen shows and when a
-+-- sign-in finds no device. The box is set only when the file changed since this window last looked, so a player's own
-+-- tick stays
++-- this window's box and hint after the device file (true when they changed): when the login screen shows, when a
++-- sign-in finds no device, and when an unticked box signs in with an empty password while the file has a device
++-- (Astra 04's A-13). The box is set only when the file changed since this window last looked, so a player's own tick
++-- (or untick) stays
 +function EnterGame.refreshDevice(host)
 +    host = host or currentHost()
 +    local file = readDeviceFile()
@@ -469,7 +470,7 @@ index a7ed4f6..c48dfdd 100644
      enterGame = g_ui.displayUI('entergame')
      lunarisLogo = g_ui.createWidget('UIWidget', rootWidget)
      lunarisLogo:setId('lunarisLogo')
-@@ -220,17 +597,23 @@ function EnterGame.init()
+@@ -220,17 +598,23 @@ function EnterGame.init()
  
      local servers = g_settings.getNode("ServerList") or {}
      local serverData = servers[host] or {}
@@ -499,7 +500,7 @@ index a7ed4f6..c48dfdd 100644
      enterGame:getChildById('serverHostTextEdit'):setText(host)
      enterGame:getChildById('serverPortTextEdit'):setText(port)
      enterGame:getChildById('stayLoggedBox'):setChecked(stayLogged)
-@@ -275,24 +658,20 @@ function EnterGame.init()
+@@ -275,24 +659,20 @@ function EnterGame.init()
          onOptionChange = EnterGame.onClientVersionChange
      })
  
@@ -533,7 +534,7 @@ index a7ed4f6..c48dfdd 100644
              g_configs.saveSettings()
          end
      })
-@@ -355,21 +734,8 @@ end
+@@ -355,21 +735,8 @@ end
  function EnterGame.firstShow()
      EnterGame.show()
  
@@ -557,7 +558,7 @@ index a7ed4f6..c48dfdd 100644
      if Services and Services.status then
          if g_modules.getModule("client_bottommenu"):isLoaded()  then
              EnterGame.postCacheInfo()
-@@ -422,6 +788,13 @@ function EnterGame.terminate()
+@@ -422,6 +789,13 @@ function EnterGame.terminate()
          protocolLogin = nil
      end
  
@@ -571,7 +572,7 @@ index a7ed4f6..c48dfdd 100644
      EnterGame = nil
  end
  
-@@ -602,7 +975,7 @@ function EnterGame.setAccountName(account)
+@@ -602,7 +976,7 @@ function EnterGame.setAccountName(account)
      local decrypted = safeDecrypt(account or '')
      enterGame:getChildById('accountNameTextEdit'):setText(decrypted)
      enterGame:getChildById('accountNameTextEdit'):setCursorPos(-1)
@@ -580,7 +581,7 @@ index a7ed4f6..c48dfdd 100644
  end
  
  function EnterGame.setPassword(password)
-@@ -658,6 +1031,78 @@ function EnterGame.onClientVersionChange(comboBox, text, data)
+@@ -658,6 +1032,78 @@ function EnterGame.onClientVersionChange(comboBox, text, data)
      updateLabelText()
  end
  
@@ -659,7 +660,7 @@ index a7ed4f6..c48dfdd 100644
  function EnterGame.tryHttpLogin(clientVersion, httpLogin)
      g_game.setClientVersion(clientVersion)
      g_game.setProtocolVersion(g_game.getClientProtocolVersion(clientVersion))
-@@ -676,45 +1121,191 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
+@@ -676,45 +1122,201 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
      end
  
      -- Show connecting message immediately
@@ -797,20 +798,30 @@ index a7ed4f6..c48dfdd 100644
 +                file.devices[request.host] = nil
 +            end
 +            return true
-+        elseif not request.remember and old and request.shown ~= nil and request.shown ~= '' and
-+            request.shown == tostring(file.devices[request.host].token) then
++        elseif not request.remember and old and (same or (request.shown ~= nil and request.shown ~= '' and
++            request.shown == tostring(file.devices[request.host].token))) then
 +            -- a sign-in without Remember Me: this computer forgets its device (as EnterGame.forgetDevice does). Only the
-+            -- device this window showed: one another window remembered meanwhile stays (its review, 2026-10-07)
-+            ends[#ends + 1] = old.token
++            -- device this window showed (one another window remembered meanwhile stays: its review, 2026-10-07), or the
++            -- one this sign-in used: the token it sent was replaced, and must never stay here as if unused (Astra 04's
++            -- A-13: its next use, 2 minutes on, looked copied). That device ends on the server by the new token, the one
++            -- it has now, so the game login this sign-in made stays (doLogin no longer sends a token without Remember Me:
++            -- this is the guard)
++            if same then
++                if type(data.remembertoken) ~= 'string' then
++                    -- (no new token came: the token sent keeps its mark, never sent again)
++                    return false
++                end
++                ends[#ends + 1] = data.remembertoken
++            else
++                ends[#ends + 1] = old.token
++            end
 +            file.devices[request.host] = nil
 +            file.forgets = file.forgets + 1
 +            G.forgetCount = (tonumber(G.forgetCount) or 0) + 1
 +            return true
-+        elseif same then
-+            -- (answered without a new token: its mark goes)
-+            file.devices[request.host].sent = nil
-+            return true
          end
++        -- (a sign-in by token answered without a new token, which our login server never does: the token may have been
++        -- replaced all the same, so it keeps its mark and is never sent again; Astra 04's A-13 and its review)
 +        return false
 +    end)
 +    for _, token in ipairs(ends) do
@@ -874,7 +885,7 @@ index a7ed4f6..c48dfdd 100644
  end
  
  function printTable(t)
-@@ -743,7 +1334,7 @@ function EnterGame.loginSuccess(requestId, jsonSession, jsonWorlds, jsonCharacte
+@@ -743,7 +1345,7 @@ function EnterGame.loginSuccess(requestId, jsonSession, jsonWorlds, jsonCharacte
      connect(loadBox, {
          onCancel = function(msgbox)
              loadBox = nil
@@ -883,7 +894,7 @@ index a7ed4f6..c48dfdd 100644
              EnterGame.show()
          end
      })
-@@ -829,6 +1420,36 @@ function EnterGame.doLogin()
+@@ -829,6 +1431,46 @@ function EnterGame.doLogin()
          return
      end
  
@@ -899,8 +910,18 @@ index a7ed4f6..c48dfdd 100644
 +        -- when its turn comes, client chat 3)
 +        local file = readDeviceFile()
 +        local device = file and deviceIn(file, G.host)
-+        if device and device.account:lower() == G.account:lower() then
++        if device and device.account:lower() == G.account:lower() and not G.rememberDevice then
++            -- (Astra 04's A-13) another window remembered the device after this one last looked, so this window's box is
++            -- unticked: its box and hint follow the file first. Only a ticked box signs in with the token: a sign-in
++            -- without Remember Me kept no new token, and the one it had sent stayed here as if unused (its next use, 2
++            -- minutes on, looked copied). A box the player unticked here stays so: its device is not used
++            EnterGame.refreshDevice(G.host)
++            G.rememberDevice = enterGame:getChildById('rememberEmailBox'):isChecked() and canRemember()
++        end
++        if device and device.account:lower() == G.account:lower() and G.rememberDevice then
 +            G.loginToken = device.token
++        elseif device and device.account:lower() == G.account:lower() then
++            missing = tr('Please enter your password.')
 +        elseif not file then
 +            missing = tr('Your saved login on this computer is busy right now. Please try again in a moment.')
 +        else
@@ -920,7 +941,7 @@ index a7ed4f6..c48dfdd 100644
      g_settings.set('host', G.host)
      g_settings.set('port', G.port)
      g_settings.set('client-version', clientVersion)
-@@ -960,6 +1581,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -960,6 +1602,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      httpLoginBox:setVisible(false)
      httpLoginBox:setHeight(0)
  
@@ -938,7 +959,7 @@ index a7ed4f6..c48dfdd 100644
      local serverListButton = enterGame:getChildById('serverListButton')
      serverListButton:setVisible(false)
      serverListButton:setHeight(0)
-@@ -973,7 +1605,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -973,7 +1626,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      end
      enterGame:setWidth(windowWidth)
      if not windowHeight then
