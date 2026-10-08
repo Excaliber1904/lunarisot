@@ -280,6 +280,38 @@ DailyReward.isShrine = function(target)
 	return true
 end
 
+-- LunarisOT (reward wall chat, 2026-10-07; the owner: as real Tibia): a free claim counts only next to a reward shrine.
+-- Real Tibia (TibiaWiki "Daily Reward System"): the reward is collected at a Reward Shrine, or anywhere with an Instant
+-- Reward Access. Only the client said which (its claim's first byte), so a modified client claimed for free anywhere.
+DailyReward.shrineIds = { 25720, 25721, 25722, 25723, 25802, 25803 }
+
+-- (the player on a protection zone square, as every shrine stands in one: temples, depots, houses; a house's shrine
+-- only from inside that house: not through its wall)
+DailyReward.isNextToShrine = function(player)
+	local center = player:getPosition()
+	local own = Tile(center)
+	if not own or not own:hasFlag(TILESTATE_PROTECTIONZONE) then
+		return false
+	end
+	local ownHouse = own:getHouse()
+	for dx = -1, 1 do
+		for dy = -1, 1 do
+			local tile = Tile(Position(center.x + dx, center.y + dy, center.z))
+			if tile then
+				for _, id in ipairs(DailyReward.shrineIds) do
+					if tile:getItemById(id) then
+						local house = tile:getHouse()
+						if not house or (ownHouse and ownHouse:getId() == house:getId()) then
+							return true
+						end
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
 DailyReward.isRewardTaken = function(playerId)
 	local player = Player(playerId)
 	if not player then
@@ -398,12 +430,18 @@ function Player.selectDailyReward(self, msg)
 	end
 
 	local target = msg:getByte() -- 0 -> shrine / 1 -> tibia panel
-	if not DailyReward.isShrine(target) then
+	-- LunarisOT (reward wall chat, 2026-10-07): the Instant Reward Access is spent below, together with the reward and
+	-- its mark; it was taken here, before the picks were checked, so a refused pick cost one. A free claim is checked
+	-- against the shrines next to the player (DailyReward.isNextToShrine).
+	local usesInstantAccess = not DailyReward.isShrine(target)
+	if usesInstantAccess then
 		if self:getCollectionTokens() < 1 then
 			self:sendError("You do not have enough collection tokens to proceed.")
 			return false
 		end
-		self:setCollectionTokens(self:getCollectionTokens() - 1)
+	elseif not DailyReward.isNextToShrine(self) then
+		self:sendError("You are too far away from a reward shrine.")
+		return false
 	end
 
 	local dailyTable = DailyReward.rewards[self:getDayStreak() + 1]
@@ -431,17 +469,30 @@ function Player.selectDailyReward(self, msg)
 		local columnsPicked = msg:getByte() -- Columns picked
 		local orderedCounter = 0
 		local totalCounter = 0
+		local notOnList = false
 		for i = 1, columnsPicked do
 			local itemId = msg:getU16()
 			local count = msg:getByte()
 			orderedCounter = orderedCounter + count
+			local onList = false
 			for index, val in ipairs(possibleItems) do
 				if val == itemId then
-					items[i] = { itemId = itemId, count = count }
+					-- LunarisOT: in a list without holes (it was keyed by the column, so an id not on the list followed by
+					-- one on it left a hole where ipairs stopped: the day was taken and nothing given)
+					items[#items + 1] = { itemId = itemId, count = count }
 					totalCounter = totalCounter + count
+					onList = true
 					break
 				end
 			end
+			notOnList = notOnList or not onList
+		end
+		-- LunarisOT: an id not on the list refuses the claim (the client offers only the list; with a count of 0 such an
+		-- id passed the check below)
+		if notOnList then
+			logger.warn("[DailyReward] {} picked an item that is not on the reward's list", self:getName())
+			self:sendError("Please pick your reward items.")
+			return false
 		end
 
 		if totalCounter > rewardCount then
@@ -460,34 +511,66 @@ function Player.selectDailyReward(self, msg)
 		end
 
 		-- Adding items to store inbox
+		-- LunarisOT (reward wall chat, 2026-10-07): all or nothing. The room was checked for one item only, an item that
+		-- did not fit was skipped while the reward still counted as taken, and a non-stackable item picked twice (two
+		-- training weapons of one kind) came once (addItem's count is the charges of such an item). Each piece is its
+		-- own item, never stacked onto one already in the inbox, as the Store delivers (gamestore purchases.lua, B-08).
 		local inbox = self:getStoreInbox()
-		local inboxItems = inbox:getItems()
-		if not inbox or #inboxItems >= inbox:getMaxCapacity() then
+		local pieces = {}
+		for _, v in ipairs(items) do
+			local itemType = ItemType(v.itemId)
+			if itemType:isStackable() then
+				local left = v.count
+				while left > 0 do
+					local n = math.min(left, itemType:getStackSize())
+					pieces[#pieces + 1] = { itemId = v.itemId, count = n }
+					left = left - n
+				end
+			else
+				for _ = 1, v.count do
+					pieces[#pieces + 1] = { itemId = v.itemId, count = dailyTable.itemCharges or 1 }
+				end
+			end
+		end
+		if #pieces == 0 then
+			self:sendError("Please pick your reward items.")
+			return false
+		end
+		if not inbox or #inbox:getItems(true) + #pieces > inbox:getMaxCapacity() then
 			self:sendError("You do not have enough space in your store inbox.")
 			return false
 		end
 
-		local description = ""
+		-- (FLAG_NOLIMIT: the Store inbox weighs nothing for the player, owner D19; without it a character near its
+		-- capacity was refused, as the Store's own delivery is not: Player:addItemStoreInboxEx)
 		local batchUpdate = BatchUpdate(self)
 		batchUpdate:add(inbox)
-
-		for k, v in ipairs(items) do
-			if dailyTable.itemCharges then
-				local inboxItem = inbox:addItem(v.itemId, dailyTable.itemCharges) -- adding charges for each item
-				if inboxItem then
-					inboxItem:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
+		local delivered = {}
+		for _, piece in ipairs(pieces) do
+			local inboxItem = inbox:addItem(piece.itemId, piece.count, INDEX_WHEREEVER, FLAG_NOLIMIT + FLAG_IGNOREAUTOSTACK)
+			if not inboxItem then
+				for i = #delivered, 1, -1 do
+					local id = delivered[i]:getId()
+					if not delivered[i]:remove() then
+						logger.error("[DailyReward] could not take back item {} from the Store inbox of {} after a failed claim", id, self:getName())
+					end
 				end
-			else
-				local inboxItem = inbox:addItem(v.itemId, v.count) -- adding single item w/o charges
-				if inboxItem then
-					inboxItem:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
-				end
+				batchUpdate:delete()
+				self:sendError("You do not have enough space in your store inbox.")
+				return false
 			end
+			inboxItem:setAttribute(ITEM_ATTRIBUTE_STORE, systemTime())
+			delivered[#delivered + 1] = inboxItem
+		end
+		batchUpdate:delete()
+		self:syncStoreInboxCapacity()
+
+		local description = ""
+		for k, v in ipairs(items) do
 			-- TibiaOT: the count of this item (was the reward's total for every item), and the separator by the items
 			-- actually added (an item that was not allowed ended the list early and left a trailing comma)
 			description = description .. (k > 1 and ", " or "") .. v.count .. "x " .. ItemType(v.itemId):getName()
 		end
-		batchUpdate:delete()
 		dailyRewardMessage = "Picked items: " .. description .. "."
 		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your daily reward is in your Store inbox: " .. description .. ".")
 	elseif dailyTable.type == DAILY_REWARD_TYPE_XP_BOOST then
@@ -507,10 +590,17 @@ function Player.selectDailyReward(self, msg)
 	end
 
 	if dailyRewardMessage then
-		-- Registering history
-		DailyReward.insertHistory(self:getGuid(), self:getDayStreak(), "Claimed reward no. \z
-			" .. self:getDayStreak() + 1 .. ". " .. dailyRewardMessage)
+		-- LunarisOT: an Instant Reward Access goes with the reward and its mark, in this same step, and the mark comes
+		-- right after the reward (the history row was written first: an error there would have left the reward
+		-- without its mark)
+		local day = self:getDayStreak()
+		if usesInstantAccess then
+			self:setCollectionTokens(self:getCollectionTokens() - 1)
+		end
 		DailyReward.processReward(playerId, target)
+		-- Registering history
+		DailyReward.insertHistory(self:getGuid(), day, "Claimed reward no. \z
+			" .. day + 1 .. ". " .. dailyRewardMessage)
 	end
 
 	return true

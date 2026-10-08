@@ -1,0 +1,109 @@
+# Our game systems' tests on SERVER 2 (the reward wall chat, 2026-10-07): the daily rewards (the claim, its second
+# connection race and its crash test), and the parts B and C of that chat as they come (a player's corpse, summons).
+# Built like deploy\tests\engine-suite.ps1: each test runs through run.ps1 (Start-Process, output to a file, never
+# piped); a test passes when its log lines have no FAIL, its DONE is there, and every [error] line Canary logged meanwhile
+# is one the test causes on purpose (none so far). A test's Helper (a PHP script: a second database connection) is
+# started just before it and must end with exit 0. Bot Tester 3 (the daily reward tests' bot) is snapshotted before and
+# compared after.
+# Last, the scripts that stop, kill or restart server 2: only with -WithRestarts (announce them to the other chats first).
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\systems-suite.ps1 [-Only rw_claim,rw_claim_crash] [-WithRestarts]
+# Never pipe this script (Canary would inherit the pipe if run.ps1 had to start it).
+param([string]$Only = '', [switch]$SkipSnapshot, [switch]$WithRestarts)
+$ErrorActionPreference = 'Stop'
+$R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$php = "$R\tools\php\php.exe"
+$outDir = "$R\logs\server2\systems-suite-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+New-Item -ItemType Directory -Force $outDir | Out-Null
+$wanted = @($Only -split ',' | Where-Object { $_ })
+$bot = 'Bot Tester 3'
+
+# Allowed: the [error] lines a test causes on purpose (none yet)
+$tests = @(
+	@{ Name = 'p2_daily_reward'; Bots = 3; Seconds = 20 },
+	@{ Name = 'rw_claim'; Bots = 3; Seconds = 30 },
+	@{ Name = 'rw_claim_race'; Bots = 3; Seconds = 40; Helper = 'rw_claim_race_locker.php' }
+)
+# Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line and this many DONE lines of its own run.ps1 tests
+$scripts = @(
+	@{ Name = 'rw_claim_crash'; Done = 3 }
+)
+if ($wanted) {
+	$tests = @($tests | Where-Object { $wanted -contains $_.Name })
+	$scripts = @($scripts | Where-Object { $wanted -contains $_.Name })
+}
+$scripts = @($scripts | Where-Object { $WithRestarts })
+
+if (-not (Get-Process canary -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$R\server2\canary.exe" })) {
+	throw 'server 2 must be running (with /test): run.ps1 -Server 2 starts it'
+}
+
+function Test-Errors([string[]]$lines, [hashtable]$entry) {
+	$errors = @($lines | Where-Object { $_ -match '\[(error|critical)\]' -and $_ -notmatch '\[test ' })
+	$allowed = @($entry.Allowed | Where-Object { $_ })
+	$unexpected = @($errors | Where-Object { $line = $_; @($allowed | Where-Object { $line -match $_ }).Count -eq 0 })
+	$unexpected | Select-Object -First 10 | ForEach-Object { Write-Host "   unexpected: $_" }
+	return $unexpected.Count -eq 0
+}
+
+$failed = 0
+if (-not $SkipSnapshot -and ($tests -or $scripts)) {
+	& $php "$PSScriptRoot\bot_snapshot.php" --server=2 save "$outDir\bot-before.json" $bot
+	if ($LASTEXITCODE -ne 0) { throw "bot_snapshot save failed (is $bot logged out?)" }
+}
+
+foreach ($test in $tests) {
+	$out = "$outDir\$($test.Name).txt"
+	$runArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\run.ps1", '-Server', '2', '-Seconds', $test.Seconds)
+	if ($test.Bots -gt 0) { $runArgs += @('-Bots', $test.Bots) }
+	$runArgs += $test.Name
+	$helper = $null
+	if ($test.Helper) {
+		$helper = Start-Process $php -ArgumentList "$PSScriptRoot\$($test.Helper)" -RedirectStandardOutput "$out.helper.txt" -RedirectStandardError "$out.helper.err" -WindowStyle Hidden -PassThru
+		$null = $helper.Handle # (keeps its exit code readable)
+	}
+	# (-PassThru | Wait-Process: -Wait would also wait for a canary.exe that run.ps1 had to start)
+	Start-Process powershell.exe -ArgumentList $runArgs -RedirectStandardOutput $out -RedirectStandardError "$out.err" -WindowStyle Hidden -PassThru | Wait-Process
+	$helperOk = $true
+	if ($helper) {
+		if (-not $helper.WaitForExit(90000)) {
+			Stop-Process -Id $helper.Id -Force
+			$helper.WaitForExit()
+		}
+		$helperOk = $helper.ExitCode -eq 0
+		Write-Host ("   helper {0}: {1}" -f $test.Helper, ((@(Get-Content "$out.helper.txt") + @(Get-Content "$out.helper.err")) -join ' '))
+	}
+	$lines = @(Get-Content $out)
+	$testLines = @($lines | Where-Object { $_ -match "\[test $($test.Name)\]" })
+	$fails = @($testLines | Where-Object { $_ -cmatch ' FAIL ' })
+	$done = @($testLines | Where-Object { $_ -match ' DONE ' })
+	$errorsOk = Test-Errors $lines $test
+	$ok = $done.Count -eq 1 -and $fails.Count -eq 0 -and $errorsOk -and $helperOk
+	if (-not $ok) { $failed++ }
+	Write-Host ("{0} {1}: {2}" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $test.Name, $(if ($done) { ($done[0] -replace '^.*DONE ', '') } else { 'no DONE line' }))
+	$fails | ForEach-Object { Write-Host "   $_" }
+}
+
+foreach ($script in $scripts) {
+	$out = "$outDir\$($script.Name).txt"
+	$proc = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\$($script.Name).ps1" -RedirectStandardOutput $out -RedirectStandardError "$out.err" -WindowStyle Hidden -PassThru
+	$null = $proc.Handle # (keeps its exit code readable)
+	$proc | Wait-Process
+	$lines = @(Get-Content $out)
+	$fails = @($lines | Where-Object { $_ -cmatch ' FAIL |^FAIL ' })
+	$done = @($lines | Where-Object { $_ -match '\[test [^\]]+\] .*DONE ' })
+	$errorsOk = Test-Errors $lines $script
+	$ok = $proc.ExitCode -eq 0 -and $fails.Count -eq 0 -and $errorsOk -and $done.Count -eq $script.Done
+	if (-not $ok) { $failed++ }
+	Write-Host ("{0} {1}: exit {2}, {3} of {4} parts done" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $script.Name, $proc.ExitCode, $done.Count, $script.Done)
+	$fails | Select-Object -First 10 | ForEach-Object { Write-Host "   $_" }
+}
+
+if (-not $SkipSnapshot -and ($tests -or $scripts)) {
+	# (the bots log out at the end of each run; give the last logout its save)
+	Start-Sleep 8
+	& $php "$PSScriptRoot\bot_snapshot.php" --server=2 compare "$outDir\bot-before.json" $bot
+	if ($LASTEXITCODE -ne 0) { $failed++; Write-Host "FAIL $bot changed (see above)" } else { Write-Host "PASS $bot as before the suite" }
+}
+Write-Host "the runs' output: $outDir"
+Write-Host $(if ($failed) { "VERDICT FAIL ($failed)" } else { 'VERDICT PASS' })
+exit $failed

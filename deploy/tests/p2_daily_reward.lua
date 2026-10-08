@@ -4,11 +4,25 @@
 --   * a claim from the reward shrine: items to the store inbox, the right history text, the day marked collected,
 --     the streak advanced; a second claim the same day and a claim of more items than allowed are refused
 -- Uses Bot Tester 3 (a sorcerer) and puts its daily reward state back afterwards. Run: run.ps1 -Bots 3 p2_daily_reward
+-- (the reward wall chat, 2026-10-07: a free claim counts only beside a reward shrine now, so the bot claims beside one
+-- and goes back to a protection zone; deploy\tests\systems-suite.ps1 runs it on server 2)
+dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/rw_crash_lib.lua")
+
 return function(t)
 	local p = Player("Bot Tester 3")
 	if not t.check(p ~= nil, "Bot Tester 3 is online") then
 		return t.done()
 	end
+	local home = p:getPosition()
+	local homeTile = Tile(home)
+	if not (homeTile and homeTile:hasFlag(TILESTATE_PROTECTIONZONE)) then
+		home = p:getTown():getTemplePosition()
+	end
+	local spot = RwCrash.besideShrine(p)
+	if not t.check(spot ~= nil, "a free square beside a reward shrine") then
+		return t.done()
+	end
+	p:teleportTo(spot)
 
 	-- the scheduled server save (06:00) by the clock
 	local function at(y, mo, d, h, mi)
@@ -108,5 +122,13 @@ return function(t)
 	p:setNextRewardTime(saved.next)
 	UpdateDailyRewardGlobalStorage(key, storedBefore)
 	t.check(RetrieveGlobalStorage(key) == storedBefore, "the stored server save time is restored")
-	t.done()
+	-- (a moment for the teleport limit, then back to a protection zone: where it was, or its temple)
+	t.after(1600, function(t)
+		local p2 = Player("Bot Tester 3")
+		if p2 then
+			p2:teleportTo(home)
+		end
+		t.check(p2 and p2:getPosition() == home, "Bot Tester 3 is back in a protection zone (" .. home:toString() .. ")")
+		t.done()
+	end)
 end
