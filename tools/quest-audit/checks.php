@@ -82,6 +82,8 @@ function qaLoad(string $ROOT, string $SERVER, string $OUT): array {
     $D['questlog'] = json_decode(file_get_contents("$OUT/lua/questlog.json"), true) ?: [];
     $D['monsters'] = qaTsv("$OUT/lua/monsters.tsv");
     $D['npcs'] = qaTsv("$OUT/lua/npcs.tsv");
+    // NPC farewells and walk-away lines set as tables (null: no npc-table-ends.tsv, older dumps reused with --reuse)
+    $D['tableEnds'] = is_file("$OUT/lua/npc-table-ends.tsv") ? qaTsv("$OUT/lua/npc-table-ends.tsv") : null;
     $D['createdAtLoad'] = qaTsv("$OUT/lua/created-at-load.tsv");
     $D['status'] = qaTsv("$OUT/lua/harness-status.tsv");
     $loaded = array_map(fn($r) => $r['file'], qaTsv("$OUT/lua/loaded-files.tsv"));
@@ -905,6 +907,20 @@ function qaCheckPositionActions(array $D, array &$P): void {
     }
 }
 
+// An NPC's farewell or walk-away line set as a table of lines: the player never sees it. NpcHandler:unGreet says the
+// farewell and then ends the talk, which cancels a table's delayed lines (one line, as text, goes another way and is
+// said); onWalkAway hands its line to npc:say as it is (lesson L64, P0-F, 2026-10-08; deploy/tests/tools_npc_end_lines.php
+// shows it with Canary's own npclib). The harness records every setMessage of these with a table, by file.
+function qaCheckNpcTableEnds(array $D, array &$P): void {
+    if ($D['tableEnds'] === null) {
+        qaAdd($P, 'pitfall-npc-table-end', '(no npc-table-ends.tsv)', 'the Lua dumps have no npc-table-ends.tsv (older dumps reused with --reuse?): run the audit without --reuse', QA_FINDING['q0']);
+        return;
+    }
+    foreach ($D['tableEnds'] as $r) {
+        qaAdd($P, 'pitfall-npc-table-end', "{$r['file']} {$r['message']}", "sets {$r['message']} to a table of lines: the talk's end cancels a table's delayed lines (a walk-away hands the table to npc:say), so the player never sees it; set one line, as text (lesson L64)", qaFilePointer($D, $r['file']) ?? QA_FINDING['npc']);
+    }
+}
+
 function qaCheckHarness(array $D, array &$P): void {
     foreach ($D['status'] as $s) {
         if ($s['status'] === 'ok') continue;
@@ -985,6 +1001,7 @@ const QA_CHECKS = [
     'pitfall-transform' => 'Pitfall: transform drops the action/unique id',
     'pitfall-damage-sign' => 'Pitfall: onHealthChange reads damage as positive (Canary: negative)',
     'pitfall-position-action' => 'Pitfall: an Action by square on a square players can stand on (their carried items do nothing there)',
+    'pitfall-npc-table-end' => 'Pitfall: an NPC farewell or walk-away line set as a table (never said)',
     'lua-load-error' => 'Lua file that fails while loading',
     'startup-log' => 'Startup log warning or error',
 ];
@@ -1003,6 +1020,7 @@ function questAuditMain(string $ROOT, string $TOOL, string $SERVER, string $OUT,
     qaCheckEvents($D, $P);
     qaCheckPitfalls($D, $P);
     qaCheckPositionActions($D, $P);
+    qaCheckNpcTableEnds($D, $P);
     qaCheckHarness($D, $P);
     $logFile = isset($opts['no-log']) ? null : qaCheckLog($D, $P, $opts);
     ksort($P);

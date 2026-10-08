@@ -106,6 +106,7 @@ Template:
 | L61 | 2026-10-08 | Lua, engine API | Four Canary Lua functions in one design did not do what their names say | Read a function's binding (`src/lua/functions`: what it pushes, its metatable, nil cases) before a design relies on it; tests compare whole texts; memory `canary-engine-pitfalls` | Closed |
 | L62 | 2026-10-08 | Tests | A shared test helper's safety timer was shorter than a test that used it: km2's statue check lost its message 120 s in | A helper's fallback is computed from the test or outlasts any test; `tools_test_fallbacks.php` in `tools-suite.ps1` | Closed |
 | L63 | 2026-10-08 | Canary, datapack | An Action registered by square on a square players can stand on: the items a player carries there find no Action (potions, runes, food do nothing) | Register by the item's unique or action id; the quest audit's `pitfall-position-action`; memory `canary-engine-pitfalls` | Closed for ours; 5 others recorded (Quests finding (113)) |
+| L64 | 2026-10-08 | NPC lib, tests | An NPC farewell set as a table of lines is never said (the talk's end cancels it), and the tests passed: they record what the script hands to `NpcHandler:say`, not what the player gets | A farewell or walk-away line is one line of text; the quest audit's `pitfall-npc-table-end`; `tools_npc_end_lines.php` in `tools-suite.ps1`; memory `canary-engine-pitfalls` | Closed |
 
 ## The lessons
 
@@ -1575,3 +1576,25 @@ Template:
 - **Corrected (2026-10-08):** An Ancient Feud's stump (33136,32353,5) and The Way of the Monk's Blue Valley sphere
   (32203,32303,6) are placed at startup and block their squares (the P0-B chat's catch): both are in `StartupItems`
   now, and `startup_items_block` checks every entry on the running server. Five others remain (Quests finding (113)).
+
+### L64: An NPC farewell set as a table was never said, and the tests passed (2026-10-08, NPC lib, tests)
+
+- **What happened:** Alyxo's farewell (The Boards that Mean the World, a6283db6) was set as a table of lines
+  (`npcHandler:setMessage(MESSAGE_FAREWELL, LINES.farewell)`), and so was Ninev's while A Shark in Need was built.
+  `NpcHandler:unGreet` says the farewell and then ends the talk (`removeInteraction`), which cancels a table's delayed
+  lines (`eventDelayedSay`); one line, as text, goes through `eventSay` and is said. `onWalkAway` hands its line to
+  `npc:say` as it is, so a table there is no line either. A greeting set as a table is said (the talk goes on).
+  `deploy/tests/tools_npc_end_lines.php` shows it with Canary's own npclib.
+- **Why it got through:** a wrong idea of the npclib (a table of lines is always said in order), and a test gap: our
+  walkthroughs (`qw_lib.lua`) record what the NPC script hands to `NpcHandler:say`, not what reaches the player, so
+  `km4_boards` saw the farewell's lines. K5's adversarial review found it (Medium).
+- **Fixed:** both farewells as one line of text (76f98b73).
+- **Prevention:** a check that blocks: the quest audit's `pitfall-npc-table-end` (the harness records every farewell
+  and walk-away line set as a table, by file; with Alyxo's file of a6283db6 it reports her farewell), and
+  `tools_npc_end_lines.php` in `tools-suite.ps1` (the npclib's behaviour the check rests on). A farewell or walk-away
+  line is one line of text. Memory `canary-engine-pitfalls`. Found on the way: the audit's harness never runs the real
+  npclib (`npc_handler.lua`'s `if NpcHandler == nil` sees the harness's stand-in), so the check records on the
+  stand-in's instances (README "Limits").
+- **Sweep:** `setMessage(MESSAGE_FAREWELL` or `MESSAGE_WALKAWAY` with anything but a text in the datapack's NPC files
+  and libs: Alyxo, Ninev (both fixed) and The Oracle (`T["Oracle:14"]`, a text). The audit over all 1027 NPC types finds
+  none now. Not checked: an NPC callback that says a table and then ends the talk itself (the same cancel).

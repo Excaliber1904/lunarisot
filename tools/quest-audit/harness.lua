@@ -559,6 +559,56 @@ local function installRecorders()
 	logger = { info = noop, warn = noop, error = noop, debug = noop, trace = noop }
 end
 
+-- NPC lines said at the end of a talk (the farewell, the walk-away lines) set as a table: the talk's end cancels a
+-- table's delayed lines and a walk-away hands the table itself to npc:say, so the player never sees them (LunarisOT
+-- P0-F, lesson L64; deploy/tests/tools_npc_end_lines.php). Recorded with the file that sets them, for the quest audit's
+-- pitfall-npc-table-end.
+local TABLE_ENDS = {}
+local function hookNpcEndLines()
+	-- the message ids as npc_handler.lua defines them (here an unknown UPPER_CASE global is 1, the same for all)
+	local f = realOpen(CORE_DIRECTORY .. "/npclib/npc_system/npc_handler.lua", "r")
+	if f then
+		local src = f:read("*a")
+		f:close()
+		for name, id in src:gmatch("\n%s*(MESSAGE_[%u_]+)%s*=%s*(%d+)") do
+			rawset(_G, name, tonumber(id))
+		end
+	end
+	local ends = {}
+	for _, name in ipairs({ "MESSAGE_FAREWELL", "MESSAGE_WALKAWAY", "MESSAGE_WALKAWAY_MALE", "MESSAGE_WALKAWAY_FEMALE" }) do
+		local id = rawget(_G, name)
+		if type(id) == "number" and id ~= 1 then
+			ends[id] = name
+		end
+	end
+	if next(ends) == nil then -- (the check reports this line: the hook could not tell the messages apart)
+		TABLE_ENDS[#TABLE_ENDS + 1] = { "(harness: npc_handler.lua's MESSAGE ids not found)", "-" }
+	end
+	local function record(id, message)
+		if ends[id] and type(message) == "table" then
+			TABLE_ENDS[#TABLE_ENDS + 1] = { CURFILE, ends[id] }
+		end
+	end
+	local handler = NpcHandler
+	if isStub(handler) then
+		-- npc_handler.lua defines the real class only when NpcHandler is nil, and an unknown capitalised global answers
+		-- a stand-in here: the stand-in's instances record setMessage
+		rawset(handler, "new", function()
+			local obj = stub()
+			rawset(obj, "setMessage", function(self, id, message)
+				record(id, message)
+			end)
+			return obj
+		end)
+	elseif type(handler) == "table" and type(rawget(handler, "setMessage")) == "function" then
+		local setMessage = rawget(handler, "setMessage")
+		rawset(handler, "setMessage", function(self, id, message, ...)
+			record(id, message)
+			return setMessage(self, id, message, ...)
+		end)
+	end
+end
+
 -- ---------------------------------------------------------------- load in Canary's order
 local function runTop(phase, path)
 	PHASE, CURFILE = phase, path
@@ -591,6 +641,7 @@ for _, e in ipairs(files) do
 	if (phase == "dplib" or phase == "dp" or phase == "monster" or phase == "npc") and not npclibDone then
 		runTop("npclib", "data/npclib/load.lua")
 		npclibDone = true
+		hookNpcEndLines()
 	end
 	runTop(phase, path)
 end
@@ -619,6 +670,13 @@ for _, r in ipairs(REC) do
 	)
 end
 fr:close()
+
+-- NPC end-of-talk lines set as tables (pitfall-npc-table-end)
+local fte = writer("npc-table-ends.tsv", "file\tmessage")
+for _, e in ipairs(TABLE_ENDS) do
+	fte:write(clean(e[1]), "\t", e[2], "\n")
+end
+fte:close()
 
 -- startup tables (loaded at startup by map_attributes_loader.lua); StartupTeleports (same entry shape) lists squares
 -- whose teleport destination a quest's own startup script sets (LunarisOT P0-G: lib/quests/roshamuul.lua), so a map

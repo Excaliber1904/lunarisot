@@ -20,6 +20,9 @@ $tests = @(
 	'deploy\tests\tools_quest_regression_list.php'
 	# the shared test helpers' fallback timers outlast their tests: km_lib's KM.listen, qw_lib's walkthrough (lesson L62)
 	'deploy\tests\tools_test_fallbacks.php'
+	# Canary's npclib never says a farewell or walk-away line set as a table: the quest audit's pitfall-npc-table-end
+	# rests on it (quest lane 2, P0-F, 2026-10-08; lesson L64)
+	'deploy\tests\tools_npc_end_lines.php'
 )
 $failed = 0
 foreach ($t in $tests) {
