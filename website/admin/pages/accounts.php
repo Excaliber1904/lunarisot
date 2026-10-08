@@ -223,8 +223,9 @@ else if (isset($_REQUEST['search'])) {
 				}
 
 				$account->save();
-				if ($change_password) {
-					tibiaot_end_game_logins((int)$account->getId(), 'admin panel'); // TibiaOT: remembered devices and game sessions end
+				// TibiaOT: remembered devices and game sessions end; said when they could not all (Astra review 04, round 2, A-09)
+				if ($change_password && !tibiaot_end_game_logins((int)$account->getId(), 'admin panel')) {
+					echo_error('The new password is saved, but the account\'s remembered devices and game logins could not all be logged out. Save the password again, or ask the player to use Log Out Everywhere.');
 				}
 
 				if ($hasTypeColumn) {

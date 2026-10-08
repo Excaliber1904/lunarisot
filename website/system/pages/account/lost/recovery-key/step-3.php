@@ -49,7 +49,7 @@ if($account->isLoaded()) {
 								if (USE_ACCOUNT_SALT) {
 									$account->setCustomField('salt', $salt);
 								}
-								tibiaot_end_game_logins((int)$account->getId(), 'lost account by recovery key'); // TibiaOT: remembered devices and game sessions end
+								$gameLoginsEnded = tibiaot_end_game_logins((int)$account->getId(), 'lost account by recovery key'); // TibiaOT: remembered devices and game sessions end
 								$account->logAction('Password and e-mail address changed with the recovery key.'); // TibiaOT (Astra review 03, B-01): in the account's history
 
 								$statusMsg = '';
@@ -67,6 +67,9 @@ if($account->isLoaded()) {
 									}
 								} else {
 									$statusMsg = '<br /><small>You can log in with your new password now. No e-mail was sent: this account received one a short while ago.</small>';
+								}
+								if (!$gameLoginsEnded) {
+									$statusMsg .= '<p class="error">' . tibiaot_game_logins_not_ended(false) . '</p>'; // TibiaOT (Astra review 04, round 2, A-09)
 								}
 
 								$twig->display('account/lost/finish.new-email.html.twig', [

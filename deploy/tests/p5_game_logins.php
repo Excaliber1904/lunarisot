@@ -7,7 +7,8 @@
 // 2. The live site with Bot Tester 3's account (@bot3, setup/bot-accounts.local.sql) and Bot Tester 2's as the account
 //    that must stay untouched: test rows put in both tables; the Game Logins box (counts, addresses in part, nothing
 //    secret); Log Out Everywhere refused without the token, then both tables emptied for bot3 only, a note shown once
-//    and a line in the account's logs; MyAAC's Change Password and the lost-account reset by e-mail code end them too.
+//    and a line in the account's logs; MyAAC's Change Password and the lost-account reset by e-mail code end them too,
+//    and say so when a second connection holds the game logins past the three tries (Astra review 04, round 2, A-09).
 //    Bot Tester 3's password, e-mail code (and salt) are put back directly at the end, even when a check fails, and
 //    the lines the test adds to its account's logs are removed. A run that was stopped before that (killed) is put back
 //    at the next run's start, from what it wrote down first.
@@ -343,6 +344,34 @@ check(str_contains($done, 'Your password is changed. Every remembered device and
 check(!str_contains($done, $newPassword), '... and its page never shows the new password');
 check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 0 && $bot2Before() === $bot2Rows,
 	'... and ends every remembered device and game login session of the account (only)');
+
+// Astra review 04, round 2 (A-09): a password change while the account's game logins are held (here by a second
+// connection), so their delete can't finish in its three tries: the password is changed, and the page says what it could
+// not end and where to finish it. It used to say everything was logged out, while a 24-hour game login stayed. The hold
+// goes by the sessions' index by account only (made by the login server, Astra 04 X-03): without it a hold would lock
+// every account's game logins on this shared server for 10 seconds, so the run stops instead
+$hasSessionIndex = (int)$live->query("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'account_sessions' AND INDEX_NAME = 'account_sessions_account'")->fetchColumn() > 0;
+if (!check($hasSessionIndex, 'account_sessions has its index by account (the holds below lock only Bot Tester 3\'s part of it)')) {
+	echo "$passed passed, $failed failed\n";
+	exit(1);
+}
+$holdSessions = static function () use ($connect, $live, $bot3): PDO {
+	$holder = $connect((string)$live->query('SELECT DATABASE()')->fetchColumn());
+	$holder->beginTransaction();
+	$holder->query("SELECT `id` FROM `account_sessions` FORCE INDEX (`account_sessions_account`) WHERE `account_id` = $bot3 FOR UPDATE")->fetchAll();
+	return $holder;
+};
+$seed();
+$holder = $holdSessions();
+$heldPassword = 'Lx' . bin2hex(random_bytes(5)) . '9';
+$token = $browser->token(SITE . '/account/change-password');
+$done = $browser->request('POST', SITE . '/account/change-password', ['old_password' => $newPassword, 'new_password' => $heldPassword,
+	'new_password_confirm' => $heldPassword, 'csrf_token' => $token]);
+$holder->rollBack();
+$holder = null;
+check(str_contains($done, 'Your password is changed. We could not log out every remembered device and game login just now. Please use Log Out Everywhere in Game Logins on')
+	&& !str_contains($done, 'Every remembered device and game login was logged out.'), 'held game logins: Change Password says it could not log them all out, and where to finish it');
+check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 2, '... as it says: the devices ended, the two game logins it could not end are still there');
 $browser->request('POST', SITE . '/account/logout', ['csrf_token' => $browser->token(SITE . '/account/manage')]);
 
 // the lost-account reset by e-mail code
@@ -359,6 +388,20 @@ check($hash !== (string)$snapshot['password'] && !str_contains($finish, 'Wrong c
 check(str_contains($finish, 'Your password has been changed.') && !str_contains($finish, $resetPassword), '... and its page says so without showing the password');
 check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 0 && $bot2Before() === $bot2Rows,
 	'... and ends every remembered device and game login session of the account (only)');
+// ... and with its game logins held (A-09): the page says to finish it after logging in
+$seed();
+$code = bin2hex(random_bytes(16));
+$live->prepare('UPDATE `accounts` SET `email_code` = ?, `email_code_time` = ? WHERE `id` = ?')->execute([$code, time(), $bot3]);
+$holder = $holdSessions();
+$reset = new Browser();
+$heldReset = 'Lx' . bin2hex(random_bytes(5)) . '6';
+$finish = $reset->request('POST', SITE . '/account/lost/email/set-new-password', ['code' => $code, 'character' => 'Bot Tester 3',
+	'password' => $heldReset, 'password_repeat' => $heldReset, 'csrf_token' => $reset->token(SITE . '/account/manage')]);
+$holder->rollBack();
+$holder = null;
+check(str_contains($finish, 'Your password has been changed.') && str_contains($finish, 'We could not log out every remembered device and game login just now. After you log in, please use Log Out Everywhere in Game Logins on'),
+	'held game logins during the reset by e-mail code: the page says to finish it after logging in');
+check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 2, '... as it says: the two game logins it could not end are still there');
 
 // ---- 3. the sources ----
 $sites = [
@@ -388,8 +431,25 @@ sort($others);
 check($others === ['install/steps/7-finish.php', 'system/libs/pot/OTS_Account.php', 'system/pages/account/create.php'],
 	'no other page saves a password (only the sign-up, the class and the locked installer: ' . implode(', ', $others) . ')');
 $helper = (string)file_get_contents("$root/website/system/functions_custom.php");
-check(str_contains($helper, 'function tibiaot_end_game_logins(int $accountId, string $where): void') && str_contains($helper, 'endAfterPasswordChange'),
-	'the helper (functions_custom.php) calls the library, which never stops a password change');
+check(str_contains($helper, 'function tibiaot_end_game_logins(int $accountId, string $where): bool') && str_contains($helper, 'return \LunarisSite\GameLogins::endAfterPasswordChange'),
+	'the helper (functions_custom.php) calls the library, which never stops a password change, and says whether everything ended');
+// (A-09) every page that saves a new password says when the game logins could not all be ended
+$says = [
+	'system/pages/account/change-password.php' => ['$gameLoginsEnded = tibiaot_end_game_logins(', 'tibiaot_game_logins_not_ended(true)'],
+	'system/pages/account/lost/email/set-new-password.php' => ['$gameLoginsEnded = tibiaot_end_game_logins(', 'tibiaot_game_logins_not_ended(false)'],
+	'system/pages/account/lost/recovery-key/step-3.php' => ['$gameLoginsEnded = tibiaot_end_game_logins(', 'tibiaot_game_logins_not_ended(false)'],
+	'admin/pages/accounts.php' => ['!tibiaot_end_game_logins(', 'could not all be logged out'],
+];
+foreach ($says as $file => [$kept, $said]) {
+	$src = (string)file_get_contents("$root/website/$file");
+	check(str_contains($src, $kept) && str_contains($src, $said), "$file says when the game logins could not all be ended");
+}
+// (round 2, our X-04) Change Password ends the game logins before it writes its log line: a database error there skipped
+// the logout and kept the new password
+$src = (string)file_get_contents("$root/website/system/pages/account/change-password.php");
+$end = strpos($src, 'tibiaot_end_game_logins((int)$account_logged->getId()');
+$log = strpos($src, "logAction('Account password changed.')");
+check($end !== false && $log !== false && $end < $log, 'Change Password ends the game logins before its log line, as the resets do');
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

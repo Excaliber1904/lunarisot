@@ -65,9 +65,10 @@ final class GameLogins
 	 * Ends every remembered device and every game login session of the account (expired rows too). Characters already
 	 * in the game stay until they log out. Returns how many of each were still working; a missing table counts 0, and
 	 * 'failed' => true is added when either could not be ended (the page then says to try again).
-	 * The order matters (Astra review 04, A-02): the devices first, then the sessions. The login server keeps a Remember
-	 * Me login's new session only while its device still exists (read after the session's insert), so a login in flight
-	 * either sees its device gone, or made its session before this deletes the sessions.
+	 * The order matters (Astra review 04, A-02): the devices first, then the sessions. A Remember Me login stores its new
+	 * session in the same transaction as its device's new token, holding the device's row (round 2, A-11), so the devices'
+	 * delete either comes first and the login finds no device, or waits for that commit and the sessions' delete then
+	 * ends the new session too.
 	 *
 	 * @return array{devices: int, sessions: int, failed?: bool}
 	 */
@@ -87,14 +88,30 @@ final class GameLogins
 		return $ended;
 	}
 
-	/** endAll() for a password change: never stops the change itself (a failure is logged). */
-	public static function endAfterPasswordChange(int $accountId, string $where): void
+	/**
+	 * endAll() for a password change: never stops the change itself (a failure is logged). True when every device and
+	 * game login ended; false tells the page to say so (Astra review 04, round 2, A-09: a failed delete was dropped here,
+	 * and the pages said everything was logged out while a 24-hour game login could still enter the game).
+	 */
+	public static function endAfterPasswordChange(int $accountId, string $where): bool
 	{
 		try {
-			self::endAll($accountId);
+			return empty(self::endAll($accountId)['failed']);
 		} catch (\Throwable $error) {
 			log_append('lunaris-site.log', 'game logins after a password change (' . $where . '): ' . $error->getMessage());
+			return false;
 		}
+	}
+
+	/**
+	 * What a password page says when the game logins could not all be ended: where to finish it. $loggedIn: the player is
+	 * logged in on the website now (Change Password), else after a reset.
+	 */
+	public static function notEndedText(bool $loggedIn): string
+	{
+		// (MyAAC's own escapeHtml: this runs on pages where the plugin's Site class may not be loaded)
+		return 'We could not log out every remembered device and game login just now. ' . ($loggedIn ? 'Please' : 'After you log in, please')
+			. ' use Log Out Everywhere in Game Logins on <a href="' . escapeHtml(getLink('account/manage')) . '#Game+Logins">Account Management</a>.';
 	}
 
 	/**

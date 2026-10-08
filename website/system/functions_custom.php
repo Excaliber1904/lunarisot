@@ -319,15 +319,25 @@ function tibiaot_end_reset_code(int $accountId): void
  * A new password ends every remembered device and every game login session of the account (client launch chat's
  * request, 2026-10-04: lunaris-site lib/GameLogins.php), and an unused password-reset link (tibiaot_end_reset_code).
  * Called right after MyAAC saves a new password: change password, both lost-account resets and the admin panel. Never
- * stops the change; without the plugin the game logins stay.
+ * stops the change. True when they all ended; false (also without the plugin: the game logins stay) and the page says
+ * where to finish it (Astra review 04, round 2, A-09).
  */
-function tibiaot_end_game_logins(int $accountId, string $where): void
+function tibiaot_end_game_logins(int $accountId, string $where): bool
 {
 	tibiaot_end_reset_code($accountId);
 	$lib = PLUGINS . 'lunaris-site/lib/GameLogins.php';
 	if (!is_file($lib)) {
-		return;
+		return false;
 	}
 	require_once $lib;
-	\LunarisSite\GameLogins::endAfterPasswordChange($accountId, $where);
+	return \LunarisSite\GameLogins::endAfterPasswordChange($accountId, $where);
+}
+
+/** The line a password page shows when tibiaot_end_game_logins() returned false (lunaris-site's words, if it is there). */
+function tibiaot_game_logins_not_ended(bool $loggedIn): string
+{
+	if (class_exists(\LunarisSite\GameLogins::class)) {
+		return \LunarisSite\GameLogins::notEndedText($loggedIn);
+	}
+	return 'We could not log out every game login just now.';
 }

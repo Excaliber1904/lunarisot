@@ -69,8 +69,10 @@ else {
 		$new_password = encrypt($new_password);
 		$account_logged->setPassword($new_password);
 		$account_logged->save();
+		// TibiaOT: remembered devices and game sessions end, right after the save (Astra review 04, round 2: the log line
+		// came first, so a database error there skipped the logout and kept the new password; the resets end them first)
+		$gameLoginsEnded = tibiaot_end_game_logins((int)$account_logged->getId(), 'change password');
 		$account_logged->logAction('Account password changed.');
-		tibiaot_end_game_logins((int)$account_logged->getId(), 'change password'); // TibiaOT: remembered devices and game sessions end
 
 		$message = '';
 		if(setting('core.mail_enabled') && setting('core.mail_send_when_change_password')) {
@@ -89,10 +91,12 @@ else {
 			}
 		}
 
-		// TibiaOT (wording review W-16 (c)): true, tibiaot_end_game_logins() above
+		// TibiaOT (wording review W-16 (c)): true, tibiaot_end_game_logins() above; when it could not end them all, the page
+		// says so and where to finish it (Astra review 04, round 2, A-09)
 		$twig->display('success.html.twig', array(
 			'title' => 'Password Changed',
-			'description' => 'Your password is changed. Every remembered device and game login was logged out.' . $message
+			'description' => ($gameLoginsEnded ? 'Your password is changed. Every remembered device and game login was logged out.'
+				: 'Your password is changed. ' . tibiaot_game_logins_not_ended(true)) . $message
 		));
 		setSession('password', $new_password);
 	}

@@ -79,7 +79,7 @@ if($account->isLoaded()) {
 
 					$account->setPassword(encrypt($tmp_new_pass));
 					$account->save();
-					tibiaot_end_game_logins((int)$account->getId(), 'lost account by e-mail'); // TibiaOT: remembered devices and game sessions end
+					$gameLoginsEnded = tibiaot_end_game_logins((int)$account->getId(), 'lost account by e-mail'); // TibiaOT: remembered devices and game sessions end
 					$account->logAction('Password reset with the link from the e-mail.'); // TibiaOT (Astra review 03, B-01): in the account's history, as Change Password is
 
 					$mailBody = $twig->render('mail.account.lost.new-password.html.twig', [
@@ -92,6 +92,9 @@ if($account->isLoaded()) {
 						$statusMsg = '<br /><small>You can log in with your new password now. We sent a note about the change to your e-mail address.</small>';
 					} else {
 						$statusMsg = '<br /><p class="error">You can log in with your new password now, but the e-mail about the change could not be sent.</p>'; // TibiaOT (wording review W-16f): no file path for players
+					}
+					if (!$gameLoginsEnded) {
+						$statusMsg .= '<p class="error">' . tibiaot_game_logins_not_ended(false) . '</p>'; // TibiaOT (Astra review 04, round 2, A-09)
 					}
 
 					$twig->display('account/lost/finish.new-password.html.twig', [
