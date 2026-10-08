@@ -192,6 +192,8 @@ by then, the owner starts S1e again with "do part B".
   Canary log clean. 🛑 the owner approves the shot.
 - **W1's handover:** the card (S1d remakes it from its frames: `deploy/marketing/cards/antirra-grayhound/`) and the
   shot, as exact files, in the tracker and `deploy/quest-chats/README.md`.
+  (The release build chat, 2026-10-08; the owner: "No antirra release planned so fix it"; D-S1.17, D100, D101: no
+  Antirra card or shot goes to W1 or the website; nothing of her is presented.)
 - **S1's closing records:** the pipeline row "Custom boss sprites pipeline" done (with its commits); the findings of
   S1, S1b and S1c marked done where fixed (struck through, "fixed by <chat> in <commit>, test <name>, <date>"); the
   Owner to-do item "Antirra Grayhound's look" (a dated line with what is left, or done with the owner's word);

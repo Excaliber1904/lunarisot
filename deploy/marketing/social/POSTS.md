@@ -75,7 +75,7 @@ Hashtags as in `CLIPS.md`. Story highlights: Events, Moon Hunts, Hall of Fame, H
 1. (pinned) `LunarisOT: an Optional PvP world on the real map, client 15.11. English-speaking, hosted in the US. Real map. Fair play. No wipes. [website]`
 2. `Experience x50 → x80 → … → x1 by level, +50% up to level 50. Skills x10 down to x2. Loot x1. Free premium for everyone. Every rate: [website]/server-info`
 3. `Moon Hunts: Orion the Moonhunter sends you on 64 hunts. Moon Marks buy outfits and mounts no coins can buy. [website]/moonhunts`
-4. `The Hall of Fame keeps the first to every level mark, 244 bosses and ten classic quests. Recognition only: no item, no power. [website]/halloffame`
+4. `The Hall of Fame keeps the first to every level mark, 243 bosses and ten classic quests. Recognition only: no item, no power. [website]/halloffame`
 5. `Two clients, one account: the Lunaris Client, our official client, with its own Wheel of Destiny and a Helper that attacks only while you play, and the Standard Client for the classic experience. [website]/downloads`
 6. `Bots and cavebots are banned. Up to 2 characters online per person, each played by you. The rules: [website]/rules`
 7. `Premium is free for everyone. VIP is optional: more experience, a little extra power and comfort. Every loyalty title comes with time; VIP bought only gets you there faster. [website]/vip`

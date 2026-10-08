@@ -499,16 +499,46 @@ $facts['hof.beta'] = function () use ($hof) {
 	[, $n] = find($hof, '/Everything recorded before the launch is marked beta \(and emptied on launch day/');
 	return fact('beta firsts are emptied at the launch', $hof, $n);
 };
+/**
+ * The bosses the release list holds that this PC's server loads, by Bosstiary class: [class => [race => true]]. The
+ * local server keeps everything (D93), so its Hall of Fame counts them; the players' server never has them (the
+ * release build chat, 2026-10-08; the owner: "No antirra release planned so fix it"). A held file of
+ * deploy/release/release-list.json that server/ has and that makes a Bosstiary boss (bossRaceId, bossRace) is one.
+ */
+function heldBosses(): array
+{
+	global $root;
+	$list = json_decode((string)file_get_contents("$root/deploy/release/release-list.json"), true, 64, JSON_THROW_ON_ERROR);
+	$held = ['Nemesis' => [], 'Archfoe' => [], 'Bane' => []];
+	foreach ($list['held'] as $entry) {
+		foreach ($entry['files'] ?? [] as $pattern) {
+			foreach (glob("$root/server/$pattern") ?: [] as $path) {
+				$text = (string)file_get_contents($path);
+				if (!preg_match('/\bbossRaceId\s*=\s*(\w+)/', $text, $id) || !preg_match('/\bbossRace\s*=\s*RARITY_(NEMESIS|ARCHFOE|BANE)\b/', $text, $class)) {
+					continue;
+				}
+				// (the race as a number, or a local constant the file defines: local RACE_ID = 10001)
+				if (!ctype_digit($id[1]) && !preg_match('/\blocal\s+' . preg_quote($id[1], '/') . '\s*=\s*(\d+)/', $text, $id)) {
+					throw new RuntimeException("$pattern: its bossRaceId names no number");
+				}
+				$held[ucfirst(strtolower($class[1]))][(int)$id[1]] = true;
+			}
+		}
+	}
+	return $held;
+}
+
 $facts['hof.bosses'] = function () {
 	$text = page('/halloffame');
+	$held = heldBosses();
 	$n = [];
 	foreach (['Nemesis', 'Archfoe', 'Bane'] as $kind) {
 		if (!preg_match('/' . $kind . ' \d+\/(\d+)/', $text, $m)) {
 			throw new RuntimeException("/halloffame shows no $kind count");
 		}
-		$n[] = (int)$m[1];
+		$n[] = (int)$m[1] - count($held[$kind]);
 	}
-	return ['value' => sprintf('%d (%d nemeses, %d archfoes, %d banes)', array_sum($n), ...$n), 'file' => 'page /halloffame', 'line' => 0];
+	return ['value' => sprintf('%d (%d nemeses, %d archfoes, %d banes)', array_sum($n), ...$n), 'file' => "page /halloffame, less the release list's held bosses", 'line' => 0];
 };
 
 // events (events.json)

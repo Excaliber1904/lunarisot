@@ -28,7 +28,7 @@ LunarisOT opens on Saturday 12 December 2026 at 00:00 US Eastern: a new Optional
 ### What Waits for You
 
 - **Moon Hunts:** Orion the Moonhunter sends you on 64 hunts. Moon Marks buy outfits and mounts no coins can buy.
-- **Hall of Fame:** the first to a level, to each of 244 bosses and to ten classic quests stay there for good.
+- **Hall of Fame:** the first to a level, to each of 243 bosses and to ten classic quests stay there for good.
 - **Events:** Holiday Double XP & Skill from 23 to 28 December, an event every weekend from January, the Full Moon every month.
 - **Two clients, one account:** the Lunaris Client, our official client and the recommended one, with its own Wheel of Destiny and a built-in Helper, and the Standard Client (Classic Experience), the regular 15.11 client.
 

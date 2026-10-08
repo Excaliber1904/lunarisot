@@ -78,6 +78,12 @@ Antirra and her echo wear the lich (look 99), a TEMPORARY stand-in until S1 draw
 sprite (D-QC27): retake almanac-staged-lectern.png and almanac-staged-boss.png then
 (same command). The "Where" column is for after the spoiler date.
 
+(The release build chat, 2026-10-08; the owner: "No antirra release planned so fix it";
+D100, D101, D-S1.17.) almanac-staged-hunt.png (the moonbound pack), almanac-staged-
+lectern.png (Antirra's echo) and almanac-staged-boss.png (Antirra) show what does not
+launch: not for the website or any post. C5's rework of the Almanac on real creatures
+and a real boss takes new ones; the retake "then" above no longer applies.
+
 The hero pictures above (almanac-moons-road.png and its "lit" twin) show the WHOLE
 road through all four chambers, which D80 now rules out ("never a solved puzzle"). The
 owner decided on 2026-10-06 (D-AL34): almanac-staged-road.png is the hero picture now,

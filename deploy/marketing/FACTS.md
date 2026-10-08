@@ -245,12 +245,17 @@ coins can buy." The shop is earned only: no gold reward, nothing sold for Lunari
 | `hof.skills` | 80, 90, 100, then every 10 | server/data/libs/systems/hall_of_fame.lua:29 |
 | `hof.bestiary` | 100, 250, 500, all | server/data/libs/systems/hall_of_fame.lua:31 |
 | `hof.quests` | 11 | server/data/libs/systems/hall_of_fame.lua:37 |
-| `hof.bosses` | 244 (83 nemeses, 100 archfoes, 61 banes) | page /halloffame |
+| `hof.bosses` | 243 (83 nemeses, 99 archfoes, 61 banes) | page /halloffame, less the release list's held bosses |
 | `hof.beta` | beta firsts are emptied at the launch | server/data/libs/systems/hall_of_fame.lua:22 |
 
-Say it like this: "The Hall of Fame keeps the first player to reach a level or a skill, defeat each of the 244
+Say it like this: "The Hall of Fame keeps the first player to reach a level or a skill, defeat each of the 243
 Bosstiary bosses or finish one of ten classic quests or our own The Almanac of the Dark Orders. Recognition only: no item, no power. It starts empty at the
 launch."
+
+(The release build chat, 2026-10-08; the owner: "No antirra release planned so fix it". This PC's Hall of Fame counts
+every boss its server loads, the held ones too (D93 keeps them here): 244 with Antirra Grayhound, an archfoe of ours.
+The players' server will not have her (D100, D101), so the fact takes the release list's held bosses off: 243, as the
+release server listed them on 2026-10-08.)
 
 ## Events (the first weeks)
 

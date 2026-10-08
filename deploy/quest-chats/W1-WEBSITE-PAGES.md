@@ -48,6 +48,14 @@ organisation, less clutter, up-to-date information. At every 🛑 ask me with As
 - If the announcement texts (`deploy/marketing/discord/01`, `news/01`) should mention it, propose the one line and keep
   `FACTS.md` + `check-facts.php` true; the launch kit's rules apply (memory: say-lunarisot).
 
+**What launches (the release build chat, 2026-10-08; D93, D99, D100, D101; the owner: "No antirra release planned so
+fix it"):** present only what launches. No Antirra Grayhound (her name, sprite, Moon's Mark or boss card,
+`deploy/marketing/cards/antirra-grayhound/`), no Phase Regalia, none of the Almanac's custom creatures, and none of
+the staged pictures that show them (`almanac-staged-hunt.png`, `almanac-staged-lectern.png`, `almanac-staged-boss.png`;
+`deploy/marketing/screens/almanac/SOURCES.txt`). The Almanac page and its boss card show the Almanac as C5 reworks it,
+on real Tibia creatures and a real boss (`deploy/quest-chats/C5-ALMANAC-REAL-CREATURES.md`). The Hall of Fame's boss
+count is 243 (`deploy/marketing/FACTS.md`, `hof.bosses`).
+
 ## Stage B: the full pages (by Fri 13 Nov)
 
 1. **LunarisOT Exclusive hub:** icon-led cards (RubinOT-wiki style in our theme: memory website-page-design), one per
