@@ -92,13 +92,15 @@ Template:
 | L47 | 2026-10-07 | N3 dialogue | An N3 topic word inside the NPC's own quest phrase would answer that phrase first ("voodoo" in "dworc voodoo doll") | The P0-D builder skips such words; memory | Closed |
 | L48 | 2026-10-07 | Quests, tests | A test passed `nil` as a Use's target where Canary passes a table: our horn fix broke the bear hug and the mammoth, and the test still passed | Tests pass the engine's table; the type check before a target's method (QUALITY-STANDARDS 2.2); memory | Open (sweep: finding (87)) |
 | L49 | 2026-10-07 | Items, tools | Item entries copied from their references copied the references' bug and lost a key written in another case: three two-handed pieces read as one-handed | The test reads what the engine made of each entry (slot bits, bond), not the text; the generator reads keys as Canary does; sweep: 40 stock weapons recorded | Closed (sweep: tracker C4 finding (16)) |
-| L50 | 2026-10-07 | Lunaris Client, tests | A layout check measured whatever the mouse had left in a box (the forge's cut description text passed for days); then a new check, and a check of Canary's log, measured nothing and reported it clean | Every text set by the test through the window's own code; a check fails when a part measured nothing; words measured in their own widget; log checks read from a mark; QUALITY-STANDARDS 3.9; memory | Closed (sweep: three tracker findings); seen again 2026-10-07 (Astra 04 round 2, X-05: a login-server log check that matched nothing it writes) |
+| L50 | 2026-10-07 | Lunaris Client, tests | A layout check measured whatever the mouse had left in a box (the forge's cut description text passed for days); then a new check, and a check of Canary's log, measured nothing and reported it clean | Every text set by the test through the window's own code; a check fails when a part measured nothing; words measured in their own widget; log checks read from a mark; QUALITY-STANDARDS 3.9; memory | Closed (sweep: three tracker findings); seen again 2026-10-07 (Astra 04 round 2, X-05: a login-server log check that matched nothing it writes); seen again 2026-10-08 (the release build chat: a Go walk saw no file through a junction and reported clean; the walks refuse an empty result now) |
 | L51 | 2026-10-07 | Engine, key-value store | Two of our engine fixes were unsafe in their first version: one took written removals out of memory (each read became a query, on hot paths too), one undid any failed statement as a "refused key" (a player's items could commit without its keys) | Before taking something out of memory, find who reads it; an error handler names the errors it handles; a test of an error path also feeds an error of another kind and counts its readers' queries | Closed (sweep: the statements and `catch` blocks our 84 diffs add; only k04 took entries out of a cache hot paths read) |
 | L52 | 2026-10-07 | Linux build, VPS | The list of downloads our VPS build may make was generated from one kind of download call; the first real build stopped twice (vcpkg's own patchelf, a licence file) | A list of allowed downloads is proven by one real run with everything else blocked; its generator stops on a download it can't classify | Closed (sweep: every cmake file of the 22 ports and 3 helper ports) |
 | L53 | 2026-10-07 | Boss art, process | A quality pass on an approved boss sprite redrew her face from an art review's notes; the owner sent it back to the original | A quality pass keeps the approved shapes; a shape change goes to the owner first, beside the original (`deploy/BOSS-SPRITES.md` section 8); art reviewers are told which shapes are approved; memory | Closed (4bab5132; sweep: no other case) |
 | L54 | 2026-10-07 | Lua, quests | A boss room's ten-minute timer cleared whoever was in the room, a later visit's boss too; eleven boxes missed squares | A delayed event carries a token and checks it; a test runs it after a second use | Closed (sweep: 15 uses of the shared room helpers, finding (91)) |
 | L55 | 2026-10-07 | Tests, website | Website suites went stale unseen: two failed for two days after a refactor, one kept passing a claim D78 had made false | `deploy/tests/website-suite.ps1` runs the read-only website suites; a claim is checked against the code that makes it true now | Closed (sweep: the 10 read-only suites; the bot suites not run) |
 | L56 | 2026-10-07 | Lua, game rules | A fallback we documented as rare ran at most starts: Canary's own boosted creature (the Horse) | A start-up step writes our pick first; a test starts the server after a simulated missed save; count a documented fallback in the logs | Closed (sweep: no other start-up fallback in our datapack) |
+| L57 | 2026-10-08 | Release, packages | The release build guarded its own command; a runbook, the by-hand tools, files left from an earlier build and a list read from the working folder could still put held content in front of players | A guard in every tool that publishes (a stable build, its signing, a Setup: the release check's stamp); runbooks name the checked output; a build moves earlier files aside and reads its inputs from the commit; the review asks "by any path" | Closed (sweep: every upload, sign and pack step in `deploy/*.md`) |
+| L58 | 2026-10-08 | Release, tests | A new first step in `build-bundle.ps1` moved the owner's `deploy\out` files when another chat's test ran the real script there | A test builds only into a scratch `-Out`; read-only checks before any move or write; after changing a shared script, run every test that calls it first | Closed (sweep: every test that calls a build script) |
 
 ## The lessons
 
@@ -1230,6 +1232,7 @@ Template:
   the log holds none of the test's own `[INFO]` lines, so a log it can't read can't pass as clean. Strengthened: a log
   check is proven once against a real line of the kind it looks for; memory `tibiaot-project-basics` names the login
   server's levels.
+- **Seen again** (2026-10-08, the release build chat): Go's `filepath.WalkDir` does not enter a root that is a junction: `boss-sprites release` given a client through one found no file outside its assets and wrote a copy without them, and `release-check` walked such a folder, saw nothing and reported it clean. Both walk the folder's real path now and refuse a walk that finds no file (tests `TestReleaseThroughAJunction`, `TestReleaseRefusesAClientWithoutItsProgram`, `TestReleaseCheckFilesThroughAJunction`; mutation-checked).
 
 ### L51: Two of our engine fixes were unsafe in their first version: a hot-path query and errors isolated that shouldn't be (2026-10-07, engine, key-value store)
 
@@ -1365,3 +1368,62 @@ Template:
   and the start path it covers gets a test; memory `canary-engine-pitfalls` (the boost loads after the npc folder).
 - **Sweep:** our datapack's other "until the next save" / "Canary picks" fallbacks: none (grep of `server/data` and
   `server/data-otservbr-global`).
+
+### L57: The release build guarded its own command; the ways around it reached players (2026-10-08, release, packages)
+
+- **What happened:** the release build chat made `deploy\build-bundle.ps1` check every artifact it packs (D101), and
+  its proof passed. The adversarial review before the commit then found the ways around it, each one able to put held
+  content in front of players:
+  - `deploy/DEPLOY.md` step 5 uploaded the whole feed folder `deploy\out\update`, which keeps every channel's objects:
+    its test channel held the Phase Regalia's 26 objects (D93);
+  - `deploy/ltc/UPDATE-KEYS.md`'s "by hand" steps: `build-ltc.ps1` built a stable client from `client\` (all our
+    content) with no check, `release-update.ps1 -Channel stable` signed it, `make-installer.ps1` packed a Setup;
+  - a build stopped by its check left the earlier bundle and client zips (held content in both) at the names DEPLOY.md
+    uploads;
+  - the list, the minimap's areas and the sources were read from the working folder while the server files came from
+    the commit (another chat's unsaved edit to the list would have decided what ships);
+  - the server-file check looked for our race and look ids only in the monster folder (`almanac_fight.lua:14` names
+    race 10001, and the Almanac's boss credit depends on it), and missed seven shapes a held name or global can take.
+- **Why it got through:** the check was built into the one command and tested on that command's artifacts. Nobody
+  listed every way an artifact leaves this PC: the runbooks, the tools a person runs by hand, files left from an
+  earlier build. The id check was written for where our ids were found, not for where they can be.
+- **Fixed:** `e2aed566`:
+  - `build-ltc.ps1` refuses a stable build without the release list and writes the check's stamp beside the client;
+    `release-update.ps1 -Channel stable` and a release Setup refuse a client without a matching stamp
+    (`deploy/ltc/release-stamp.ps1`; test `release-stamp-check.ps1`);
+  - `build-bundle.ps1` moves the earlier files at the upload names into `build-<time>\previous` and reads the list, the
+    areas and the sources from the commit;
+  - DEPLOY.md, UPDATE-KEYS.md and PLAYER-REPORTS.md corrected (dated, originals kept);
+  - the server-file check reads our ids in every Lua and XML file, and names in long strings, escaped quotes and with
+    spaces;
+  - `release-build-run.ps1` checks the moved files, the stamp, the commit's list and build-ltc's own stop.
+- **Prevention:** a guard that keeps content from players sits in every tool that publishes it (build, sign, pack),
+  not only in the command that usually runs them; a runbook names the checked output, never a working folder; a build
+  clears what it would replace before its checks. The review question that found them: "get a held piece into any
+  artifact, by any path, the documents' commands too" (`deploy/BOSS-SPRITES.md` section 9).
+- **Sweep:** every document and script that uploads, signs or packs (`scp`, `release-update`, `make-installer`,
+  `-Channel stable` in `deploy/*.md` and `deploy/**/*.ps1`): DEPLOY.md step 5, UPDATE-KEYS.md step 3 and
+  PLAYER-REPORTS.md step 6 corrected; `CLIENT-LAUNCH-RESEARCH.md` 1.10 is research notes (no command to run); the test
+  runners build the test channel only.
+
+### L58: A new first step in the bundle build moved the owner's files when another chat's test ran it (2026-10-08, release, tests)
+
+- **What happened:** to fix the adversarial review's M1, `deploy/build-bundle.ps1` got a first step that moves the
+  earlier build's files at the upload names into `build-<time>\previous`. `deploy/ltc/feasibility/package-run.ps1`
+  (client chat 3's test) runs the real `build-bundle.ps1` in `deploy\out` to prove that a half-done client install stops
+  it before it builds anything. With the release copy, that stop came later (the copy takes only what the catalog names,
+  so a leftover `x.s1tmp` no longer stopped it), after the move: at 01:30 the owner's `deploy\out\tibiaot-bundle.tar.gz`
+  and `LunarisClient-4.1-windows.zip`, with their `.sha256` files, went into `deploy\out\build-20261008-013053\previous`.
+  package-run's own check found it ("new folders 1"); the four files went back unchanged (each matches its `.sha256`, the
+  zip equals the website's copy) and the build folder was removed, about 25 minutes later.
+- **Why it got through:** a test ran a build script in the folder that holds the owner's files; my new step ran before
+  the script's read-only checks; and I ran my own runner (scratch outputs, protected files hashed) but not every other
+  test that calls the script I had changed until after the change.
+- **Fixed:** `e2aed566`: build-bundle checks the client again, read only, before it makes or moves anything;
+  package-run's stop test builds into a folder of its own; package-run, release-build-run and the suite green.
+- **Prevention:** a test runs a build script only with a scratch output folder, never in `deploy\out`; a script's
+  read-only checks come before anything it moves or writes; after changing a shared script, run every test that calls
+  it (search the test folders for its name) before running anything else that does.
+- **Sweep:** the tests that call `build-bundle.ps1`, `build-ltc.ps1`, `release-update.ps1` or `make-installer.ps1`
+  (`deploy\tests`, `deploy\ltc\feasibility`, `scripts`): package-run's stop test was the only one without its own output
+  folder (fixed); the others pass `-Out`/`-Feed` to scratch, or refuse before building (redirect-run).
