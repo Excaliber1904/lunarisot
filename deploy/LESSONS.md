@@ -103,6 +103,7 @@ Template:
 | L58 | 2026-10-08 | Release, tests | A new first step in `build-bundle.ps1` moved the owner's `deploy\out` files when another chat's test ran the real script there | A test builds only into a scratch `-Out`; read-only checks before any move or write; after changing a shared script, run every test that calls it first | Closed (sweep: every test that calls a build script) |
 | L59 | 2026-10-08 | Lua, timing | A rest measured with os.time() ended up to a second before its own timer: a chamber in that second started a second raid | The state the timer clears is the wait (never os.time() against the same end); timers carry a token; a test stubs os.time to the end; QUALITY-STANDARDS 2.2; memory | Closed (f99c0fc4, before the commit; sweep: no other case) |
 | L60 | 2026-10-08 | Canary, items | Items a script makes start no decay: our horns and excretions never expired, and the map's 89 excretions came back at every start | `item:decay()` where a script makes a decaying item; its test checks the time left drops; QUALITY-STANDARDS 2.2; memory | Open (sweep: 15 calls in 11 files, finding (108)) |
+| L61 | 2026-10-08 | Lua, engine API | Four Canary Lua functions in one design did not do what their names say | Read a function's binding (`src/lua/functions`: what it pushes, its metatable, nil cases) before a design relies on it; tests compare whole texts; memory `canary-engine-pitfalls` | Closed |
 
 ## The lessons
 
@@ -262,6 +263,16 @@ Template:
   removed"); a runner that stops its client by force clears the session marks before the next start, and its test
   checks that no question came (`start_no_report_question`).
 - **Seen again (2026-10-08, quest lane 1, P0-G):** `q2025_sandomo_record` left GOD's new Walls counters at 0 once booking reset them (its keys put back since f99c0fc4); `rs5_eruaran`'s first version took away one of Bot Tester 1's own outfit entries: Canary's `hasOutfit` sees only the player's own sex's look, so the test could not tell what the bot had. The bot snapshot caught it, the rows were restored from it, and the check moved to stub players. When a function writes more, rerun the older tests that call it and compare the characters; never put back what a check cannot see. And 53 tests put a replaced global function back only at their natural end, while the harness ends a test early through `t.done` (finding (109)).
+- **Seen again (2026-10-08, the reward wall chat):** my website test `p5_death_lists.php` ran `ALTER TABLE player_deaths
+  ADD COLUMN` on the shared `canary` database with no message first (CLAUDE.md section 2 asks for one before a schema
+  change): every bot snapshot with death rows then showed "md5 changed", and quest lane 1 spent time on it; tests kept
+  tables keyed by item userdata (`getItems` makes a new userdata each call), so a put-back would have taken the whole
+  Store inbox (dde5287f, and the inbox marker guard in `systems-suite.ps1`); old-code runs let double claims through
+  and moved a bot's reward lane (put back by an offline update); a real death of a premium bot changed its familiar
+  look through upstream's advance event (fixed, b9d3c18b); and my first familiar test put Bot Tester 3 on random squares
+  of a live boss room (The Time Guardian's holds four Time Keepers). Strengthened: a test that changes a schema says
+  so in its header; the death tests put back the familiar look, the blessings and the familiar's keys and storages;
+  the room tests use fixed rooms they check empty first (`zone:getMonsters()`).
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
@@ -467,6 +478,14 @@ Template:
   Prevention: commands with quotes for another machine go in a script file; tools started from a script get
   `Start-Process` with output files, never a pipe.
 - **Seen again (2026-10-08, quest lane 1):** `quest-regression.ps1` reads a test's run line from the header's first 25 lines (a header that grew lost it, and the runner stopped); a `Set-Location` in one PowerShell call moves the working folder for the next calls; PowerShell variable names ignore case (`$R` and `$r` are one). Memory `quest-bot-testing`.
+- **Seen again (2026-10-08, the reward wall chat):** a Lunaris Client test build without `-Exe` got the OTClient
+  release's exe and the test's steps never started (`rewardwall-run.ps1` now refuses such a client, 87b6a8dc: a check
+  that blocks it); `run.ps1 -Server 2 -Restart` after a login-server change stopped server 2 and then could not sync it
+  (the trap in memory quest-bot-testing, hit again; finding (15) of "Findings (the reward wall chat)" proposes the check
+  before stopping); a run.ps1 call with `*>` hung my tool for 400 s when it started Canary (Canary inherited the
+  handle); and the Grep tool on the folder `server` with a `*.lua` filter returned nothing, also for code that is
+  there (two sweeps said "nothing calls it" wrongly): search `server\data` and `server\data-otservbr-global` apart
+  (memory quest-bot-testing).
 
 ### L20: The research's "deprecated" left a live quest out of the register (2026-10-06, quest research)
 
@@ -1476,3 +1495,29 @@ Template:
   `:addItem`, `doCreateItem`, `doPlayerAddItem`) and no `:decay()` after: 15 calls in 11 files (finding (108)), the
   fields first (two fire fields and a poison field, which on the floor may never go out). Calls with an id in a
   variable are not covered.
+
+### L61: Four Canary Lua functions taken at their names in one design (2026-10-08, Lua, engine API)
+
+- **What happened:** the 7-day expiry of the daily rewards (35e4fe22) was designed on four assumptions about Canary's
+  Lua API, and all four were wrong. `Item:getContainer()` returns a userdata with no methods (`luaItemGetContainer`
+  sets no metatable): the login check would have skipped every backpack. `ItemType:getDescription()` returns the whole
+  look ("a temporary gold converter that has 65535 charges left. It weighs ..."), not items.xml's description: every
+  reward would have said so. An action's `target` is never nil (`Lua::pushThing(nullptr)` pushes a table): a "fix" for
+  a nil target was dead code, and its commit text would have claimed a Lua error that never happens. Advance, login and
+  logout events reach every player whatever `registerEvent` says: a test's `unregisterEvent("FamiliarAdvance")` held
+  nothing.
+- **Why it got through:** the names read clearly and nothing made us open the binding; the first test of the look text
+  only searched for "It expires on", so it passed on the wrong text.
+- **Fixed:** 35e4fe22 (the slot item's own Container methods, a table of the items' own sentences, the dead guard
+  removed); the tests assert whole strings (`rw_expiry`'s literal "It expires on 15 October 2026 at 06:00, US
+  Eastern."); the death test puts the familiar look back itself, and the advance event's guard was fixed (b9d3c18b).
+- **Prevention:** before a design relies on a Canary Lua function, read its binding in `src/lua/functions` (what it
+  pushes, its metatable, the nil cases); tests compare whole texts, not a fragment. Memory `canary-engine-pitfalls`
+  lists the four, with two more found the same night: the events' functions are taken off their class when Canary
+  loads them, and a summon that moves more than 30 squares from its master is removed.
+- **Sweep:** `:getContainer()` in `server\data` and `server\data-otservbr-global`: only `talkactions/god/test.lua` 66,
+  as a yes/no (it works; the binding is finding (10) of "Findings (the reward wall chat)"); `ItemType():getDescription()`:
+  only `libs/compat/compat.lua` 1132 (`getItemDescriptions`, called nowhere); the advance events that assume
+  `registerEvent` matters: only the familiars' (fixed). The search itself had a trap: the Grep tool on the folder
+  `server` with a `*.lua` filter found nothing, also code that is there (two sweeps said "nothing calls it"); the
+  folders were searched one by one (L19, seen again below).
