@@ -19,7 +19,7 @@ return {
 			name = "Instant Reward Access",
 			price = 100,
 			id = GameStore.SubActions.INSTANT_REWARD,
-			count = 1,
+			count = 30, -- LunarisOT (the reward wall chat, 2026-10-07; owner D98 (2); TibiaWiki "Instant Reward Access"): 30 uses for 100 coins, as real Tibia sells them (it was 1)
 			description = "<i>No matter where you are in Tibia, claim your daily reward on the spot!</i>\n\n{character}\n{info} added to your reward wall\n{info} maximum amount that can be owned by character: 90",
 			type = GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS,
 		},

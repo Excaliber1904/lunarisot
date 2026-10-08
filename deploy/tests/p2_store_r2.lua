@@ -238,15 +238,24 @@ return function(t)
 			return tokens
 		end
 		local fiveTokens = { id = 1, name = "test: 5 reward tokens", type = T.OFFER_TYPE_INSTANT_REWARD_ACCESS, count = 5, price = 1 }
-		local oneToken = findOffer(function(o)
+		local oneToken = { id = 2, name = "test: 1 reward token", type = T.OFFER_TYPE_INSTANT_REWARD_ACCESS, count = 1, price = 1 }
+		local tooMany, oneMore = p:canBuyOffer(fiveTokens), p:canBuyOffer(oneToken)
+		tokens = 90
+		local tokensFull = p:canBuyOffer(oneToken)
+		-- (the reward wall chat, 2026-10-07, owner D98 (2): the Store's own offer is 30 uses since then: at 60 it fits, at
+		-- 61 its whole count is refused before the payment)
+		local storeTokens = findOffer(function(o)
 			return o.type == T.OFFER_TYPE_INSTANT_REWARD_ACCESS
 		end)
-		local tooMany, oneMore = p:canBuyOffer(fiveTokens), oneToken and p:canBuyOffer(oneToken)
-		tokens = 90
-		local tokensFull = oneToken and p:canBuyOffer(oneToken)
+		tokens = 60
+		local storeFits = storeTokens and p:canBuyOffer(storeTokens)
+		tokens = 61
+		local storeTooMany = storeTokens and p:canBuyOffer(storeTokens)
 		Player.getCollectionTokens = real.getCollectionTokens
-		t.check(tooMany.disabledReason == "You can own at most 90 reward tokens." and oneMore and oneMore.disabled == 0 and tokensFull.disabled == 1,
+		t.check(tooMany.disabledReason == "You can own at most 90 reward tokens." and oneMore.disabled == 0 and tokensFull.disabled == 1,
 			"88 reward tokens: an offer of 5 refused before the payment, 1 more allowed; at 90 refused as before")
+		t.check(storeTokens and storeTokens.count == 30 and storeFits.disabled == 0 and storeTooMany.disabledReason == "You can own at most 90 reward tokens.",
+			"the Store's 30 reward tokens: allowed at 60, refused before the payment at 61")
 
 		-- A-24 ----------------------------------------------------------------------------------------------------------
 		local searched = {}

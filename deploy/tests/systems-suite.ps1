@@ -23,6 +23,7 @@ $tests = @(
 	@{ Name = 'rw_claim'; Bots = 3; Seconds = 30 },
 	@{ Name = 'rw_cycle'; Bots = 3; Seconds = 25 },
 	@{ Name = 'rw_jokers'; Bots = 3; Seconds = 30 },
+	@{ Name = 'rw_ira_store'; Bots = 3; Seconds = 20 },
 	@{ Name = 'rw_claim_race'; Bots = 3; Seconds = 40; Helper = 'rw_claim_race_locker.php' }
 )
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line and this many DONE lines of its own run.ps1 tests
