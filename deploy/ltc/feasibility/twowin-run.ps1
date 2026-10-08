@@ -29,7 +29,16 @@
 #      window's sign-in by token, more than 2 minutes later, is no copy (the build before kept the token it had sent,
 #      already replaced, and that sign-in ended the device and every game session of the account); about 2.5 minutes;
 #  12. a box unticked in this window while another program held the file (the forget could neither read nor write it):
-#      the window asks for the password and sends no token (the build before signed in by the device's token anyway).
+#      the window asks for the password and sends no token (the build before signed in by the device's token anyway);
+#  13. a device file another program holds for reading only, as a virus scanner can (Astra 04's A-14): a token whose answer
+#      never came is forgotten once, once its removal is on disk, never twice (the build before forgot it at each try, and
+#      the second, the device ended, was a copy that ended every game session of the account); a password sign-in with
+#      Remember Me that can't write its new device ends that device at once and keeps the other token for later;
+#  14. a sign-in by token whose answer is held back after it reached the login server (A-14's review): Forget This Device
+#      in another window within 90 s leaves the device to that answer, which ends it with one forget; a box unticked while
+#      the file can't be written and such a sign-in is on its way is refused for now, and says so (the build before lost
+#      that forget); past 90 s, another window's sign-in forgets the token, and the late answer sends no second forget (the
+#      build before did: the device ended, it was a copy that ended every game session of the account); about 2 minutes.
 # The test account (id 122, '@twowin', one character) is made for the run with a new random password and removed at the
 # end; nobody's real account is used. Sign-ins go through the build's own login address (8088 by default; a test copy's
 # for a build made with -LoginUrl), never restarted here. No game server.
@@ -44,7 +53,7 @@ if (-not (Test-Path $exe)) { throw "no Lunaris Client at $client" }
 if (Get-Process LunarisClient -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) { throw "this client is already running: $exe" }
 $compact = [regex]::Match([IO.File]::ReadAllText("$client\init.lua"), 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
 if (-not $compact -or $compact -eq 'lunarisclient') { throw 'a test build only (build-ltc.ps1 -SettingsName ...): this one shares the players'' settings' }
-$steps = @(if ($Only) { ($Only -split ',') | ForEach-Object { [int]$_ } } else { 1..12 })
+$steps = @(if ($Only) { ($Only -split ',') | ForEach-Object { [int]$_ } } else { 1..14 })
 $settings = Join-Path $env:APPDATA "lunarisot\$compact\$compact"
 $deviceFile = "$settings\lunaris-device.json"
 # the build's own login address (init.lua's status: 8088 for a default build, a test copy's for one built with -LoginUrl;
@@ -116,6 +125,28 @@ function Test-ChainLive([string]$token) {
 	if ($token.Length -lt 32) { return $false }
 	return [int](Invoke-Sql "SELECT COUNT(*) FROM lunaris_login_tokens WHERE account_id = $accountId AND chain = '$($token.Substring(0, 32))' AND expires >= UNIX_TIMESTAMP()") -gt 0
 }
+# a game login of the account that only a copy alarm ends (it deletes every session of the account; a forget, B-10, only
+# the one its device's last replacement made): a row of its own, made here
+function New-Sentinel {
+	$id = Get-TokenHash ([guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N'))
+	Invoke-Sql "INSERT INTO account_sessions (id, account_id, expires) VALUES ('$id', $accountId, UNIX_TIMESTAMP() + 3600)" | Out-Null
+	return $id
+}
+function Test-SentinelLives([string]$id) { return [int](Invoke-Sql "SELECT COUNT(*) FROM account_sessions WHERE id = '$id'") -eq 1 }
+# waits (up to $seconds) until $test is true: a forget sits in that window's one HTTP queue for a moment
+function Wait-Until([scriptblock]$test, [int]$seconds = 10) {
+	$deadline = (Get-Date).AddSeconds($seconds)
+	while ((Get-Date) -lt $deadline) {
+		if (& $test) { return $true }
+		Start-Sleep -Milliseconds 200
+	}
+	return [bool](& $test)
+}
+# before a check that something did NOT happen (no copy alarm, no second forget): a forget a window sends leaves at once,
+# behind at most its other requests, and reaches the server within this time. A poll can't wait for nothing: one whose
+# condition the first forget already met let the copy check run before the second forget arrived
+function Wait-Settle { Start-Sleep -Seconds 3 }
+function Get-Forgets([string]$state) { return [int][regex]::Match($state, 'forgets=(\d+)').Groups[1].Value }
 function Test-DiskIsNewest([switch]$Among) {
 	$token = Get-FileToken
 	# (@(): one row comes back from a function as a plain string, and [0] would be its first letter)
@@ -148,11 +179,21 @@ function Send-Command([string]$role, [string]$action, [string]$arg) {
 	[IO.File]::WriteAllText("$mod\cmd-$role.txt", "$($cmdNumber[$role]) $action $arg`n", (New-Object Text.UTF8Encoding $false))
 	return $cmdNumber[$role]
 }
+# a window's finished answers so far (read sharing the file with the window, which may be writing to it: a plain read
+# then failed with "being used by another process" and stopped the run; the next look tries again). A line counts once
+# its newline is written
+function Read-Answers([string]$role) {
+	try {
+		$fs = [IO.File]::Open("$mod\out-$role.txt", 'Open', 'Read', 'ReadWrite')
+		try { $parts = @((New-Object IO.StreamReader($fs)).ReadToEnd() -split "`r?`n") } finally { $fs.Dispose() }
+	} catch [IO.IOException] { return @() }
+	return @($parts | Select-Object -First ($parts.Count - 1))
+}
 function Wait-Answer([string]$role, [int]$n, [int]$seconds = 100) {
 	$deadline = (Get-Date).AddSeconds($seconds)
 	while ((Get-Date) -lt $deadline) {
 		if (Test-Path "$mod\out-$role.txt") {
-			foreach ($line in [IO.File]::ReadAllLines("$mod\out-$role.txt")) {
+			foreach ($line in (Read-Answers $role)) {
 				if ($line -match "^$n (.*)$") { return $Matches[1] }
 			}
 		}
@@ -530,6 +571,133 @@ try {
 		Check ($a -eq 'err - Please enter your password.') "A, its box unticked here, asks for the password ($a)"
 		Check (([regex]::Match($before, 'tokens=(\d+)').Groups[1].Value) -eq ([regex]::Match($after, 'tokens=(\d+)').Groups[1].Value)) "and sends no token ($before / $after)"
 		if ($a -eq 'ok chars') { $null = Send 'A' 'back' }
+		Stop-All
+	}
+
+	# --- 13. a device file that can be read but not replaced (Astra 04's A-14) ----------------------------------------
+	# (only a copy ends the sentinel: a game login of the account made by a window that keeps no device)
+	if ($steps -contains 13) {
+		Write-Host '13. a device file another program holds for reading only: a token is forgotten once, never twice'
+		Start-Window 'A'
+		Start-Window 'B'
+		Start-Window 'C'
+		if ((Get-FileToken) -ne '') { $null = Send 'A' 'forget' }
+		$before = @(Invoke-Sql "SELECT id FROM account_sessions WHERE account_id = $accountId" | Where-Object { $_ })
+		Check ((Send 'C' 'password' '0') -eq 'ok chars') 'C signs in with the password, without Remember Me (the sentinel game login)'
+		$sentinel = @(Invoke-Sql "SELECT id FROM account_sessions WHERE account_id = $accountId" | Where-Object { $_ -and $before -notcontains $_ })
+		Check ($sentinel.Count -eq 1) 'the sentinel game login is found'
+		$noCopy = { param([string]$why) Check ([int](Invoke-Sql "SELECT COUNT(*) FROM account_sessions WHERE account_id = $accountId AND id = '$($sentinel[0])'") -eq 1) "$why`: no copy alarm (the sentinel game login stays)" }
+		# (a) the next sign-in finds a token whose answer never came, and can't take it off the file
+		Check ((Send 'A' 'password' '1') -eq 'ok chars') 'A signs in with the password and Remember Me'
+		$null = Send 'A' 'back'
+		$null = Send 'A' 'crash'
+		$crash = Send 'A' 'token' '' 30
+		Check ($crash -like 'exited*') "A's process ends when its answer comes, before it writes the new token ($crash)"
+		$token = Get-FileToken
+		$held = [IO.File]::Open($deviceFile, 'Open', 'Read', 'Read')
+		try {
+			$before = Send 'B' 'state'
+			$b = Send 'B' 'token'
+			$after = Send 'B' 'state'
+		} finally { $held.Dispose() }
+		Check ($b -like 'err - *' -and $b -notlike 'err 32*') "B finds A's unanswered token and can't take it off the file: it asks for the password ($b)"
+		Check (([regex]::Match($before, 'forgets=(\d+)').Groups[1].Value) -eq ([regex]::Match($after, 'forgets=(\d+)').Groups[1].Value)) "and sends no forget while the token stays on the file ($before / $after)"
+		Check ((Get-FileToken) -eq $token -and (Test-ChainLive $token)) 'the token stays on the file, marked, and its device on the server'
+		$b = Send 'B' 'token'
+		Check ($b -like 'err - Your last sign-in on this computer did not finish*') "once the file can be written, the next sign-in takes it off and asks for the password ($b)"
+		Check (Wait-Until { (Get-FileToken) -eq '' -and -not (Test-ChainLive $token) }) 'the token left the file, and its device ended on the server (one forget)'
+		Wait-Settle
+		& $noCopy 'after the file was held'
+		# (b) a password sign-in with Remember Me while the file holds such a token and can't be replaced (a sentinel of
+		# its own: a copy in (a) would have ended the first one; A-14's review)
+		$sentinelB = New-Sentinel
+		Check ((Send 'B' 'password' '1') -eq 'ok chars') 'B signs in with the password and Remember Me (a device again)'
+		$null = Send 'B' 'back'
+		$null = Send 'B' 'crash'
+		$crash = Send 'B' 'token' '' 30
+		Check ($crash -like 'exited*') "B's process ends when its answer comes ($crash)"
+		$token = Get-FileToken
+		$devicesBefore = @(Get-ServerDevices)
+		Start-Window 'A' # (A's own process ended in (a))
+		$held = [IO.File]::Open($deviceFile, 'Open', 'Read', 'Read')
+		try { $a = Send 'A' 'password' '1' } finally { $held.Dispose() }
+		Check ($a -eq 'ok chars') "A signs in with the password and Remember Me while the file can't be replaced ($a)"
+		Check (Wait-Until { -not (Compare-Object $devicesBefore @(Get-ServerDevices)) }) "A's new device, which this computer could not write down, ended on the server at once"
+		Check ((Get-FileToken) -eq $token -and (Test-ChainLive $token)) "and the file still holds B's unanswered token, whose device waits for its forget"
+		$null = Send 'A' 'back'
+		$a = Send 'A' 'token'
+		Check ($a -like 'err - Your last sign-in on this computer did not finish*') "once the file can be written, the next sign-in takes B's token off and asks for the password ($a)"
+		Check (Wait-Until { (Get-FileToken) -eq '' -and -not (Test-ChainLive $token) }) 'the token left the file, and its device ended on the server (one forget)'
+		Wait-Settle
+		Check (Test-SentinelLives $sentinelB) "after the password sign-in: no copy alarm (the second sentinel game login stays)"
+		Stop-All
+	}
+
+	# --- 14. a sign-in by token whose answer is held back (A-14's review) ---------------------------------------------
+	if ($steps -contains 14) {
+		Write-Host '14. an answer held back after it reached the login server: one forget, never a second one'
+		Start-Window 'A'
+		Start-Window 'B'
+		if ((Get-FileToken) -ne '') { $null = Send 'A' 'forget' }
+		# (a) within 90 s: B forgets the device while A's sign-in holds the turn; A's answer ends the device, once
+		$sentinel = New-Sentinel
+		Check ((Send 'A' 'password' '1') -eq 'ok chars') 'A signs in with the password and Remember Me'
+		$null = Send 'A' 'back'
+		$token = Get-FileToken
+		$a = Send 'A' 'heldtoken'
+		Check ($a -eq 'ok sent') "A signs in by token; the answer is held once it comes ($a)"
+		$bBefore = Send 'B' 'state'
+		$b = Send 'B' 'forget'
+		$bAfter = Send 'B' 'state'
+		Check ($b -eq 'ok' -and (Get-Forgets $bAfter) -eq (Get-Forgets $bBefore) -and (Get-FileToken) -eq '') "B forgets the device while A's sign-in is on its way: off the file, no forget sent from B ($b; $bBefore / $bAfter)"
+		$aBefore = Send 'A' 'state'
+		$a = Send 'A' 'deliver' 'lost'
+		Check ($a -like 'err - *') "A's answer comes as lost ($a)"
+		Check (Wait-Until { -not (Test-ChainLive $token) }) "A's answer ends the device on the server"
+		$aAfter = Send 'A' 'state'
+		Check ((Get-Forgets $aAfter) - (Get-Forgets $aBefore) -eq 1) "with one forget ($aBefore / $aAfter)"
+		Wait-Settle
+		Check (Test-SentinelLives $sentinel) '(a): no copy alarm (the sentinel game login stays)'
+		# (b) the box unticked in B while another program holds the file and A's sign-in is on its way: the forget can
+		# neither be written nor left to A's answer, so it is refused for now (the build before: nothing written, nothing
+		# sent, the box unticked: the forget was lost)
+		Check ((Send 'A' 'password' '1') -eq 'ok chars') 'A signs in with the password and Remember Me again'
+		$null = Send 'A' 'back'
+		$null = Send 'B' 'look'
+		$bState = Send 'B' 'state'
+		Check ($bState -like 'remembered=1 box=1*') "B shows the device remembered, its box ticked ($bState)"
+		$token = Get-FileToken
+		$a = Send 'A' 'heldtoken'
+		Check ($a -eq 'ok sent') "A signs in by token, its answer held ($a)"
+		$held = [IO.File]::Open($deviceFile, 'Open', 'Read', 'Read')
+		try { $b = Send 'B' 'untickcard' } finally { $held.Dispose() }
+		$bState = Send 'B' 'state'
+		Check ($b -like 'busy *' -and $bState -like 'remembered=1 box=1*') "B's box unticked while the file is held: refused for now, the box stays ticked ($b; $bState)"
+		$a = Send 'A' 'deliver' 'lost'
+		$a = Send 'A' 'token'
+		Check ($a -like 'err - Your last sign-in on this computer did not finish*') "A's next sign-in takes its unanswered token off and asks for the password ($a)"
+		Check (Wait-Until { (Get-FileToken) -eq '' -and -not (Test-ChainLive $token) }) 'the device ended on the server (one forget)'
+		Wait-Settle
+		Check (Test-SentinelLives $sentinel) '(b): no copy alarm'
+		# (c) past 90 s: A's turn is over; B's sign-in finds A's token unanswered and forgets it; then A's answer comes. Its
+		# own forget would be a second one, the device ended: a copy (the build before sent it)
+		$sentinel = New-Sentinel
+		Check ((Send 'A' 'password' '1') -eq 'ok chars') 'A signs in with the password and Remember Me again'
+		$null = Send 'A' 'back'
+		$token = Get-FileToken
+		$a = Send 'A' 'heldtoken'
+		Check ($a -eq 'ok sent') "A signs in by token, its answer held ($a)"
+		Write-Host '  (waiting 95 s: A keeps the sign-in turn for 90)'
+		Start-Sleep -Seconds 95
+		$b = Send 'B' 'token'
+		Check ($b -like 'err - Your last sign-in on this computer did not finish*') "B's sign-in finds A's token unanswered, takes it off and asks for the password ($b)"
+		Check (Wait-Until { -not (Test-ChainLive $token) }) "B's forget ends the device"
+		$aBefore = Send 'A' 'state'
+		$a = Send 'A' 'deliver' 'lost'
+		Wait-Settle
+		$aAfter = Send 'A' 'state'
+		Check ((Get-Forgets $aAfter) -eq (Get-Forgets $aBefore)) "A's late answer sends no second forget ($aBefore / $aAfter)"
+		Check (Test-SentinelLives $sentinel) '(c): no copy alarm (the sentinel game login stays)'
 		Stop-All
 	}
 } catch {

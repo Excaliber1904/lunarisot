@@ -12,12 +12,17 @@
 --   crash          the next sign-in's answer ends the process before the client sees it (os.exit inside a callback: OTClient
 --                  crashes, 0xC0000005, no settings saved: a crash between the answer and the write)
 --   fail <kind>    the next sign-in does not go out, and is answered as connect, lost, busy or hold (below, g_http.post)
+--   heldtoken      a sign-in by token that goes out for real, its answer held once it comes: "ok sent" (A-14's review)
+--   deliver <how>  the held answer reaches the client: "lost" (as a reply lost on the way) or "real"; answers as a sign-in
 --   cancelrace     a held token sign-in, Cancel, a new sign-in at once, then the held one's answer (code 30)
 --   nounlock       a password sign-in without Remember Me while the lock functions are gone (an older boot step)
 --   back           from the character list to the login screen (its back arrow)
---   forget         Forget This Device (the Options button's call)
---   untick         Remember Me unticked as a player does (its onCheckChange forgets the device; Astra 04's A-13 review)
+--   forget         Forget This Device (the Options button's call): "ok", or "busy <words>" when it is refused for now
+--   untick         Remember Me unticked as a player does (its onCheckChange forgets the device; Astra 04's A-13 review):
+--                  "ok", or "busy <words>"
+--   untickcard     the same on the Sign In card's box, the one the player sees (A-14's review)
 --   refresh        the login screen shown again (what a window does after a box or a game ends)
+--   look           the device file read again, as the login screen does when it shows (its box and hint follow)
 --   state          "remembered=<0|1> box=<0|1> hint=<0|1> tokens=<sign-ins sent with a token> forgets=<forgettoken sent>"
 --   exit           closes the client as its close button does (the settings saved at the exit)
 -- A sign-in answers "ok chars" (the character list came), "err <code or -> <message>" (the login server's refusal, or
@@ -51,6 +56,18 @@ end
 -- before it looks at a token) or hold (no answer ever)
 local tokenSignIns, forgetsSent = 0, 0
 local failNext, fakeOp, heldOps = nil, 900000, {}
+-- "heldtoken": the next sign-in goes out for real; its answer, once it comes, waits in held until "deliver" (the
+-- client's entergame keeps its operation in HTTP.operations, whose new entry is caught here to swap its callback)
+local holdNext, held = false, nil
+setmetatable(HTTP.operations, { __newindex = function(t, k, v)
+	if held and held.op == k and type(v) == 'table' and type(v.callback) == 'function' then
+		held.callback = v.callback
+		v.callback = function(data, err)
+			held.data, held.err, held.came = data, err, true
+		end
+	end
+	rawset(t, k, v)
+end })
 local realPost = g_http.post
 g_http.post = function(url, body, ...)
 	local text = tostring(body)
@@ -59,6 +76,12 @@ g_http.post = function(url, body, ...)
 		tokenSignIns = tokenSignIns + 1
 	elseif text:find('"type":"forgettoken"', 1, true) then
 		forgetsSent = forgetsSent + 1
+	end
+	if login and holdNext then
+		holdNext = false
+		local op = realPost(url, body, ...)
+		held = { op = op }
+		return op
 	end
 	if login and failNext then
 		local kind = failNext
@@ -155,6 +178,37 @@ local function waitFor(test, seconds, done)
 	step()
 end
 
+-- (a refusal ends in the client's "Login Error" box, its own refusals too: closed as its OK button does) the outcome, or nil
+local function takeErrorBox()
+	local box = errorBox()
+	if not box then
+		return nil
+	end
+	local result = outcome or ('err - ' .. boxText(box))
+	if box.ok then
+		box:ok()
+	else
+		box:destroy()
+		EnterGame.show()
+	end
+	return result
+end
+
+-- answers a sign-in's outcome: "ok chars" or its refusal
+local function awaitSignIn(n, after)
+	waitFor(function()
+		if screen().showing('chars') then
+			return 'ok chars'
+		end
+		return takeErrorBox()
+	end, 120, function(result)
+		if after then
+			pcall(after)
+		end
+		answer(n, result)
+	end)
+end
+
 local function signIn(n, password, remember, after)
 	local window = enterGameWindow()
 	window:getChildById('accountNameTextEdit'):setText(EMAIL)
@@ -164,29 +218,25 @@ local function signIn(n, password, remember, after)
 	end
 	outcome = nil
 	EnterGame.doLogin()
-	waitFor(function()
-		if screen().showing('chars') then
-			return 'ok chars'
-		end
-		-- (a refusal ends in the client's "Login Error" box, its own refusals too: closed as its OK button does)
-		local box = errorBox()
-		if box then
-			local result = outcome or ('err - ' .. boxText(box))
-			if box.ok then
-				box:ok()
+	awaitSignIn(n, after)
+end
+
+-- Forget This Device refused for now tells the player in a "Remember Me" box (A-14's review): "busy <its words>", the box
+-- closed; "ok" when there is none
+local function forgetOutcome()
+	for _, c in ipairs(rootWidget:getChildren()) do
+		local title = c:isVisible() and c:getChildById('content') and c:getChildById('holder') and c:getChildById('title')
+		if title and title:getText() == tr('Remember Me') then
+			local words = boxText(c)
+			if c.ok then
+				c:ok()
 			else
-				box:destroy()
-				EnterGame.show()
+				c:destroy()
 			end
-			return result
+			return 'busy ' .. words
 		end
-		return nil
-	end, 120, function(result)
-		if after then
-			pcall(after)
-		end
-		answer(n, result)
-	end)
+	end
+	return 'ok'
 end
 
 local actions = {
@@ -206,6 +256,48 @@ local actions = {
 	fail = function(n, arg)
 		failNext = arg
 		answer(n, 'ok')
+	end,
+	heldtoken = function(n)
+		holdNext, held = true, nil
+		local window = enterGameWindow()
+		window:getChildById('accountNameTextEdit'):setText(EMAIL)
+		window:getChildById('accountPasswordTextEdit'):setText('')
+		outcome = nil
+		EnterGame.doLogin()
+		-- "ok sent" once it went out; the client's own refusal (no device, busy, its turn) if it never did
+		waitFor(function()
+			if held and held.op then
+				return 'ok sent'
+			end
+			return takeErrorBox()
+		end, 120, function(result)
+			if result ~= 'ok sent' then
+				holdNext = false
+			end
+			answer(n, result)
+		end)
+	end,
+	deliver = function(n, arg)
+		local h = held
+		if not h then
+			answer(n, 'error nothing held')
+			return
+		end
+		-- (the real answer comes first: the request reached the login server, whatever the client is told)
+		waitFor(function() return h.came and 'came' or nil end, 30, function(came)
+			if came ~= 'came' or not h.callback then
+				answer(n, 'error the held answer never came')
+				return
+			end
+			held = nil
+			outcome = nil
+			if arg == 'lost' then
+				h.callback('', 'Cannot retrieve status line')
+			else
+				h.callback(h.data, h.err)
+			end
+			awaitSignIn(n)
+		end)
 	end,
 	-- a token sign-in whose answer is held; the player cancels it and signs in again at once (the window's first sign-in:
 	-- Cancel set the number back to 0, so the new one had the held one's number); then the held answer comes, a refusal
@@ -252,14 +344,27 @@ local actions = {
 	end,
 	forget = function(n)
 		EnterGame.forgetDevice()
-		answer(n, 'ok')
+		answer(n, forgetOutcome())
 	end,
 	untick = function(n)
 		enterGameWindow():getChildById('rememberEmailBox'):setChecked(false)
-		answer(n, 'ok')
+		answer(n, forgetOutcome())
+	end,
+	-- the Sign In card's own box unticked (what the player clicks); its box and hint are read a moment later, after the
+	-- handlers scheduled for the next tick have run
+	untickcard = function(n)
+		screen().find('login', 'rememberBox'):setChecked(false)
+		local result = forgetOutcome()
+		scheduleEvent(function() answer(n, result) end, 300)
 	end,
 	refresh = function(n)
 		screen().show()
+		answer(n, 'ok')
+	end,
+	-- this window reads the device file again, as its login screen does when it shows (refresh does that only when the
+	-- screen was not up already): its box and hint follow
+	look = function(n)
+		EnterGame.refreshDevice()
 		answer(n, 'ok')
 	end,
 	state = function(n)

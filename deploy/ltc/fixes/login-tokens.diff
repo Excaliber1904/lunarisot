@@ -13,7 +13,7 @@ index 2fb1639..5d6a55a 100644
  
      loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))
 diff --git a/modules/client_entergame/entergame.lua b/modules/client_entergame/entergame.lua
-index a7ed4f6..fa01366 100644
+index a7ed4f6..cb7a172 100644
 --- a/modules/client_entergame/entergame.lua
 +++ b/modules/client_entergame/entergame.lua
 @@ -19,6 +19,9 @@ local motdEnabled = true
@@ -79,7 +79,7 @@ index a7ed4f6..fa01366 100644
      else
          enterGame:setText("Enter Game")
          enterGame:getChildById('emailLabel'):setText("Acc Name:")
-@@ -177,7 +172,390 @@ local function fitLunarisLogo()
+@@ -177,7 +172,430 @@ local function fitLunarisLogo()
      lunarisLogo:setSize({ width = width, height = math.floor(width * 150 / 540) })
  end
  
@@ -301,6 +301,10 @@ index a7ed4f6..fa01366 100644
 +-- look): when another window remembers or forgets the device, this window's box and hint follow at its next look
 +local shownDevice = nil
 +local refreshingBox = false
++-- this window's sign-in that holds SIGN_IN_LOCK ({ request = ..., lock = ... }), from its fresh read of the device to its
++-- answer (EnterGame.onHttpLogin), to its Cancel where Cancel ends it outright, or to SIGN_IN_HOLD seconds (declared up
++-- here: EnterGame.forgetDevice reads it too)
++local signIn = nil
 +
 +-- The client's own text is Latin-1 (what Windows types into an OTClient field and what its clipboard gives it); the
 +-- login server reads JSON as UTF-8, and the website keeps a password's SHA-1 of its UTF-8. A letter such as e, n or u
@@ -347,29 +351,68 @@ index a7ed4f6..fa01366 100644
 +    return (enterGame and enterGame:getChildById('serverHostTextEdit'):getText()) or ''
 +end
 +
++-- whether a sign-in holds the turn now, in this window or another (its answer may still come): this window's own, or
++-- SIGN_IN_LOCK taken (tried, and let go at once when it was free). An older boot step without the lock functions: this
++-- window's own only
++local function signInRunning()
++    if signIn then
++        return true
++    end
++    if not (LunarisFS and LunarisFS.tryLock and LunarisFS.unlock) then
++        return false
++    end
++    local lock = LunarisFS.tryLock(SIGN_IN_LOCK)
++    if not lock then
++        return true
++    end
++    pcall(LunarisFS.unlock, lock)
++    return false
++end
++
 +-- "Forget This Device": the token ends on the server and leaves this computer (the box unticked, or Options), for every
 +-- window here (they read the file). Each forget is counted, here and in the file: a sign-in sent before it, in any window,
-+-- never keeps the token its late answer brings (keepDeviceToken)
++-- never keeps the token its late answer brings (keepDeviceToken). False, with nothing done and the player told, when the
++-- forget can neither be written nor sent now (another program holds the file while the token's sign-in is not this
++-- window's to finish; A-14's review: that forget was lost)
 +function EnterGame.forgetDevice(host)
-+    G.forgetCount = (tonumber(G.forgetCount) or 0) + 1
 +    host = host or currentHost()
-+    local device = nil
++    -- the forget the server gets (Astra 04's A-14, and A-13's review for D94's refinement, B-10):
++    --  * a token marked sent less than SIGN_IN_HOLD seconds ago while a sign-in holds the turn, in this window or another:
++    --    that sign-in's answer ends the device (keepDeviceToken sees the forget counters move), and no forget sent here can
++    --    end the game login it is about to use (decided under DEVICE_LOCK, under which a sign-in marks its token too);
++    --  * any other marked token never got its answer, or its window is gone: the server may have replaced it, so it is
++    --    forgotten only once its removal is on disk (a second forget of it, the device ended, would look copied);
++    --  * the device's token, unmarked: forgotten at once, even when the file can't be changed now (it can sign in nowhere
++    --    after that, and a second forget of it changes nothing)
++    local function onItsWay(device)
++        return device ~= nil and device.sent ~= nil and os.time() - device.sent < SIGN_IN_HOLD and signInRunning()
++    end
++    local device, waiting = nil, false
 +    local changed = changeDeviceFile(function(file)
 +        device = deviceIn(file, host)
++        waiting = onItsWay(device)
 +        file.devices[host] = nil
 +        file.forgets = file.forgets + 1
 +        return true
 +    end)
++    if not changed then
++        device = device or getDevice(host)
++        waiting = onItsWay(device)
++        -- (nothing is on disk: of the sign-ins that may still answer, only this window's own counts this forget)
++        if device and device.sent ~= nil and not (waiting and signIn ~= nil and signIn.request.token == device.token) then
++            displayErrorBox(tr('Remember Me'), tr('Your saved login on this computer is busy right now. Please try again in a moment.'))
++            return false
++        end
++    end
++    G.forgetCount = (tonumber(G.forgetCount) or 0) + 1
 +    if changed then
 +        shownDevice = ''
-+    else
-+        -- (the file could not be changed now: its token still ends on the server, so it can sign in nowhere)
-+        device = device or getDevice(host)
 +    end
-+    if device and host:find('^https?://') then
++    if device and not waiting and host:find('^https?://') then
 +        postJson(host, { type = 'forgettoken', token = device.token }, function() end)
 +    end
 +    showRemembered(false)
++    return true
 +end
 +
 +function EnterGame.hasRememberedDevice(host)
@@ -402,9 +445,6 @@ index a7ed4f6..fa01366 100644
 +    return true
 +end
 +
-+-- this window's sign-in that holds SIGN_IN_LOCK ({ request = ..., lock = ... }), from its fresh read of the device to its
-+-- answer (EnterGame.onHttpLogin), to its Cancel where Cancel ends it outright, or to SIGN_IN_HOLD seconds
-+local signIn = nil
 +-- (false once the module ends: a wait still scheduled stops)
 +local active = true
 +
@@ -470,7 +510,7 @@ index a7ed4f6..fa01366 100644
      enterGame = g_ui.displayUI('entergame')
      lunarisLogo = g_ui.createWidget('UIWidget', rootWidget)
      lunarisLogo:setId('lunarisLogo')
-@@ -220,17 +598,23 @@ function EnterGame.init()
+@@ -220,17 +638,23 @@ function EnterGame.init()
  
      local servers = g_settings.getNode("ServerList") or {}
      local serverData = servers[host] or {}
@@ -500,7 +540,7 @@ index a7ed4f6..fa01366 100644
      enterGame:getChildById('serverHostTextEdit'):setText(host)
      enterGame:getChildById('serverPortTextEdit'):setText(port)
      enterGame:getChildById('stayLoggedBox'):setChecked(stayLogged)
-@@ -275,24 +659,20 @@ function EnterGame.init()
+@@ -275,24 +699,26 @@ function EnterGame.init()
          onOptionChange = EnterGame.onClientVersionChange
      })
  
@@ -522,7 +562,13 @@ index a7ed4f6..fa01366 100644
 -                ServerList.setServerAutologin(host, enterGame:getChildById('autoLoginBox'):isChecked() or false)
 -                g_settings.set('host', host)
 -            else
-+            EnterGame.forgetDevice(host)
++            if not EnterGame.forgetDevice(host) then
++                -- (the forget could not go through now, and the player was told: the device stays remembered, and the
++                -- login card's box and hint follow once its own handler has run)
++                self:setChecked(true)
++                scheduleEvent(function() EnterGame.refreshDevice(host) end, 0)
++                return
++            end
 +            if ServerList then
                  ServerList.setServerAccount(host, '')
 -                ServerList.setServerPassword(host, '')
@@ -534,7 +580,7 @@ index a7ed4f6..fa01366 100644
              g_configs.saveSettings()
          end
      })
-@@ -355,21 +735,8 @@ end
+@@ -355,21 +781,8 @@ end
  function EnterGame.firstShow()
      EnterGame.show()
  
@@ -558,7 +604,7 @@ index a7ed4f6..fa01366 100644
      if Services and Services.status then
          if g_modules.getModule("client_bottommenu"):isLoaded()  then
              EnterGame.postCacheInfo()
-@@ -422,6 +789,13 @@ function EnterGame.terminate()
+@@ -422,6 +835,13 @@ function EnterGame.terminate()
          protocolLogin = nil
      end
  
@@ -572,7 +618,7 @@ index a7ed4f6..fa01366 100644
      EnterGame = nil
  end
  
-@@ -602,7 +976,7 @@ function EnterGame.setAccountName(account)
+@@ -602,7 +1022,7 @@ function EnterGame.setAccountName(account)
      local decrypted = safeDecrypt(account or '')
      enterGame:getChildById('accountNameTextEdit'):setText(decrypted)
      enterGame:getChildById('accountNameTextEdit'):setCursorPos(-1)
@@ -581,7 +627,7 @@ index a7ed4f6..fa01366 100644
  end
  
  function EnterGame.setPassword(password)
-@@ -658,6 +1032,78 @@ function EnterGame.onClientVersionChange(comboBox, text, data)
+@@ -658,6 +1078,83 @@ function EnterGame.onClientVersionChange(comboBox, text, data)
      updateLabelText()
  end
  
@@ -617,7 +663,7 @@ index a7ed4f6..fa01366 100644
 +            end
 +            if device.sent then
 +                -- its last sign-in got no answer, or one that sent it elsewhere: the server may have replaced it, so it is
-+                -- never sent again. It ends here and on the server (no copy alarm: a forget takes any token of the device)
++                -- never sent again. It leaves the file, and ends on the server once that is written (below)
 +                unsafe = device.token
 +                redirected = device.redirected
 +                device = nil
@@ -625,10 +671,15 @@ index a7ed4f6..fa01366 100644
 +                file.forgets = file.forgets + 1
 +                return true
 +            end
-+            file.devices[request.host].sent = os.time()
++            -- (its mark's time, kept with the sign-in too: keepDeviceToken's own forgets go only within SIGN_IN_HOLD)
++            request.sent = os.time()
++            file.devices[request.host].sent = request.sent
 +            return true
 +        end)
-+        if unsafe then
++        -- (only once its removal is on disk: a token the server may have replaced is forgotten once, never twice, as a
++        -- second forget, the device ended, would look copied; Astra 04's A-14. While another program holds the file it
++        -- stays here, marked, and is never sent as a sign-in)
++        if unsafe and changed then
 +            postJson(request.host, { type = 'forgettoken', token = unsafe }, function() end)
 +        end
 +        -- (no token goes out unless its mark is on disk: the lock, the read or the write failed)
@@ -660,7 +711,7 @@ index a7ed4f6..fa01366 100644
  function EnterGame.tryHttpLogin(clientVersion, httpLogin)
      g_game.setClientVersion(clientVersion)
      g_game.setProtocolVersion(g_game.getClientProtocolVersion(clientVersion))
-@@ -676,45 +1122,201 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
+@@ -676,45 +1173,251 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
      end
  
      -- Show connecting message immediately
@@ -739,19 +790,42 @@ index a7ed4f6..fa01366 100644
 +-- (30), a wait after failed logins (31: also after a token that failed, which replaced nothing), a bad request (33)
 +local NOT_USED_CODES = { [30] = true, [31] = true, [33] = true }
 +
++-- whether a sign-in by token, whose device was forgotten while it was on its way, ends that device itself with its answer
++-- (A-14's review): only while it still holds the turn and its mark is younger than SIGN_IN_HOLD, the case in which
++-- EnterGame.forgetDevice left the device to this answer. Any later forget of it (another sign-in's once the turn was over,
++-- Forget This Device past that, a sign-in without Remember Me) sent its own, and a second one, the device ended, would
++-- look copied; at worst nobody ends it, a device nobody holds
++local function answerForgets(request)
++    return signIn ~= nil and signIn.request == request and request.sent ~= nil and os.time() - request.sent < SIGN_IN_HOLD
++end
++
 +-- keeps the device's token in step with the server's, even for an answer that comes after Cancel (every use replaces
 +-- the token: dropping the new one would make the next login look like a copied token). With the device file as it is now,
-+-- held by this window (the sign-in's turn is still this window's too)
++-- held by this window (the sign-in's turn is still this window's too). Its forgets (Astra 04's A-14): a token kept on
++-- disk, or a device a replaced token of which stays on disk, ends on the server only once the file change is written (a
++-- replaced token forgotten later, the device ended, looks copied); a new device whose token this computer can't keep ends
++-- at once (nothing of it is on disk)
 +local function keepDeviceToken(request, data, err)
-+    local ends = {} -- tokens to end on the server
-+    changeDeviceFile(function(file)
++    local afterWrite = {} -- tokens to end on the server once the file change is written
++    local ends = {} -- tokens to end on the server whatever the write does
++    local ran, persisted = false, false -- (the change below ran; a password sign-in's new device went into the file)
++    local wrote = changeDeviceFile(function(file)
++        ran = true
 +        local old = deviceIn(file, request.host)
 +        local same = old ~= nil and request.token ~= nil and old.token == request.token
++        local forgotten = (tonumber(G.forgetCount) or 0) ~= (request.forgetCount or 0) or
++            (request.forgets ~= nil and file.forgets ~= request.forgets)
 +        if type(data) ~= 'table' or data.errorMessage then
++            local code = type(data) == 'table' and tonumber(data.errorCode) or nil
 +            if not same then
++                -- (A-13's review) the device was forgotten while this sign-in was on its way, and that forget left this
++                -- token to this answer (EnterGame.forgetDevice); no game login came with it, and the token is no longer on
++                -- this computer: it ends on the server now (only then: answerForgets)
++                if request.token and forgotten and code ~= CODE_TOKEN_INVALID and answerForgets(request) then
++                    ends[#ends + 1] = request.token
++                end
 +                return false
 +            end
-+            local code = type(data) == 'table' and tonumber(data.errorCode) or nil
 +            if code == CODE_TOKEN_INVALID then
 +                -- the server has ended it already
 +                file.devices[request.host] = nil
@@ -779,22 +853,38 @@ index a7ed4f6..fa01366 100644
 +        if request.remember and type(data.remembertoken) == 'string' then
 +            -- this device was forgotten after the sign-in left, in this window or another (the box unticked, or Options >
 +            -- Forget This Device): the token its answer brings is not kept, and ends on the server too (Astra 04's A-04;
-+            -- client chat 2, then client chat 3 for the other windows)
-+            if (tonumber(G.forgetCount) or 0) ~= (request.forgetCount or 0) or
-+                (request.forgets ~= nil and file.forgets ~= request.forgets) then
-+                ends[#ends + 1] = data.remembertoken
++            -- client chat 2, then client chat 3 for the other windows). The token this sign-in sent, still here when that
++            -- forget could not write the file, leaves first (A-14)
++            if forgotten then
++                if same then
++                    file.devices[request.host] = nil
++                    afterWrite[#afterWrite + 1] = data.remembertoken
++                    return true
++                end
++                -- (a password sign-in's new device: nobody else knows its token. A sign-in by token's: only while the
++                -- forget left it to this answer, as two windows' forgets reach the server in either order: answerForgets)
++                if request.token == nil or answerForgets(request) then
++                    ends[#ends + 1] = data.remembertoken
++                end
 +                return false
 +            end
 +            -- a login with the password while another token was kept: that one ends on the server
 +            if old and request.usedPassword and old.token ~= data.remembertoken then
-+                ends[#ends + 1] = old.token
++                afterWrite[#afterWrite + 1] = old.token
 +            end
 +            local account, token = seal(request.account), seal(data.remembertoken)
 +            if account and token then
 +                file.devices[request.host] = { account = account, token = token }
++                -- (a sign-in by token's new token never ends while the token it replaced is here)
++                persisted = request.usedPassword
 +            else
-+                -- (a token this computer can't keep safely ends on the server at once)
-+                ends[#ends + 1] = data.remembertoken
++                -- (a token this computer can't keep safely ends on the server at once; the device of a sign-in by token
++                -- once the token it replaced has left the file)
++                if same then
++                    afterWrite[#afterWrite + 1] = data.remembertoken
++                else
++                    ends[#ends + 1] = data.remembertoken
++                end
 +                file.devices[request.host] = nil
 +            end
 +            return true
@@ -811,22 +901,33 @@ index a7ed4f6..fa01366 100644
 +                    -- (no new token came: the token sent keeps its mark, never sent again)
 +                    return false
 +                end
-+                ends[#ends + 1] = data.remembertoken
++                afterWrite[#afterWrite + 1] = data.remembertoken
 +            else
-+                ends[#ends + 1] = old.token
++                afterWrite[#afterWrite + 1] = old.token
 +            end
 +            file.devices[request.host] = nil
 +            file.forgets = file.forgets + 1
 +            G.forgetCount = (tonumber(G.forgetCount) or 0) + 1
 +            return true
-         end
++        end
 +        -- (a sign-in by token answered without a new token, which our login server never does: the token may have been
 +        -- replaced all the same, so it keeps its mark and is never sent again; Astra 04's A-13 and its review)
 +        return false
 +    end)
++    -- (a password sign-in's new device this computer could not write down, the file held or unreadable: nobody else has its
++    -- token, so it ends at once)
++    if request.usedPassword and type(data) == 'table' and not data.errorMessage and type(data.remembertoken) == 'string' and
++        (not ran or (persisted and not wrote)) then
++        ends[#ends + 1] = data.remembertoken
++    end
++    if wrote then
++        for _, token in ipairs(afterWrite) do
++            ends[#ends + 1] = token
+         end
+     end
 +    for _, token in ipairs(ends) do
 +        postJson(request.host, { type = 'forgettoken', token = token }, function() end)
-     end
++    end
 +end
  
 -    if not G.port then
@@ -853,7 +954,7 @@ index a7ed4f6..fa01366 100644
          else
 -            G.port = 80
 +            g_logger.warning('[Login] no answer from the login server: ' .. tostring(err))
-         end
++        end
 +        EnterGame.loginFailed(requestId, message, nil)
 +        return
 +    end
@@ -863,7 +964,7 @@ index a7ed4f6..fa01366 100644
 +            -- (the server has ended the device: keepDeviceToken took it off this computer)
 +            EnterGame.refreshDevice(request.host)
 +            showRemembered(false)
-+        end
+         end
 +        EnterGame.loginFailed(requestId, tostring(data.errorMessage), code)
 +        return
 +    end
@@ -885,7 +986,7 @@ index a7ed4f6..fa01366 100644
  end
  
  function printTable(t)
-@@ -743,7 +1345,7 @@ function EnterGame.loginSuccess(requestId, jsonSession, jsonWorlds, jsonCharacte
+@@ -743,7 +1446,7 @@ function EnterGame.loginSuccess(requestId, jsonSession, jsonWorlds, jsonCharacte
      connect(loadBox, {
          onCancel = function(msgbox)
              loadBox = nil
@@ -894,7 +995,7 @@ index a7ed4f6..fa01366 100644
              EnterGame.show()
          end
      })
-@@ -829,6 +1431,46 @@ function EnterGame.doLogin()
+@@ -829,6 +1532,46 @@ function EnterGame.doLogin()
          return
      end
  
@@ -941,7 +1042,7 @@ index a7ed4f6..fa01366 100644
      g_settings.set('host', G.host)
      g_settings.set('port', G.port)
      g_settings.set('client-version', clientVersion)
-@@ -960,6 +1602,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -960,6 +1703,17 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      httpLoginBox:setVisible(false)
      httpLoginBox:setHeight(0)
  
@@ -959,7 +1060,7 @@ index a7ed4f6..fa01366 100644
      local serverListButton = enterGame:getChildById('serverListButton')
      serverListButton:setVisible(false)
      serverListButton:setHeight(0)
-@@ -973,7 +1626,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
+@@ -973,7 +1727,7 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
      end
      enterGame:setWidth(windowWidth)
      if not windowHeight then
