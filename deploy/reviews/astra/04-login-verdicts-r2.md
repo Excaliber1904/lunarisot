@@ -66,7 +66,7 @@ It found nothing Critical or High. What it found, and what became of it:
 | 2 | Low: the session insert inside the token's transaction could hold the device's and the account's rows up to 10 seconds; a client that leaves logged an error | Fixed in 98c68c2e: the insert's own 3-second lock wait; no error line for a client that left |
 | 3 | Low: a forget lost to a deadlock was dropped | Fixed in 4aa2311d (the forget runs again) |
 | 4 | Low: the 2-minute grace ignored the mark | Fixed in c9df6911 (with the owner's answer) |
-| 5 | Low: the 10-device cap can evict a mark early, if the account has 9 or more newer rows within the day | Tracker (Low). It needs the password: the owner's first password login with Remember Me already sends the old token as a forget, which is a copy since c9df6911 |
+| 5 | Low: the 10-device cap can evict a mark early, if the account has 9 or more newer rows within the day | Tracker (Low). It needs the password: the owner's first password login with Remember Me already sends the old token as a forget, which is a copy since c9df6911. **Correction 2026-10-08** (Astra's round-3 B-10): it needs no password. At 10 rows, the owner's own password login with Remember Me made the 11th row and pushed the mark out before the client's forget of the old token arrived, so that forget matched nothing. Fixed by the round-3 verify chat in a40cf749 (the cap counts working devices only) |
 | 6 | Low: A-11's benefit stays on the server: the client still forgets its device after 2003-2005 | Tracker, for a client chat: codes that now guarantee nothing was replaced (2003, 2004, 2005, the world-name refusals; never 2002) |
 | 7 | Low: the mark was 25 hours where D94 says 24 | Fixed in c9df6911: 24 hours and a minute (the minute covers the end written a second early) |
 | 8 | Low: the new website line used the plugin's `Site::e` | Fixed in 029c1328 (MyAAC's `escapeHtml`) |
@@ -78,7 +78,9 @@ It found nothing Critical or High. What it found, and what became of it:
 **Left open (tracker, Low):** a thief who used a copied token once and left the device working keeps that game session
 when the owner's client then forgets the token the device replaced. Only the device ends, as for a sign-in whose answer
 never came (`forgetRememberToken`), and the log gets no copy line. Asked of Astra in round 3; a rule by address would
-cost a false alarm when a player's address changes, so it is the owner's choice.
+cost a false alarm when a player's address changes, so it is the owner's choice. **Closed 2026-10-08** by the
+round-3 verify chat in a40cf749 (Astra's B-10, the owner's "Close both"): the device keeps the id of the game session
+its latest replacement made, and that forget now ends it.
 
 ## Tests and commits
 
