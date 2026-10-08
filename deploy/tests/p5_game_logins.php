@@ -8,7 +8,9 @@
 //    that must stay untouched: test rows put in both tables; the Game Logins box (counts, addresses in part, nothing
 //    secret); Log Out Everywhere refused without the token, then both tables emptied for bot3 only, a note shown once
 //    and a line in the account's logs; MyAAC's Change Password and the lost-account reset by e-mail code end them too,
-//    and say so when a second connection holds the game logins past the three tries (Astra review 04, round 2, A-09).
+//    and say so when a second connection holds the game logins past the three tries (Astra review 04, round 2, A-09),
+//    also when the account's history line fails too (round 3, A-15: a trigger refuses Bot Tester 3's lines for a moment;
+//    Log Out Everywhere's note as well).
 //    Bot Tester 3's password, e-mail code (and salt) are put back directly at the end, even when a check fails, and
 //    the lines the test adds to its account's logs are removed. A run that was stopped before that (killed) is put back
 //    at the next run's start, from what it wrote down first.
@@ -58,6 +60,9 @@ if ((int)$live->query("SELECT GET_LOCK('p5_game_logins', 0)")->fetchColumn() !==
 	echo "Another p5_game_logins run is going on: try again when it ends.\n";
 	exit(1);
 }
+// (A-15's trigger statements below wait at most 5 seconds for the history table: one that waited would hold every
+// account's history lines behind it on this shared database, L35)
+$live->exec('SET SESSION lock_wait_timeout = 5');
 $server->exec('DROP DATABASE IF EXISTS `' . SCRATCH . '`');
 $server->exec('CREATE DATABASE `' . SCRATCH . '` CHARACTER SET utf8mb4');
 $db = $connect(SCRATCH);
@@ -229,6 +234,10 @@ if (is_array($stopped)) {
 	if (!empty($stopped['password'])) {
 		$live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = \'\', `email_code_time` = 0 WHERE `id` = ?')->execute([sha1($password), $bot3]);
 	}
+	if (!empty($stopped['key'])) {
+		// (A-15's recovery-key case runs only on an account without one)
+		$live->exec("UPDATE `accounts` SET `key` = '' WHERE `id` = $bot3");
+	}
 	// (only that run's own lines: Bot Tester 3's, written during its run, which never takes 10 minutes)
 	$live->exec("DELETE FROM `myaac_account_actions` WHERE `account_id` = $bot3 AND `id` > " . (int)($stopped['actionsBefore'] ?? PHP_INT_MAX)
 		. ' AND `date` <= ' . ((int)($stopped['started'] ?? 0) + 600));
@@ -236,17 +245,20 @@ if (is_array($stopped)) {
 }
 @unlink($journal);
 // email_code_time: when the reset code was sent (Astra review 03, A-04: a code works 24 hours)
-$snapshot = $live->query('SELECT `password`, `email_code`, `email_code_time`' . ($hasSalt ? ', `salt`' : '') . " FROM `accounts` WHERE `id` = $bot3")->fetch(PDO::FETCH_ASSOC);
+$snapshot = $live->query('SELECT `password`, `email_code`, `email_code_time`, `key`' . ($hasSalt ? ', `salt`' : '') . " FROM `accounts` WHERE `id` = $bot3")->fetch(PDO::FETCH_ASSOC);
 $ours = ['lunaris_login_tokens' => [], 'account_sessions' => []];
 $actionsBefore = (int)$live->query('SELECT COALESCE(MAX(`id`), 0) FROM `myaac_account_actions`')->fetchColumn(); // the test's log lines go again
 $passwordTouched = false;
+$keyTouched = false;
 $startedAt = time();
-$writeDown = static function () use ($journal, &$ours, &$passwordTouched, $actionsBefore, $startedAt): void {
-	file_put_contents($journal, json_encode(['rows' => $ours, 'password' => $passwordTouched, 'actionsBefore' => $actionsBefore, 'started' => $startedAt]));
+$writeDown = static function () use ($journal, &$ours, &$passwordTouched, &$keyTouched, $actionsBefore, $startedAt): void {
+	file_put_contents($journal, json_encode(['rows' => $ours, 'password' => $passwordTouched, 'key' => $keyTouched, 'actionsBefore' => $actionsBefore, 'started' => $startedAt]));
 };
 register_shutdown_function(static function () use ($live, $bot3, $snapshot, &$ours, $hasSalt, $actionsBefore, $journal): void {
-	$st = $live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = ?, `email_code_time` = ?' . ($hasSalt ? ', `salt` = ?' : '') . ' WHERE `id` = ?');
-	$st->execute(array_merge([$snapshot['password'], $snapshot['email_code'], $snapshot['email_code_time']], $hasSalt ? [$snapshot['salt']] : [], [$bot3]));
+	// (the trigger first: a statement below that waits for a row a stopped run left held must not keep it there)
+	$live->exec('DROP TRIGGER IF EXISTS `p5_game_logins_audit_fails`'); // (A-15's, below)
+	$st = $live->prepare('UPDATE `accounts` SET `password` = ?, `email_code` = ?, `email_code_time` = ?, `key` = ?' . ($hasSalt ? ', `salt` = ?' : '') . ' WHERE `id` = ?');
+	$st->execute(array_merge([$snapshot['password'], $snapshot['email_code'], $snapshot['email_code_time'], $snapshot['key']], $hasSalt ? [$snapshot['salt']] : [], [$bot3]));
 	foreach ($ours as $table => $ids) {
 		foreach ($ids as $id) {
 			$live->prepare("DELETE FROM `$table` WHERE `id` = ?")->execute([$id]);
@@ -254,8 +266,10 @@ register_shutdown_function(static function () use ($live, $bot3, $snapshot, &$ou
 	}
 	$live->exec("DELETE FROM `myaac_account_actions` WHERE `account_id` = $bot3 AND `id` > $actionsBefore");
 	@unlink($journal);
-	echo "Bot Tester 3's password and e-mail code put back; test rows and log lines removed.\n";
+	echo "Bot Tester 3's password, e-mail code and recovery key put back; test rows and log lines removed.\n";
 });
+// (a run killed while A-15's trigger was there left it: it refuses only Bot Tester 3's history lines, and goes now)
+$live->exec('DROP TRIGGER IF EXISTS `p5_game_logins_audit_fails`');
 $now = time();
 $seed = static function () use ($live, $bot3, $bot2, $device, $session, &$ours, $now, $writeDown): void {
 	// (the ids are written down before their rows exist, so a run killed in between leaves no row the next one can't find)
@@ -403,6 +417,99 @@ check(str_contains($finish, 'Your password has been changed.') && str_contains($
 	'held game logins during the reset by e-mail code: the page says to finish it after logging in');
 check($count('lunaris_login_tokens', $bot3) === 0 && $count('account_sessions', $bot3) === 2, '... as it says: the two game logins it could not end are still there');
 
+// Astra review 04, round 3 (A-15): the account's history line (MyAAC's logAction, one insert) fails too, after the game
+// logins could not all be ended: each page still says so and where to finish it. Before, the insert's error ended the
+// page (PHP's error page): the new password was saved, and the warning never shown; Log Out Everywhere lost its "could
+// not finish" note the same way (the sweep). The insert fails by a trigger that refuses Bot Tester 3's history lines only,
+// dropped right after each case (and by the shutdown function, and at the next run's start)
+$auditFails = static function (bool $on) use ($live, $bot3): void {
+	$live->exec('DROP TRIGGER IF EXISTS `p5_game_logins_audit_fails`');
+	if ($on) {
+		$live->exec("CREATE TRIGGER `p5_game_logins_audit_fails` BEFORE INSERT ON `myaac_account_actions` FOR EACH ROW BEGIN IF NEW.`account_id` = $bot3 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'p5_game_logins: the history line fails (Astra 04 A-15)'; END IF; END");
+	}
+};
+$historyLines = static fn(): int => (int)$live->query("SELECT COUNT(*) FROM `myaac_account_actions` WHERE `account_id` = $bot3 AND `id` > $actionsBefore")->fetchColumn();
+$errorLog = "$root/website/system/logs/error.log";
+$errorLogLines = static function () use ($errorLog): int {
+	clearstatcache();
+	return is_file($errorLog) ? substr_count((string)file_get_contents($errorLog), 'its history line was left out') : 0;
+};
+// (Change Password's own login: the browser logged out after the held change above, whose password the account has now)
+$browser->request('POST', SITE . '/account/manage', ['account_login' => '@bot3', 'password_login' => $heldReset, 'csrf_token' => $browser->token(SITE . '/account/manage')]);
+check(str_contains($browser->request('GET', SITE . '/account/manage'), 'Lunari and VIP'), 'A-15 setup: Bot Tester 3 logs in again (its password from the last reset)');
+$seed();
+$linesBefore = $historyLines();
+$logBefore = $errorLogLines();
+$holder = $holdSessions();
+$auditFails(true);
+$auditPassword = 'Lx' . bin2hex(random_bytes(5)) . '5';
+try {
+	$done = $browser->request('POST', SITE . '/account/change-password', ['old_password' => $heldReset, 'new_password' => $auditPassword,
+		'new_password_confirm' => $auditPassword, 'csrf_token' => $browser->token(SITE . '/account/change-password')]);
+} finally {
+	$auditFails(false);
+	$holder->rollBack();
+	$holder = null;
+}
+check(str_contains($done, 'Your password is changed. We could not log out every remembered device and game login just now. Please use Log Out Everywhere in Game Logins on'),
+	'A-15: the game logins held and the history line failing: Change Password still says what it could not log out, and where to finish it');
+check($historyLines() === $linesBefore && $errorLogLines() === $logBefore + 1, '... the history line left out, and the error log says so (once)');
+// (logged in with the new password: on pages that died before keeping it in the session, the browser was logged out, and
+// the cases below would fail for that reason alone; the A-15 review)
+$browser->request('POST', SITE . '/account/manage', ['account_login' => '@bot3', 'password_login' => $auditPassword, 'csrf_token' => $browser->token(SITE . '/account/manage')]);
+check(str_contains($browser->request('GET', SITE . '/account/manage'), 'Lunari and VIP'), 'A-15: Bot Tester 3 logs in with the password Change Password set');
+// the recovery key (the A-15 review's Medium: the key is stored first and shown only once, after the history line): a
+// failing history line still shows the key, the one stored
+$keyTouched = true;
+$writeDown();
+$live->exec("UPDATE `accounts` SET `key` = '' WHERE `id` = $bot3");
+$auditFails(true);
+try {
+	$shown = $browser->request('POST', SITE . '/account/register', ['reg_password' => $auditPassword, 'registeraccountsave' => '1',
+		'csrf_token' => $browser->token(SITE . '/account/register')]);
+} finally {
+	$auditFails(false);
+}
+$storedKey = (string)$live->query("SELECT `key` FROM `accounts` WHERE `id` = $bot3")->fetchColumn();
+check($storedKey !== '' && str_contains($shown, 'Your Recovery Key') && str_contains($shown, '<b>' . $storedKey . '</b>'),
+	'A-15\'s review: a failing history line still shows the new recovery key, the one stored');
+// Log Out Everywhere (the sweep): a held device and a failing history line still bring back the "could not finish" note
+$seed();
+$holder = $connect((string)$live->query('SELECT DATABASE()')->fetchColumn());
+$holder->beginTransaction();
+$holder->query("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = $bot3 FOR UPDATE")->fetchAll();
+$auditFails(true);
+try {
+	$token = $browser->token(SITE . '/account/manage');
+	$browser->request('POST', SITE . '/game-logins', ['csrf_token' => $token], false);
+} finally {
+	$auditFails(false);
+	$holder->rollBack();
+	$holder = null;
+}
+$held = $browser->request('GET', SITE . '/account/manage');
+check(str_contains($held, 'lx-alert--error') && str_contains($held, 'Log Out Everywhere could not finish just now. Please try again.'),
+	'A-15\'s sweep: a held device and a failing history line: Log Out Everywhere still says it could not finish');
+$browser->request('POST', SITE . '/account/logout', ['csrf_token' => $browser->token(SITE . '/account/manage')]);
+// the reset by e-mail code
+$seed();
+$code = bin2hex(random_bytes(16));
+$live->prepare('UPDATE `accounts` SET `email_code` = ?, `email_code_time` = ? WHERE `id` = ?')->execute([$code, time(), $bot3]);
+$holder = $holdSessions();
+$auditFails(true);
+$reset = new Browser();
+$auditReset = 'Lx' . bin2hex(random_bytes(5)) . '4';
+try {
+	$finish = $reset->request('POST', SITE . '/account/lost/email/set-new-password', ['code' => $code, 'character' => 'Bot Tester 3',
+		'password' => $auditReset, 'password_repeat' => $auditReset, 'csrf_token' => $reset->token(SITE . '/account/manage')]);
+} finally {
+	$auditFails(false);
+	$holder->rollBack();
+	$holder = null;
+}
+check(str_contains($finish, 'Your password has been changed.') && str_contains($finish, 'We could not log out every remembered device and game login just now. After you log in, please use Log Out Everywhere in Game Logins on'),
+	'A-15: the same during the reset by e-mail code: the page still says to finish it after logging in');
+
 // ---- 3. the sources ----
 $sites = [
 	'system/pages/account/change-password.php' => "tibiaot_end_game_logins((int)\$account_logged->getId(), 'change password')",
@@ -448,8 +555,26 @@ foreach ($says as $file => [$kept, $said]) {
 // the logout and kept the new password
 $src = (string)file_get_contents("$root/website/system/pages/account/change-password.php");
 $end = strpos($src, 'tibiaot_end_game_logins((int)$account_logged->getId()');
-$log = strpos($src, "logAction('Account password changed.')");
+$log = strpos($src, "tibiaot_log_action(\$account_logged, 'Account password changed.')");
 check($end !== false && $log !== false && $end < $log, 'Change Password ends the game logins before its log line, as the resets do');
+// (round 3, A-15) the four pages write their history line through the helper that never stops the page (the recovery-key
+// reset has no live case here: tracker), and the helper catches only database errors
+$lines = [
+	'system/pages/account/change-password.php' => "tibiaot_log_action(\$account_logged, 'Account password changed.')",
+	'system/pages/account/lost/email/set-new-password.php' => "tibiaot_log_action(\$account, 'Password reset with the link from the e-mail.')",
+	'system/pages/account/lost/recovery-key/step-3.php' => "tibiaot_log_action(\$account, 'Password and e-mail address changed with the recovery key.')",
+	'plugins/lunaris-site/pages/game-logins.php' => 'tibiaot_log_action($account_logged, \LunarisSite\GameLogins::doneText($lunarisEnded))',
+	'system/pages/account/register.php' => "tibiaot_log_action(\$account_logged, 'Generated recovery key.')",
+];
+foreach ($lines as $file => $call) {
+	$src = (string)file_get_contents("$root/website/$file");
+	check(str_contains($src, $call) && !str_contains($src, '->logAction('), "$file writes its history line with tibiaot_log_action (A-15)");
+}
+check(preg_match('/function tibiaot_log_action\(OTS_Account \$account, string \$action\): void\s*\{\s*global \$db;\s*try \{\s*\$account->logAction\(\$action\);\s*\} catch \(\\\\PDOException \$e\) \{\s*if \(\$db instanceof \\\\PDO && \$db->inTransaction\(\)\) \{\s*throw \$e;/', $helper) === 1,
+	'tibiaot_log_action catches only the insert\'s database error (PDOException), and never inside a transaction');
+// (A-15's trigger: never left behind)
+check((int)$live->query("SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE() AND TRIGGER_NAME = 'p5_game_logins_audit_fails'")->fetchColumn() === 0,
+	'the test\'s trigger is gone');
 
 echo "$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

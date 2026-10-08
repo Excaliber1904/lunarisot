@@ -37,7 +37,7 @@ if(isset($_POST['registeraccountsave']) && $_POST['registeraccountsave'] == "1")
 
 		if($keyStored) {
 			$show_form = false;
-			$account_logged->logAction('Generated recovery key.');
+			tibiaot_log_action($account_logged, 'Generated recovery key.'); // TibiaOT: never stops the page, which shows the key only once (Astra review 04, round 3, A-15's review)
 			$message = '';
 
 			if(setting('core.mail_enabled') && setting('core.mail_send_when_generate_reckey'))

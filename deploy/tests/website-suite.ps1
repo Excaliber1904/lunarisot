@@ -29,6 +29,7 @@ $suites = [ordered]@{
 if ($WithBots) {
 	$suites['p5_character_page'] = 'the character page and its privacy switches (Bot Tester 3''s account, the admin''s query count; all put back)'
 	$suites['p5_death_lists'] = 'the death lists name a player''s summon "of" its master (three made-up deaths of Bot Tester 3, removed; MyAAC''s cache cleared)'
+	$suites['p5_game_logins'] = 'Game Logins, Log Out Everywhere and every password page, held game logins and a failing history line (Bot Tester 3''s account and test rows, all put back; a trigger on the history table for a few seconds; about 2 minutes)'
 }
 $only = @($Only | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ })
 $failed = @()

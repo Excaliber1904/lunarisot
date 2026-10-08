@@ -343,6 +343,30 @@ function tibiaot_game_logins_not_ended(bool $loggedIn): string
 }
 
 /**
+ * A line in the account's history (MyAAC's logAction) that never stops the page (Astra review 04, round 3, A-15): the
+ * password pages, Log Out Everywhere and the recovery key write it after their change, and a database error in that one
+ * insert ended the page before it said what it had to (that some game logins could not be logged out; the recovery key,
+ * shown only once). The line is then left out, and the error log says so. Inside a database transaction the error goes
+ * on (a deadlock there rolls back the caller's own work, which must not carry on as if it were done).
+ */
+function tibiaot_log_action(OTS_Account $account, string $action): void
+{
+	global $db;
+	try {
+		$account->logAction($action);
+	} catch (\PDOException $e) {
+		if ($db instanceof \PDO && $db->inTransaction()) {
+			throw $e;
+		}
+		try {
+			log_append('error.log', 'account ' . (int)$account->getId() . ': its history line was left out (database error ' . ($e->errorInfo[1] ?? $e->getCode()) . ')');
+		} catch (\Throwable) {
+			// (the error log can't be written either: the page still goes on)
+		}
+	}
+}
+
+/**
  * A killer in a death list (the reward wall chat, 2026-10-08; owner D98 (3)), as tibia.com names a player's summon:
  * "a fire elemental of <Master>" (player_deaths.killed_by_summon / mostdamage_by_summon, written by the game's death
  * script); a player as a link, a creature with its article, Canary's "field item" as "a field". HTML, escaped here.

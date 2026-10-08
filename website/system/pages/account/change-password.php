@@ -72,7 +72,7 @@ else {
 		// TibiaOT: remembered devices and game sessions end, right after the save (Astra review 04, round 2: the log line
 		// came first, so a database error there skipped the logout and kept the new password; the resets end them first)
 		$gameLoginsEnded = tibiaot_end_game_logins((int)$account_logged->getId(), 'change password');
-		$account_logged->logAction('Account password changed.');
+		tibiaot_log_action($account_logged, 'Account password changed.'); // TibiaOT: never stops the page (Astra review 04, round 3, A-15)
 
 		$message = '';
 		if(setting('core.mail_enabled') && setting('core.mail_send_when_change_password')) {

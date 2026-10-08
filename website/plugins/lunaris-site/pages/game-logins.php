@@ -19,7 +19,8 @@ if (empty($logged) || !isset($account_logged) || !$account_logged->isLoaded()) {
 if (isRequestMethod('post')) {
 	csrfProtect();
 	$lunarisEnded = \LunarisSite\GameLogins::endAll((int)$account_logged->getId());
-	$account_logged->logAction(\LunarisSite\GameLogins::doneText($lunarisEnded));
+	// (a history line that fails never loses the note, "could not finish" included: Astra review 04, round 3, A-15's sweep)
+	tibiaot_log_action($account_logged, \LunarisSite\GameLogins::doneText($lunarisEnded));
 	setSession(\LunarisSite\GameLogins::DONE, $lunarisEnded);
 	header('Location: ' . getLink('account/manage') . '#Game+Logins', true, 303);
 	exit;

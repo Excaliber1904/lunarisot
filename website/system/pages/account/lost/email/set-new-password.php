@@ -80,7 +80,7 @@ if($account->isLoaded()) {
 					$account->setPassword(encrypt($tmp_new_pass));
 					$account->save();
 					$gameLoginsEnded = tibiaot_end_game_logins((int)$account->getId(), 'lost account by e-mail'); // TibiaOT: remembered devices and game sessions end
-					$account->logAction('Password reset with the link from the e-mail.'); // TibiaOT (Astra review 03, B-01): in the account's history, as Change Password is
+					tibiaot_log_action($account, 'Password reset with the link from the e-mail.'); // TibiaOT (Astra review 03, B-01): in the account's history, as Change Password is; never stops the page (Astra review 04, round 3, A-15)
 
 					$mailBody = $twig->render('mail.account.lost.new-password.html.twig', [
 						'account' => $account,
