@@ -1,9 +1,11 @@
-# Prompt: the release build chat (the launch packages and the VPS carry only what launches: D93, D99)
+# Prompt: the release build chat (the launch packages and the VPS carry only what launches: D93, D99, D100)
 
 Written 2026-10-07 by client chat 3 at the owner's request ("whats next? lets get a task for opus 5.5 extra that we
-still need to get done"), with the owner's decision of the same evening (D99: "we are holding off on our custom stuff.
+still need to get done"), with the owner's decisions of the same evening (D99: "we are holding off on our custom stuff.
 we wont ship them to the vps as they wont be on launch. the only thing i want to keep is our custom map area with the
-monster spawns as a hunting area for now"). Everything below the line is the prompt.
+monster spawns as a hunting area for now"; D100: the Almanac of the Dark Orders launches too, on real Tibia monsters
+and a real boss, reworked by C5, `deploy/quest-chats/C5-ALMANAC-REAL-CREATURES.md`). Everything below the line is the
+prompt.
 
 - **Model and effort:** Opus 5.5, **extra** effort. The decisions exist (D93, D99, D-S2.2, D-S1.14) and so do the
   tools (`tools/boss-sprites`, `deploy/ltc/client-assets.ps1`, `build-bundle.ps1 -ClientDir`); part A is a careful
@@ -36,19 +38,25 @@ first and follow it. At every 🛑 ask me with AskUserQuestion: recommended opti
 `client\assets` carry it so we can test it. But I decided it does not launch:
 - **D99 (2026-10-07, my words):** "we are holding off on our custom stuff. we wont ship them to the vps as they wont be
   on launch. the only thing i want to keep is our custom map area with the monster spawns as a hunting area for now."
+- **D100 (later the same evening, my words):** "i want to include the almanac of dark orders quest. but we will use
+  monsters and a boss already in tibia ideally ones not used very much that way it feels a bit unique. must still be
+  monsters and boss and loot that is appropriate for the level requirements." The chat C5
+  (`deploy/quest-chats/C5-ALMANAC-REAL-CREATURES.md`) does that rework beside this chat.
 - **D93:** the custom items are paused: all 26 Phase Regalia objects (ids 64000-64025) stay out of every package and
   off the VPS. Nothing is deleted.
 - **D-S2.2:** art I haven't approved never reaches a tester or a player. **D-S1.14:** Antirra Grayhound's sprite is
   held (its sources carry a `"hold"`), not installed.
 
 So the release carries the real game (CipSoft's 15.11 client files, the OTServBR map and datapack with our fixes and
-systems) plus **one piece of our own content: the Hall of Phases map** (`data-otservbr-global/world/custom/
-lunaris-hall-of-phases.otbm` and its `-monster.xml` spawns), **as a hunting area**. Everything of ours that is content
-(the Almanac of the Dark Orders' quest: its NPCs, gates, levers, seal, boss fight, book, Quest Log, achievements and
-commands; Antirra Grayhound; the Phase Regalia; any other quest or item of our own that I name in your first question)
-stays in the repo and on the local test servers, and out of the release. Our systems and fixes (VIP and loyalty, the
-daily rewards, the boosts, the Helper, the Store, our engine diffs, our quest fixes to real Tibia quests) are not
-"custom stuff": they launch.
+systems) plus **our own Hall of Phases map** (`data-otservbr-global/world/custom/lunaris-hall-of-phases.otbm` and its
+spawns) **and the Almanac of the Dark Orders quest, as C5 reworks it on real Tibia creatures and a real boss**. Held
+(in the repo and on the local test servers, out of the release): the Almanac's custom creature types (moonbound
+werehyaena, moonbound shaman, phase keeper, moonwailer, bound werehyaena, Antirra's echo) and Antirra Grayhound as a
+creature with her Bosstiary race 10001, once C5 has replaced them; Antirra's sprite (held, D-S1.14); the Phase Regalia
+(its 26 items, its code, its roll in the reward chest, its commands); and any other content of ours that I name in
+your first question. Our systems and fixes (VIP and loyalty, the daily rewards, the boosts, the Helper, the Store, the
+Moon Hunts, our engine diffs, the real Tibia quests we built or fixed, An Ancient Feud among them) are not "custom
+stuff": they launch.
 
 Today `deploy/build-bundle.ps1` (the VPS bundle and, with `-Domain`, the players' clients) takes `client\assets` as it
 is and copies `deploy\server-overrides` whole: the server's `appearances.dat` with the 26 objects, `items.xml` with
@@ -57,7 +65,8 @@ their entries, the Phase Regalia's and the Almanac's scripts and registrations. 
 
 **What "done" means:** one command builds everything that reaches players (the Standard Client package, the Lunaris
 Client zip, its signed update feed, the VPS bundle with its server files and datapack, the website's creature pictures)
-from a **release list**: what launches of our own content (today: the Hall of Phases map and spawns, nothing else).
+from a **release list**: what launches of our own content (today: the Hall of Phases map and the Almanac as C5
+reworks it, nothing else).
 A check stops that build when anything held gets in. Proven by tests that fail on today's scripts, with the release
 server started and a release client logged in and hunting in the Hall of Phases.
 
@@ -75,8 +84,9 @@ server started and a release client logged in and hunting in the Hall of Phases.
      restart it).
 
    Message the chats whose area touches yours: whoever holds server 1 or 2 (part D's slot); the VPS deploy chat if it
-   has started (its step 4 builds the bundle: it must wait for this chat's commits); the quest chats (the Almanac and
-   the Phase Regalia are C3's and C4's work: they stay in the repo, only the release leaves them out); any chat
+   has started (its step 4 builds the bundle: it must wait for this chat's commits); **C5** (the Almanac's rework:
+   agree which Almanac files launch and which custom files stay out, and the order of your commits); the quest chats
+   (the Phase Regalia is C4's work: it stays in the repo, only the release leaves it out); any chat
    changing `build-bundle.ps1`, `build-ltc.ps1`, `tools/boss-sprites` or `world/custom/` (`git log -5` on each).
 3. Read:
    - `CLAUDE.md`; the index of `deploy/LESSONS.md` and the lessons on packages, appearances, the Market, the datapack
@@ -85,7 +95,7 @@ server started and a release client logged in and hunting in the Hall of Phases.
    - memory `boss-sprites-pipeline`, `otclient-ltc`, `vps-deploy-ops`, `map-and-content-tooling` (custom maps,
      `toggleMapCustom`), `quests-and-content-plan`, `canary-engine-pitfalls` (false Actions fall through; the Market
      price map never forgets an id), `tibiaot-project-basics`, `no-implicit-downloads`;
-   - the decisions D84, D88, D89, D93, D99, D-AL (the Almanac), D-QC (track B), D-S1.14, D-S2.1 to D-S2.7; the tracker
+   - the decisions D84, D88, D89, D93, D99, D100, D-AL (the Almanac), D-QC (track B), D-S1.14, D-S2.1 to D-S2.7; the tracker
      rows "Open item: the beta packages without art the owner hasn't approved", "Findings (S2 Phase Regalia art)" (3),
      (4) and (9), "Findings (S1 boss sprites chat)" (4);
    - `deploy/BOSS-SPRITES.md` sections 4 (holds, `"serverMarket"`) and 6 (the tool, and which server files an install
@@ -104,10 +114,10 @@ server started and a release client logged in and hunting in the Hall of Phases.
 5. **🛑 Questions for me** (one round, plain words, with the table):
    - **What is "custom stuff"?** The table's "to ask" rows: for each, held at launch (recommended for everything of
      ours that is not a fix to the real game) or launches?
-   - **The Hall of Phases as a hunting area:** which parts are open (the parts behind the Gate and the Door of Phases
-     open only through the Almanac's quest), how players get there without the quest, and whether its minimap shows
-     from the launch (D89 hides closed parts until they open). Recommend what keeps it simple and safe: open what the
-     spawns need, closed parts sealed and off the minimap.
+   - **The Hall of Phases on the minimap:** it launches with the Almanac (D100), so its parts open as the quest opens
+     them; D89 keeps closed parts off the minimap until they open to players. Do its inner parts (behind the Gate and
+     the Door of Phases) show from the launch (recommended: yes, they are open to players through the quest), or stay
+     hidden?
    - **The release list:** an explicit list in the repo, each entry naming my decision (recommended), or another way?
    - Anything only I can do comes right after this round.
 
@@ -143,9 +153,10 @@ Map every path from this PC to a player or the VPS, with what each takes:
 
 Then find out how the release server behaves without the held content: how Canary treats an item that `items.xml` names
 but the server's `appearances.dat` lacks (read Canary's `Items` loading and our engine diffs; prove it on a scratch
-server); what the Hall of Phases' map items (gates, levers, the seal, the binding circle) do with their scripts left
-out (a use with no Action falls through: memory `canary-engine-pitfalls`); what the lib load lists, the Quest Log
-catalog, the achievements, the Hall of Fame and the startup scripts do when a held system is missing.
+server); which of the Almanac's files launch (C5's rework) and which held files they still reach (the custom creature
+types, Antirra's type and race, C4's Phase Regalia code and its hook in `reward_chest.lua`); what the lib load lists,
+the Quest Log catalog, the achievements, the Hall of Fame, the Moon Hunts and the startup scripts do when a held system
+is missing.
 
 The result, in the chat and as a short note for the tracker: what must change, and the ways to leave the held content
 out of the release (for example: the bundle copies a release datapack that leaves out the held files and their
@@ -168,8 +179,8 @@ release leaves it out.
 
 - `build-bundle.ps1`: an `-Out` (scratch builds), `-ClientDir` set to the release copy for every player package, the
   server's `appearances.dat` from the release build instead of `deploy\server-overrides\data\items\appearances.dat`,
-  the release datapack chosen in part A, the Hall of Phases map and spawns as I decided, the creature pictures from the
-  release copy, the minimap's hidden areas as I decided.
+  the release datapack chosen in part A, the Hall of Phases map and the Almanac as C5 reworked them, the creature
+  pictures from the release copy, the minimap's hidden areas as I decided.
 - **The check that stops the build** (before anything is packed):
   - an object id in the server's `appearances.dat` that the package's catalog lacks (S2's M5: a client without an
     object misreads the login's Market price list once such an item has a price);
@@ -190,8 +201,10 @@ release leaves it out.
   server files are unchanged (hashes before and after).
 - **The release server runs:** a Canary from the release server files and datapack (agreed with the server's chat, or
   a scratch copy on its own ports; ask me before you make a database), its log read from its start (by a byte mark):
-  no new `[error]` or Lua error. A server-side test on it: the Hall of Phases' spawns are there and reachable as I
-  decided; no held NPC, boss, item, Quest Log entry, achievement or command exists (for example `/almanac`, `/regalia`).
+  no new `[error]` or Lua error. A server-side test on it: the Almanac starts (Suhayla) and the Hall of Phases spawns
+  C5's real creatures (if C5 is not done yet, say so, and show that the check stops a release that still uses a custom
+  creature type); no held item, creature type, NPC, Quest Log entry, achievement or command exists (for example
+  `/regalia`).
 - **A release client on it:** a release Lunaris Client (test channel, test key) logs in with a test account, walks
   into the Hall of Phases and fights there, opens the Market and the Cyclopedia's item list (no held item listed; the
   login's price list read without errors), and logs out.
@@ -205,7 +218,7 @@ release leaves it out.
 - `deploy/PATCHES.md`: a row per change. `deploy/BOSS-SPRITES.md`: a "Release" section (the list, the command, the
   check, what to do when I approve, pause or bring back something).
 - `deploy/LAUNCH-PLAN.md`: the open item marked done where it is (struck, "fixed by <your chat> in <commit>, test
-  <name>, <date>"); S2's (3) and (4) the same where they are covered; D99's "to confirm" settled with my answers; new
+  <name>, <date>"); S2's (3) and (4) the same where they are covered; D99's and D100's "to confirm" settled; new
   findings with owner and severity (the website and marketing texts that present held content go to the website and
   marketing chats); a decision row for any new answer of mine (take the number right before you stage,
   `tools\php\php.exe tools\records-check.php` before and after); the session-log row; an Owner to-do only if I must
