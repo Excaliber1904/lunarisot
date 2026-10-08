@@ -345,13 +345,25 @@ local function processPreyBonusReroll(player, offerCount)
 end
 
 local function processTempleTeleportPurchase(player)
-	local inPz = player:getTile():hasFlag(TILESTATE_PROTECTIONZONE)
+	-- LunarisOT (the reward wall chat, 2026-10-08; TibiaWiki "Temple Teleport"): not in a no-logout zone, nor with a
+	-- battle sign or a protection zone block. It was refused only in a fight out of a protection zone: a no-logout boss
+	-- room or arena let a player out for 15 coins. A teleport that does not happen (on the temple square itself, or one
+	-- the engine refuses) is refused too: its coins were taken for nothing. (Real Tibia also refuses it close to the home
+	-- temple; how close, no source says: tracker.)
+	local tile = player:getTile()
+	if not tile or tile:hasFlag(TILESTATE_NOLOGOUT) then
+		return error({ code = 0, message = "You can't use temple teleport here!" })
+	end
 	local inFight = player:isPzLocked() or player:getCondition(CONDITION_INFIGHT, CONDITIONID_DEFAULT)
-	if not inPz and inFight then
+	if inFight then
 		return error({ code = 0, message = "You can't use temple teleport in fight!" })
 	end
 
-	player:teleportTo(player:getTown():getTemplePosition())
+	local town = player:getTown()
+	local temple = town and town:getTemplePosition()
+	if not temple or not player:teleportTo(temple) then
+		return error({ code = 0, message = "You can't use temple teleport here!" })
+	end
 	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have been teleported to your hometown.")
 	-- LunarisOT (P0-C2): Rashid does not take a scarab cheese carried by a temple teleport (TibiaWiki, The Travelling

@@ -152,6 +152,18 @@ return function(t)
 			pl:taskHuntingThirdSlot(false)
 		elseif offer.type == T.OFFER_TYPE_INSTANT_REWARD_ACCESS then
 			pl:setCollectionTokens(0)
+		elseif offer.type == T.OFFER_TYPE_TEMPLE then
+			-- LunarisOT (the reward wall chat, 2026-10-08): a free square beside the temple square, in the temple's protection
+			-- zone, so the teleport has to move the bot. On the temple square itself no teleport can happen; the Store took
+			-- the coins anyway, and this test passed. It now refuses and refunds (purchases.lua).
+			local temple = pl:getTown():getTemplePosition()
+			for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+				local spot = Position(temple.x + d[1], temple.y + d[2], temple.z)
+				local tile = Tile(spot)
+				if tile and tile:hasFlag(TILESTATE_PROTECTIONZONE) and tile:queryAdd(pl) == RETURNVALUE_NOERROR and pl:teleportTo(spot) then
+					break
+				end
+			end
 		end
 	end
 
