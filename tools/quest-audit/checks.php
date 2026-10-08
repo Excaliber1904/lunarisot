@@ -50,16 +50,27 @@ function qaLoad(string $ROOT, string $SERVER, string $OUT): array {
     $D['custom'] = qaTsv("$OUT/map/custom-maps.tsv");
     $D['app'] = [];
     foreach (qaTsv("$OUT/map/appearances.tsv") as $r) {
-        $D['app'][(int)$r['id']] = ['top' => (int)$r['top'], 'container' => $r['container'] === 'true', 'market' => (int)$r['market']];
+        $D['app'][(int)$r['id']] = ['top' => (int)$r['top'], 'container' => $r['container'] === 'true', 'market' => (int)$r['market'], 'unpass' => ($r['unpass'] ?? '') === 'true'];
+    }
+    // the squares scripts register Actions on, as the server has them: status and items, bottom first (null: no
+    // squares.tsv, older dumps reused with --reuse)
+    $D['squares'] = null;
+    if (is_file("$OUT/map/squares.tsv")) {
+        $D['squares'] = [];
+        foreach (qaTsv("$OUT/map/squares.tsv") as $r) {
+            $D['squares'][$r['pos']] = ['status' => $r['status'], 'items' => array_map('intval', array_filter(explode(',', $r['items']), 'strlen'))];
+        }
     }
 
     // the Lua side (harness.lua)
     $D['regs'] = qaTsv("$OUT/lua/registrations.tsv");
-    // StartupTeleports (P0-G): squares whose teleport destination a quest's startup script sets; no ids, so they are kept
-    // apart from the id tables and only mark those teleports as handled (qaCheckTeleports)
-    $D['startup'] = $D['startupTeleports'] = [];
+    // StartupTeleports (P0-G): squares whose teleport destination a quest's startup script sets; StartupItems (P0-F): items
+    // a quest's startup script puts on the map. No ids, so both are kept apart from the id tables: the first only marks
+    // those teleports as handled (qaCheckTeleports), the second squares its items block (qaCheckPositionActions)
+    $D['startup'] = $D['startupTeleports'] = $D['startupItems'] = [];
     foreach (qaTsv("$OUT/lua/startup-tables.tsv") as $r) {
         if ($r['table'] === 'StartupTeleports') $D['startupTeleports'][] = $r;
+        elseif ($r['table'] === 'StartupItems') $D['startupItems'][] = $r;
         else $D['startup'][] = $r;
     }
     $D['storages'] = [];
@@ -80,9 +91,10 @@ function qaLoad(string $ROOT, string $SERVER, string $OUT): array {
     $D['src'] = [];
     foreach ($D['loaded'] as $p) $D['src'][$p] = qaStripLua(file_get_contents("$SERVER/$p"));
 
-    // items.xml: names and the "type" attribute
+    // items.xml: names, the "type" attribute and floor changes (stairs, holes: whoever steps there is moved on)
     $D['itemName'] = [];
     $D['itemType'] = [];
+    $D['itemFloorChange'] = [];
     $xml = file_get_contents("$SERVER/data/items/items.xml");
     if (preg_match_all('/<item\s+([^>]*?)(\/>|>(.*?)<\/item>)/s', $xml, $mm, PREG_SET_ORDER)) {
         foreach ($mm as $m) {
@@ -92,9 +104,11 @@ function qaLoad(string $ROOT, string $SERVER, string $OUT): array {
             elseif (preg_match('/\bfromid="(\d+)"/', $attrs, $a) && preg_match('/\btoid="(\d+)"/', $attrs, $b) && (int)$b[1] >= (int)$a[1]) $ids = range((int)$a[1], (int)$b[1]);
             $name = preg_match('/\bname="([^"]*)"/', $attrs, $n) ? html_entity_decode($n[1], ENT_QUOTES) : '';
             $type = (isset($m[3]) && preg_match('/<attribute\s+key="type"\s+value="([^"]*)"/i', $m[3], $t)) ? strtolower($t[1]) : null;
+            $floorChange = isset($m[3]) && preg_match('/<attribute\s+key="floorchange"/i', $m[3]);
             foreach ($ids as $id) {
                 $D['itemName'][$id] = $name;
                 if ($type !== null) $D['itemType'][$id] = $type;
+                if ($floorChange) $D['itemFloorChange'][$id] = true;
             }
         }
     }
@@ -188,6 +202,7 @@ const QA_FINDING = [
     'npc' => 'LAUNCH-PLAN Quests finding (11)', // NPCs without a spawn -> M1 and the batches
     'q0' => 'LAUNCH-PLAN Quests finding (18)', // the quest audit's other checks (Q0)
     'sign' => 'LAUNCH-PLAN "Findings (onHealthChange chat)" (1)', // damage read as positive in onHealthChange (L32)
+    'posaction' => 'LAUNCH-PLAN Quests finding (113)', // Actions by square on squares players can stand on (L63)
 ];
 
 function qaRowsPointer(array $rows): string {
@@ -857,6 +872,39 @@ function qaCheckPitfalls(array $D, array &$P): void {
     }
 }
 
+// An Action registered by square on a square players can stand on. Canary's Actions::getAction looks the used item's
+// square up first, and an item a player carries is on the player's square: there it answers "no Action", so every
+// potion, rune, food or tool a player standing on it uses from the bags does nothing ("You cannot use this object.";
+// lesson L63, P0-F, 2026-10-08). Fine: a square blocked or without ground on the map the server loads, one an item a
+// quest's startup script puts there blocks (StartupItems), a teleport or a floor change (whoever steps there moves on).
+function qaCheckPositionActions(array $D, array &$P): void {
+    if ($D['squares'] === null) {
+        qaAdd($P, 'pitfall-position-action', '(no squares.tsv)', 'the map dumps have no squares.tsv (older dumps reused with --reuse?): run the audit without --reuse', QA_FINDING['posaction']);
+        return;
+    }
+    $startupBlocked = [];
+    foreach ($D['startupItems'] as $r) {
+        if (!($D['app'][(int)$r['itemId']]['unpass'] ?? false)) continue;
+        foreach (array_filter(explode(';', $r['positions'])) as $p) $startupBlocked[$p] = true;
+    }
+    foreach ($D['regs'] as $r) {
+        if ($r['kind'] !== 'action') continue;
+        foreach (array_filter(explode(';', $r['positions'])) as $pp) {
+            if (!($pos = qaPos($pp))) continue;
+            $p = qaPosStr($pos);
+            $sq = $D['squares'][$p] ?? null;
+            if (!$sq || !str_ends_with($sq['status'], ':ok') || isset($startupBlocked[$p])) continue;
+            $movesOn = false;
+            foreach ($sq['items'] as $id) {
+                if (($D['itemType'][$id] ?? '') === 'teleport' || isset($D['itemFloorChange'][$id])) $movesOn = true;
+            }
+            if ($movesOn) continue;
+            $on = implode(', ', array_map(fn($id) => ($D['itemName'][$id] ?? '?') . " ($id)", array_slice($sq['items'], 1)));
+            qaAdd($P, 'pitfall-position-action', "{$r['file']} @$p", "registers an Action on $p ({$sq['status']}" . ($on !== '' ? ": $on" : '') . "), a square players can stand on: Canary finds no Action for the items a player carries there, so their potions, runes and food do nothing on it; register the Action by the item's unique or action id (lesson L63)", QA_FINDING['posaction']);
+        }
+    }
+}
+
 function qaCheckHarness(array $D, array &$P): void {
     foreach ($D['status'] as $s) {
         if ($s['status'] === 'ok') continue;
@@ -936,6 +984,7 @@ const QA_CHECKS = [
     'pitfall-and-or' => 'Pitfall: `and MsgContains(..) or MsgContains(..)`',
     'pitfall-transform' => 'Pitfall: transform drops the action/unique id',
     'pitfall-damage-sign' => 'Pitfall: onHealthChange reads damage as positive (Canary: negative)',
+    'pitfall-position-action' => 'Pitfall: an Action by square on a square players can stand on (their carried items do nothing there)',
     'lua-load-error' => 'Lua file that fails while loading',
     'startup-log' => 'Startup log warning or error',
 ];
@@ -953,6 +1002,7 @@ function questAuditMain(string $ROOT, string $TOOL, string $SERVER, string $OUT,
     qaCheckStorages($D, $P);
     qaCheckEvents($D, $P);
     qaCheckPitfalls($D, $P);
+    qaCheckPositionActions($D, $P);
     qaCheckHarness($D, $P);
     $logFile = isset($opts['no-log']) ? null : qaCheckLog($D, $P, $opts);
     ksort($P);

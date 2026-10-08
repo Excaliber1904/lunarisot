@@ -3439,6 +3439,22 @@ ItemUnique = {
 		itemId = 2469,
 		itemPos = { x = 33768, y = 31623, z = 8 },
 	},
+	-- LunarisOT (P0-F): Midnight Rituals, the crates in the small house by the harbour that hold the Bark Peeler
+	-- (kilmaresh_quest/actions_peeler.lua): by their unique ids, not their squares, which players can stand on. The top
+	-- crate of each square: the loader marks the first it finds, the top one (33895 holds two crates). The unique ids
+	-- also keep the crates in place.
+	[57518] = {
+		itemId = 2471,
+		itemPos = { x = 33895, y = 31477, z = 7 },
+	},
+	[57519] = {
+		itemId = 2471,
+		itemPos = { x = 33896, y = 31477, z = 7 },
+	},
+	[57520] = {
+		itemId = 2469,
+		itemPos = { x = 33897, y = 31477, z = 7 },
+	},
 	[57505] = {
 		itemId = 31349,
 		itemPos = { x = 33899, y = 31643, z = 9 },

@@ -54,6 +54,7 @@ Options:
 | `pitfall-and-or` | `a and MsgContains(..) or MsgContains(..)`: the `or` part fires on its own (Inigo, 2026-10-04) | |
 | `pitfall-transform` | `item:transform(N)` in an action/move event of an item with an action/unique id, to an item of another type: Canary makes a new item without the id (`Game::transformItem`, `Item::transform`) | Same on-top order or the same type keeps the item; scripts that check the item's id themselves, or set the action id again, are skipped |
 | `pitfall-damage-sign` | An `onHealthChange` handler that reads damage as positive, as TFS passed it: `damage > 0`, `health - damage`, `total + damage`, `x < damage`, `addHealth(damage)`. Canary hands the events the damage negative and healing positive (lesson L32; added 2026-10-07 by the onHealthChange chat) | Lines with `math.abs`, lines that test `damage < 0`, the lines of an `if <type> == COMBAT_HEALING then` branch, primary + secondary read as one damage, and scaling (`d - d * k`, `d + 100 / 100. * d`) are fine |
+| `pitfall-position-action` | An Action registered by square (`action:position(...)`) on a square players can stand on: Canary's `Actions::getAction` looks the used item's square up first, and for an item a player carries (it stands on its carrier's square) it answers "no Action", so the potions, runes and food of a player standing there do nothing ("You cannot use this object."; lesson L63, added 2026-10-08 by quest lane 2, P0-F) | The squares as the server has them (`squares.tsv`: an active custom map's tile, else the main map's, else a runtime map's). Fine: a square blocked or without ground; a teleport or a floor change there (whoever steps there moves on); a blocking item that a quest's startup script puts there, when its library lists it in the global `StartupItems` (`{ itemId = N, itemPos = Position(...) }`, read like the startup tables; P0-F: `lib/quests/kilmaresh.lua`). Register the Action by the item's unique or action id instead |
 | `lua-load-error` | A Lua file that fails while it loads (syntax or a load-time error) | |
 | `startup-log` | Warnings and errors between "Canary - Version" and "server online!" in a startup log, and anything in its `.err.log` | |
 
@@ -74,12 +75,7 @@ tracker's findings in "Quests and custom content" ((2) creatures, (3) Quest Log,
 
 ## How it works
 
-1. **The maps:** `tools/mapaudit` (Go) reads the main map, the custom maps (with Canary's rules: `toggleMapCustom`,
-   names starting with `#` disabled, at most 50) and the maps scripts load at runtime, and writes every action/unique
-   id, every teleport (with its square's status) and the client's object flags (`all-map-ids.tsv`, `teleports.tsv`,
-   `appearances.tsv`, `custom-maps.tsv`). The run builds `mapaudit.exe` from source with `tools\go` if it is missing
-   (no downloads: `GOPROXY=off`).
-2. **The Lua side:** `harness.lua` (LuaJIT, `tools\vcpkg\packages\luajit_x64-windows-static-release\tools\luajit`)
+1. **The Lua side:** `harness.lua` (LuaJIT, `tools\vcpkg\packages\luajit_x64-windows-static-release\tools\luajit`)
    loads the datapack in Canary's order (`data/core.lua` with the datapack lib and startup tables, `data/scripts/lib`,
    `data/scripts`, the npclib, the datapack's `scripts/lib`, `scripts`, `monster`, `npc`; `#` files and `lib`/`events`
    folders skipped as Canary does) with stand-ins for the engine, and records every registration (actions, move,
@@ -87,6 +83,13 @@ tracker's findings in "Quests and custom content" ((2) creatures, (3) Quest Log,
    catalog, the monster types (with summons and events) and the NPC types. The engine's own constants
    (`ITEM_GOLD_COIN = 3031` ...) are read from its C++ headers first, so registrations made with them record real
    numbers. The harness can only read files; it writes nothing but its dumps.
+2. **The maps:** `tools/mapaudit` (Go) reads the main map, the custom maps (with Canary's rules: `toggleMapCustom`,
+   names starting with `#` disabled, at most 50) and the maps scripts load at runtime, and writes every action/unique
+   id, every teleport (with its square's status), the client's object flags and what stands on the squares the
+   scripts register Actions on (`all-map-ids.tsv`, `teleports.tsv`, `appearances.tsv`, `custom-maps.tsv`,
+   `squares.tsv`: the run lists those squares from the harness's registrations in `squares-in.txt` and passes them in
+   `SQUARES`). The run builds `mapaudit.exe` from source with `tools\go` when it is missing or older than `main.go`
+   (no downloads: `GOPROXY=off`).
 3. **The checks:** `checks.php` joins the dumps with items.xml, the spawn files, the raids, the register and the
    research's quest folder map (`deploy/content-research/H2-coverage.json`, `H3-register.json`), and scans the text of
    every loaded Lua file.

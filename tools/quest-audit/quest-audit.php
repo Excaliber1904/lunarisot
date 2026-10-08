@@ -47,27 +47,8 @@ function run($cmd, $cwd = null) {
 }
 function win($p) { return str_replace('/', '\\', $p); }
 
-// ---------------------------------------------------------------- 1. the maps (tools/mapaudit)
-if (!isset($opts['reuse'])) {
-    $mapaudit = "$ROOT/tools/mapaudit/mapaudit.exe";
-    if (!is_file($mapaudit)) {
-        // build it from source with our own Go, never downloading anything
-        putenv('GOPROXY=off');
-        putenv('GOTOOLCHAIN=local');
-        [$rc, $o, $e] = run('"' . win("$ROOT/tools/go/bin/go.exe") . '" build -o mapaudit.exe .', win("$ROOT/tools/mapaudit"));
-        if ($rc !== 0) fail("building tools/mapaudit failed: $e");
-    }
-    [$rc, $o, $e] = run('"' . win($mapaudit) . '" ' . implode(' ', array_map(fn($p) => '"' . win($p) . '"', [
-        "$SERVER/data-otservbr-global/world", "$SERVER/data-otservbr-global", "$SERVER/data", "$ROOT/client/assets", "$OUT/map"])));
-    file_put_contents("$OUT/map/mapaudit-output.txt", $o . $e);
-    if ($rc !== 0) fail("mapaudit failed:\n$o$e");
-    foreach (['all-map-ids.tsv', 'teleports.tsv', 'appearances.tsv', 'custom-maps.tsv'] as $f) {
-        if (!is_file("$OUT/map/$f")) fail("mapaudit wrote no $f: tools/mapaudit/mapaudit.exe is older than its source (delete it; it is rebuilt)");
-    }
-    say('maps: ' . trim(preg_replace('/\s+/', ' ', implode(' ', array_slice(explode("\n", $o), 1, 3)))));
-}
-
-// ---------------------------------------------------------------- 2. the Lua side (harness.lua)
+// ---------------------------------------------------------------- 1. the Lua side (harness.lua)
+// (before the maps: mapaudit says what stands on the squares the scripts register Actions on, squares.tsv)
 // Canary's order (Scripts::loadScripts): a recursive walk, each folder's entries in name order, files starting with
 // '#' disabled, and outside the lib phases files in folders named "lib" or "events" skipped.
 function walkLua($dir, $isLib, &$out, $phase) {
@@ -154,6 +135,40 @@ if (!isset($opts['reuse'])) {
     file_put_contents("$OUT/lua/harness-output.txt", $o . $e);
     if ($rc !== 0) fail("the Lua harness failed:\n$o$e");
     say('lua: ' . trim($o));
+}
+
+// ---------------------------------------------------------------- 2. the maps (tools/mapaudit)
+if (!isset($opts['reuse'])) {
+    $mapaudit = "$ROOT/tools/mapaudit/mapaudit.exe";
+    if (!is_file($mapaudit) || filemtime("$ROOT/tools/mapaudit/main.go") > filemtime($mapaudit)) {
+        // build it from source with our own Go, never downloading anything (again when its source is newer)
+        putenv('GOPROXY=off');
+        putenv('GOTOOLCHAIN=local');
+        [$rc, $o, $e] = run('"' . win("$ROOT/tools/go/bin/go.exe") . '" build -o mapaudit.exe .', win("$ROOT/tools/mapaudit"));
+        if ($rc !== 0) fail("building tools/mapaudit failed: $e");
+    }
+    // the squares Actions are registered on (pitfall-position-action): mapaudit writes what stands on each
+    $squares = [];
+    $regs = file("$OUT/lua/registrations.tsv", FILE_IGNORE_NEW_LINES) ?: [];
+    $head = array_flip(explode("\t", (string)array_shift($regs)));
+    foreach ($regs as $l) {
+        $c = explode("\t", $l);
+        if (($c[$head['kind']] ?? '') !== 'action') continue;
+        foreach (array_filter(explode(';', $c[$head['positions']] ?? '')) as $p) {
+            if (preg_match('/^P?(\d+,\d+,\d+)$/', trim($p), $m)) $squares[$m[1]] = true;
+        }
+    }
+    file_put_contents("$OUT/map/squares-in.txt", implode("\n", array_keys($squares)) . "\n");
+    putenv('SQUARES=' . win("$OUT/map/squares-in.txt"));
+    [$rc, $o, $e] = run('"' . win($mapaudit) . '" ' . implode(' ', array_map(fn($p) => '"' . win($p) . '"', [
+        "$SERVER/data-otservbr-global/world", "$SERVER/data-otservbr-global", "$SERVER/data", "$ROOT/client/assets", "$OUT/map"])));
+    putenv('SQUARES');
+    file_put_contents("$OUT/map/mapaudit-output.txt", $o . $e);
+    if ($rc !== 0) fail("mapaudit failed:\n$o$e");
+    foreach (['all-map-ids.tsv', 'teleports.tsv', 'appearances.tsv', 'custom-maps.tsv', 'squares.tsv'] as $f) {
+        if (!is_file("$OUT/map/$f")) fail("mapaudit wrote no $f: tools/mapaudit/mapaudit.exe is older than its source (delete it; it is rebuilt)");
+    }
+    say('maps: ' . trim(preg_replace('/\s+/', ' ', implode(' ', array_slice(explode("\n", $o), 1, 3)))));
 }
 
 require __DIR__ . '/checks.php';

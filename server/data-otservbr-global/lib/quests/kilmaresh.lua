@@ -115,6 +115,19 @@ O.INDICATOR_SECONDS = 8
 O.GRAVE_LEFT = { pos = Position(33811, 31598, 9), id = 31668 }
 O.GRAVE_RIGHT = { pos = Position(33812, 31598, 9), id = 31669 }
 O.GRAVE_MESSAGE = "The grave is empty. Nothing than gaping void."
+-- Squares a startup script puts an item on: tools/quest-audit (harness.lua) reads this list as it reads the startup
+-- tables. The map leaves the grave's two squares walkable; once the grave stands there nobody can, so its Actions may go
+-- by the squares (actions_tumulo.lua, actions_tumuloerro.lua). rawget: the harness answers an unknown global with a
+-- stand-in, which it never dumps.
+StartupItems = rawget(_G, "StartupItems") or {}
+for i = #StartupItems, 1, -1 do -- (a reload of this file replaces its own entries)
+	if StartupItems[i].by == "Kilmaresh.Ogres.GRAVE" then
+		table.remove(StartupItems, i)
+	end
+end
+for _, part in ipairs({ O.GRAVE_LEFT, O.GRAVE_RIGHT }) do
+	StartupItems[#StartupItems + 1] = { itemId = part.id, itemPos = part.pos, by = "Kilmaresh.Ogres.GRAVE" }
+end
 
 -- ---------------------------------------------------------------- the fifth test: "The More You See the Less You Fear"
 -- Two rectangles of four kinds of tiles change every 10 seconds (TibiaWiki BR); the teleport to take is the one standing

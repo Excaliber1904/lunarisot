@@ -7,8 +7,9 @@ function peeler.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	return Kilmaresh.Rituals.onToolPlace(player, Kilmaresh.Rituals.ITEM.PEELER)
 end
 
--- the crates in the small house near the harbour (TibiaWiki: 33898,31477,7); uid 57518 is on no map item
-peeler:position(Position(33895, 31477, 7))
-peeler:position(Position(33896, 31477, 7))
-peeler:position(Position(33897, 31477, 7))
+-- the crates in the small house near the harbour (TibiaWiki: 33898,31477,7), by the unique ids startup/tables/item.lua
+-- gives the top crate of each of their three squares (57518 was OTServBR's, on no map item), never by the squares:
+-- players can stand on them, and Canary finds no Action for the items a player carries on a square that has one (their
+-- potions, runes and food would do nothing there)
+peeler:uid(57518, 57519, 57520)
 peeler:register()

@@ -6,8 +6,8 @@
 | Tier, batch | P0 / P0-F |
 | Chat, date | quest lane 2 (P0-F), 2026-10-08 |
 | Static check | `tools/quest-audit`: the batch's 15 dead action and unique ids of the crypt gone with The Revenge of the Ogres; First.Access, First.JamesfrancisTask (only read) stay for the NPC missions |
-| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
-| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af; The Boards that Mean the World: a6283db6; A Shark in Need: (this commit) |
+| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km3b_carried_setup.lua` (a player's own items on the peeler's crates' squares, through GOD's real client), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
+| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id (this commit); The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73 |
 
 ## The Quest in Short
 
@@ -235,7 +235,7 @@ pictured with the client's own sprites against TibiaWiki's and TibiaWiki BR's sc
 | Test 4 indicators | 31317-31320 (the same four kinds) | 33829-33835 (odd), 31616, 9 | | behind cords; change every 8 s (BR: 7-8) |
 | Door after test 4 | 31568 (quest door) | 33824,31603,9 | aid = Ogres.PathDoor (46932) | opens from either side |
 | Shortcut door (Scorpion Grave room) | 9567 (quest door) | 33824,31596,9 | aid = Ogres.ScorpionShortcut (46933) | opens from the room (west), then from both sides; had aid 65535 |
-| Scorpion Grave | 31668 left, 31669 right | 33811,31598,9 and 33812,31598,9 | position actions | missing on this floor of our map (a copy stands sealed inside the shrine's walled base below): placed at startup |
+| Scorpion Grave | 31668 left, 31669 right | 33811,31598,9 and 33812,31598,9 | position actions | missing on this floor of our map (a copy stands sealed inside the shrine's walled base below): placed at startup; it cannot be walked on, so its squares, listed in `StartupItems` (`lib/quests/kilmaresh.lua`), keep their Actions by square (the quest audit's `pitfall-position-action`, lesson L63) |
 | Test 5 board | 31298/31311 black, 31299/31313 grey, 31300/31312 cream, 31301/31314 wood | x 33787-90 and 33794-97, y 31616-31623 (64 squares) | | changes every 10 s, one kind always ahead (17-19 of 64, the others 15-16: ours) |
 | Test 5 teleports | 1949 | 33792, 31617 / 31618 / 31620 / 31621, 9 | aids 57545-57548 | on white marble (cream), black marble, stone tile (grey), wooden floor; the first had a map destination (the first test's landing), cleared at startup |
 | Shortcut door after test 5 | 9558 (quest door) | 33792,31627,9 | aid = Ogres.BoardShortcut (46934) | opens from the south (where the right teleport lands, 33792,31629,9); had aid 65535 |
@@ -274,7 +274,7 @@ Midnight Rituals (our map, checked with `tools/mapaudit`; the items' names from 
 | What | Item id | Position | Our id | Does |
 |---|---|---|---|---|
 | The scissors' sarcophagus | | 33872,31446,8 and 33873,31446,8 | position action | the Ritual Scissors (31327) for whoever carries none while the mission runs |
-| The peeler's crates | | 33895-33897,31477,7 | position action | the Bark Peeler (31328), the same way |
+| The peeler's crates | 2471 (crate), 2469 (box): the top one of each square | 33895-33897,31477,7 | uids 57518-57520 (`startup/tables/item.lua`) | the Bark Peeler (31328), the same way. By the crates' unique ids, not their squares: players can stand there, and with an Action by square a player standing there could use no potion, rune or food (Canary finds no Action for a carried item on such a square; lesson L63) |
 | Lists | 31715 Yonan's, 31717 Narsai's, 31714 Shimun's, 31716 Tefrit's | | | given at "mission" |
 | Enchanted pick | 31613 | | | on veined stones (30434-30443): a tagralt nugget (31333); three, then five minutes' rest |
 | Plants | 30426 veldt flowers, 30422 snake maw, 30427 wild desert roses | the steppes | | the scissors: 31325, 31336, 31330 |
@@ -392,7 +392,8 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | The tortoise's petrification at any time for anyone; the other four animals and Sculptor Apprentice not built (the achievement was given at the emblem) | `npc/alyxo.lua` | from the favours on; the five animals once each give the achievement (a6283db6) |
 | The net (31489) caught only cave rats (An Ancient Feud): no calamary, bat or scorpion could be had | `scripts/quests/grimvale/ancient_feud_items.lua` | its other targets handed to the Kilmaresh Quest (a6283db6) |
 | No Quest Log entry for The Boards that Mean the World | catalog 059 | the mission (texts ours) (a6283db6) |
-| A Shark in Need had no code: Ninev spoke a Thais priest's template (his greeting and farewell), nothing gave the recipe, the balm or the wool, and the wool and the box did nothing together | `npc/ninev.lua`; nothing else | the mission, her lines and topics, the book, the ashes, the sheep, the salve, the Quest Log (this commit) |
+| A Shark in Need had no code: Ninev spoke a Thais priest's template (his greeting and farewell), nothing gave the recipe, the balm or the wool, and the wool and the box did nothing together | `npc/ninev.lua`; nothing else | the mission, her lines and topics, the book, the ashes, the sheep, the salve, the Quest Log (76f98b73) |
+| The peeler's crates went by their squares (ours, cf09f8af; OTServBR's unique id 57518 was on no map item), which players can stand on: a player standing there could use no potion, rune or food from the bags | `actions_peeler.lua` | by the unique ids 57518-57520 on the top crates (this commit); the quest audit's `pitfall-position-action` keeps the class out (lesson L63) |
 
 ## Open Questions
 

@@ -105,6 +105,7 @@ Template:
 | L60 | 2026-10-08 | Canary, items | Items a script makes start no decay: our horns and excretions never expired, and the map's 89 excretions came back at every start | `item:decay()` where a script makes a decaying item; its test checks the time left drops; QUALITY-STANDARDS 2.2; memory | Open (sweep: 15 calls in 11 files, finding (108)) |
 | L61 | 2026-10-08 | Lua, engine API | Four Canary Lua functions in one design did not do what their names say | Read a function's binding (`src/lua/functions`: what it pushes, its metatable, nil cases) before a design relies on it; tests compare whole texts; memory `canary-engine-pitfalls` | Closed |
 | L62 | 2026-10-08 | Tests | A shared test helper's safety timer was shorter than a test that used it: km2's statue check lost its message 120 s in | A helper's fallback is computed from the test or outlasts any test; `tools_test_fallbacks.php` in `tools-suite.ps1` | Closed |
+| L63 | 2026-10-08 | Canary, datapack | An Action registered by square on a square players can stand on: the items a player carries there find no Action (potions, runes, food do nothing) | Register by the item's unique or action id; the quest audit's `pitfall-position-action`; memory `canary-engine-pitfalls` | Closed for ours; 7 others recorded (Quests finding (113)) |
 
 ## The lessons
 
@@ -1543,3 +1544,31 @@ Template:
   fixed. Tests with their own fallback (21 single tests, e.g. `af3_rhargu` 85 s, `ciq_full` 120 s) size it for
   themselves and were not checked one by one. One walkthrough fallback message stands in a server-1 log of 2026-10-07
   (`si_gates`, after its own DONE: a second walkthrough in the same test, not looked into).
+
+### L63: An Action registered by square stopped the items players carried on that square (2026-10-08, Canary, datapack)
+
+- **What happened:** A Shark in Need's book (K5) and Midnight Rituals' bark peeler crates (K3, cf09f8af) had Actions
+  registered by square (`action:position(...)`), and players can stand on those squares. Canary's
+  `Actions::getAction` (`src/lua/creature/actions.cpp:223-230`) looks the used item's square up first; an item a
+  player carries stands on its carrier's square, and for a carried item it answers "no Action". So a player standing
+  there could use no potion, rune or food from the bags ("You cannot use this object."). `km3b_carried_setup` showed
+  it through GOD's real client on the old code: a ham used by its hotkey was eaten on a plain square of the crates'
+  room and not on a crate's square.
+- **Why it got through:** a wrong idea of how Canary behaves (OTServBR registers many objects by square, and we
+  copied the habit), and no test of that kind: our tests called the handlers directly (`t.capture`), and no player
+  used their own items on those squares. K5's adversarial review found the book (High).
+- **Fixed:** the book by its unique id 57549 (76f98b73); the crates by the unique ids 57518-57520 on their top crates
+  (the commit with this lesson). Tests: `km3b_carried_setup` (8 of 9 on the old code), `km3_rituals` (the crates'
+  ids), `km5_shark` (the book's).
+- **Prevention:** a check that blocks: the quest audit's `pitfall-position-action` (`tools/quest-audit`; the squares
+  as the server has them, from `tools/mapaudit`'s new `squares.tsv`; a blocking item a startup script puts on a square
+  goes in the global `StartupItems`). Register an Action by the item's unique or action id. By square only where
+  nobody can stand (a wall, a sarcophagus, water), or on a teleport or a floor change. Move events by square are not
+  affected. Memory `canary-engine-pitfalls`.
+- **Sweep:** every Action registered by square (51 registrations, 176 squares): 163 squares are blocked or without
+  ground; 13 can be walked on. Ours: the 3 crates (fixed); the Scorpion Grave's 2 squares (K1), blocked once its
+  startup script places the grave (listed in `StartupItems` now). Rotten Blood's entrance (33069,32405,15) holds a
+  teleport. Seven others are in the audit baseline and the tracker's Quests finding (113): `actions/object/rope_down.lua`
+  (33014,32983,7), The Adventures of Galthen's Yselda shortcut (32419,32458,7; 32528,32488,11), An Ancient Feud's
+  stump (33136,32353,5), The New Frontier's hidden note (33165,31249,11) and vine (33021,31536,4), and The Way of the
+  Monk's Blue Valley teleport (32203,32303,6).

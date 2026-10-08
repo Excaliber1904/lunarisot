@@ -19,6 +19,8 @@
 // Also writes, for the quest audit (tools/quest-audit): all-map-ids.tsv (every action/unique id on every map),
 // teleports.tsv (every teleport of every map with its destination's status), appearances.tsv (client object
 // flags: on-top order, container, market category) and custom-maps.tsv (each custom map, active or why not).
+// SQUARES=<file> (one x,y,z per line): also squares.tsv, each of those squares as the server has it (the map that
+// holds it and its status) with the item ids on it, bottom first (the quest audit's squares of position Actions).
 //
 // Extra modes (environment variables):
 //	FIND=id,id       print every position of these item ids
@@ -235,8 +237,9 @@ type otbm struct {
 	waypoints  map[string]pos
 	tileCount  int
 	houseTiles int
-	header     map[int]string // MAP_DATA attributes: 1 description, 11 monster file, 13 house file, 23 npc file, 24 zone file
-	inside     *pos           // while reading a container's contents: the tile it stands on
+	header     map[int]string   // MAP_DATA attributes: 1 description, 11 monster file, 13 house file, 23 npc file, 24 zone file
+	inside     *pos             // while reading a container's contents: the tile it stands on
+	onSquares  map[pos][]uint16 // SQUARES: the items on those squares, bottom first (not a container's contents)
 }
 
 func readU16(b []byte, i int) int { return int(binary.LittleEndian.Uint16(b[i:])) }
@@ -354,10 +357,12 @@ func (m *otbm) node(p int, ax, ay, az int, cur *pos) int {
 }
 
 var (
-	findIDs   = map[uint16]bool{}
-	textFind  = os.Getenv("TEXTFIND") // print every item whose text contains this
-	dumpTiles = map[pos]bool{}
-	dumpBox   []int // x1,y1,x2,y2,z1,z2 (DUMPBOX)
+	findIDs    = map[uint16]bool{}
+	textFind   = os.Getenv("TEXTFIND") // print every item whose text contains this
+	dumpTiles  = map[pos]bool{}
+	dumpBox    []int // x1,y1,x2,y2,z1,z2 (DUMPBOX)
+	squareList []pos // SQUARES, in the file's order
+	squareSet  = map[pos]bool{}
 )
 
 func inDumpBox(t pos) bool {
@@ -371,6 +376,9 @@ func (m *otbm) addItem(t pos, id uint16) {
 	}
 	if (dumpTiles[t] || inDumpBox(t)) && strings.HasSuffix(m.file, "otservbr.otbm") {
 		fmt.Printf("TILE %s item %d unpass=%v\n", t, id, m.unpass[id])
+	}
+	if squareSet[t] {
+		m.onSquares[t] = append(m.onSquares[t], id)
 	}
 	v := uint8(stGround) // the first item on a tile is its ground
 	if m.tiles.get(t.x, t.y, t.z)&stGround != 0 {
@@ -424,7 +432,7 @@ func (m *otbm) itemAttrs(at pos, id uint16, d []byte, content bool) {
 func loadMap(file string, unpass map[uint16]bool) *otbm {
 	buf, err := os.ReadFile(file)
 	must(err)
-	m := &otbm{file: file, buf: buf, tiles: store{}, unpass: unpass, towns: map[string]pos{}, waypoints: map[string]pos{}, header: map[int]string{}}
+	m := &otbm{file: file, buf: buf, tiles: store{}, unpass: unpass, towns: map[string]pos{}, waypoints: map[string]pos{}, header: map[int]string{}, onSquares: map[pos][]uint16{}}
 	m.node(4, 0, 0, 0, nil)
 	m.buf = nil
 	return m
@@ -573,6 +581,23 @@ func main() {
 		}
 	}
 	dumpTiles = dumpAt
+	// SQUARES=<file>: one x,y,z per line; squares.tsv says what stands on each (see the header)
+	squaresFile := os.Getenv("SQUARES")
+	if squaresFile != "" {
+		raw, err := os.ReadFile(squaresFile)
+		must(err)
+		for _, line := range strings.Split(string(raw), "\n") {
+			c := strings.Split(strings.TrimSpace(line), ",")
+			if len(c) != 3 {
+				continue
+			}
+			p := pos{atoi(c[0]), atoi(c[1]), atoi(c[2])}
+			if !squareSet[p] {
+				squareSet[p] = true
+				squareList = append(squareList, p)
+			}
+		}
+	}
 	// DUMPBOX=x1,y1,x2,y2,z1[,z2]: print the items on every tile of that box (main map) and exit
 	if c := strings.Split(os.Getenv("DUMPBOX"), ","); len(c) == 5 || len(c) == 6 {
 		dumpBox = []int{atoi(c[0]), atoi(c[1]), atoi(c[2]), atoi(c[3]), atoi(c[4]), atoi(c[len(c)-1])}
@@ -701,6 +726,41 @@ func main() {
 			fmt.Println(line)
 		}
 		return
+	}
+
+	// SQUARES: each square as the server has it (the map classify picks, and for a runtime map its status too) and
+	// the items on it there, bottom first
+	if squaresFile != "" {
+		var sq []string
+		for _, p := range squareList {
+			c := classify(p)
+			var items []uint16
+			switch {
+			case strings.HasPrefix(c, "custom:"):
+				for i := len(customs) - 1; i >= 0; i-- {
+					if cm := customs[i]; cm.active && cm.m.tiles.get(p.x, p.y, p.z)&stExists != 0 {
+						items = cm.m.onSquares[p]
+						break
+					}
+				}
+			case strings.HasPrefix(c, "main:"):
+				items = mainMap.onSquares[p]
+			case strings.HasPrefix(c, "runtime:"):
+				for _, m := range runtime {
+					if v := m.tiles.get(p.x, p.y, p.z); v&stExists != 0 {
+						c += ":" + tileStatus(v)
+						items = m.onSquares[p]
+						break
+					}
+				}
+			}
+			ids := make([]string, len(items))
+			for i, id := range items {
+				ids[i] = strconv.Itoa(int(id))
+			}
+			sq = append(sq, fmt.Sprintf("%s\t%s\t%s", p, c, strings.Join(ids, ",")))
+		}
+		must(os.WriteFile(filepath.Join(outDir, "squares.tsv"), []byte("pos\tstatus\titems\n"+strings.Join(sq, "\n")+"\n"), 0o644))
 	}
 
 	var refs []ref

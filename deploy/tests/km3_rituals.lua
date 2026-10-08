@@ -1,7 +1,8 @@
 -- Midnight Rituals, Kallimae's mission of the Kilmaresh Quest (P0-F, quest lane 2, 2026-10-08; truth sheet
 -- deploy/quests/truth/kilmaresh-quest.md; lib/quests/kilmaresh_rituals.lua). Bot Tester 1 walks the mission end to end:
 --   * Kallimae offers it only after Fafnar's Wrath, in CipSoft's lines (TibiaWiki BR); her reminders while a step is open;
---   * the tools: the scissors' sarcophagus and the bark peeler's crate for whoever carries none;
+--   * the tools: the scissors' sarcophagus and the bark peeler's crate for whoever carries none (the crates by their
+--     unique ids, not their squares: km3b_carried_setup shows why);
 --   * Yonan, Narsai, Shimun and Tefrit: their lists (Yonan's pick too) at "mission", their ingredients at "ritual",
 --     nothing taken without all of them, a full bag makes the list wait;
 --   * the gathering on items made for the test beside the bot: the plants, a web's five shreds and its rest, the pick's
@@ -72,6 +73,12 @@ local NPCS = {
 }
 local SARCOPHAGUS = Position(33872, 31446, 8)
 local CRATE = Position(33896, 31477, 7)
+-- the crates' three squares and the unique ids startup/tables/item.lua gives their top crates
+local CRATES = {
+	{ pos = Position(33895, 31477, 7), uid = 57518 },
+	{ pos = Position(33896, 31477, 7), uid = 57519 },
+	{ pos = Position(33897, 31477, 7), uid = 57520 },
+}
 local OWL_TREE = Position(33817, 31458, 7)
 local BLEEDING_TREE = Position(33862, 31616, 7)
 local BASIN = Position(33865, 31442, 9)
@@ -115,7 +122,7 @@ return function(t)
 	local saved, savedItems = nil, {}
 	local made = {} -- items the test put on the map
 	local testBag = nil -- an empty backpack in the bot's: room for the lists, tools and ingredients (removed by finish)
-	local toolPlace, peelerPlace, scissorsUse, peelerUse, glassUse, augerUse, pickUse, owlMove, treeMove, basinUse, fluidUse
+	local toolPlace, peelerPlace, peelerBySquare, scissorsUse, peelerUse, glassUse, augerUse, pickUse, owlMove, treeMove, basinUse, fluidUse
 	local heard = {}
 	local stubbed, realAddItemEx = false, nil
 
@@ -296,7 +303,9 @@ return function(t)
 			end
 			local base = "data-otservbr-global/scripts/quests/kilmaresh_quest/"
 			toolPlace = KM.captured(captureOr(base .. "actions_scissors.lua"), "Action", "position", nil)
-			peelerPlace = KM.captured(captureOr(base .. "actions_peeler.lua"), "Action", "position", nil)
+			local peelerScript = captureOr(base .. "actions_peeler.lua")
+			peelerPlace = KM.captured(peelerScript, "Action", "uid", CRATES[1].uid)
+			peelerBySquare = KM.captured(peelerScript, "Action", "position", nil)
 			scissorsUse = KM.captured(captureOr(base .. "actions_scissorsfun.lua"), "Action", "id", ITEM.SCISSORS)
 			peelerUse = KM.captured(captureOr(base .. "actions_peelerfun.lua"), "Action", "id", ITEM.PEELER)
 			glassUse = KM.captured(captureOr(base .. "actions_glasshoneyfun.lua"), "Action", "id", ITEM.GLASS)
@@ -347,6 +356,16 @@ return function(t)
 					t.check(used and count(b, ITEM.SCISSORS) == savedItems[ITEM.SCISSORS] + 1 and heard[before + 1] == "You have found a ritual scissors.", "the sarcophagus: the ritual scissors (" .. tostring(heard[before + 1]) .. ")")
 					call(toolPlace, "onUse", b, sarcophagus, SARCOPHAGUS, nil, SARCOPHAGUS, false)
 					t.check(count(b, ITEM.SCISSORS) == savedItems[ITEM.SCISSORS] + 1 and heard[#heard] == "It is empty.", "a second time: nothing more (" .. tostring(heard[#heard]) .. ")")
+					-- (by the crates' unique ids, never by their squares: Canary finds no Action for the items a player carries
+					-- on a square that has one, and players can stand on these)
+					local marked = 0
+					for _, c in ipairs(CRATES) do
+						local top = topItem(c.pos)
+						if top and top:getUniqueId() == c.uid then
+							marked = marked + 1
+						end
+					end
+					t.check(peelerPlace ~= nil and peelerBySquare == nil and marked == #CRATES, "the peeler's Action goes by the top crates' unique ids, not by their squares (" .. marked .. " of " .. #CRATES .. " crates carry theirs)")
 					local crate = topItem(CRATE)
 					local opened = crate and call(peelerPlace, "onUse", b, crate, CRATE, nil, CRATE, false)
 					t.check(opened and count(b, ITEM.PEELER) == savedItems[ITEM.PEELER] + 1, "the crate: the bark peeler")
