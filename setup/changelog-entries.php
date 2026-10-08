@@ -350,6 +350,12 @@ return [
 	// sources: LAUNCH-PLAN chat 5 row "Part D: livestream"; Phase 7 row "Livestream feature"; D38; PATCHES livestreamExperienceMultiplier row, "Livestreams work with the 15.11 client and the Lunaris Client"
 	'livestreams' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-01', 'text' => 'Livestreams from level 200: viewers watch with the streamer\'s client, and streaming without a password gives +5% experience.', 'commit' => 'fdbdd3a0', 'test' => 'd3_livestream.ps1, p1_commands'],
 
+	// sources: D96 (owner, 2026-10-07; the website and boosts chat, part B)
+	'hide-skills' => ['area' => 'Website', 'type' => 'added', 'where' => 'website', 'date' => '2026-10-07', 'text' => 'Account Management: Hide Skills keeps your characters\' skills and magic level off their pages. The highscores still list them.', 'commit' => '175d80e1', 'test' => 'p5_character_page.php'],
+
+	// sources: D97 (owner, 2026-10-07; the website and boosts chat, part C)
+	'boosted-attacks' => ['area' => 'World', 'type' => 'changed', 'where' => 'server', 'date' => '2026-10-07', 'text' => 'The daily boosted creature always fights back: never a horse, a sheep or a deer. It changes only at the server save.', 'commit' => '1b795f58', 'test' => 'p3_daily_boosts.ps1'],
+
 ];
 
 /*

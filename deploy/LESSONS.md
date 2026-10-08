@@ -44,7 +44,7 @@ Template:
 | # | Date | Area | Lesson | Prevention | Status |
 |---|---|---|---|---|---|
 | L01 | 2026-10-06 | Lua, database | Async writes landed out of order (Moon Hunts totals, the economy snapshot) | Rule (CLAUDE.md 3); reverse-order stand-in test; memory | Moon Hunts fixed by C3; economy open |
-| L02 | 2026-10-05 | Website | A page wrote a whole row back: old bank gold returned | Write only changed columns; row fingerprint; race test | Closed |
+| L02 | 2026-10-05 | Website | A page wrote a whole row back: old bank gold returned | Write only changed columns; row fingerprint; race test | Closed; seen again 2026-10-07 (our own privacy form wrote all its switches: 175d80e1) |
 | L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed; seen again 2026-10-07 (the login server's limiter, L34) |
 | L04 | 2026-10-05 | Engine, money | Coins written as an absolute value read earlier | Relative SQL rule; h01 | Closed |
 | L05 | 2026-10-05 | Lua, money | Rent paid in SQL, "paid until" in the hourly-saved store | Money and flags together (rule) | Open (house rent) |
@@ -98,6 +98,7 @@ Template:
 | L53 | 2026-10-07 | Boss art, process | A quality pass on an approved boss sprite redrew her face from an art review's notes; the owner sent it back to the original | A quality pass keeps the approved shapes; a shape change goes to the owner first, beside the original (`deploy/BOSS-SPRITES.md` section 8); art reviewers are told which shapes are approved; memory | Closed (4bab5132; sweep: no other case) |
 | L54 | 2026-10-07 | Lua, quests | A boss room's ten-minute timer cleared whoever was in the room, a later visit's boss too; eleven boxes missed squares | A delayed event carries a token and checks it; a test runs it after a second use | Closed (sweep: 15 uses of the shared room helpers, finding (91)) |
 | L55 | 2026-10-07 | Tests, website | Website suites went stale unseen: two failed for two days after a refactor, one kept passing a claim D78 had made false | `deploy/tests/website-suite.ps1` runs the read-only website suites; a claim is checked against the code that makes it true now | Closed (sweep: the 10 read-only suites; the bot suites not run) |
+| L56 | 2026-10-07 | Lua, game rules | A fallback we documented as rare ran at most starts: Canary's own boosted creature (the Horse) | A start-up step writes our pick first; a test starts the server after a simulated missed save; count a documented fallback in the logs | Closed (sweep: no other start-up fallback in our datapack) |
 
 ## The lessons
 
@@ -139,6 +140,7 @@ Template:
 - **Fixed:** ab9ae2ed (only changed columns), c369ae3f (admin editors refuse a save from a page older than the row).
 - **Prevention:** the rule "write only what changed"; the race-test method (`QUALITY-STANDARDS.md` 3.4).
 - **Sweep:** Astra 03 rounds 2 and 3, over every account and character page.
+- **Seen again** (2026-10-07, the website and boosts chat): our own D50 privacy form (`plugins/lunaris-site/pages/character-privacy.php`) wrote all its switches from the form, so a second tab's older form, or a save landing in between, undid the other switch. Round 2's sweep covered MyAAC's models, not our plugins' forms. Fixed in 175d80e1: the form carries what it showed and only the switches the player changed are written; test `p5_character_page.php` (two tabs; a second database connection holding the row). Strengthened: a form that saves several settings sends what it showed and writes only what changed (`Privacy::changesFrom` is the pattern). Sweep: every form our plugins post (by the fields they read): the GM and payments admin pages, Game Logins and the shop pages post one action at a time (an action with its target, a status, a note, a purchase); none saves a set of settings from a form.
 
 ### L03: Read, check, then write in separate steps (2026-10-05, website)
 
@@ -1325,3 +1327,21 @@ Template:
   decides it today (after a design change such as D78, search the tests for the old claim too).
 - **Sweep:** the 10 read-only website suites, run on e0fb8987: two stale, both fixed. The suites that log in with bots or
   write test rows (`deploy/QUALITY-REVIEW-CHAT-PROMPT.md` section 9.1) were not run: they need agreed bot slots.
+
+### L56: A fallback we documented as rare ran at most starts (2026-10-07, Lua, game rules)
+
+- **What happened:** the daily boosts (140f801d, 2026-09-28) wrote the next pair at the server save and let Canary pick
+  its own at a start that missed it ("Canary's own pick stands until the next save", `daily_boosts.lua`'s header).
+  Canary's day turns at midnight, and our servers start often: 13 starts since 28 Sep picked on their own (11 on server
+  1, 2 on server 2), from any bestiary creature. The owner saw a harmless one boosted, the Horse (3 Oct, 06:31); six of
+  the others were Hard creatures our rules refuse (Ink Blob, Ironblight, Cliff Strider, Burster Spectre, Shock Head,
+  Weeper).
+- **Why it got through:** the fallback was judged rare (a crash, a manual start) and never counted; its log line was
+  an info line nobody read; no test started the server after a missed save.
+- **Fixed:** 1b795f58: a start-up step (`data-otservbr-global/npc/tibiaot_daily_boosts_start.lua`, before Canary
+  reads the boost) keeps the save's pair until the next save or picks by our rules; the rule "attacks players" (D97);
+  tests `p3_daily_boosts_rules.php` and `p3_daily_boosts.ps1` (a start after a simulated missed save, its log read).
+- **Prevention:** a fallback we accept is counted in the logs before we call it rare (`Select-String` over `logs\`),
+  and the start path it covers gets a test; memory `canary-engine-pitfalls` (the boost loads after the npc folder).
+- **Sweep:** our datapack's other "until the next save" / "Canary picks" fallbacks: none (grep of `server/data` and
+  `server/data-otservbr-global`).
