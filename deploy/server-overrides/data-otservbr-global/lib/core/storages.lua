@@ -3077,6 +3077,11 @@ Storage = {
 					Mission = 46949, -- 1 asked, 2 Narsai: the Eye, 3 the wine, 4 sacrificed, 5 the Eye given (Enusat), 6 Enusat killed, 7 done
 					Statues = 46950, -- the seven statues the wine was poured out at, one bit each (Kilmaresh.Oracle.STATUES)
 				},
+				-- LunarisOT (P0-F): Wanted (data-otservbr-global/lib/quests/kilmaresh_wanted.lua)
+				Wanted = {
+					Mission = 46951, -- 1 asked, 2 Kallimae: the ritual, 3 the ritual seen, 4 Eshaya told, 5 done (the outfit)
+					Outlaws = 46952, -- the outlaws killed: 1 Neferi, 2 Hetai, 4 Amenef (Kilmaresh.Wanted.OUTLAWS)
+				},
 			},
 			Orcsoberfest = {},
 		},

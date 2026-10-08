@@ -1039,6 +1039,13 @@ function onUseScythe(player, item, fromPosition, target, toPosition, isHotkey)
 end
 
 function onUseKitchenKnife(player, item, fromPosition, target, toPosition, isHotkey)
+	-- LunarisOT (P0-F): the Kilmaresh Quest's Wanted - a kitchen knife scratches the soot off the blackened hand mirror
+	-- (TibiaWiki BR; data-otservbr-global/lib/quests/kilmaresh_wanted.lua; the secret agent tools in toolgear.lua, before
+	-- their chain, whose machete part refuses an item in a bag)
+	if item.itemid == 3469 and target and target.itemid == 36876 and Kilmaresh and Kilmaresh.Wanted then
+		return Kilmaresh.Wanted.onScratch(player, item, target)
+	end
+
 	if not table.contains({ 3469, 9594, 9598 }, item.itemid) then
 		return false
 	end

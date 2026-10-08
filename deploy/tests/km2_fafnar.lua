@@ -232,6 +232,18 @@ return function(t)
 		return result
 	end
 
+	-- the first message after index `after` that is `text` (its index), or nil: a step out of a protection zone can add
+	-- the engine's own messages in between (Canary's stamina refill in protection zones, when the bot's stamina is not
+	-- full: "You are no longer refilling stamina, since you left a regeneration zone.")
+	local function heardAfter(after, text)
+		for i = after + 1, #heard do
+			if heard[i] == text then
+				return i
+			end
+		end
+		return nil
+	end
+
 	local function door(d)
 		local tile = Tile(d[1])
 		return tile and (tile:getItemById(d[2]) or tile:getItemById(d[3]))
@@ -393,8 +405,9 @@ return function(t)
 					local stepped = KM.stepOnto(b, ROOF)
 					local investigating = b:getStorageValue(S.Investigating)
 					home(b)
-					t.check(stepped and investigating == 5 and heard[before + 1] == L("messages", "ambassadorRoof"), "a real step onto the roof ends the search: " .. tostring(heard[before + 1]))
-					t.check(heard[before + 2] == UPDATED, "the Quest Log says it changed (" .. tostring(heard[before + 2]) .. ")")
+					local roof = heardAfter(before, L("messages", "ambassadorRoof"))
+					t.check(stepped and investigating == 5 and roof ~= nil, "a real step onto the roof ends the search: " .. tostring(roof and heard[roof] or heard[before + 1]))
+					t.check(roof ~= nil and heardAfter(roof, UPDATED) ~= nil, "the Quest Log says it changed, after the roof's message")
 					local text = log(b, "Fafnar's Wrath")
 					t.check(text ~= nil and text:find("holds no evidence", 1, true) ~= nil, "the Quest Log: " .. tostring(text))
 				end,

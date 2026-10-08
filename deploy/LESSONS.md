@@ -108,7 +108,7 @@ Template:
 | L63 | 2026-10-08 | Canary, datapack | An Action registered by square on a square players can stand on: the items a player carries there find no Action (potions, runes, food do nothing) | Register by the item's unique or action id; the quest audit's `pitfall-position-action`; memory `canary-engine-pitfalls` | Closed for ours; 5 others recorded (Quests finding (113)) |
 | L64 | 2026-10-08 | NPC lib, tests | An NPC farewell set as a table of lines is never said (the talk's end cancels it), and the tests passed: they record what the script hands to `NpcHandler:say`, not what the player gets | A farewell or walk-away line is one line of text; the quest audit's `pitfall-npc-table-end`; `tools_npc_end_lines.php` in `tools-suite.ps1`; memory `canary-engine-pitfalls` | Closed |
 | L65 | 2026-10-08 | Login server, races | A request read the time before it waited for the row it judged: a forget that committed during the wait was judged by the earlier time | A time compared with a locked row is read after the lock, on every try: the clock passed as a function, a test whose clock moves at the lookup, a live test that ends the row during the wait | Closed (sweep: the login server's and the website's time comparisons) |
-| L66 | 2026-10-08 | Tests, client data | A use handler waited for a target the client can never send: the sacramental wine has no "use with", so the Aspiring Oracle's sacrifices could never count in the game, while its test passed a statue as the target | Tests call handlers as the engine does (`KM.onUse`: a plain use gets the engine's stand-in table, "use with" only for items with the multiuse flag); a quest item a player uses gets one real-client use in a test; the quest audit's `pitfall-use-target` | Closed for ours; The Curse Spreads' symbol open (finding (117)) |
+| L66 | 2026-10-08 | Tests, client data | A use handler waited for a target the client can never send: the sacramental wine has no "use with", so the Aspiring Oracle's sacrifices could never count in the game, while its test passed a statue as the target | Tests call handlers as the engine does (`KM.onUse`: a plain use gets the engine's stand-in table, "use with" only for items with the multiuse flag); a quest item a player uses gets one real-client use in a test; the quest audit's `pitfall-use-target` | Closed for ours; The Curse Spreads' symbol open (finding (117)); seen again 2026-10-08 (quest lane 2: a test's positions for a carried item, `KM.enginePos`) |
 
 ## The lessons
 
@@ -1701,3 +1701,15 @@ Template:
   calls in `deploy/tests`); they were not checked one by one: the audit check covers the code they test. Its first
   run over the datapack found one more: The Curse Spreads' golden symbol of Suon (27499), whose handler waits for a
   totem as its target, so the mission's totems step cannot be done (finding (117), High; its test passed a totem).
+- **Seen again (2026-10-08, quest lane 2, Wanted before its commit; its adversarial review):** `km7_wanted` called the
+  knives' handlers with the bot's own square as the positions of the mirror it carried, while the engine passes the
+  client's container position (x = 0xFFFF) for an item in a bag. The secret agent tools' chain (`toolgear.lua`: rope,
+  shovel, pick, then the machete's `onDestroyItem`) refuses any item in a bag ("Sorry, not possible."), so the
+  spoiler's way failed for a carried mirror while the test passed. Fixed in the commit that adds this line: the tools'
+  hook before their chain, and `KM.onUse` passes the engine's positions by default (`KM.enginePos`: a carried item at
+  0xFFFF, a map item at its square), so km7 now calls the tools' own Actions. Sweep: every km test calls use handlers
+  through `KM.onUse` (the km group passed with the new positions); the other test files' direct calls not checked one
+  by one. The review's other finding of the same kind, a quest's table read unguarded in a shared tool script (a load
+  failure of the quest's lib would break every knife): Wanted's hooks guarded; An Ancient Feud's flower line
+  (`AncientFeud.ITEM.FLOWER` in `onUseKitchenKnife` and `skinning.lua`) still reads it unguarded (Low, left for its
+  next change).

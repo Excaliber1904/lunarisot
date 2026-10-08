@@ -13,6 +13,10 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- LunarisOT (P0-F): the Kilmaresh Quest's Wanted, the kill for the player who did the most damage (kilmaresh_quest/actions_wanted.lua)
+monster.events = {
+	"KilmareshWantedDeath",
+}
 monster.health = 28000
 monster.maxHealth = 28000
 monster.race = "blood"

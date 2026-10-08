@@ -87,6 +87,17 @@ local quest = {
 				return Kilmaresh.Oracle.questLog(player)
 			end,
 		},
+		[8] = {
+			name = "Wanted",
+			storageId = Storage.Quest.U12_20.KilmareshQuest.Wanted.Mission,
+			missionId = 59008,
+			startValue = 1,
+			endValue = 5,
+			-- the step's text (lib/quests/kilmaresh_wanted.lua): the outlaws counted
+			description = function(player)
+				return Kilmaresh.Wanted.questLog(player)
+			end,
+		},
 	},
 }
 

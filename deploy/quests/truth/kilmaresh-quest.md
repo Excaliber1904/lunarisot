@@ -6,8 +6,8 @@
 | Tier, batch | P0 / P0-F |
 | Chat, date | quest lane 2 (P0-F), 2026-10-08 |
 | Static check | `tools/quest-audit`: the batch's 15 dead action and unique ids of the crypt gone with The Revenge of the Ogres; First.Access, First.JamesfrancisTask (only read) stay for the NPC missions |
-| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km3b_carried_setup.lua` (a player's own items on the peeler's crates' squares, through GOD's real client), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need), `km6_oracle.lua` (Aspiring Oracle), `km6b_wine_setup.lua` (the sacramental wine through GOD's real client); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
-| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id 6509c364; The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73; Aspiring Oracle: b7d14d11; the quest audit's `pitfall-use-target` (L66): cf22a874; the cultists' kill credit by the damage map: this commit |
+| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km3b_carried_setup.lua` (a player's own items on the peeler's crates' squares, through GOD's real client), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need), `km6_oracle.lua` (Aspiring Oracle), `km6b_wine_setup.lua` (the sacramental wine through GOD's real client), `km7_wanted.lua` (Wanted, the Citizen of Issavi addons); all in `quest-regression.ps1` as `km` |
+| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id 6509c364; The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73; Aspiring Oracle: b7d14d11; the quest audit's `pitfall-use-target` (L66): cf22a874; the cultists' kill credit by the damage map: 65d00ffc; Wanted and the Citizen of Issavi addons: this commit |
 
 ## The Quest in Short
 
@@ -165,6 +165,35 @@ Since 12.70 (the Summer Update 2021); no other mission is needed first.
    sphinxes and two crypt wardens; he attacks from a distance). The kill counts for whoever did the most damage (BR).
 9. Taya, "oracle": "You killed the Onyx Wing! ..." and the Sun Mosaic in three parts (BR).
 
+### Wanted (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Kilmaresh Quest"; TibiaWiki "Citizen of Issavi Outfits Quest/Spoiler")
+
+Since 12.70; no other mission is needed first (no source names one).
+
+1. Eshaya (north of the market, one floor up), "wanted" (3 messages: four suspects, Amenef, Neferi, Petaris, Hetai),
+   "yes" (2 messages: one might be innocent; ask Kallimae).
+2. Kallimae, "wanted" (6 messages): a ritual shows the past: a golden hand mirror blackened over a fire, the soot
+   scratched off in front of the Benevolent King's statue on the shrine of Suon north-west of Issavi while wearing an
+   ivory mask.
+3. The ivory mask: Fafnar's Wrath's (the library's ankh mosaic with a small emerald; again when lost, 1e0a9866).
+4. The mirror: an ornate case in a small room in the east of the Ruins of Nuur (BR 33861,31712,10; the spoiler's mark
+   33860,31715,10; BR's screenshot "Kilmaresh Wanted 1-3": the case in the room's north-east corner).
+5. The mirror used on a fire bowl in Issavi (the spoiler) or any lit wall lamp or fire bowl (BR): the blackened hand
+   mirror.
+6. On the shrine of the Nykri Delta (BR 33811,31463,7, up its stairs), the ivory mask worn, a secret agent tool or an
+   obsidian knife (the spoiler) or a kitchen knife (BR) used on the blackened mirror: "A young woman's face appears in
+   the mirror and a voice seems to whisper into your ear: 'Petaris is innocent.'" (the spoiler). Without the mask or
+   anywhere but on the altar the soot is lost: blacken it again (the spoiler). BR's screenshot "Kilmaresh Wanted 1-6":
+   the player right in front of the statue of Suon.
+7. Eshaya, "wanted": "Good to know that Petaris is innocent. ..." (BR, the spoiler).
+8. The three outlaws, each in a room of its own, killed alone (the spoiler): Neferi the Spy (the portal near Issavi's
+   boat, BR 33887,31477,6), Sister Hetai (the catacombs' centre, BR 33883,31467,9), Amenef the Burning (the Ruins of
+   Nuur's south, BR 33819,31772,10).
+9. Eshaya, "wanted": "Well done! ... Please take these robes. ..." (BR): the basic Citizen of Issavi outfits.
+10. The addons (TibiaWiki "Citizen of Issavi Outfits Quest/Spoiler"): the Eye-Embroidered Veil used: "You are now allowed
+   to wear an eye-embroidered veil together with your robes of an Issavi citizen!"; the Tagralt-Inlaid Scabbard used:
+   "You are now allowed to wear a tagralt blade veil together with your robes of an Issavi citizen!"; both: the
+   achievement Citizen of Issavi. Both items drop from the three outlaws (TibiaWiki's item pages).
+
 ### The Revenge of the Ogres (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Quest:Kilmaresh Puzzle")
 
 1. Saideh stands behind the waterfall in the Kilmaresh Mountains (33844,31638,7). "mission", "yes".
@@ -205,14 +234,14 @@ The NPCs' lines are CipSoft's as TibiaWiki BR records them (and CipSoft's own tr
 
 | NPC | Position | Keyword -> answer (source) | Conditions / effects |
 |---|---|---|---|
-| Eshaya | 33916,31498,6 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer, "yes" (5 messages), the empty house (2), the ring found, "Very good. ...", the proof (BR blocks 1-6); "ring of secret thoughts back", "theft", "ring" (BR blocks 4, 5) | the mission: Title 1, Investigating 1; the audience only with the three shards in the bags; ours: while a step runs, "mission" repeats her own sentence that names what to do, and with every memory seen but a shard missing she asks for the three shards |
+| Eshaya | 33916,31498,6 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer, "yes" (5 messages), the empty house (2), the ring found, "Very good. ...", the proof (BR blocks 1-6); "ring of secret thoughts back", "theft", "ring" (BR blocks 4, 5); "wanted" by step: the offer (3 messages), "yes" (2), Petaris innocent, the reward (BR blocks 7-9); "midnight flame", "kallimae" and his farewell "May Suon and Bastesh guard your ways." (the spoiler) | the mission: Title 1, Investigating 1; the audience only with the three shards in the bags; ours: while a step runs, "mission" repeats his own sentence that names what to do, and with every memory seen but a shard missing he asks for the three shards. Wanted: Wanted.Mission 1 at the "yes" (and the Kilmaresh entry); after the ritual Wanted.Mission 4; with the three outlaws the Citizen of Issavi outfits (both looktypes), Wanted.Mission 5; ours: between the steps a sentence of his request again ("... You could talk to Kallimae, ...", "Bring the rest of them to justice now."), silence to "no" and after the mission (TibiaWiki: Eshaya is male; this row said "her" until K11) |
 | Ambassador of Rathleton | 33872,31490,3 | greeting "Greetings, friend."; "present" (BR); after it, "ring"/"present": "Thank you for again the beautiful ring!" (CipSoft's transcript) | takes the Ring of Secret Thoughts: Recovering 3 |
 | Moe | 33910,31494,5 | greeting; "ring"/"thief"/"help": ten sphinx feathers; "feathers"; "ring" after the hour (BR blocks 1, 2); "thief" off the step: "Sorry, I'm busy. ..." (CipSoft's transcript); "lyre" (2 messages, BR block 3) | Moe 2, 3 (+1 h), 4: the charged ring into the bags or the step waits; ours: without the feathers and while he waits, a sentence of his own; a charged ring lost before the Empress's audience is given again, one an hour at most (a death in the Ambassador's Mind can take it, and only it leads there); "lyre" only while Alyxo's lyre is asked for and not given (Boards.LyreDoor 1: the sealed door opens); ours: nothing to "lyre" otherwise |
 | The Librarian | 33872,31490,5 | greeting; "ring" (2 messages, BR); off the step "A Ring of Secret Thoughts is a powerful artefact." (CipSoft's transcript, for "ring / secret thoughts / shard / memory") | Moe 6, Memories 1; ours: he repeats his instructions while the memories are sought |
 | Faloriel | 33909,31513,7 | greeting; "ring"/"hallucinogen": the offer, "yes": "Great. Here, take it." (BR) | a flask for 1000 gold while Memories is 1-5 (until the Empress's favour): the flask into the bags first, then the gold through the engine's own payment, whose result is checked (both or neither) |
 | The Empress | 33870,31497,3 | greeting with the audience and the shards: 5 messages; after the five statues: 2 messages (BR) | takes the shards, gives the sceptre (Memories 6, Favor 1); the Sun Medal (Favor 11, Title 2); ours: "You have not been granted an audience, mortal being. Leave my palace!" and the palace's entrance (33887,31502,7) for anyone else, "Where is the proof of the Ambassador's treason, mortal being?" when the audience is granted but a shard is missing (no kick-out), and her request's two sentences about the statues while the favour runs |
 | Saideh | 33844,31638,7 (TibiaWiki 132.52,123.150) | greeting -> "Hello, my name is Saideh. Once this was the entry of the crypt of our heroes. ..." + "Unfortunately hordes of ogres have hagged it. ..." (BR, quest page); "mission" -> "I would like you to visit the grave of our beloved hero Dayyan. ... Do you want to start this holy mission?", "yes" -> "Well, I appreciate that. Good Luck!"; after the grave: "mission" -> "The grave has been violated? ..." (3 messages); "job", "ogres", "hero", "dayyan", "help", "grave"; greeting -> "Welcome stranger!" (BR, Saideh's page) | the mission: Ogres.Mission 1; the report: the Golden Bijou into the bags (or the report waits), 20,000 experience, Ogres.Mission 3 |
-| Kallimae | 33935,31484,5 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer (6 messages), "yes"; "Could you already help Yonan, Tefrit, Shimun and Narsai?", "yes": the pilgrimage (5); "Did you already find all omens?", "yes": the reward (2) (BR blocks 1-3) | after Fafnar's Wrath only (Title 2, or OTServBR's Favor 11/12); the members told (their keys 1); the pilgrimage (Rituals.Mission 2, Nine.Owl 1); takes the hide, gives the cordon into the bags (Rituals.Mission 3, Eleven.Basin 2); ours: "yes" without what a step needs brings a sentence of her own lines (the four's names, "Find the owl and the tree, ...", "Bring me the goanna's hide and the sign of sun and sea."); silence before Fafnar's Wrath and after the pilgrimage |
+| Kallimae | 33935,31484,5 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer (6 messages), "yes"; "Could you already help Yonan, Tefrit, Shimun and Narsai?", "yes": the pilgrimage (5); "Did you already find all omens?", "yes": the reward (2) (BR blocks 1-3) | after Fafnar's Wrath only (Title 2, or OTServBR's Favor 11/12); the members told (their keys 1); the pilgrimage (Rituals.Mission 2, Nine.Owl 1); takes the hide, gives the cordon into the bags (Rituals.Mission 3, Eleven.Basin 2); ours: "yes" without what a step needs brings a sentence of her own lines (the four's names, "Find the owl and the tree, ...", "Bring me the goanna's hide and the sign of sun and sea."); silence before Fafnar's Wrath and after the pilgrimage. Wanted: "wanted" (6 messages, BR block 4) once Eshaya asked, Wanted.Mission 2; ours: her last sentence again while the ritual waits |
 | Yonan | 33922,31513,7 | greeting "Greetings, dear guest! I'm looking forward to trade with you."; "mission", "ritual", "yes" (BR blocks 1, 2) | his list (31715) and the enchanted pick (31613), both into the bags or neither; his ingredients taken only all together; ours: "yes" without them repeats the first sentence of his question; the list and pick again when lost |
 | Narsai | 33913,31530,7 | greeting "Greetings, dear guest!"; "mission", "ritual", "yes" (BR blocks 3, 4); "oracle" by step: the Eye of Suon (5 messages), the wine (4) (BR blocks 1, 2), "You offered all the sacrifices. ..." (the spoiler); her farewell "Farewell, friend." (the spoiler) | her list (31717); her ingredients as Yonan's; the Aspiring Oracle: Oracle.Mission 2; with the Eye carried the wine and the parchment into the bags (both or neither), Oracle.Mission 3; ours: "oracle" without the Eye repeats "Find the two parts and combine them...", during the sacrifices "If you bring all sacrifices the Eye of Suon will awake." and a new wine when none is carried; the oracle's word is heard before her Midnight Rituals words |
 | Shimun | 33758,31494,7 | greeting "Bastesh's blessings, dear guest!"; "mission", "ritual", "yes" (BR blocks 1, 2) | his list (31714); five vials of ink (empty vials do not count) |
@@ -248,6 +277,11 @@ tense (owner to confirm); the quest's name "Kilmaresh" (the catalog drops "Quest
 | | 5 | With the Eye of Suon, Taya saw Enusat the Onyx Wing, a black manticore who threatens the steppe villages. Kill him: he might dwell in one of the old tombs underneath the steppe. |
 | | 6 | You killed Enusat the Onyx Wing. Tell Taya. |
 | | 7 | Taya became an oracle, and the steppe villages are safe from Enusat the Onyx Wing. She gave you a Sun Mosaic in three parts. |
+| Wanted | 1 | Eshaya of the Sapphire Blade is looking for four suspects: Amenef, Neferi, Petaris and Hetai. One of them might be innocent. Kallimae of the Midnight Flame might know more. |
+| | 2 | Kallimae told you of a ritual: blacken a golden hand mirror over a fire, then scratch the soot off in front of the statue of Suon on the shrine of the Nykri Delta while wearing an ivory mask. |
+| | 3 | The mirror showed you that Petaris is innocent. Tell Eshaya. |
+| | 4 | Bring Amenef, Neferi and Hetai to justice. Each of them hides in a chamber of their own. Outlaws: n/3. |
+| | 5 | You helped the Sapphire Blade to bring the outlaws to justice. Eshaya allowed you to wear the robes of an Issavi citizen. |
 | The Revenge of the Ogres | 1 | Saideh, behind the waterfall in the Kilmaresh Mountains, asked you to visit the grave of the hero Dayyan in the crypt below. Ogres have taken the crypt. |
 | | 2 | Dayyan's grave is empty. Tell Saideh what you found. |
 | | 3 | You told Saideh that Dayyan's grave had been violated. She gave you the Golden Bijou, one of the four parts of the Regalia of Suon. |
@@ -364,6 +398,17 @@ Aspiring Oracle (our map, `tools/mapaudit`; the client's flags; TibiaWiki's item
 | The seven statues | 30454 (Nasramet, Anunit, Nesertis, Yaeta), 30462 (Zabaya), 30463 (Rimush), 30465 (Kematef): "sphinx statue" (30454-30469) | Nasramet 33848,31579,7; Zabaya 33854,31480,7; Anunit 33741,31505,8; Nesertis 33947,31526,7; Kematef 33933,31477,3; Yaeta 33896,31438,9; Rimush 33836,31714,10 (BR's walkthrough; each found on our map there, each with squares to stand on beside it; the spoiler's marked places stand up to two squares off) | the wine's Action by the wine's id, which looks for a statue near the player (no Action on their squares) | Oracle.Statues, one bit each in the parchment's order |
 | Sun Mosaic (Left, Middle, Right) | 36915, 36916, 36917 (10.00 oz each) | | | the reward |
 
+Wanted (our map, `tools/mapaudit`; the client's flags; TibiaWiki's and TibiaWiki BR's object and item pages):
+
+| What | Item id | Position | Our id | Does |
+|---|---|---|---|---|
+| The ornate case | 28522 (a container, not movable; items.xml had it as "unknown item": named "ornate case" now, TibiaWiki BR "Ornate Case"; matched to BR's picture on the client's own sprites, the shape exact) | 33862,31713,10, the north-east corner of the small room in the east of the Ruins of Nuur (BR 33861,31712,10 is the wall above; our map had no case there: placed at startup, `StartupItems`, it blocks its square). Three others stand on our map (31996,31981,13; 34007,31616,10; 33433,32142,4; 32828,32772,10 in the Iksupan Undercity, as BR's page says) | aid 57523, set when it is placed (also with a creature on the square: a girtablilu warrior spawns beside it) | the golden hand mirror while Eshaya's or Kallimae's word is the step and no mirror is carried ("You have found a golden hand mirror.", ours); for anyone else it stays shut: "The ornate case is empty." (ours). It takes nothing: a move into it (a Browse Field window would allow one) is refused (`sealed_containers.lua`, as for the Aspiring Oracle's sarcophagus) |
+| Golden Hand Mirror | 36875 ("use with") | | | used on a fire bowl (30965, 31283) or any lit wall lamp (the eighteen ids items.xml names so; Issavi's streets have 2910, its catacombs 30961 and 31158): the blackened hand mirror, a puff of smoke (ours; no words recorded) |
+| Blackened Hand Mirror | 36876 ("use with") | | | a kitchen knife (3469), an obsidian knife (5908) or a secret agent tool (9594, 9596, 9598) used on it, carried or on the floor (their own scripts hand it over: `onUseKitchenKnife`, `toolgear.lua` before its chain, `skinning.lua`): the soot comes off (the golden mirror again); on the altar with the ivory mask on the head while the ritual is the step: the vision (the spoiler's message), then Wanted.Mission 3 |
+| The altar | | 33809-33811 x 31459-31461, floor 6: the squares in front of the statue of Suon (30616 at 33810,31458,6) inside the red border of the shrine's top (BR's screenshot) | | where the ritual counts (ours: those nine squares) |
+| Ivory Mask | 31371 (worn: the head) | | | Fafnar's Wrath's (again when lost) |
+| Eye-Embroidered Veil, Tagralt-Inlaid Scabbard | 37003, 37002 (marketable; the three outlaws' loot) | | | used: the first, the second addon (the outfit items' script, `data/scripts/actions/items/usable_outfit_items.lua`; after the base outfits, premium); both: the achievement Citizen of Issavi |
+
 ## Creatures and Bosses
 
 The ogres' cave (floor 8): ogre rowdies, ruffians, sages, clomps. The crypt (floors 9 and 10): burning gladiators,
@@ -382,6 +427,16 @@ picture on the client's own sprites (the manticore, 1189, 95/114/94/76, every fr
 loot statistics. The kill counts for the player who did the most damage (a summon's for its master; TibiaWiki BR),
 summed from his damage map among the players still in the game who hit him within the in-fight time: the engine's mostDamageKiller is not
 that, as it names a party's leader while the party shares experience (Canary's Creature::onDeath).
+Wanted: the three outlaws (TibiaWiki: Neferi the Spy 28,000 hitpoints and 19,650 experience, Sister Hetai 25,000 and
+20,500, Amenef the Burning 26,000 and 21,500; Archfoes of the Bosstiary, races 2105, 2104 and 2103) are OTServBR's
+monster files with TibiaWiki's numbers; their attacks are OTServBR's (TibiaWiki gives Neferi a skeleton elite warrior
+she summons, ours none: a boss chat's). Each waits in a room of its own behind OTServBR's step-in portal
+(`actions_portal_minis_kilmaresh.lua`): Neferi's at 33886,31477,6 (near Issavi's boat, one floor up), Hetai's at
+33883,31467,9 (the catacombs' centre), Amenef's at 33819,31773,10 (the Ruins of Nuur's south); TibiaWiki BR's places
+within a square. One player at a time (a second is turned back: "There's someone fighting with ..."), level 250, ten hours between
+two fights with the same outlaw (the Bosstiary's cooldown), ten minutes in the room, then out (all OTServBR's). A kill
+counts for the player who did the most damage (as Enusat's) while Eshaya's word to hunt them is the step; an earlier
+kill counts for nothing (the loot drops all the same).
 
 ## Rewards
 
@@ -390,11 +445,15 @@ Medal (31573), once; Gifts for Moe: the charged Ring of Secret Thoughts (31306).
 Cordon (31572), once; the Symbol of Sun and Sea (31431), a keepsake. The Boards that Mean the World: the Sunray Emblem
 (31574), once; the Small Petrified Tortoise (31446) for every further tortoise; the achievement Sculptor Apprentice
 (id 488, secret) for the five animals. A Shark in Need: the Golden Sea Horse Figurine (31911), once. Aspiring Oracle:
-the Sun Mosaic's three parts (36915-36917), once, all three into the bags or the report waits.
+the Sun Mosaic's three parts (36915-36917), once, all three into the bags or the report waits. Wanted: the Citizen of
+Issavi outfits (looktype 1386 for men, 1387 for women; both entries, as every outfit), once; the Eye-Embroidered Veil
+(37003) gives the first addon and the Tagralt-Inlaid Scabbard (37002) the second, each used up, premium, only after the
+outfits ("You need the outfit for this part."); both addons: the achievement Citizen of Issavi.
 
 ## Gates and Timers
 
-Premium (the island). No level required. The crypt's shortcuts are kept per character for good.
+Premium (the island). No level required. The crypt's shortcuts are kept per character for good. Wanted's outlaws:
+level 250 at their portals and ten hours between two fights with the same outlaw (OTServBR's).
 
 ## Sources
 
@@ -425,6 +484,13 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | TibiaWiki "Red Gem", "Eye-Shaped Frame", "The Eye of Suon", "Sacramental Wine", "Old Parchment (Kilmaresh)" (rev 1116145), "Sun Mosaic (Left)", "(Middle)", "(Right)" (revs 1116142, 1116155, 1116154), "Sarcophagus" (rev 1015958) | as fetched 2026-10-08 | the item ids, the Eye an amulet, the parchment's seven names, the mosaics' weight, the sarcophagus's ids |
 | TibiaWiki "Krailos Ruins" (rev 1001071), "Ruins of Nuur" (rev 1167870) | as fetched 2026-10-08 | the ruins' entrance and creatures, the tunnel from the Ruins of Nuur |
 | TibiaWiki "Taya.gif" (2023-08-31), "Enusat the Onyx Wing.gif" (2022-05-30); the client's own sprites (`tools/npc-audit` outfitserver) | as fetched 2026-10-08 | Taya's and Enusat's looks, every frame matched (the overlap 1.0, the colours within 1.4) |
+| TibiaWiki BR "Kilmaresh Quest" (above), its screenshots "Kilmaresh Wanted 1-3.png" and "Kilmaresh Wanted 1-6.png" | rev 443994; the screenshots as fetched 2026-10-08 | Wanted's walkthrough and places, Eshaya's three answers and Kallimae's (blocks 7-9 and 4), the tools (kitchen knives too), any lit wall lamp or fire bowl; the case in the room's north-east corner, the player right in front of the statue of Suon |
+| TibiaWiki "Kilmaresh Quest/Spoiler" (above) | rev 1199254 | Wanted's walkthrough, the secret agent tool or obsidian knife, the vision's server message (16 in the page's order), the soot lost without the mask or off the altar; Eshaya's farewell and his "Midnight Flame" and "Kallimae"; the outlaws' places, killed alone |
+| TibiaWiki "Citizen of Issavi Outfits Quest/Spoiler" | rev 875550; saved as `en-citizen-of-issavi-outfits.txt` | the addons' messages and the achievement |
+| TibiaWiki BR "Ornate Case" | rev 408037 | the case's name and look (on the client's own sprites object 28522, the shape exact: `tools/npc-audit` outfitserver); its other places |
+| TibiaWiki "Golden Hand Mirror" (rev 1116141), "Blackened Hand Mirror" (rev 1008186), "Ivory Mask" (rev 1148343), "Fire Bowl" (rev 1139130), "Eye-Embroidered Veil", "Tagralt-Inlaid Scabbard" | as fetched 2026-10-08 | the item ids, the mirrors' looks, the addon items' droppers |
+| TibiaWiki "Neferi the Spy" (rev 1174587), "Sister Hetai" (rev 1140926), "Amenef the Burning" (rev 1140862), "Eshaya" | as fetched 2026-10-08 | the outlaws' hitpoints, experience, Bosstiary class and summons; Eshaya a man (this sheet and our comments had said "she") |
+| CipSoft's client data (`server/data/items/appearances.dat`) | 15.11 | the mirrors, the knives and the secret agent tools have "use with"; the fire bowl and the lit wall lamps are usable map items; the mask is worn on the head |
 
 ## Our Code Compared
 
@@ -455,7 +521,7 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | Alyxo: OTServBR's own lines ("Could you kill 3 bosses for me?"), the greeting "How could I help you?" (the template that also wrote a key nothing reads), two extra "mission"/"yes" rounds | `npc/alyxo.lua` | CipSoft's lines by step, her topics, the mission's words heard first (a6283db6) |
 | Her mission opened only after Midnight Rituals (Twelve.Boss 1, written by Kallimae's report) | `npc/alyxo.lua`, `lib/quests/kilmaresh_rituals.lua` | after Fafnar's Wrath, as the other two Regalia missions; Kallimae's write removed (a6283db6) |
 | The lyre's sealed door had no action id: sealed for everyone, the lyre could not be had (Black Bert's aside) | the map; `startup/tables/door_quest.lua` | keyed to Moe's word (a6283db6) |
-| The cultists' count began at 1 (299 kills made "300") and went to the whole party, with a chat line at every kill | `creaturescripts_fafnar.lua` | counted from 0 for the one who did the most damage (or a summon's master), silent, the Quest Log counts (a6283db6); the most damage summed from the damage map (this commit): the engine's mostDamageKiller, which a6283db6 read, names a party's leader while it shares experience (lesson L61 seen again, finding (114)) |
+| The cultists' count began at 1 (299 kills made "300") and went to the whole party, with a chat line at every kill | `creaturescripts_fafnar.lua` | counted from 0 for the one who did the most damage (or a summon's master), silent, the Quest Log counts (a6283db6); the most damage summed from the damage map (65d00ffc): the engine's mostDamageKiller, which a6283db6 read, names a party's leader while it shares experience (lesson L61 seen again, finding (114)) |
 | The last report gave a Sunray Emblem (marketable) and the achievement call at every "mission" and "yes" | `npc/alyxo.lua` | once, into the bags or the report waits (a6283db6) |
 | The tortoise's petrification at any time for anyone; the other four animals and Sculptor Apprentice not built (the achievement was given at the emblem) | `npc/alyxo.lua` | from the favours on; the five animals once each give the achievement (a6283db6) |
 | The net (31489) caught only cave rats (An Ancient Feud): no calamary, bat or scorpion could be had | `scripts/quests/grimvale/ancient_feud_items.lua` | its other targets handed to the Kilmaresh Quest (a6283db6) |
@@ -463,6 +529,8 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | A Shark in Need had no code: Ninev spoke a Thais priest's template (his greeting and farewell), nothing gave the recipe, the balm or the wool, and the wool and the box did nothing together | `npc/ninev.lua`; nothing else | the mission, her lines and topics, the book, the ashes, the sheep, the salve, the Quest Log (76f98b73) |
 | The peeler's crates went by their squares (ours, cf09f8af; OTServBR's unique id 57518 was on no map item), which players can stand on: a player standing there could use no potion, rune or food from the bags | `actions_peeler.lua` | by the unique ids 57518-57520 on the top crates (6509c364); the quest audit's `pitfall-position-action` keeps the class out (lesson L63) |
 | Aspiring Oracle had no code: no Taya, no Enusat, nothing gave the frame, the gem, the wine or the mosaics, and the statues did nothing; Narsai knew nothing of it and had no farewell of her own (the library's "Good bye, <name>.") | nothing; `npc/narsai.lua` | the mission: Taya (new NPC), Narsai's three answers and the spoiler's farewell (as text, lesson L64), the cask by a unique id, the sarcophagus placed at startup, the Eye, the sacrifices, Enusat (new monster and spawn, a second sphinx), the mosaics, the Quest Log (b7d14d11) |
+| Wanted had no code: Eshaya and Kallimae knew nothing of it, no case held the mirror (items.xml named the case "unknown item"), nothing blackened or scratched the mirror, the outlaws' kills counted for nothing and nothing gave the outfit; Eshaya had no farewell of his own (the library's "Good bye, <name>.") | `npc/eshaya.lua`, `npc/kallimae.lua`; nothing else | the mission: their answers (BR's and the spoiler's), Eshaya's farewell and two topics (the spoiler's), the case named and placed at startup, the mirror, the fires, the knives' and the secret agent tools' own scripts handing the blackened mirror over, the ritual, the outlaws' kill credit, the outfit, the Quest Log (this commit) |
+| The Eye-Embroidered Veil and the Tagralt-Inlaid Scabbard did nothing when used | `data/scripts/actions/items/usable_outfit_items.lua` (Canary's) | the two addons and the achievement, the spoiler's messages (this commit) |
 
 ## Open Questions
 
@@ -562,6 +630,28 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
   tested (`km6b_wine_setup`). The kill went by the engine's mostDamageKiller, which names a party's leader while the
   party shares experience: by the damage map now. The sarcophagus's head opened as an empty box for anyone not seeking
   the gem. The gem's message (the spoiler's) was missing. The test's full bags never ran the wine's give-back.
+- **Wanted, ours, to confirm:** the case's square (the room's north-east corner, as BR's screenshot shows it; BR's
+  coordinates are the wall above it) and its words ("You have found a golden hand mirror.", "The ornate case is
+  empty."); a mirror again whenever neither is carried during the search (neither has a buyer or a Market); a puff of
+  smoke at the fire and at a scratch that shows nothing (no words recorded), and any fire bowl or lit wall lamp anywhere
+  (BR; the spoiler: a fire bowl in Issavi); the altar as the nine squares in front of the statue; Eshaya's and
+  Kallimae's reminders (their own last sentences) and his silence to "no"; the outlaws' kills counted only after
+  Eshaya's word to hunt them (no source says whether an earlier kill counts); no other mission needed first; the Quest
+  Log texts. The portals are OTServBR's: level 250, ten hours between fights, ten minutes in the room, and no check of
+  the mission (anyone may fight the outlaws, whose loot holds the addon items); real Tibia's conditions are not
+  recorded. TibiaWiki's spoiler gives Eshaya and Kallimae the greetings they say to a gryphon rider: not built yet (a
+  later item of this batch).
+- **Wanted, from the adversarial review (2026-10-08), fixed before its commit:** the secret agent tools could not
+  scratch a carried mirror (their chain's machete part refuses any item in a bag: "Sorry, not possible."), and the test
+  had called the knives with the player's square, which the engine never sends for a carried item (lesson L66 seen
+  again: the test helper passes the engine's positions now); only three of the eighteen lit wall lamp ids blackened the mirror
+  (the catacombs' 30961 and 31158 did not, nor the second fire bowl, 31283); the Quest Log's message came before the vision; Eshaya's words on the
+  Midnight Flame and Kallimae, and Kallimae's ritual, left an open question of Fafnar's Wrath or Midnight Rituals for a
+  later "yes"; an item dropped onto the case in a Browse Field window went into it for good (the Aspiring Oracle's
+  sarcophagus head too: both refuse it now); a creature on the case's square at startup would have left the mission
+  without its case; the knives' hooks would have broken every knife use had the quest's lib failed to load (guarded
+  now). Kept as built: a kill counts for nobody when its player died in the same moment (the damage map counts only
+  players in the game).
 - **Urmahlullu (a boss chat's):** OTServBR's five forms share thresholds of a 512,000-health pool and a form turns back
   into the one before after 60 s without damage; TibiaWiki gives Urmahlullu the Immaculate 130,000 health and says nothing
   of a return. Fafnar's Wrath no longer depends on the fight's details: the ring comes from the reward hook.

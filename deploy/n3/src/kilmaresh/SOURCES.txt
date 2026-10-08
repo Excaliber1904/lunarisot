@@ -69,3 +69,10 @@ en-taya.txt (K6, 2026-10-08, with Invoke-WebRequest as above)
   sha256 1461523ce6627aa516517f14149697580523d14fdf9ea603b4903448d0f534d8, 596 bytes (the page's own text: sha256
   f7a83263..., 539 bytes)
   used for: Taya's three sounds ({{Sound List}}) (Aspiring Oracle); her place (posx/posy: 33815,31464,7)
+
+en-citizen-of-issavi-outfits.txt (K11 Wanted, 2026-10-08, with Invoke-WebRequest as above)
+  page: TibiaWiki "Citizen of Issavi Outfits Quest/Spoiler" rev 875550 (2021-08-03T11:34:02Z), after a "##### TibiaWiki" line
+  sha256 e7a157ace155c3c5c8662f33c2a4ea30be2e6e99c490f55c2ba74c66a4cc3d1c, 629 bytes (the page's own text: sha256
+  63d26b5b..., 612 bytes)
+  used for: the two addons' server messages (the Eye-Embroidered Veil, the Tagralt-Inlaid Scabbard); the base outfits
+  from the Wanted mission; the achievement Citizen of Issavi for both addons

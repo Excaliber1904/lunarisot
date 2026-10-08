@@ -18,6 +18,10 @@ monster.bosstiary = {
 	bossRace = RARITY_ARCHFOE,
 }
 
+-- LunarisOT (P0-F): the Kilmaresh Quest's Wanted, the kill for the player who did the most damage (kilmaresh_quest/actions_wanted.lua)
+monster.events = {
+	"KilmareshWantedDeath",
+}
 monster.health = 26000
 monster.maxHealth = 26000
 monster.race = "blood"

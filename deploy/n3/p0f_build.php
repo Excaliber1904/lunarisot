@@ -245,6 +245,7 @@ $EN = 'en-kilmaresh-quest-spoiler.txt'; // TibiaWiki "Kilmaresh Quest/Spoiler": 
 $NET = 'en-net-catches.txt'; // TibiaWiki "Calamary (Item)", "Scorpion (Item)", "Bat (Item)": what a net catches
 $NINEV = 'br-ninev.txt'; // TibiaWiki BR "Ninev": her plain topics (falas)
 $TAYA = 'en-taya.txt'; // TibiaWiki "Taya": her sounds
+$CI = 'en-citizen-of-issavi-outfits.txt'; // TibiaWiki "Citizen of Issavi Outfits Quest/Spoiler": the addons' messages
 $spec = [
     // Fafnar's Wrath (P0-F K2): BR's Eshaya blocks 1-6 follow the mission's steps
     'eshaya' => [
@@ -258,6 +259,14 @@ $spec = [
         'theft' => [$Q, 'Eshaya', 4, 'theft'],
         'ringReturned' => [$Q, 'Eshaya', 5, 'ring'],
         'proof' => [$Q, 'Eshaya', 6, 'mission'],
+        // Wanted (P0-F K11): BR's Eshaya blocks 7-9; his topics on it and his farewell from the spoiler (EN)
+        'wantedOffer' => [$Q, 'Eshaya', 7, 'wanted'],
+        'wantedAccepted' => [$Q, 'Eshaya', 7, 'yes'],
+        'wantedInnocent' => [$Q, 'Eshaya', 8, 'wanted'],
+        'wantedReward' => [$Q, 'Eshaya', 9, 'wanted'],
+        'midnightFlame' => [$EN, 'Eshaya', 'en1', 'midnight flame'],
+        'kallimae' => [$EN, 'Eshaya', 'en1', 'kallimae'],
+        'farewell' => [$EN, 'Eshaya', 'en1', 'bye'],
     ],
     'ambassador' => [
         'greet' => [$Q, 'Ambassador Of Rathleton', 1, 'hi'],
@@ -310,6 +319,8 @@ $spec = [
         'pilgrimage' => [$Q, 'Kallimae', 2, 'yes'],
         'omensAsk' => [$Q, 'Kallimae', 3, 'mission'],
         'reward' => [$Q, 'Kallimae', 3, 'yes'],
+        // Wanted (P0-F K11): BR's Kallimae block 4, the ritual
+        'wanted' => [$Q, 'Kallimae', 4, 'wanted'],
     ],
     'yonan' => [
         'greet' => [$Q, 'Yonan', 1, 'hi'],
@@ -351,6 +362,13 @@ $spec = [
         'pouredRimush' => ['msg', $EN, 14, "You pour out the sacramental wine in front of Rimush's statue."],
         'pouredAnunit' => ['msg', $EN, 15, "You pour out the sacramental wine in front of Anunit's statue."],
         'wineWrong' => ['bold', $Q, 0, 'Sacrificing the wine here'],
+    ],
+    // Wanted (P0-F K11): the ritual's server message (the spoiler); the addons' (TibiaWiki "Citizen of Issavi Outfits
+    // Quest/Spoiler")
+    'wanted' => [
+        'ritual' => ['msg', $EN, 16, "A young woman's face appears in the mirror"],
+        'veil' => ['msg', $CI, 1, 'You are now allowed to wear an eye-embroidered veil'],
+        'scabbard' => ['msg', $CI, 2, 'You are now allowed to wear a tagralt blade veil'],
     ],
     'shimun' => [
         'greet' => [$Q, 'Shimun', 1, 'hi'],

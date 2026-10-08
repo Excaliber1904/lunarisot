@@ -48,6 +48,8 @@ end
 for _, part in ipairs(O.SARCOPHAGUS.parts) do
 	StartupItems[#StartupItems + 1] = { itemId = part.id, itemPos = part.pos, by = "Kilmaresh.Oracle.SARCOPHAGUS" }
 end
+-- the sarcophagus takes nothing (its Action never opens the head: scripts/quests/kilmaresh_quest/sealed_containers.lua)
+Kilmaresh.SEALED[O.SARCOPHAGUS.aid] = true
 -- the seven statues (TibiaWiki BR), in the parchment's order; one bit each in O.S.Statues
 O.STATUES = {
 	{ name = "Nasramet", pos = Position(33848, 31579, 7) },

@@ -53278,7 +53278,10 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 	<item id="28520" article="an" name="open door">
 		<attribute key="type" value="door"/>
 	</item>
-	<item fromid="28521" toid="28523" name="unknown item"/>
+	<item id="28521" name="unknown item"/>
+	<!-- LunarisOT (P0-F): the ornate case (TibiaWiki BR "Ornate Case"; the Kilmaresh Quest's Wanted keeps its golden hand mirror in one) -->
+	<item id="28522" article="an" name="ornate case"/>
+	<item id="28523" name="unknown item"/>
 	<item id="28524" name="RESERVED SPRITE"/>
 	<item id="28525" article="a" name="magic gold converter">
 		<attribute key="primarytype" value="tools"/>

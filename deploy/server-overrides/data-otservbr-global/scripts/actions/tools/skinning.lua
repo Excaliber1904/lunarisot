@@ -122,6 +122,11 @@ function skinning.onUse(player, item, fromPosition, target, toPosition, isHotkey
 	if item.itemid == 5908 and target and target.itemid == AncientFeud.ITEM.FLOWER then
 		return AncientFeud.chopFlower(player, target, toPosition)
 	end
+	-- LunarisOT (P0-F): the Kilmaresh Quest's Wanted - the obsidian knife scratches the soot off the blackened hand mirror
+	-- (data-otservbr-global/lib/quests/kilmaresh_wanted.lua)
+	if item.itemid == 5908 and target and target.itemid == 36876 and Kilmaresh and Kilmaresh.Wanted then
+		return Kilmaresh.Wanted.onScratch(player, item, target)
+	end
 
 	local topItem = false
 	local skin = config[item.itemid][target.itemid]

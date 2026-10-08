@@ -30,6 +30,11 @@ local outfitConfig = {
 	[35595] = { female = 1372, male = 1371, addon = 1, achievement = "Honorary Rascoohan", orangeText = "You feel a bit more raccoonish." },
 	[35695] = { female = 1372, male = 1371, addon = 2, achievement = "Honorary Rascoohan", orangeText = "Hmmm, trash cans!!" },
 
+	-- citizen of issavi (LunarisOT P0-F: the base outfits from the Kilmaresh Quest's Wanted; the items from its three
+	-- outlaws; the texts: TibiaWiki "Citizen of Issavi Outfits Quest/Spoiler", deploy/n3/src/kilmaresh/)
+	[37003] = { female = 1387, male = 1386, addon = 1, achievement = "Citizen of Issavi", whiteText = "You are now allowed to wear an eye-embroidered veil together with your robes of an Issavi citizen!" },
+	[37002] = { female = 1387, male = 1386, addon = 2, achievement = "Citizen of Issavi", whiteText = "You are now allowed to wear a tagralt blade veil together with your robes of an Issavi citizen!" },
+
 	-- fire-fighter
 	[39544] = { female = 1569, male = 1568, addon = 1, achievement = "Friendly Fire", orangeText = "You feel like fighting a fire!" },
 	[39545] = { female = 1569, male = 1568, addon = 2, achievement = "Friendly Fire", orangeText = "The flame engulfs you!" },

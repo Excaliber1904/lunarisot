@@ -78,6 +78,11 @@ local function creatureSayCallback(npc, creature, type, message)
 		return false
 	end
 
+	-- Wanted (lib/quests/kilmaresh_wanted.lua; P0-F K11): the ritual
+	if Kilmaresh.Wanted.kallimaeSay(npcHandler, npc, creature, player, message) then
+		return true
+	end
+
 	if MsgContains(message, "mission") then
 		local step = R.step(player)
 		if step < 1 then

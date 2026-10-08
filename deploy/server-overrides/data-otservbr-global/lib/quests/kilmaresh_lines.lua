@@ -13,6 +13,13 @@ KilmareshLines = {
 		theft = { "I don't know whether you are experienced in such things. If not, you could ask somebody who is. But I'm not sure where in Issavi you should look to hire a thief." },
 		ringReturned = { "You got the ring back? Very well done! Now search for the memories that will prove the Ambassador's treason. I don't know much about ancient artefacts but you could ask the librarian in the palace. I'm sure he knows something helpful." },
 		proof = { "This is the proof we need! Very well done! You have to report this to our Empress. She will grant you an audience now." },
+		wantedOffer = { "Ah, I see, you discovered the poster we put up. Yes, there are four persons, we are currently looking for: Amenef, a Burning Gladiator, as far as we know. ...", "Neferi, an Issavi scribe, who is an alleged spy - Petaris the spice merchant, who seems to be secretly a wizard for the Fafnar cult and Hetai, who we believe is a Priestess of the Wild Sun. ...", "They have to be consigned to the Sapphire Blade by all means! Will you help to find the wanted persons?" },
+		wantedAccepted = { "Great! Yet ... Well, there is a little problem. One of them might be innocent. One of the seers of the Midnight Flame told me to have a closer look. ...", "And of course, no innocent must be harmed. Find the innocent one and bring the rest of them to justice. You could talk to Kallimae, perhaps she knows more thanks to her visionary power." },
+		wantedInnocent = { "Good to know that Petaris is innocent. My heart could not betray me! Bring the rest of them to justice now." },
+		wantedReward = { "Well done! You spared our beautiful city great harm. Please take these robes. You are now allowed to wear the traditional Issavian clothing as a sign of our friendship, trust and gratitude." },
+		midnightFlame = { "They are a small circle of chosen knights and seers led by the lamassu Arishum. To honour the blinded lamassu, all members tie gauze scarfs around their eyes. ...", "All of their seers have second sight and are able to foresee certain future events or hidden secrets. They are held in remarkably high esteem by the Anuma." },
+		kallimae = { "She is the leader of the Midnight Flame, a wise and thoughtful woman. I hold her in high esteem." },
+		farewell = { "May Suon and Bastesh guard your ways." },
 	},
 	ambassador = {
 		greet = { "Greetings, friend." },
@@ -58,6 +65,7 @@ KilmareshLines = {
 		pilgrimage = { "Praised be Bastesh - and you, dear guest. The circle of the Midnight Flame is deeply thankful. As a sign of our gratitude you are allowed to do the Midnight Pilgrimage. Usually, only our own members may set forth on this journey. ...", "But in rare cases, we also allow strangers to go on this pilgrimage. If you want to do this, you will get the pilgrimage reward of our circle as well. The pilgrimage is a search for several omens once betokened by Bastesh herself. ...", "The omens are: an owl, resting in a tree - a sign of sun and sea, lying in a basin of blood - a goanna, bearing the symbol of Suon - a tree that was hit by an arrow and is shedding real blood. ...", "I'm not allowed to tell you where to find the omens. All pilgrims have to find them on their own. Find the owl and the tree, I will know whether you have seen them. ...", "Bring me the goanna's hide and the sign of sun and sea. Then your pilgrimage will be successful." },
 		omensAsk = { "Did you already find all omens?" },
 		reward = { "Indeed, you did. You completed the Midnight Pilgrimage and shall receive a reward. Take this, traveller, and cherish it. It's a precious relic from earlier times. More precisely, it's one of four parts of the relic called the Regalia of Suon. ...", "Should you ever find the other three parts, a talented jeweller might be able to combine them and recreate the regalia for you." },
+		wanted = { "We are seeing things to yet happen. This is something that lies in the past. But there is a ritual that might grant you a glimpse of the past. ...", "Find a precious golden hand mirror. It has to be made of gold, a silver mirror won't work as a component for this ritual. Then blacken it over a fire and cover it in soot. ...", "You also have to find a mask made from ivory. Then go to the shrine of Suon on the shore north-west of Issavi. ...", "There, in front of the Benevolent King's statue, you have to scratch the soot off the mirror whilst wearing the ivory mask by reciting the following words: ...", "Suon, Benevolent Sun, grant me a glimpse of the past. Then name the four suspects and ask for the innocent one. ...", "The face of the right person will appear in the mirror and the wind will whisper the name into your ear." },
 	},
 	yonan = {
 		greet = { "Greetings, dear guest! I'm looking forward to trade with you." },
@@ -94,6 +102,11 @@ KilmareshLines = {
 		pouredRimush = { "You pour out the sacramental wine in front of Rimush's statue." },
 		pouredAnunit = { "You pour out the sacramental wine in front of Anunit's statue." },
 		wineWrong = { "Sacrificing the wine here will not bestow the blessing of any Anuma on the amulet." },
+	},
+	wanted = {
+		ritual = { "A young woman's face appears in the mirror and a voice seems to whisper into your ear: 'Petaris is innocent.'" },
+		veil = { "You are now allowed to wear an eye-embroidered veil together with your robes of an Issavi citizen!" },
+		scabbard = { "You are now allowed to wear a tagralt blade veil together with your robes of an Issavi citizen!" },
 	},
 	shimun = {
 		greet = { "Bastesh's blessings, dear guest!" },

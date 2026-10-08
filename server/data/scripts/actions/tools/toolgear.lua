@@ -2,6 +2,12 @@ local toolGear = Action()
 
 function toolGear.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	if math.random(100) > 5 then
+		-- LunarisOT (P0-F): the Kilmaresh Quest's Wanted (data-otservbr-global/lib/quests/kilmaresh_wanted.lua) - a secret
+		-- agent tool scratches the soot off the blackened hand mirror, carried or on the floor: before the chain, whose
+		-- machete part (onDestroyItem) refuses any item in a bag
+		if target and target.itemid == 36876 and Kilmaresh and Kilmaresh.Wanted then
+			return Kilmaresh.Wanted.onScratch(player, item, target)
+		end
 		return onUseRope(player, item, fromPosition, target, toPosition, isHotkey)
 			or onUseShovel(player, item, fromPosition, target, toPosition, isHotkey)
 			or onUsePick(player, item, fromPosition, target, toPosition, isHotkey)
