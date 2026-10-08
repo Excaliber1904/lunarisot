@@ -2304,6 +2304,13 @@ ItemUnique = {
 		itemId = 2853,
 		itemPos = { x = 33792, y = 31472, z = 9 },
 	},
+	-- LunarisOT (P0-F): Kilmaresh Quest, A Shark in Need: the book with the recipe in the tomb north of Issavi
+	-- (kilmaresh_quest/actions_shark.lua; by its unique id, not its square, which players can stand on; the unique id
+	-- also keeps the book from being carried off)
+	[57549] = {
+		itemId = 2824,
+		itemPos = { x = 33853, y = 31432, z = 9 },
+	},
 	-- The Demon Oak Quest
 	[1001] = {
 		itemId = 1979,

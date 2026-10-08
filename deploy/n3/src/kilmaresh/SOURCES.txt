@@ -55,3 +55,9 @@ en-net-catches.txt
   sha256 1c46817fd8bd3dad3b33b3fda4321d66a2a8d8da1279260f4df253821d4b2814, 3053 bytes (the pages' own texts: sha256
   66b1158b..., 330af036..., 75243f56...)
   used for: what a Net (Fishing) catches and its messages ({{Server Message}}, {{Sound}})
+
+br-ninev.txt (K5, 2026-10-08, through the browser as above)
+  page: TibiaWiki BR "Ninev" rev 368336 (2022-08-17T20:44:09Z), after a "##### TibiaWiki BR" line
+  sha256 e2f80dc4f63178bc7a54d58752dbe1f9686af5c358faa4f8839189205bfd5d90, 8378 bytes (the page's own text: sha256
+  efe9f597..., 8318 bytes); its lines write her name "Nivev" (the build reads both)
+  used for: Ninev's farewell, her answer "no" after "Did you find the cure?", and her plain topics (A Shark in Need)

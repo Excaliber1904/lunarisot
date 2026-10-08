@@ -142,9 +142,46 @@ keywordHandler:addAliasKeyword({ "spark" })
 keywordHandler:addKeyword({ "solitude" }, StdModule.say, { npcHandler = npcHandler, text = "Talk to the hermit Eremo on the isle of Cormaya about this blessing." })
 keywordHandler:addAliasKeyword({ "wisdom" })
 
-npcHandler:setMessage(MESSAGE_GREET, "Welcome, young |PLAYERNAME|! If you are heavily wounded or poisoned, I can {heal} you for free or you want the {adventurer stone}?")
+-- LunarisOT (P0-F, 2026-10-08): A Shark in Need (lib/quests/kilmaresh_shark.lua, truth sheet
+-- deploy/quests/truth/kilmaresh-quest.md). Her greeting, farewell, the mission's lines and her plain topics are CipSoft's
+-- (KilmareshLines.ninev: TibiaWiki BR's quest page and her page); the temple's services above (OTServBR's template of a
+-- Thais priest: healing, the twist of fate, the adventurer's stone) stay, as at every temple NPC (TibiaWiki). The mission's
+-- words are heard after the services' keywords and before her topics.
+local LINES = KilmareshLines.ninev
+
+local function topicSay(npc, creature, message)
+	for _, topic in ipairs(LINES.topics) do
+		for _, word in ipairs(topic.words) do
+			if MsgContains(message, word) then
+				npcHandler:say(#topic.lines == 1 and topic.lines[1] or topic.lines, npc, creature)
+				return true
+			end
+		end
+	end
+	return false
+end
+
+local function creatureSayCallback(npc, creature, type, message)
+	local player = Player(creature)
+	if not player then
+		return false
+	end
+
+	if not npcHandler:checkInteraction(npc, creature) then
+		return false
+	end
+
+	if not Kilmaresh.Shark.ninevSay(npcHandler, npc, creature, player, message) then
+		topicSay(npc, creature, message)
+	end
+	return true
+end
+
+npcHandler:setMessage(MESSAGE_GREET, LINES.greet)
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Remember: If you are heavily wounded or poisoned, I can heal you for free.")
-npcHandler:setMessage(MESSAGE_FAREWELL, "May the gods bless you, |PLAYERNAME|!")
+-- (a farewell given as a table is never said: the talk's end cancels its delayed lines; one line, as text)
+npcHandler:setMessage(MESSAGE_FAREWELL, LINES.farewell[1])
+npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 

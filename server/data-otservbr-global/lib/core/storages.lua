@@ -3029,6 +3029,10 @@ Storage = {
 					LyreDoor = 46946, -- 1 Moe told where the lyre is, 2 the lyre taken from its bag (the action id of the sealed door 33793,31474,9: either opens it)
 					Gifts = 46947, -- the animals given to Alyxo: 1 tortoise, 2 calamary, 4 scared frog, 8 scorpion, 16 bat
 				},
+				-- LunarisOT (P0-F): A Shark in Need (data-otservbr-global/lib/quests/kilmaresh_shark.lua)
+				Shark = {
+					Mission = 46948, -- 1 the salve asked for, 2 done (the Golden Sea Horse Figurine given)
+				},
 			},
 			Orcsoberfest = {},
 		},

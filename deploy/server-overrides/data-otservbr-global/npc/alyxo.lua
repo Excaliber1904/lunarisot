@@ -88,7 +88,8 @@ local function creatureSayCallback(npc, creature, type, message)
 end
 
 npcHandler:setMessage(MESSAGE_GREET, LINES.greet)
-npcHandler:setMessage(MESSAGE_FAREWELL, LINES.farewell)
+-- (a farewell given as a table is never said: the talk's end cancels its delayed lines; one line, as text)
+npcHandler:setMessage(MESSAGE_FAREWELL, LINES.farewell[1])
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Well, bye then.")
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)

@@ -65,6 +65,17 @@ local quest = {
 				[3] = "You told Saideh that Dayyan's grave had been violated. She gave you the Golden Bijou, one of the four parts of the Regalia of Suon.",
 			},
 		},
+		[6] = {
+			name = "A Shark in Need",
+			storageId = Storage.Quest.U12_20.KilmareshQuest.Shark.Mission,
+			missionId = 59006,
+			startValue = 1,
+			endValue = 2,
+			-- the step's text (lib/quests/kilmaresh_shark.lua)
+			description = function(player)
+				return Kilmaresh.Shark.questLog(player)
+			end,
+		},
 	},
 }
 

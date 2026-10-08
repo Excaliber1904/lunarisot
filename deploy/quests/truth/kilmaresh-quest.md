@@ -6,8 +6,8 @@
 | Tier, batch | P0 / P0-F |
 | Chat, date | quest lane 2 (P0-F), 2026-10-08 |
 | Static check | `tools/quest-audit`: the batch's 15 dead action and unique ids of the crypt gone with The Revenge of the Ogres; First.Access, First.JamesfrancisTask (only read) stay for the NPC missions |
-| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km4_boards.lua` (The Boards that Mean the World, the net); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
-| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af; The Boards that Mean the World: (this commit) |
+| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
+| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af; The Boards that Mean the World: a6283db6; A Shark in Need: (this commit) |
 
 ## The Quest in Short
 
@@ -120,6 +120,22 @@ near Issavi open. Premium; no level required, 250 recommended. Real Tibia lists 
    a bat on the creature, each "after several attempts" (TibiaWiki's item pages and their messages); scared frogs drop
    from goannas.
 
+### A Shark in Need (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Kilmaresh Quest" and "Ninev")
+
+Optional: it "não afeta o andamento da quest" (TibiaWiki BR); no other mission is needed first.
+
+1. Ninev, priestess of Bastesh in the temple in the south-west of Issavi (a bathhouse, 33868,31527,7): "shark" (2
+   messages), "yes": a sea serpent wounded the shark in her pool; she needs a healing salve that resists salt water.
+2. A book in a tomb in the cemetery north of the city (TibiaWiki BR 33853,31431,9) holds the Recipe ("To make a salve or
+   balm waterproof, the use of lanolin, or wool fat, proved to be the best practice."), to be had only during the
+   mission (TibiaWiki BR).
+3. The Box with Balm: the ashes by the cemetery, north of the boat's exit (TibiaWiki 33878,31439,7; BR 33878,31440,7).
+4. Greasy Wool: the Ritual Scissors on a live sheep (TibiaWiki BR; TibiaWiki says "Scissors", but 15.11 has no other
+   scissors); it may fail and the sheep run off (BR). Sheep graze west of the Nykri Delta (33758,31498,7).
+5. The wool used with the box: the Box with Waterproof Balm.
+6. Ninev, "mission" (or "help", her page), "Did you find the cure?", "yes": she takes the balm and gives the Golden Sea
+   Horse Figurine; "no": "It is suffering! Please hurry!" (her page).
+
 ### The Revenge of the Ogres (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Quest:Kilmaresh Puzzle")
 
 1. Saideh stands behind the waterfall in the Kilmaresh Mountains (33844,31638,7). "mission", "yes".
@@ -172,6 +188,7 @@ The NPCs' lines are CipSoft's as TibiaWiki BR records them (and CipSoft's own tr
 | Narsai | 33913,31530,7 | greeting "Greetings, dear guest!"; "mission", "ritual", "yes" (BR blocks 3, 4; 1-2 are the Aspiring Oracle's) | her list (31717); her ingredients as Yonan's |
 | Shimun | 33758,31494,7 | greeting "Bastesh's blessings, dear guest!"; "mission", "ritual", "yes" (BR blocks 1, 2) | his list (31714); five vials of ink (empty vials do not count) |
 | Tefrit | 33839,31693,5 | greeting "Greetings, traveller! May Bastesh bless you."; "mission" (2 messages), "ritual", "yes" (BR blocks 1, 2) | her list (31716); her trade window unchanged |
+| Ninev | 33871,31528,7 (TibiaWiki 132.76,123.39) | greeting "Bastesh's blessing, dear guest!"; "shark" (2 messages), "yes"; "mission" -> "Did you find the cure?", "yes" (BR blocks 1, 2); her page: "help" (the same question), "no" -> "It is suffering! Please hurry!", her farewell "May Bastesh guard your dreams." and 29 plain topics | Shark.Mission 1 at the "yes"; the report: the figurine into the bags first, then the balm taken (or the figurine back), Shark.Mission 2; ours: "shark" while the mission runs and "yes" without the balm repeat her request's sentence ("What I need is a healing salve that resists salt water."), silence after the mission; her temple services stay (OTServBR's template of a Thais priest: healing, the twist of fate, the adventurer's stone; TibiaWiki: every temple NPC gives the last two), and their walk-away line |
 | Alyxo | 33941,31465,7 | greeting "Greetings, dear art lover! Welcome to the Seaside Theatre!"; "mission"/"demon"/"help"/"quest"/"task" before Fafnar's Wrath: Eshaya first (2 messages, CipSoft's transcript); "mission" by step: the offer (10), "yes" (2); "Did you already find Xogixath, Bragrumol and Mozradek? ...", "yes" (3); "fafnar cultists"; "lyre"; "small tortoise"; "Have you been successful with the tasks I asked you to complete?", "yes" (2) (BR blocks 1-6); her farewell and 51 plain topics (CipSoft's transcript; "time" says the game's time) | after Fafnar's Wrath (Title 2, or OTServBR's Favor 11+); the demons' keys 1; Boards.Mission 2 and the cultists counted from 0; the favours' bits; the Sunray Emblem into the bags (or the report waits), Boards.Mission 3, once; the animals' bits and Sculptor Apprentice; the highlighted words of her lines in braces as our NPCs ({Fafnar cultists}; "a precious and important object" and "special present" left plain: no answer is recorded for them); ours: "yes" without the demons repeats their names (her own sentence), an open favour's word or "yes" without it repeats that favour's sentence from her request, the gifts' thanks are her tortoise thanks' first two sentences, "Here is your small petrified tortoise.", nothing after the emblem; the mission's words are heard before her topics (the keyword handler would answer "fafnar" before "fafnar cultists"); not built: her Royal Costume donation (P1-E) |
 
 ## Quest Log
@@ -192,6 +209,8 @@ tense (owner to confirm); the quest's name "Kilmaresh" (the catalog drops "Quest
 | The Boards that Mean the World | 1 | Alyxo of the Seaside Theatre asked you to kill three demons that the ballads of a play summoned into the steppe outside Issavi: Xogixath, Bragrumol and Mozradek. ("Demons killed: n/3") |
 | | 2 | Alyxo asked three favours of you. Tell her of each one when it is done, then ask her for the mission. (the cultists "n/300" or "reported", with which creatures count; her ivory lyre "brought back"/"not yet"; a small tortoise as a present for Narsai "given"/"not yet") |
 | | 3 | You did all Alyxo asked of you. She gave you the Sunray Emblem, one of the four parts of the Regalia of Suon. |
+| A Shark in Need | 1 | Ninev, priestess of Bastesh in the temple of Issavi, looks after a shark a sea serpent wounded. She needs a healing salve that resists salt water. A book in a tomb in the cemetery north of the city holds a recipe. |
+| | 2 | You brought Ninev a box with waterproof balm for the wounded shark in the temple of Issavi. She gave you the Golden Sea Horse Figurine. |
 | The Revenge of the Ogres | 1 | Saideh, behind the waterfall in the Kilmaresh Mountains, asked you to visit the grave of the hero Dayyan in the crypt below. Ogres have taken the crypt. |
 | | 2 | Dayyan's grave is empty. Tell Saideh what you found. |
 | | 3 | You told Saideh that Dayyan's grave had been violated. She gave you the Golden Bijou, one of the four parts of the Regalia of Suon. |
@@ -284,6 +303,16 @@ The Boards that Mean the World (our map, `tools/mapaudit`; the client's flags fr
 | Sunray Emblem | 31574 (marketable) | | | the reward |
 | The tortoise nest | | BR: 33857,31749,7 (item page) or 33841,31751,7 (quest page) | uid 57528 (registered, on no map item) | not on our map at either place: not built |
 
+A Shark in Need (our map, `tools/mapaudit`; the client's flags):
+
+| What | Item id | Position | Our id | Does |
+|---|---|---|---|---|
+| The book in the tomb | 2824 (book; the unique id keeps it in place) | 33853,31432,9 (TibiaWiki BR 33853,31431,9) | uid 57549 (`startup/tables/item.lua`) | the Recipe (31720) for whoever carries none during the mission ("You have found a recipe.", ours); otherwise the book as it was. Its square can be walked on: with an Action by the square, the potions, runes and food of a player standing there would do nothing (Canary finds no Action for a carried item on such a square), so it goes by the book's unique id |
+| The ashes | 21818 (a container, empty on our map) on a campfire | 33878,31439,7 | position action | a Box with Balm (31726) for whoever carries neither box during the mission ("You have found a box with balm.", ours); otherwise they open as before |
+| Ritual Scissors | 31327 ("use with") | the sarcophagus below the library (33872/33873,31446,8) | position action (the sarcophagus cannot be walked on) | from the sarcophagus for whoever carries none while Midnight Rituals or this mission runs (TibiaWiki BR's walkthrough of this mission sends players there); on a live sheep (no summon) during the mission: Greasy Wool (31725), one time in two (ours), else the sheep runs off (it leaves the world, ours) |
+| Greasy Wool | 31725 ("use with") | | | used with the Box with Balm (which has no "use with" flag): the box becomes the Box with Waterproof Balm (31634), one wool used |
+| Golden Sea Horse Figurine | 31911 | | | the reward |
+
 ## Creatures and Bosses
 
 The ogres' cave (floor 8): ogre rowdies, ruffians, sages, clomps. The crypt (floors 9 and 10): burning gladiators,
@@ -301,7 +330,7 @@ The Revenge of the Ogres: the Golden Bijou (31575) and 20,000 experience (TibiaW
 Medal (31573), once; Gifts for Moe: the charged Ring of Secret Thoughts (31306). Midnight Rituals: the Blue and Golden
 Cordon (31572), once; the Symbol of Sun and Sea (31431), a keepsake. The Boards that Mean the World: the Sunray Emblem
 (31574), once; the Small Petrified Tortoise (31446) for every further tortoise; the achievement Sculptor Apprentice
-(id 488, secret) for the five animals.
+(id 488, secret) for the five animals. A Shark in Need: the Golden Sea Horse Figurine (31911), once.
 
 ## Gates and Timers
 
@@ -326,6 +355,8 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | TibiaWiki "Calamary (Item)", "Scorpion (Item)", "Bat (Item)" | revs 1116032, 1116031, 1116033 (2025-07-26) | the net's catches and their messages; saved as `en-net-catches.txt` |
 | TibiaWiki "Net (Fishing)", "Small Tortoise", "Scared Frog", "Ivory Lyre", "Sunray Emblem", "Small Petrified Tortoise", "Sculptor Apprentice", "Alyxo" | as fetched 2026-10-08 | the net's shops and price, where the animals come from, Black Bert's lyre, the emblem marketable, the achievement and its condition, Alyxo's place |
 | TibiaWiki BR "Small Tortoise", "Net (Ferramenta)", "Ivory Lyre", "Alyxo" | as fetched 2026-10-08 | the nest (two places), the shops, the lyre's price |
+| TibiaWiki BR "Ninev" | rev 368336 (2022-08-17) | her greeting, farewell, "help", "no" and plain topics; saved as `br-ninev.txt` |
+| TibiaWiki BR "Greasy Wool", "Recipe", "Ritual Scissors", "Golden Sea Horse Figurine", "Iptar-Sin"; TibiaWiki "Ninev", "Greasy Wool", "Box with Balm", "Box with Waterproof Balm", "Recipe", "Twist of Fate", "Adventurer's Stone" | as fetched 2026-10-08 | the wool from the Ritual Scissors, the recipe's text, the item ids, which temple NPCs give the twist of fate and the stone |
 
 ## Our Code Compared
 
@@ -353,14 +384,15 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | The tools once each and in an order (scissors, then peeler); the gathering only on the member's step, on one palm id, one cactus id, one stone id, unlimited shreds; the jars took any glass | `actions_scissors*.lua`, `actions_peeler*.lua`, `actions_augerfun.lua`, `actions_glasshoneyfun.lua`, `actions_pickenchanted.lua` | a tool for whoever carries none while the mission runs, every id, the webs' and the pick's rests, the glass used becomes the jar (cf09f8af) |
 | The omens were Uses, each only after the one before; the symbol went into the bags | `actions_coruja.lua`, `actions_sangra.lua`, `actions_basin.lua` | walked up to (step-ins), any order; the symbol into an empty ring slot, once, a keepsake (cf09f8af) |
 | No Quest Log entry for Midnight Rituals; Kallimae set Favor 12 | catalog 059 | the mission (texts ours); Favor left alone (cf09f8af) |
-| Alyxo: OTServBR's own lines ("Could you kill 3 bosses for me?"), the greeting "How could I help you?" (the template that also wrote a key nothing reads), two extra "mission"/"yes" rounds | `npc/alyxo.lua` | CipSoft's lines by step, her topics, the mission's words heard first (this commit) |
-| Her mission opened only after Midnight Rituals (Twelve.Boss 1, written by Kallimae's report) | `npc/alyxo.lua`, `lib/quests/kilmaresh_rituals.lua` | after Fafnar's Wrath, as the other two Regalia missions; Kallimae's write removed (this commit) |
-| The lyre's sealed door had no action id: sealed for everyone, the lyre could not be had (Black Bert's aside) | the map; `startup/tables/door_quest.lua` | keyed to Moe's word (this commit) |
-| The cultists' count began at 1 (299 kills made "300") and went to the whole party, with a chat line at every kill | `creaturescripts_fafnar.lua` | counted from 0 for the one who did the most damage (or a summon's master), silent, the Quest Log counts (this commit) |
-| The last report gave a Sunray Emblem (marketable) and the achievement call at every "mission" and "yes" | `npc/alyxo.lua` | once, into the bags or the report waits (this commit) |
-| The tortoise's petrification at any time for anyone; the other four animals and Sculptor Apprentice not built (the achievement was given at the emblem) | `npc/alyxo.lua` | from the favours on; the five animals once each give the achievement (this commit) |
-| The net (31489) caught only cave rats (An Ancient Feud): no calamary, bat or scorpion could be had | `scripts/quests/grimvale/ancient_feud_items.lua` | its other targets handed to the Kilmaresh Quest (this commit) |
-| No Quest Log entry for The Boards that Mean the World | catalog 059 | the mission (texts ours) (this commit) |
+| Alyxo: OTServBR's own lines ("Could you kill 3 bosses for me?"), the greeting "How could I help you?" (the template that also wrote a key nothing reads), two extra "mission"/"yes" rounds | `npc/alyxo.lua` | CipSoft's lines by step, her topics, the mission's words heard first (a6283db6) |
+| Her mission opened only after Midnight Rituals (Twelve.Boss 1, written by Kallimae's report) | `npc/alyxo.lua`, `lib/quests/kilmaresh_rituals.lua` | after Fafnar's Wrath, as the other two Regalia missions; Kallimae's write removed (a6283db6) |
+| The lyre's sealed door had no action id: sealed for everyone, the lyre could not be had (Black Bert's aside) | the map; `startup/tables/door_quest.lua` | keyed to Moe's word (a6283db6) |
+| The cultists' count began at 1 (299 kills made "300") and went to the whole party, with a chat line at every kill | `creaturescripts_fafnar.lua` | counted from 0 for the one who did the most damage (or a summon's master), silent, the Quest Log counts (a6283db6) |
+| The last report gave a Sunray Emblem (marketable) and the achievement call at every "mission" and "yes" | `npc/alyxo.lua` | once, into the bags or the report waits (a6283db6) |
+| The tortoise's petrification at any time for anyone; the other four animals and Sculptor Apprentice not built (the achievement was given at the emblem) | `npc/alyxo.lua` | from the favours on; the five animals once each give the achievement (a6283db6) |
+| The net (31489) caught only cave rats (An Ancient Feud): no calamary, bat or scorpion could be had | `scripts/quests/grimvale/ancient_feud_items.lua` | its other targets handed to the Kilmaresh Quest (a6283db6) |
+| No Quest Log entry for The Boards that Mean the World | catalog 059 | the mission (texts ours) (a6283db6) |
+| A Shark in Need had no code: Ninev spoke a Thais priest's template (his greeting and farewell), nothing gave the recipe, the balm or the wool, and the wool and the box did nothing together | `npc/ninev.lua`; nothing else | the mission, her lines and topics, the book, the ashes, the sheep, the salve, the Quest Log (this commit) |
 
 ## Open Questions
 
@@ -417,6 +449,21 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
   on our map; its unique id 57528 stays on no item, `actions_tortoise.lua` unchanged); Alyxo's Royal Costume donation in
   her transcript (the outfit's batch, P1-E). OTServBR's tests `q2006_kilmaresh` and `q2007_fafnar_counter` (in no runner)
   test the old flow; `km3_rituals` and `km4_boards` replace them.
+- **A Shark in Need, ours, to confirm:** the shearing's chance (one in two) and the sheep that runs off leaving the
+  world; the recipe, the box and the wool only during the mission (TibiaWiki BR says so of the recipe); "You have found
+  a recipe." and "You have found a box with balm."; the wool and the box together without a message; Ninev's request
+  repeated to "shark" during the mission and to a "yes" without the balm; her silence after the mission and before it
+  to "help"/"mission"; her temple services kept beside her own lines (her page lists none of them; TibiaWiki gives the
+  twist of fate and the adventurer's stone to every temple NPC); the Quest Log texts. Kept as built (harmless, the
+  review's Low): a "yes" can still answer her question after one of her services' keywords answered a line in between
+  ("shark", "heal", "yes" takes the mission), as the keyword handler's lines do not reach the mission's code; the recipe
+  and the box come again when dropped (neither has a buyer or a Market).
+- **A Shark in Need, from the adversarial review (2026-10-08), fixed:** the book's Action went by its square, which
+  players can stand on (inside the tomb's spawn), and Canary finds no Action for an item carried on a square that has
+  one: a player standing there could use no potion, rune or food from the bags ("You cannot use this object."). It goes
+  by the book's unique id now, which also keeps the book from being carried off. Ninev's farewell, given as a table, was never said (the talk's end cancels its delayed lines;
+  Alyxo's too, a6283db6): both as text now. The sarcophagus gave the Ritual Scissors only during Midnight Rituals: this
+  mission's players had none.
 - **The Boards that Mean the World, from the adversarial review (2026-10-08), fixed:** a character the old code had
   rewarded (it kept no "done" key) could take a second Sunray Emblem: Sculptor Apprentice, which the old code gave only
   with the emblem, now marks it done; the bag gave a lyre at every use while none was carried (a lyre is worth Black

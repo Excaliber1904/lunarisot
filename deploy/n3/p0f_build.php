@@ -24,7 +24,9 @@ function blocks(string $file): array {
     if (preg_match_all('/\{\{[Tt]ranscri[çc][õo]es\|npc=([^|]+)\|texto=(.*?)\}\}/su', $text, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
         foreach ($m as $b) $out[] = ['npc' => trim($b[1][0]), 'body' => $b[2][0], 'at' => $b[0][1]];
     }
-    if (preg_match_all('/\|\s*falas\s*=(.*?)\n\|\}\}/su', $text, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+    // (the field ends with the infobox: "|}}" on Saideh's page, "}}" on Ninev's, each right before the page's
+    // <noinclude> or its end, so a template closing on its own line inside the field does not end it)
+    if (preg_match_all('/\|\s*falas\s*=(.*?)\n\|?\}\}(?=\s*(?:<noinclude>|\z))/su', $text, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
         foreach ($m as $b) {
             // the NPC is the last "| name =" of an infobox before the field
             preg_match_all('/\|\s*name\s*=\s*([^\n]+)/u', substr($text, 0, $b[0][1]), $all);
@@ -45,17 +47,21 @@ function clean(string $s): string {
     return trim($s);
 }
 
+// a page that writes the NPC's name otherwise in its lines (TibiaWiki BR's "Ninev" page says "Nivev")
+const SPEAKER_ALIASES = ['Ninev' => ['Nivev']];
+
 function exchanges(string $body, string $npc): array {
     $ex = [];
     $cur = null;
-    $q = preg_quote($npc, '/');
+    $q = implode('|', array_map(fn($n) => preg_quote($n, '/'), array_merge([$npc], SPEAKER_ALIASES[$npc] ?? [])));
+    $q = "(?:$q)";
     foreach (preg_split('/\n/', $body) as $line) {
         $line = trim($line);
         if ($line === '') continue;
         if (preg_match("/^''\\s*Jogador\\s*:?\\s*''\\s*:?\\s*'''(.+?)'''/u", $line, $mm)) {
             if ($cur) $ex[] = $cur;
             $cur = [strtolower(trim($mm[1])), []];
-        } elseif (preg_match("/^(?:\\[\\[$q\\]\\]|'''$q:'''|'''\\[\\[$q\\]\\]:''')\\s*:?\\s*(.*)$/u", $line, $mm)) {
+        } elseif (preg_match("/^(?:\\[\\[$q\\]\\]|'''$q:'''|'''$q'''|'''\\[\\[$q\\]\\]:''')\\s*:?\\s*(.*)$/u", $line, $mm)) {
             if (!$cur) $cur = ['', []];
             $cur[1][] = clean($mm[1]);
         }
@@ -128,6 +134,35 @@ function s2wardTopics(string $file, string $speaker, array $skip): array {
     return $out;
 }
 
+// An NPC's plain topics from TibiaWiki BR's "falas" field: every exchange whose keywords hold none of <skip>, as
+// [[keywords], [lines]] in the page's order. A keyword written as a link counts by its shown text, and by the linked page
+// too when that is one word ("[[Sphinx|Sphinxes]]": sphinxes, sphinx; "[[Ambassador Of Rathleton|Ambassador]]": ambassador).
+function falasTopics(string $file, string $npc, array $skip): array {
+    global $SRC;
+    $mine = array_values(array_filter(blocks("$SRC/$file"), fn($b) => $b['npc'] === $npc && !empty($b['falas'])));
+    if (count($mine) !== 1) throw new RuntimeException("$file: " . count($mine) . " falas blocks for $npc");
+    $out = [];
+    foreach ($mine[0]['ex'] as [$kw, $lines]) {
+        $words = [];
+        if (preg_match('/^\[\[([^|\]]+)(?:\|([^\]]+))?\]\]$/u', $kw, $m)) {
+            $words[] = trim($m[2] ?? '') !== '' ? trim($m[2]) : trim($m[1]);
+            if (isset($m[2]) && trim($m[2]) !== '' && !preg_match('/\s/', trim($m[1]))) $words[] = trim($m[1]);
+        } else {
+            $words[] = $kw;
+        }
+        $words = array_map('strtolower', $words);
+        // ("[[The Empress]]": the empress, empress)
+        foreach ($words as $w) {
+            if (strpos($w, 'the ') === 0) $words[] = substr($w, 4);
+        }
+        $words = array_values(array_unique($words));
+        if (array_intersect($words, $skip)) continue;
+        if (!$lines) throw new RuntimeException("$file: $npc topic '" . implode(' / ', $words) . "' has no line");
+        $out[] = [$words, $lines];
+    }
+    return $out;
+}
+
 // pick(<file>, <npc>, <nth block of that npc in the file, 1-based or 'falas'>, <keyword>) -> the NPC's lines
 // (an entry may also be ['s2ward', <file>, <speaker>, <keyword>], ['msg', <file>, <n>, <start>] or
 // ['sound', <file>, <n>, <start>])
@@ -152,6 +187,7 @@ $S1 = 'br-saideh-kilmaresh-puzzle.txt';
 $Q = 'br-kilmaresh-quest.txt'; // TibiaWiki BR "Kilmaresh Quest": the transcripts of every mission but Saideh's
 $EN = 'en-kilmaresh-quest-spoiler.txt'; // TibiaWiki "Kilmaresh Quest/Spoiler": the server messages
 $NET = 'en-net-catches.txt'; // TibiaWiki "Calamary (Item)", "Scorpion (Item)", "Bat (Item)": what a net catches
+$NINEV = 'br-ninev.txt'; // TibiaWiki BR "Ninev": her plain topics (falas)
 $spec = [
     // Fafnar's Wrath (P0-F K2): BR's Eshaya blocks 1-6 follow the mission's steps
     'eshaya' => [
@@ -263,6 +299,19 @@ $spec = [
         // donation (the outfit's own batch, P1-E)
         'topics' => ['s2ward-topics', 's2ward-alyxo.txt', 'Alyxo', ['hi', 'bye', 'mission', 'outfit', 'yes', 'shield', 'crown', 'armor']],
     ],
+    // A Shark in Need (P0-F K5): BR's Ninev blocks 1-2 (the shark; the report); her page's falas (TibiaWiki BR "Ninev")
+    // for "no" after the report's question, her farewell and her plain topics
+    'ninev' => [
+        'greet' => [$Q, 'Ninev', 1, 'hi'],
+        'shark' => [$Q, 'Ninev', 1, 'shark'],
+        'accepted' => [$Q, 'Ninev', 1, 'yes'],
+        'cureAsk' => [$Q, 'Ninev', 2, 'mission'],
+        'reward' => [$Q, 'Ninev', 2, 'yes'],
+        'hurry' => [$NINEV, 'Ninev', 'falas', 'no'],
+        'farewell' => [$NINEV, 'Ninev', 'falas', 'bye'],
+        // every other exchange of her page but the mission's words and the greeting
+        'topics' => ['falas-topics', $NINEV, 'Ninev', ['hi', 'bye', 'shark', 'yes', 'help', 'no']],
+    ],
     // the Net (Fishing): TibiaWiki's item pages, the server messages and sounds of a catch
     'net' => [
         'calamary' => ['msg', $NET, 1, 'You catch a calamary'],
@@ -303,10 +352,11 @@ foreach ($spec as $npc => $entries) {
     $lua .= "\t$npc = {\n";
     foreach ($entries as $key => $entry) {
         [$file, $name, $which, $kw] = $entry;
-        if ($file === 's2ward-topics') {
+        if ($file === 's2ward-topics' || $file === 'falas-topics') {
             // { { words = { keywords }, lines = { lines } }, ... }
             $lua .= "\t\t$key = {\n";
-            foreach (s2wardTopics($name, $which, $kw) as [$words, $lines]) {
+            $topics = $file === 's2ward-topics' ? s2wardTopics($name, $which, $kw) : falasTopics($name, $which, $kw);
+            foreach ($topics as [$words, $lines]) {
                 $lua .= "\t\t\t{ words = { " . implode(', ', array_map('luaString', $words)) . " }, lines = { " . implode(', ', array_map('luaString', $lines)) . " } },\n";
             }
             $lua .= "\t\t},\n";

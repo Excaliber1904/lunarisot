@@ -1,0 +1,154 @@
+##### TibiaWiki BR "Ninev" rev 368336 2022-08-17T20:44:09Z
+{{Infobox_NPC|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name        = Ninev
+| job         = Sacerdote
+| job2        = Roleplay
+| city        = Kilmaresh
+| subarea     = Issavi
+| location    = [[Issavi]] ({{mapa|33868,31527,7|aqui}}). 
+| implemented = 12.20
+| notes       = Nivev é sacerdotisa de Bastesh e cuida de seu templo em Issavi. Sempre que pode, ela cuida de criaturas marinhas em perigo.
+<noinclude><p><spoiler>
+* Faz parte da [[Kilmaresh Quest]].
+</spoiler></p></noinclude>
+| buysell     = não
+| buys        = 
+| sells       =
+| falas       =
+{{TOC left}}
+{{clear}}
+=== Palavras-Chave Gerais ===
+
+''Jogador'': '''Hi'''</br >
+'''Nivev''': Bastesh's blessing, dear guest!</br >
+
+''Jogador'': '''Name'''</br >
+'''Nivev''': My name is Ninev.</br >
+
+''Jogador'': '''Job'''</br >
+'''Nivev''': I'm a priestess of Bastesh and in charge of this temple, together with Iptar Sin, the high priest of Suon. Occasionally I look after wounded marine creatures like this poor shark here.</br >
+
+=== Cidades ===
+
+''Jogador'': '''[[Issavi]]'''</br >
+'''Nivev''': Issavi is this beautiful city here. It is rich and prosperous and many Kilmareshian sages hail from here. It's a good place for traders and merchants but also for scholars and scientists.</br >
+
+''Jogador'': '''[[Kilmaresh]]'''</br >
+'''Nivev''': This is the continent you are currently visiting. You will find vast, dry steppes here as well as high mountains, the river Nykri and the big city Issavi.</br >
+
+''Jogador'': '''[[Krailos]]'''</br >
+'''Nivev''': Once it was a part of the old empire. But now it is separated from Kilmaresh by a strait. All of this happened because of Suon's Wrath.</br >
+
+''Jogador'': '''[[Oramond]]'''</br >
+'''Nivev''': Oramond lies south of Krailos and is very different from Kilmaresh. Many minotaurs are living there as well as humans.</br >
+
+''Jogador'': '''[[Rathleton]]'''</br >
+'''Nivev''': It's a big city in Oramond. They have an Ambassador here in Issavi.</br >
+
+=== Deuses ===
+
+''Jogador'': '''[[Bastesh]]'''</br >
+'''Nivev''': She Who Knows is the patron of the oceans and sea creatures. My goddess is calm and mystical, the daughter of Uman and Sula. She is also called The Mistress of the Sea or The Keeper of Wisdom. ...</br >
+'''Nivev''': She was once attacked by the wild Fafnar, out of jealousy and pride. After the religious war between the worshippers of Suon and Fafnar, we adopted the world view that Suon's true sister wasn't Fafnar but Bastesh. ...</br >
+'''Nivev''': So we started worshiping her instead of the Wild Sun. Thus, Bastesh has a firm place in Kilmaresh's religious life for more than a thousand years.</br >
+
+''Jogador'': '''[[Fafnar]]'''</br >
+'''Nivev''': Fafnar the Smiter! Beware of her and her followers! Fafnar is the wild and relentless daughter of Fardos and also called the Scorching Sun. Unlike her brother Suon, she observes creation with hate and jealousy. ...</br >
+'''Nivev''': Her worship is forbidden in Kilmaresh since the downfall of the old empire and with good reason. Her followers once caused a religious civil war that led to the old empire's destruction. ...</br >
+'''Nivev''': But the cult of Fafnar secretly survived and the cultists still plague the new empire. They cause plenty of trouble here in Issavi and in all of Kilmaresh.</br >
+
+''Jogador'': '''Cult'''</br >
+'''Nivev''': The Fafnar cultists live and act in secret but they try to exert their influence wherever possible. This can happen by violence or by intrigue. ...</br >
+'''Nivev''': Sometimes they raid the city and surrounding villages, sometimes they try to influence powerful people here in Issavi.</br >
+
+''Jogador'': '''[[Fardos]]'''</br >
+'''Nivev''': Fardos is considered the creator, often called the Great Observer. We believe that it was his doing that we possess divine souls.</br >
+
+''Jogador'': '''[[Suon]]'''</br >
+'''Nivev''': Suon the King is a kind and benevolent god, a son of Fardos and we also call him the Life-Bringing Sun. Unlike his sister Fafnar he observes creation with love and blesses us with warmth and growth. ...</br >
+'''Nivev''': If you want to learn more about Suon you should talk to Iptar Sin, his high priest.</br >
+
+''Jogador'': '''Wrath'''</br >
+'''Nivev''': The sun god Suon has once smitten this continent because of the blasphemy of Fafnar's worshippers. This happened more than thousand years ago. Since that time, Kilmaresh is separated from the rest of the continent.</br >
+
+=== Midnight Flame ===
+
+''Jogador'': '''[[Narsai]]'''</br >
+'''Nivev''': She's an actually blind member of the Midnight Flame. There's something going on between her and Alyxo.</br >
+
+''Jogador'': '''Midnight Flame'''</br >
+'''Nivev''': This group is a small circle of chosen knights and oracles, led by the lamassu Arishum. </br >
+
+=== Pessoas ===
+
+''Jogador'': '''[[Alyxo]]'''</br >
+'''Nivev''': She's running the Seaside Theatre. You should go and see one of the performances. Don't be put off by the fact that she's a medusa.</br >
+
+''Jogador'': '''[[Ambassador Of Rathleton|Ambassador]]'''</br >
+'''Nivev''': The Ambassador of Rathleton is an envoy of Oramond. He has a residence in the eastern part of the city.</br >
+
+''Jogador'': '''[[Iptar-Sin|Iptar Sin]]'''</br >
+'''Nivev''': He is the high priest of Suon in Issavi. We are in charge of this temple together to symbolize the duality of Sun and Sea.</br >
+
+''Jogador'': '''[[Ramina]]'''</br >
+'''Nivev''': She's running Issavi's tavern. I encourage you to go for a meal there. Ramina serves delicious menus.</br >
+
+=== Sapphire Blade ===
+
+''Jogador'': '''[[Eshaya]]'''</br >
+'''Nivev''': He's the leader of the Sapphire Blade.</br >
+
+''Jogador'': '''Sapphire Blade'''</br >
+'''Nivev''': They are a group of elite warriors who all carry blades made of tagralt. They defend Issavi against all threats.</br >
+
+''Jogador'': '''Tagralt'''</br >
+'''Nivev''': It is a blue metal, only to be found here in Kilmaresh.</br >
+
+''Jogador'': '''[[Moe]]'''</br >
+'''Nivev''': I have no idea who you are talking about.</br >
+
+=== The Anuma ===
+
+''Jogador'': '''[[The Empress]]'''</br >
+'''Nivev''': These days we have a sphinx empress who is ruling Kilmaresh wisely and benevolently.</br >
+
+''Jogador'': '''Anuma'''</br >
+'''Nivev''': The Anuma are magical beings that inhabit the continent Kilmaresh. It is told that they were once created by the sun gods Suon and Fafnar. There are several kinds of Anuma: Sphinxes, lamassu, typhoons and manticores.</br >
+
+''Jogador'': '''[[Sphinx|Sphinxes]]'''</br >
+'''Nivev''': Sphinxes are generally benevolent towards humans but they are also enigmatic and aloof. Make sure to treat them with all due respect at any time.</br >
+
+''Jogador'': '''[[Lamassu]]'''</br >
+'''Nivev''': Lamassu are benevolent towards humans - unless you disturb the peace of holy sites or graveyards. In this case they can be very unforgiving.</br >
+
+''Jogador'': '''[[Gryphon|Gryphons]]'''</br >
+'''Nivev''': They don't act hostile towards humans but they are proud and withdrawn creatures. Make sure not to disturb their mountain territories.</br >
+
+''Jogador'': '''[[Manticore|Manticores]]'''</br >
+'''Nivev''': Manticores are much less kind than sphinxes or lamassu. Your best bet would be to steer clear of them.</br >
+
+
+== The Kilmaresh Quest ==
+
+'''A Shark in Need'''
+
+''Jogador'': '''Hi'''</br >
+'''Nivev''': Bastesh's blessing, dear guest!</br >
+
+''Jogador'': '''[[Shark]]'''</br >
+'''Nivev''': This poor shark is seriously injured. It seems it was attacked by a sea serpent. Those dangerous creatures seldom stray into the coastal waters around Kilmaresh but sometimes it happens.</br >
+'''Nivev''': This shark was lucky enough to escape alive but now it's in need of help. Unfortunately I don't have the needed medicine here in the temple. Would you keep an eye open and look for it while hurling yourself into adventures?</br >
+
+''Jogador'': '''Yes'''</br >
+'''Nivev''': You're a kind soul, Bastesh may bless you. What I need is a healing salve that resists salt water. Perhaps you can find some of it out there.</br >
+
+''Jogador'': '''Help'''</br >
+'''Nivev''': Did you find the cure?</br >
+
+''Jogador'': '''No'''</br >
+'''Nivev''': It is suffering! Please hurry!</br >
+
+''Jogador'': '''Bye'''</br >
+'''Nivev''': May Bastesh guard your dreams.</br >
+}}
+<noinclude>[[Categoria:NPC em Revisão]]</noinclude>
