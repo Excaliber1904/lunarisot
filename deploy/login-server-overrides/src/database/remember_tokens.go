@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	mysqlDriver "github.com/go-sql-driver/mysql"
 	"github.com/opentibiabr/login-server/src/logger"
 )
 
@@ -178,43 +179,52 @@ func CreateRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip s
 	if err != nil {
 		return "", err
 	}
+	if err := retryDeadlock(ctx, func() error {
+		return storeRememberToken(ctx, db, accountID, ip, now, authHash, chain, token, salt)
+	}); err != nil {
+		return "", err
+	}
+	return token, nil
+}
 
+// storeRememberToken: CreateRememberToken's transaction
+func storeRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip string, now time.Time, authHash, chain, token, salt string) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
-		return "", err
+		return err
 	}
 	defer tx.Rollback()
 
 	var passwordHash string
 	if err := tx.QueryRowContext(ctx, "SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE", accountID).Scan(&passwordHash); err != nil {
-		return "", err
+		return err
 	}
 	if authHash != "" && !strings.EqualFold(passwordHash, authHash) {
-		return "", ErrPasswordChangedDuringLogin
+		return ErrPasswordChangedDuringLogin
 	}
 
 	// at most RememberTokenDevices: the marks of ended devices go first (D94), then the least recently used devices
 	rows, err := tx.QueryContext(ctx, "SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? ORDER BY `expires` >= ? DESC, `last_used` DESC, `created` DESC",
 		accountID, now.Unix())
 	if err != nil {
-		return "", err
+		return err
 	}
 	var ids []string
 	for rows.Next() {
 		var id string
 		if err := rows.Scan(&id); err != nil {
 			rows.Close()
-			return "", err
+			return err
 		}
 		ids = append(ids, id)
 	}
 	rows.Close()
 	if err := rows.Err(); err != nil {
-		return "", err
+		return err
 	}
 	for i := RememberTokenDevices - 1; i < len(ids); i++ {
 		if _, err := tx.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `id` = ?", ids[i]); err != nil {
-			return "", err
+			return err
 		}
 	}
 
@@ -222,12 +232,37 @@ func CreateRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip s
 		"INSERT INTO `lunaris_login_tokens` (`id`, `account_id`, `chain`, `salt`, `password_check`, `created`, `last_used`, `expires`, `last_ip`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
 		HashToken(token), accountID, chain, salt, passwordCheck(salt, passwordHash), now.Unix(), now.Unix(), tokenExpiry(now, now), ip,
 	); err != nil {
-		return "", err
+		return err
 	}
-	if err := tx.Commit(); err != nil {
-		return "", err
+	return tx.Commit()
+}
+
+// deadlockRetries: how many more times a token transaction runs after MariaDB ended it as a deadlock (Astra 04 B-09)
+const deadlockRetries = 2
+
+// isDeadlock: MariaDB ended the transaction as a deadlock (1213), and that rolls the whole transaction back
+func isDeadlock(err error) bool {
+	var mysqlErr *mysqlDriver.MySQLError
+	return errors.As(err, &mysqlErr) && mysqlErr.Number == 1213
+}
+
+// retryDeadlock runs a token transaction, and again when MariaDB ended it as a deadlock: at most deadlockRetries more
+// times, a moment apart, while ctx lasts (Astra 04 B-09: a device and the account are locked in either order, by a token
+// login and by a password login making the 11th device, and the hourly prune scans the table; the login that lost
+// answered an error, and the client then forgot its device). Nothing else is tried again: only a deadlock leaves nothing
+// of the transaction behind
+func retryDeadlock(ctx context.Context, run func() error) error {
+	for try := 0; ; try++ {
+		err := run()
+		if try >= deadlockRetries || !isDeadlock(err) || ctx.Err() != nil {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return err
+		case <-time.After(time.Duration(try+1) * 20 * time.Millisecond):
+		}
 	}
-	return token, nil
 }
 
 type tokenRow struct {
@@ -277,8 +312,20 @@ func sameAccount(row *tokenRow, email string) bool {
 // the client the old token, a copy two minutes on). The game session is stored in this transaction too (Astra 04 A-11:
 // it was made after the commit, so a session that failed left the client a token already replaced): one commit makes
 // both, and a failure before it leaves the device as it was. A session that can't be stored is a
-// *serviceerrors.PublicError; when its insert fails, it comes with the account (an admin's answer carries a hint).
+// *serviceerrors.PublicError; when its insert fails, it comes with the account (an admin's answer carries a hint). A
+// deadlock is tried again (retryDeadlock), beforeReplacing with it.
 func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, now time.Time,
+	beforeReplacing func(tx *sql.Tx, acc *Account) error) (acc *Account, next string, sessionKey string, err error) {
+	err = retryDeadlock(ctx, func() error {
+		var tryErr error
+		acc, next, sessionKey, tryErr = useRememberToken(ctx, db, email, token, ip, now, beforeReplacing)
+		return tryErr
+	})
+	return acc, next, sessionKey, err
+}
+
+// useRememberToken: UseRememberToken's transaction
+func useRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, now time.Time,
 	beforeReplacing func(tx *sql.Tx, acc *Account) error) (*Account, string, string, error) {
 	if !rememberTokenFormat.MatchString(token) {
 		return nil, "", "", ErrRememberTokenInvalid
@@ -422,11 +469,14 @@ func endDevice(ctx context.Context, tx *sql.Tx, chain string, now time.Time) err
 // ForgetRememberToken ends the device a token belongs to (the client's "Forget This Device"; any token of the chain, an
 // older one too since every token starts with its chain: Astra 04). The device keeps its mark for a day (owner D94,
 // Astra 04 A-08: deleting its row let a thief who forgot the stolen device keep the game session its token had made).
+// A deadlock is tried again (retryDeadlock).
 func ForgetRememberToken(ctx context.Context, db *sql.DB, token string, now time.Time) error {
 	if !rememberTokenFormat.MatchString(token) {
 		return nil
 	}
-	return forgetRememberToken(ctx, db, token, now)
+	return retryDeadlock(ctx, func() error {
+		return forgetRememberToken(ctx, db, token, now)
+	})
 }
 
 // forgetRememberToken: ForgetRememberToken's transaction, with a token login's locks (its device's row, then the

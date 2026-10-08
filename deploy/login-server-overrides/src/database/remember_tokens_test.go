@@ -476,6 +476,120 @@ func TestUseRememberTokenACopyForAnotherEmailChangesNothing(t *testing.T) {
 	}
 }
 
+// Astra 04 B-09: MariaDB ends one of two transactions that lock a device and the account in opposite orders (a token login,
+// and a password login making the 11th device; or the hourly prune's scan) as a deadlock, 1213, which rolls it back
+// whole. A token login that lost answered an error, and the client then forgot its device. It is tried again now
+func TestUseRememberTokenTriesADeadlockAgain(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	assert.NoError(t, err)
+	defer db.Close()
+
+	token := heroChain + "0123456789abcdef0123456789abcdef"
+	hash := HashToken(token)
+	deadlock := &mysqlDriver.MySQLError{Number: 1213, Message: "Deadlock found when trying to get lock; try restarting transaction"}
+	prepared := 0
+	// the first try loses at its session's insert (the error comes wrapped as the session's own: its cause counts)
+	mock.ExpectBegin()
+	mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(hash).
+		WillReturnRows(tokenRowFor(hash, 0, "", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
+	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `id` = ?")).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec(q("INSERT INTO `account_sessions`")).WillReturnError(deadlock)
+	mock.ExpectRollback()
+	// the second runs the whole transaction again
+	mock.ExpectBegin()
+	mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(hash).
+		WillReturnRows(tokenRowFor(hash, 0, "", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
+	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `id` = ?")).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec(q("INSERT INTO `account_sessions`")).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectCommit()
+
+	acc, next, sessionKey, err := UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow,
+		func(*sql.Tx, *Account) error { prepared++; return nil })
+	assert.NoError(t, err, "the second try logs in")
+	if assert.NotNil(t, acc) {
+		assert.Equal(t, uint32(7), acc.ID)
+	}
+	assert.Regexp(t, `^[0-9a-f]{64}$`, next)
+	assert.Regexp(t, `^[0-9a-f]{64}$`, sessionKey)
+	assert.Equal(t, 2, prepared, "the login's preparation (its characters) runs again with it")
+	assert.NoError(t, mock.ExpectationsWereMet())
+}
+
+// ... at most twice more; and nothing but a deadlock is tried again (a lock wait, 1205, ends only its statement)
+func TestUseRememberTokenRetriesOnlyDeadlocksAndOnlyTwice(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		err   error
+		tries int
+	}{
+		{"three deadlocks", &mysqlDriver.MySQLError{Number: 1213, Message: "Deadlock found"}, 3},
+		{"a lock wait", &mysqlDriver.MySQLError{Number: 1205, Message: "Lock wait timeout exceeded"}, 1},
+		{"another error", errors.New("the database went away"), 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			assert.NoError(t, err)
+			defer db.Close()
+
+			token := heroChain + "0123456789abcdef0123456789abcdef"
+			for i := 0; i < tc.tries; i++ {
+				mock.ExpectBegin()
+				mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WillReturnError(tc.err)
+				mock.ExpectRollback()
+			}
+			_, next, _, err := UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow, nil)
+			assert.ErrorIs(t, err, tc.err)
+			assert.Empty(t, next)
+			assert.NoError(t, mock.ExpectationsWereMet(), "%d tries", tc.tries)
+		})
+	}
+}
+
+// a password login's new device (CreateRememberToken) is tried again after a deadlock too: before, the login went on
+// without a token
+func TestCreateRememberTokenTriesADeadlockAgain(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	assert.NoError(t, err)
+	defer db.Close()
+
+	for try := 0; try < 2; try++ {
+		mock.ExpectBegin()
+		mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
+			WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(tokenPasswordHash))
+		mock.ExpectQuery(q("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ?")).WillReturnRows(sqlmock.NewRows([]string{"id"}))
+		if try == 0 {
+			mock.ExpectExec(q("INSERT INTO `lunaris_login_tokens`")).WillReturnError(&mysqlDriver.MySQLError{Number: 1213, Message: "Deadlock found"})
+			mock.ExpectRollback()
+		} else {
+			mock.ExpectExec(q("INSERT INTO `lunaris_login_tokens`")).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectCommit()
+		}
+	}
+	token, err := CreateRememberToken(context.Background(), db, 7, "203.0.113.7", tokenNow, tokenPasswordHash)
+	assert.NoError(t, err)
+	assert.Regexp(t, `^[0-9a-f]{64}$`, token)
+	assert.NoError(t, mock.ExpectationsWereMet())
+}
+
+// ... and a forget: one that lost a deadlock to a login replacing the same device's token (the A-04 crossing) was dropped
+// with an error line, and the device stayed remembered
+func TestForgetRememberTokenTriesADeadlockAgain(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	assert.NoError(t, err)
+	defer db.Close()
+
+	token := heroChain + "12" + fmt.Sprintf("%030d", 0)
+	mock.ExpectBegin()
+	mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WillReturnError(&mysqlDriver.MySQLError{Number: 1213, Message: "Deadlock found"})
+	mock.ExpectRollback()
+	expectForgetLookup(mock, token, "id", tokenRowFor("current-hash", 0, "", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash))
+	mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `expires` = LEAST(`expires`, ?) WHERE `chain` = ?")).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectCommit()
+
+	assert.NoError(t, ForgetRememberToken(context.Background(), db, token, tokenNow))
+	assert.NoError(t, mock.ExpectationsWereMet(), "the second try ends the device")
+}
+
 func TestNewTokenForAHandMadeChain(t *testing.T) {
 	token, err := newTokenFor("chain-of-hero")
 	assert.NoError(t, err)
