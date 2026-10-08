@@ -75,7 +75,7 @@ Template:
 | L30 | 2026-10-06 | Lunaris Client | A guard listed the characters known to break the settings file, not the ones it keeps | Check text that becomes file structure against what the format allows | Closed (sweep: every `g_settings` write) |
 | L31 | 2026-10-07 | Tests, tooling | Tests passed for the wrong reason: a failure test failed before the code it named, others through another check | Break each check on purpose and see its test fail (a mutation check kept with the tool); make the failure happen part-way; check the message | Closed (sweep: our other Go tests); seen again 2026-10-07 (client chat 2: a colour check whose item the old rule drew too) |
 | L32 | 2026-10-07 | Tests, Canary | A test fed the code values the engine never sends (damage taken positive): a tank could never roll | Produce engine data through the engine at least once (a real hit, heal, kill), or cite its shape in the engine source; memory | Closed (441f9327; sweep: six handlers, tracker row "Findings (C4 Phase Regalia chat)" (12)); seen again 2026-10-07 (nine more handlers; quest-audit check `pitfall-damage-sign`) |
-| L33 | 2026-10-07 | Login server, security | Remember Me's steps were tested one at a time: two uses escaped the copy check, a revocation mid-login left a session, a failure mid-login left a replaced token | Test a token's whole life as chains on the real database; a second connection holds a step while a revocation lands | Closed (sweep: reset codes, recovery keys, Log Out Everywhere, the client's forget) |
+| L33 | 2026-10-07 | Login server, security | Remember Me's steps were tested one at a time: two uses escaped the copy check, a revocation mid-login left a session, a failure mid-login left a replaced token | Test a token's whole life as chains on the real database; a second connection holds a step while a revocation lands | Closed (sweep: reset codes, recovery keys, Log Out Everywhere, the client's forget); seen again 2026-10-07 (Astra 04 round 2: a forget erased the evidence, A-08; a session failed after the commit, A-11) |
 | L34 | 2026-10-07 | Login server, database | The failed-login limits counted the e-mail as typed while MariaDB matched accents to the same account | A limit's key is the identity the database matches; refuse what the database would fold; a limit that counts after the work reserves room first | Closed (one Low left in the tracker: the e-mail and the account name are two keys) |
 | L35 | 2026-10-07 | Database | Revocations deleted by account from Canary's `account_sessions`, which has no index on that column: each one locked the whole table | EXPLAIN in the test for every WHERE we add on a table we didn't make; a missing index made online by the code that needs it | Open (sweep: the hourly prune, Low, tracker) |
 | L36 | 2026-10-07 | Login server, clients | A request filter was built from reading the Lunaris Client's code, not its traffic: its HTTP library adds an Origin, so every client request was refused for 9 minutes | Test a filter against each client's recorded requests; a real Lunaris Client login after every login-server install; keep the exe before for a rollback | Closed (sweep: the login server's other header checks) |
@@ -92,7 +92,7 @@ Template:
 | L47 | 2026-10-07 | N3 dialogue | An N3 topic word inside the NPC's own quest phrase would answer that phrase first ("voodoo" in "dworc voodoo doll") | The P0-D builder skips such words; memory | Closed |
 | L48 | 2026-10-07 | Quests, tests | A test passed `nil` as a Use's target where Canary passes a table: our horn fix broke the bear hug and the mammoth, and the test still passed | Tests pass the engine's table; the type check before a target's method (QUALITY-STANDARDS 2.2); memory | Open (sweep: finding (87)) |
 | L49 | 2026-10-07 | Items, tools | Item entries copied from their references copied the references' bug and lost a key written in another case: three two-handed pieces read as one-handed | The test reads what the engine made of each entry (slot bits, bond), not the text; the generator reads keys as Canary does; sweep: 40 stock weapons recorded | Closed (sweep: tracker C4 finding (16)) |
-| L50 | 2026-10-07 | Lunaris Client, tests | A layout check measured whatever the mouse had left in a box (the forge's cut description text passed for days); then a new check, and a check of Canary's log, measured nothing and reported it clean | Every text set by the test through the window's own code; a check fails when a part measured nothing; words measured in their own widget; log checks read from a mark; QUALITY-STANDARDS 3.9; memory | Closed (sweep: three tracker findings) |
+| L50 | 2026-10-07 | Lunaris Client, tests | A layout check measured whatever the mouse had left in a box (the forge's cut description text passed for days); then a new check, and a check of Canary's log, measured nothing and reported it clean | Every text set by the test through the window's own code; a check fails when a part measured nothing; words measured in their own widget; log checks read from a mark; QUALITY-STANDARDS 3.9; memory | Closed (sweep: three tracker findings); seen again 2026-10-07 (Astra 04 round 2, X-05: a login-server log check that matched nothing it writes) |
 | L51 | 2026-10-07 | Engine, key-value store | Two of our engine fixes were unsafe in their first version: one took written removals out of memory (each read became a query, on hot paths too), one undid any failed statement as a "refused key" (a player's items could commit without its keys) | Before taking something out of memory, find who reads it; an error handler names the errors it handles; a test of an error path also feeds an error of another kind and counts its readers' queries | Closed (sweep: the statements and `catch` blocks our 84 diffs add; only k04 took entries out of a cache hot paths read) |
 | L52 | 2026-10-07 | Linux build, VPS | The list of downloads our VPS build may make was generated from one kind of download call; the first real build stopped twice (vcpkg's own patchelf, a licence file) | A list of allowed downloads is proven by one real run with everything else blocked; its generator stops on a download it can't classify | Closed (sweep: every cmake file of the 22 ports and 3 helper ports) |
 | L53 | 2026-10-07 | Boss art, process | A quality pass on an approved boss sprite redrew her face from an art review's notes; the owner sent it back to the original | A quality pass keeps the approved shapes; a shape change goes to the owner first, beside the original (`deploy/BOSS-SPRITES.md` section 8); art reviewers are told which shapes are approved; memory | Closed (4bab5132; sweep: no other case) |
@@ -778,6 +778,18 @@ Template:
 - **Sweep:** the website's other one-time secrets (reset codes and recovery keys: Astra 03 A-04 and L03's fixes, each
   with a race test); its game-login revocation (`GameLogins::endAll`: covered by A-02's check, its own deadlock fixed in
   e2f76edd); the client's Forget This Device (A-04: client chat 2's part F).
+- **Seen again** (2026-10-07, the Astra 04 round-2 verify chat): Astra's round 2 found two more gaps in the same
+  lifecycle. A-08: Forget This Device deleted the device's row, and with it the chain A-01's copy check needs, so a
+  thief who forgot the stolen device kept its game session and erased the evidence. A-11 (round 1's own tracker item
+  (6)): a session that failed after the token's commit left the client a replaced token. Why it got through: round 1's
+  chains covered uses, a revocation during a use and a failure between two steps, but not every way a row ends: a
+  forget is a revocation that removes the evidence a later check needs. Fixed: c9df6911 (D94: an ended device keeps a
+  24-hour mark; an older token is a copy at a login, as a forget, and in the grace once the device has ended),
+  98c68c2e (A-11: one commit), 4aa2311d (B-09). Strengthened: a lifecycle's chains include every way its rows end (a
+  forget, an expiry, a password change, the cap's eviction, the prune), each followed by an older token at every way
+  in (a login, a forget, the grace); `p5_astra04_r2.php` runs them in `login-suite.ps1`. Sweep: the website's
+  revocations (Log Out Everywhere, the password pages) end the sessions with the devices (A-09's report fixed in
+  029c1328); the case left open is the tracker's round-2 row (1).
 
 ### L34: A limit counted another identity than the database matched (2026-10-07, login server)
 
@@ -1210,6 +1222,14 @@ Template:
   two buttons with a set width and padding (tracker, low); the others sit in a box with a set width and no padding, or
   in one sized to its text. On the way, the new 2560 x 1400 pictures found an engine race in the forge's fusion rows
   (tracker, low-medium; the suite counts it apart until it is fixed).
+- **Seen again** (2026-10-07, the Astra 04 round-2 verify chat, our X-05): round 1's `p5_astra04.php` checked the
+  login server's log for `[ERROR]` or `level=error`, but its logger writes four-letter levels (`[ERRO]`, `[WARN]`,
+  `[INFO]`), so that check could never fail; `login-session-check.php` read the same log for other lines and never
+  looked for errors. Found while this chat's tests read that log. Fixed in 2cb8db60 and 1049f3f4: the pattern takes
+  `[ERRO]` (proven on a log with one real error line: the old pattern counts 0, the new 1), and each reader fails when
+  the log holds none of the test's own `[INFO]` lines, so a log it can't read can't pass as clean. Strengthened: a log
+  check is proven once against a real line of the kind it looks for; memory `tibiaot-project-basics` names the login
+  server's levels.
 
 ### L51: Two of our engine fixes were unsafe in their first version: a hot-path query and errors isolated that shouldn't be (2026-10-07, engine, key-value store)
 
