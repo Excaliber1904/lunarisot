@@ -262,7 +262,10 @@ usleep(300000);
 clearstatcache();
 $log = is_file($logFile) ? (string)file_get_contents($logFile, false, null, $logFrom) : '';
 check(is_file($logFile), "the login server's log is read ($logFile)");
-$errors = preg_match_all('/\[ERROR\]|level=error/i', $log);
+// (Astra 04 round 2: the login server writes its level in four letters, "[ERRO]", which this check never matched; the
+// test's own requests leave "[INFO]" lines in that format, so a format the pattern can't read shows as a failure)
+$errors = preg_match_all('/\[ERRO\]|\[ERROR\]|level=error/i', $log);
+check(preg_match('/\[INFO\] \[200\] \[web-server\]/', $log) === 1, "the login server's log is in the format this check reads ([INFO] lines of the test's requests)");
 check($errors === 0, "no error line in the login server's log during the test ($errors)");
 $secretSeen = str_contains($log, $email) || str_contains($log, $password);
 foreach ([$t0 ?? '', $t1 ?? '', $t2 ?? ''] as $t) {
