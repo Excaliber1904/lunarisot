@@ -71,7 +71,7 @@ $plan = (string)file_get_contents("$root/deploy/LAUNCH-PLAN.md");
 $file = require "$root/setup/trust-pages.php";
 
 $pages = [];
-foreach (['terms' => 'v3', 'refunds' => 'v4', 'privacy' => 'v5', 'where-your-money-goes' => 'v2'] as $name => $version) {
+foreach (['terms' => 'v3', 'refunds' => 'v4', 'privacy' => 'v6', 'where-your-money-goes' => 'v2'] as $name => $version) {
 	[$status, $html] = get(SITE . '/' . $name);
 	$start = strpos($html, '<!-- lunarisot-trust ' . $version . ' -->');
 	$body = $start !== false ? substr($html, $start, (int)strpos($html, '</main>') - $start) : '';
@@ -182,13 +182,15 @@ $known = ['players' => 'logins', 'myaac_account_actions' => 'logins', 'account_s
 	'lunaris_player_reports' => 'player reports', 'lunaris_gold_transfers' => 'big gold transfers', 'lunaris_bot_flags' => 'cheating', 'lunaris_shared_ips' => 'cheating', 'ip_bans' => 'attacks', 'myaac_visitors' => 'MyAAC\'s visitor counter (off)',
 	'myaac_forum' => 'MyAAC\'s forum (off, D-W12)', 'lunaris_login_tokens' => 'logins (remembered devices, client launch chat 4273bf89)'];
 // remembered devices (2026-10-04): what is kept, how long (the login server's own limits and its hourly pruning), and
-// Log Out Everywhere on Account Management (website/plugins/lunaris-site/lib/GameLogins.php)
+// Log Out Everywhere on Account Management (website/plugins/lunaris-site/lib/GameLogins.php). Since Privacy v6 (owner
+// D94, 2026-10-07): a device that ends keeps its row a day (24 hours and a minute, deleted at the hourly prune after)
 $tokensGo = (string)@file_get_contents("$root/deploy/login-server-overrides/src/database/remember_tokens.go");
 check(str_contains($tokensGo, 'RememberTokenLifetime = 30 * 24 * time.Hour') && str_contains($tokensGo, 'RememberTokenMaxAge   = 180 * 24 * time.Hour')
-	&& str_contains($tokensGo, 'DELETE FROM `lunaris_login_tokens` WHERE `expires` < ?')
+	&& str_contains($tokensGo, 'RememberTokenMark = 24*time.Hour + time.Minute')
+	&& str_contains($tokensGo, 'DELETE FROM `lunaris_login_tokens` WHERE `expires` < ?", now.Add(-RememberTokenMark).Unix()')
 	&& str_contains($t('privacy'), 'Remembered devices: when you tick "Remember Me on This Device" in the Lunaris Client, that device\'s last use and its IP address.')
-	&& str_contains($t('privacy'), 'Remembered devices: until they end, 30 days after their last use and 180 days at most.'),
-	'remembered devices: what is kept and how long, as the login server keeps them (30 days from the last use, 180 at most, ended rows pruned)');
+	&& str_contains($t('privacy'), 'Remembered devices: until a day after they end (30 days after their last use, 180 days at most, or when you forget them), so a copied login can still be caught.'),
+	'remembered devices: what is kept and how long, as the login server keeps them (30 days from the last use, 180 at most, a day after they end)');
 check(is_file("$root/website/plugins/lunaris-site/pages/game-logins.php") && str_contains($t('privacy'), 'Log out every remembered device and game login at once: Account Management, Game Logins.'),
 	'Your Choices: Log Out Everywhere on Account Management (Game Logins)');
 $unknown = array_diff(array_keys($ipTables), array_keys($known));

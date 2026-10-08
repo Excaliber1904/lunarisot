@@ -160,7 +160,7 @@ HTML],
 HTML],
 
 	'privacy' => ['Privacy', <<<HTML
-<!-- lunarisot-trust v5 -->
+<!-- lunarisot-trust v6 -->
 <h3>What We Store</h3>
 <ul>
 <li><b>Your account:</b> your e-mail address, your password (stored scrambled, never readable), your country if you give one, and when you made the account and last logged in.</li>
@@ -202,7 +202,7 @@ HTML],
 <h3>How Long We Keep It</h3>
 <ul>
 <li><b>Account and game data:</b> as long as the account exists.</li>
-<li><b>Remembered devices:</b> until they end, 30 days after their last use and 180 days at most.</li>
+<li><b>Remembered devices:</b> until a day after they end (30 days after their last use, 180 days at most, or when you forget them), so a copied login can still be caught.</li>
 <li><b>Hunting time:</b> 90 days.</li>
 <li><b>Problem reports:</b> 90 days.</li>
 <li><b>Gold transfers of 1,000,000 gold (1kk) or more:</b> 180 days.</li>
