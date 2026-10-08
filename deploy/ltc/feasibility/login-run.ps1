@@ -1,7 +1,7 @@
 # "Remember Me on This Device" end to end (client launch chat, 2026-10-04; deploy/ltc/fixes/login-tokens.diff): a test
 # build of the Lunaris Client runs the test mod login_test\ as Bot Tester 9 (@bot9): a login with the box ticked, one
 # with the device token alone, the box unticked, an empty password and a wrong one (it stops at the character list,
-# never enters the game). This runner also checks the server's side: the device's token rows, gone once the box is
+# never enters the game). This runner also checks the server's side: the device's token rows, ended once the box is
 # unticked. The credentials file is written for the run only and deleted at the end (never printed). Needs the local
 # login server in session mode; no server test runs (no run.ps1).
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\login-run.ps1 -Client deploy\out\launch\LunarisClient
@@ -29,7 +29,8 @@ function Read-Log {
 	$fs = [IO.File]::Open($logFile, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
 	try { return (New-Object IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Dispose() }
 }
-$tokenRows = "SELECT COUNT(*) FROM lunaris_login_tokens t JOIN accounts a ON a.id = t.account_id WHERE a.email = '@bot9'"
+# (the devices still working: since D94 a forgotten device keeps its row a day as a hidden mark, its expiry in the past)
+$tokenRows = "SELECT COUNT(*) FROM lunaris_login_tokens t JOIN accounts a ON a.id = t.account_id WHERE a.email = '@bot9' AND t.expires >= UNIX_TIMESTAMP()"
 
 $mod = "$client\mods\lunaris_login_test"
 if (Test-Path $mod) { Remove-Item $mod -Recurse -Force }

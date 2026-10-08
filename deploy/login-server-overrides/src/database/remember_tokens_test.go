@@ -74,7 +74,9 @@ func TestCreateRememberTokenKeepsTenDevices(t *testing.T) {
 	mock.ExpectBegin()
 	mock.ExpectQuery(q("SELECT `password` FROM `accounts` WHERE `id` = ? FOR UPDATE")).WithArgs(uint32(7)).
 		WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(tokenPasswordHash))
-	mock.ExpectQuery(q("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ?")).WithArgs(uint32(7)).WillReturnRows(rows)
+	// (the database orders them: devices still working first, by their last use, then the marks of ended ones, D94)
+	mock.ExpectQuery(q("SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? ORDER BY `expires` >= ? DESC, `last_used` DESC, `created` DESC")).
+		WithArgs(uint32(7), tokenNow.Unix()).WillReturnRows(rows)
 	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `id` = ?")).WithArgs("device-9").WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `id` = ?")).WithArgs("device-10").WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectExec(q("INSERT INTO `lunaris_login_tokens`")).
@@ -484,6 +486,8 @@ func TestNewTokenForAHandMadeChain(t *testing.T) {
 	assert.Regexp(t, `^[0-9a-f]{64}$`, token)
 }
 
+// a device whose token expired, or whose password changed, ends: its row stays as its mark (owner D94), so presenting its
+// last token can't wipe what catches an older one
 func TestUseRememberTokenEndsAfterAPasswordChangeOrExpiry(t *testing.T) {
 	for _, tc := range []struct {
 		name         string
@@ -492,6 +496,7 @@ func TestUseRememberTokenEndsAfterAPasswordChangeOrExpiry(t *testing.T) {
 	}{
 		{"the password changed", tokenNow.Add(time.Hour).Unix(), "b1b3773a05c0ed0176787a4f1574ff0075f7521e"},
 		{"expired", tokenNow.Add(-time.Second).Unix(), tokenPasswordHash},
+		{"forgotten (a mark)", tokenNow.Add(-time.Hour).Unix(), tokenPasswordHash},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			db, mock, err := sqlmock.New()
@@ -503,7 +508,8 @@ func TestUseRememberTokenEndsAfterAPasswordChangeOrExpiry(t *testing.T) {
 			mock.ExpectBegin()
 			mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(hash).
 				WillReturnRows(tokenRowFor(hash, 0, "", tc.expires, tc.passwordHash))
-			mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs(heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `expires` = LEAST(`expires`, ?) WHERE `chain` = ?")).
+				WithArgs(tokenNow.Unix()-1, heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
 			mock.ExpectCommit()
 
 			acc, next, _, err := UseRememberToken(context.Background(), db, "hero@example.com", token, "203.0.113.7", tokenNow, neverPrepared(t))
@@ -554,29 +560,149 @@ func TestUseRememberTokenUnknownOrMalformed(t *testing.T) {
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
 
-func TestForgetRememberTokenEndsItsDevice(t *testing.T) {
+// expectForgetLookup: a forget's lookups, as a login's: the current token, then the token it replaced, then the chain;
+// the row comes back from the lookup named by `at` ("" for none)
+func expectForgetLookup(mock sqlmock.Sqlmock, token, at string, row *sqlmock.Rows) {
+	hash := HashToken(token)
+	mock.ExpectBegin()
+	for _, lookup := range []struct{ column, arg string }{{"id", hash}, {"previous_id", hash}, {"chain", token[:32]}} {
+		if lookup.column == at {
+			mock.ExpectQuery(q("WHERE t.`" + lookup.column + "` = ? FOR UPDATE")).WithArgs(lookup.arg).WillReturnRows(row)
+			return
+		}
+		mock.ExpectQuery(q("WHERE t.`" + lookup.column + "` = ? FOR UPDATE")).WithArgs(lookup.arg).WillReturnRows(sqlmock.NewRows(tokenColumns()))
+	}
+}
+
+// Forget This Device ends the device but keeps its row as a mark (owner D94, Astra 04 A-08: deleting it let a thief who
+// forgot the stolen device keep the game session its token had made, since the owner's older token then matched
+// nothing). Its expiry only moves back: a second forget can't stretch the mark. The token it replaced, while the device
+// still works, ends only the device too: the client forgets a sign-in whose answer never came that way
+func TestForgetRememberTokenEndsItsDeviceAndKeepsItsMark(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		at   string
+		row  *sqlmock.Rows
+	}{
+		{"its current token", "id", tokenRowFor("current-hash", 0, "", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash)},
+		{"the token it replaced, the device still working", "previous_id",
+			tokenRowFor("current-hash", tokenNow.Add(-time.Hour).Unix(), "203.0.113.7", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash)},
+		{"its current token, forgotten already", "id", tokenRowFor("current-hash", 0, "", tokenNow.Add(-time.Hour).Unix(), tokenPasswordHash)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			assert.NoError(t, err)
+			defer db.Close()
+
+			token := heroChain + "12" + fmt.Sprintf("%030d", 0)
+			expectForgetLookup(mock, token, tc.at, tc.row)
+			mock.ExpectExec(q("UPDATE `lunaris_login_tokens` SET `expires` = LEAST(`expires`, ?) WHERE `chain` = ?")).
+				WithArgs(tokenNow.Unix()-1, heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectCommit()
+
+			assert.NoError(t, ForgetRememberToken(context.Background(), db, token, tokenNow))
+			assert.NoError(t, mock.ExpectationsWereMet(), "no DELETE: the row stays as the device's mark, and no game session ends")
+		})
+	}
+
 	db, mock, err := sqlmock.New()
 	assert.NoError(t, err)
 	defer db.Close()
-
-	token := heroChain + "12" + fmt.Sprintf("%030d", 0)
-	hash := HashToken(token)
-	mock.ExpectQuery(q("SELECT `chain` FROM `lunaris_login_tokens` WHERE `id` = ? OR `previous_id` = ? OR `chain` = ? LIMIT 1")).WithArgs(hash, hash, heroChain).
-		WillReturnRows(sqlmock.NewRows([]string{"chain"}).AddRow(heroChain))
-	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs(heroChain).WillReturnResult(sqlmock.NewResult(0, 2))
-
-	assert.NoError(t, ForgetRememberToken(context.Background(), db, token))
-	assert.NoError(t, ForgetRememberToken(context.Background(), db, "not-a-token"), "a malformed token is ignored")
+	assert.NoError(t, ForgetRememberToken(context.Background(), db, "not-a-token", tokenNow), "a malformed token is ignored")
+	token := heroChain + "34" + fmt.Sprintf("%030d", 0)
+	expectForgetLookup(mock, token, "", nil)
+	mock.ExpectRollback()
+	assert.NoError(t, ForgetRememberToken(context.Background(), db, token, tokenNow), "an unknown token changes nothing")
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
 
+// a forget with a token older than the device's current one is a copy, as at a login (the owner, 2026-10-07, D94: the
+// client sends its old token as a forget whenever the player types the password, unticks Remember Me or forgets the
+// device, so a thief who had forgotten the stolen device was never caught there): the device's mark goes, and every game
+// session of the account with it
+func TestForgetRememberTokenWithAnOlderTokenIsACopy(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		at   string
+		row  *sqlmock.Rows
+	}{
+		{"the token it replaced, after the device ended", "previous_id",
+			tokenRowFor("thiefs-token-hash", tokenNow.Add(-time.Hour+2*time.Minute).Unix(), "198.51.100.4", tokenNow.Add(-time.Hour).Unix(), tokenPasswordHash)},
+		{"an older one, the device ended", "chain",
+			tokenRowFor("thiefs-token-hash", 0, "198.51.100.4", tokenNow.Add(-time.Hour).Unix(), tokenPasswordHash)},
+		{"an older one, the device still working (two uses since it)", "chain",
+			tokenRowFor("thiefs-token-hash", tokenNow.Add(-time.Minute).Unix(), "198.51.100.4", tokenNow.Add(time.Hour).Unix(), tokenPasswordHash)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			assert.NoError(t, err)
+			defer db.Close()
+
+			older := heroChain + "fedcba9876543210fedcba9876543210"
+			expectForgetLookup(mock, older, tc.at, tc.row)
+			mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs(heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectExec(q("DELETE FROM `account_sessions` WHERE `account_id` = ?")).WithArgs(uint32(7)).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectCommit()
+
+			assert.NoError(t, ForgetRememberToken(context.Background(), db, older, tokenNow))
+			assert.NoError(t, mock.ExpectationsWereMet(), "the device and every game session of the account end")
+		})
+	}
+}
+
+// an older token of a device that was forgotten (its mark: expires in the past) is still a copy at a login: the mark goes,
+// and every game session of the account with it (owner D94); so is the token it replaced, sent again within its 2
+// minutes from the same address (the thief's, a shared one): a device that has ended takes no lost reply's grace
+func TestUseRememberTokenAnOlderTokenOfAForgottenDeviceIsACopy(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		path  string
+		until int64
+	}{
+		{"the token it replaced", "previous_id", tokenNow.Add(-time.Hour + 2*time.Minute).Unix()},
+		{"the token it replaced, within its 2 minutes from the same address", "previous_id", tokenNow.Add(time.Minute).Unix()},
+		{"an older one", "chain", tokenNow.Add(-time.Hour + 2*time.Minute).Unix()},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db, mock, err := sqlmock.New()
+			assert.NoError(t, err)
+			defer db.Close()
+
+			older := heroChain + "fedcba9876543210fedcba9876543210"
+			olderHash := HashToken(older)
+			// (forgotten a minute ago, right after the thief's login from 203.0.113.7 replaced the owner's token)
+			mark := tokenRowFor("thiefs-token-hash", tc.until, "203.0.113.7", tokenNow.Add(-time.Minute).Unix(), tokenPasswordHash)
+			mock.ExpectBegin()
+			mock.ExpectQuery(q("WHERE t.`id` = ? FOR UPDATE")).WithArgs(olderHash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
+			if tc.path == "chain" {
+				mock.ExpectQuery(q("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(olderHash).WillReturnRows(sqlmock.NewRows(tokenColumns()))
+				mock.ExpectQuery(q("WHERE t.`chain` = ? FOR UPDATE")).WithArgs(heroChain).WillReturnRows(mark)
+			} else {
+				mock.ExpectQuery(q("WHERE t.`previous_id` = ? FOR UPDATE")).WithArgs(olderHash).WillReturnRows(mark)
+			}
+			mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?")).WithArgs(heroChain).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectExec(q("DELETE FROM `account_sessions` WHERE `account_id` = ?")).WithArgs(uint32(7)).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectCommit()
+
+			acc, next, _, err := UseRememberToken(context.Background(), db, "hero@example.com", older, "203.0.113.7", tokenNow, neverPrepared(t))
+			assert.ErrorIs(t, err, ErrRememberTokenReused, "the thief's game session ends")
+			if assert.NotNil(t, acc) {
+				assert.Equal(t, uint32(7), acc.ID)
+			}
+			assert.Empty(t, next)
+			assert.NoError(t, mock.ExpectationsWereMet())
+		})
+	}
+}
+
+// game sessions go once they end; a device's row 24 hours (and a minute) after it ended: its mark, D94
 func TestPruneLoginRows(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	assert.NoError(t, err)
 	defer db.Close()
 
 	mock.ExpectExec(q("DELETE FROM `account_sessions` WHERE `expires` < ?")).WithArgs(tokenNow.Unix()).WillReturnResult(sqlmock.NewResult(0, 3))
-	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `expires` < ?")).WithArgs(tokenNow.Unix()).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec(q("DELETE FROM `lunaris_login_tokens` WHERE `expires` < ?")).WithArgs(tokenNow.Add(-24*time.Hour - time.Minute).Unix()).WillReturnResult(sqlmock.NewResult(0, 1))
 	assert.NoError(t, PruneLoginRows(context.Background(), db, tokenNow))
 	assert.NoError(t, mock.ExpectationsWereMet())
 }

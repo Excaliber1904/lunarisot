@@ -126,8 +126,8 @@ func Initialize(gConfigs configs.GlobalConfigs) *Api {
 
 // housekeeping (LunarisOT): makes the remember-token table when it is missing (at once, then again until it exists: the
 // database may start after the login server) and the game sessions' index by account (Astra 04 X-03; tried again each
-// round until it exists), and deletes ended game sessions and tokens once an hour (upstream kept every session row for
-// good)
+// round until it exists), and once an hour deletes ended game sessions, and ended devices once their 24-hour mark is
+// over (D94; upstream kept every session row for good)
 func (_api *Api) housekeeping() {
 	tableReady, indexReady := false, false
 	for {

@@ -74,7 +74,9 @@ $hash = (([Security.Cryptography.SHA1]::Create().ComputeHash([Text.Encoding]::UT
 # the device as the login server has it, and as this computer keeps it (unsealed with this Windows user's key, the
 # client's own entropy: c4-dpapi.diff)
 Add-Type -AssemblyName System.Security
-function Get-ServerDevices { @(Invoke-Sql "SELECT id FROM lunaris_login_tokens WHERE account_id = $accountId" | Where-Object { $_ }) }
+# (the devices still working: since D94 a forgotten or ended device keeps its row a day as a hidden mark, with its expiry
+# in the past; Astra 04 round 2)
+function Get-ServerDevices { @(Invoke-Sql "SELECT id FROM lunaris_login_tokens WHERE account_id = $accountId AND expires >= UNIX_TIMESTAMP()" | Where-Object { $_ }) }
 function Get-Sessions { [int](Invoke-Sql "SELECT COUNT(*) FROM account_sessions WHERE account_id = $accountId") }
 function Unseal([string]$sealed) {
 	if (-not $sealed -or -not $sealed.StartsWith('dpapi:')) { return '' }
@@ -102,7 +104,7 @@ function Get-TokenHash([string]$token) { return (([Security.Cryptography.SHA256]
 # on the server (a device's current token can be newer than the one a test holds; damaged files leave others there)
 function Test-ChainLive([string]$token) {
 	if ($token.Length -lt 32) { return $false }
-	return [int](Invoke-Sql "SELECT COUNT(*) FROM lunaris_login_tokens WHERE account_id = $accountId AND chain = '$($token.Substring(0, 32))'") -gt 0
+	return [int](Invoke-Sql "SELECT COUNT(*) FROM lunaris_login_tokens WHERE account_id = $accountId AND chain = '$($token.Substring(0, 32))' AND expires >= UNIX_TIMESTAMP()") -gt 0
 }
 function Test-DiskIsNewest([switch]$Among) {
 	$token = Get-FileToken

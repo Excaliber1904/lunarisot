@@ -85,7 +85,7 @@ func (_api *Api) login(c *gin.Context) {
 		// the Lunaris Client's "Forget This Device": that device's tokens end (always answered the same way)
 		if _api.DB != nil && payload.Token != "" {
 			ctx, cancel := context.WithTimeout(context.Background(), loginTimeout)
-			if err := database.ForgetRememberToken(ctx, _api.DB, payload.Token); err != nil {
+			if err := database.ForgetRememberToken(ctx, _api.DB, payload.Token, time.Now()); err != nil {
 				logger.Error(fmt.Errorf("forgetting a remember token failed: %w", err))
 			}
 			cancel()

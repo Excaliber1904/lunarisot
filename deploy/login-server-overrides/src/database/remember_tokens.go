@@ -34,7 +34,13 @@ import (
 //   - A password change ends every token: each row keeps SHA-256(its salt + the account's password hash), checked at use.
 //     A token (and a game session) is made only while the account still has the password the login was checked against,
 //     so a change during the login can't leave one behind (security review, 2026-10-04).
-//   - At most 10 devices an account: the least recently used goes first.
+//   - A device that ends (Forget This Device, its expiry, a password change seen at its use) keeps its row for 24 hours as
+//     a hidden mark, its `expires` set to the moment it ended (owner D94, Astra 04 A-08: a thief who forgot the stolen
+//     device left no trace, and kept the game session the stolen token had made). An older token of it presented later,
+//     at a login or as a forget, is still a copy, so every game session of the account ends; a game session lasts 24
+//     hours, so none made by the device outlives its mark. A copy found deletes the row at once (the account's sessions
+//     end with it).
+//   - At most 10 devices an account, ended ones' marks included: the marks go first, then the least recently used.
 // "Log Out Everywhere" on the website deletes the account's rows here and in account_sessions.
 
 const (
@@ -42,6 +48,10 @@ const (
 	RememberTokenMaxAge   = 180 * 24 * time.Hour
 	RememberTokenGrace    = 2 * time.Minute
 	RememberTokenDevices  = 10
+	// an ended device's mark (owner D94): a game session's 24 hours, since every session the device made ends within 24
+	// hours of the device's end; the minute covers its end being written a second early (endDevice). The hourly prune
+	// only ever deletes it later
+	RememberTokenMark = 24*time.Hour + time.Minute
 )
 
 var (
@@ -183,8 +193,9 @@ func CreateRememberToken(ctx context.Context, db *sql.DB, accountID uint32, ip s
 		return "", ErrPasswordChangedDuringLogin
 	}
 
-	// at most RememberTokenDevices: the least recently used devices go first
-	rows, err := tx.QueryContext(ctx, "SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? ORDER BY `last_used` DESC, `created` DESC", accountID)
+	// at most RememberTokenDevices: the marks of ended devices go first (D94), then the least recently used devices
+	rows, err := tx.QueryContext(ctx, "SELECT `id` FROM `lunaris_login_tokens` WHERE `account_id` = ? ORDER BY `expires` >= ? DESC, `last_used` DESC, `created` DESC",
+		accountID, now.Unix())
 	if err != nil {
 		return "", err
 	}
@@ -302,6 +313,11 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 		if now.Unix() > row.previousUntil || row.previousIP != ip {
 			return endCopiedDevice(ctx, tx, row, email, "the token it replaced, after its 2 minutes or from another address")
 		}
+		// (D94, the owner 2026-10-07: a device that has ended takes no lost reply's grace; our client never sends a token
+		// twice, so this is the thief's address, a shared one, after the thief forgot the device)
+		if now.Unix() > row.expires {
+			return endCopiedDevice(ctx, tx, row, email, "the token it replaced, sent again after the device ended")
+		}
 		grace = true
 	} else if err != nil {
 		return nil, "", "", err
@@ -314,8 +330,9 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 			// a token offered for another e-mail: nothing changes for the real device
 			return nil, "", "", ErrRememberTokenInvalid
 		}
-		// expired, or the password changed: this device's token ends
-		if _, err := tx.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?", row.chain); err != nil {
+		// expired, or the password changed: this device ends, and keeps its mark (D94: presenting its last token again
+		// can't wipe the mark that catches an older one)
+		if err := endDevice(ctx, tx, row.chain, now); err != nil {
 			return nil, "", "", err
 		}
 		if err := tx.Commit(); err != nil {
@@ -364,53 +381,101 @@ func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 	return &row.account, next, sessionKey, nil
 }
 
-// endCopiedDevice: a token used again after it was replaced looks copied. The device's tokens end, and so does every game
-// session of the account (whoever used the copy may hold one; the player logs in with the password again). Only for its
-// own e-mail (the clients always send it with the token): a token or chain offered for another changes nothing. The
-// device's last address and time go to the log (the evidence: the row that held them is gone after this; Astra 04).
+// endCopiedDevice: a token used again after it was replaced looks copied (endCopy). Only for its own e-mail (the clients
+// always send it with the token): a token or chain offered for another changes nothing.
 func endCopiedDevice(ctx context.Context, tx *sql.Tx, row *tokenRow, email, which string) (*Account, string, string, error) {
 	if !sameAccount(row, email) {
 		return nil, "", "", ErrRememberTokenInvalid
 	}
-	if _, err := tx.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?", row.chain); err != nil {
+	if err := endCopy(ctx, tx, row, which); err != nil {
 		return nil, "", "", err
 	}
-	if _, err := tx.ExecContext(ctx, "DELETE FROM `account_sessions` WHERE `account_id` = ?", row.accountID); err != nil {
-		return nil, "", "", err
-	}
-	if err := tx.Commit(); err != nil {
-		return nil, "", "", err
-	}
-	logger.Warn(fmt.Sprintf("Remember Me: account %d's device was ended as copied (%s); it was last used from [%s] at %s",
-		row.accountID, which, row.lastIP, time.Unix(row.lastUsed, 0).UTC().Format("2006-01-02 15:04:05 UTC")))
 	return &row.account, "", "", ErrRememberTokenReused
 }
 
+// endCopy: a copied token was found. The device's tokens end, and so does every game session of the account (whoever
+// used the copy may hold one; the player logs in with the password again). The device's last address and time go to the
+// log (the evidence: the row that held them is gone after this; Astra 04)
+func endCopy(ctx context.Context, tx *sql.Tx, row *tokenRow, which string) error {
+	if _, err := tx.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?", row.chain); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM `account_sessions` WHERE `account_id` = ?", row.accountID); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	logger.Warn(fmt.Sprintf("Remember Me: account %d's device was ended as copied (%s); it was last used from [%s] at %s",
+		row.accountID, which, row.lastIP, time.Unix(row.lastUsed, 0).UTC().Format("2006-01-02 15:04:05 UTC")))
+	return nil
+}
+
+// endDevice: a device ends now, if it hasn't yet, and its row stays as its mark until the prune (owner D94). Its expiry
+// only ever moves back, so a second forget can't stretch the mark
+func endDevice(ctx context.Context, tx *sql.Tx, chain string, now time.Time) error {
+	// (a second before now: the website lists a device while `expires` >= the time, D94 shows it gone at once)
+	_, err := tx.ExecContext(ctx, "UPDATE `lunaris_login_tokens` SET `expires` = LEAST(`expires`, ?) WHERE `chain` = ?", now.Unix()-1, chain)
+	return err
+}
+
 // ForgetRememberToken ends the device a token belongs to (the client's "Forget This Device"; any token of the chain, an
-// older one too since every token starts with its chain: Astra 04).
-func ForgetRememberToken(ctx context.Context, db *sql.DB, token string) error {
+// older one too since every token starts with its chain: Astra 04). The device keeps its mark for a day (owner D94,
+// Astra 04 A-08: deleting its row let a thief who forgot the stolen device keep the game session its token had made).
+func ForgetRememberToken(ctx context.Context, db *sql.DB, token string, now time.Time) error {
 	if !rememberTokenFormat.MatchString(token) {
 		return nil
 	}
+	return forgetRememberToken(ctx, db, token, now)
+}
+
+// forgetRememberToken: ForgetRememberToken's transaction, with a token login's locks (its device's row, then the
+// account's). A token older than the device's current one is a copy, as at a login (the owner, 2026-10-07, D94: the
+// client sends its old token as a forget whenever the player types the password, unticks Remember Me or forgets the
+// device, so a thief who forgot the stolen device was never caught there): the token it replaced once the device has
+// ended, or any older one. The token it replaced while the device still works ends only the device: a sign-in whose
+// answer never came is forgotten that way (the client never sends such a token again), no sign of a copy. A forget
+// carries no e-mail, so the own-e-mail rule of a login's copy check can't apply.
+func forgetRememberToken(ctx context.Context, db *sql.DB, token string, now time.Time) error {
 	hash := HashToken(token)
-	var chain string
-	err := db.QueryRowContext(ctx, "SELECT `chain` FROM `lunaris_login_tokens` WHERE `id` = ? OR `previous_id` = ? OR `chain` = ? LIMIT 1",
-		hash, hash, token[:rememberTokenChainLength]).Scan(&chain)
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	copied := ""
+	row, err := scanTokenRow(tx.QueryRowContext(ctx, fmt.Sprintf(tokenRowQuery, "id"), hash))
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil
+		row, err = scanTokenRow(tx.QueryRowContext(ctx, fmt.Sprintf(tokenRowQuery, "previous_id"), hash))
+		if errors.Is(err, sql.ErrNoRows) {
+			row, err = scanTokenRow(tx.QueryRowContext(ctx, fmt.Sprintf(tokenRowQuery, "chain"), token[:rememberTokenChainLength]))
+			if errors.Is(err, sql.ErrNoRows) {
+				return nil
+			}
+			copied = "an older token of the device, sent to forget it"
+		} else if err == nil && now.Unix() > row.expires {
+			copied = "the token it replaced, sent to forget it after the device ended"
+		}
 	}
 	if err != nil {
 		return err
 	}
-	_, err = db.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `chain` = ?", chain)
-	return err
+	if copied != "" {
+		return endCopy(ctx, tx, row, copied)
+	}
+	if err := endDevice(ctx, tx, row.chain, now); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
-// PruneLoginRows deletes game sessions and tokens that ended (the login server, once an hour).
+// PruneLoginRows deletes game sessions that ended, and devices a day after they ended (their marks, D94: the login
+// server, once an hour).
 func PruneLoginRows(ctx context.Context, db *sql.DB, now time.Time) error {
 	if _, err := db.ExecContext(ctx, "DELETE FROM `account_sessions` WHERE `expires` < ?", now.Unix()); err != nil {
 		return err
 	}
-	_, err := db.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `expires` < ?", now.Unix())
+	_, err := db.ExecContext(ctx, "DELETE FROM `lunaris_login_tokens` WHERE `expires` < ?", now.Add(-RememberTokenMark).Unix())
 	return err
 }
