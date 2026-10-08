@@ -313,19 +313,20 @@ func sameAccount(row *tokenRow, email string) bool {
 // it was made after the commit, so a session that failed left the client a token already replaced): one commit makes
 // both, and a failure before it leaves the device as it was. A session that can't be stored is a
 // *serviceerrors.PublicError; when its insert fails, it comes with the account (an admin's answer carries a hint). A
-// deadlock is tried again (retryDeadlock), beforeReplacing with it.
-func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, now time.Time,
+// deadlock is tried again (retryDeadlock), beforeReplacing with it. clock gives the time (time.Now; a test's own): read
+// once the device's row is locked, on every try (Astra 04 A-12)
+func UseRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, clock func() time.Time,
 	beforeReplacing func(tx *sql.Tx, acc *Account) error) (acc *Account, next string, sessionKey string, err error) {
 	err = retryDeadlock(ctx, func() error {
 		var tryErr error
-		acc, next, sessionKey, tryErr = useRememberToken(ctx, db, email, token, ip, now, beforeReplacing)
+		acc, next, sessionKey, tryErr = useRememberToken(ctx, db, email, token, ip, clock, beforeReplacing)
 		return tryErr
 	})
 	return acc, next, sessionKey, err
 }
 
 // useRememberToken: UseRememberToken's transaction
-func useRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, now time.Time,
+func useRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, clock func() time.Time,
 	beforeReplacing func(tx *sql.Tx, acc *Account) error) (*Account, string, string, error) {
 	if !rememberTokenFormat.MatchString(token) {
 		return nil, "", "", ErrRememberTokenInvalid
@@ -339,7 +340,7 @@ func useRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 	defer tx.Rollback()
 
 	row, err := scanTokenRow(tx.QueryRowContext(ctx, fmt.Sprintf(tokenRowQuery, "id"), hash))
-	grace := false
+	replaced := false
 	if errors.Is(err, sql.ErrNoRows) {
 		// the token this device had before? within the grace from the same address, else a copy
 		row, err = scanTokenRow(tx.QueryRowContext(ctx, fmt.Sprintf(tokenRowQuery, "previous_id"), hash))
@@ -354,9 +355,17 @@ func useRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 			}
 			return endCopiedDevice(ctx, tx, row, email, "an older token of the device")
 		}
-		if err != nil {
-			return nil, "", "", err
-		}
+		replaced = true
+	}
+	if err != nil {
+		return nil, "", "", err
+	}
+	// (Astra 04 A-12) the time, now that the device's row is locked: a forget that committed while this login waited for
+	// it (or for a connection, or between two tries) is judged by a time after it, never by the login's start, which made
+	// the forgotten device work again
+	now := clock()
+	grace := false
+	if replaced {
 		if now.Unix() > row.previousUntil || row.previousIP != ip {
 			return endCopiedDevice(ctx, tx, row, email, "the token it replaced, after its 2 minutes or from another address")
 		}
@@ -366,8 +375,6 @@ func useRememberToken(ctx context.Context, db *sql.DB, email, token, ip string, 
 			return endCopiedDevice(ctx, tx, row, email, "the token it replaced, sent again after the device ended")
 		}
 		grace = true
-	} else if err != nil {
-		return nil, "", "", err
 	}
 
 	valid := sameAccount(row, email) && now.Unix() <= row.expires &&
@@ -469,13 +476,13 @@ func endDevice(ctx context.Context, tx *sql.Tx, chain string, now time.Time) err
 // ForgetRememberToken ends the device a token belongs to (the client's "Forget This Device"; any token of the chain, an
 // older one too since every token starts with its chain: Astra 04). The device keeps its mark for a day (owner D94,
 // Astra 04 A-08: deleting its row let a thief who forgot the stolen device keep the game session its token had made).
-// A deadlock is tried again (retryDeadlock).
-func ForgetRememberToken(ctx context.Context, db *sql.DB, token string, now time.Time) error {
+// A deadlock is tried again (retryDeadlock). clock gives the time, read once the device's row is locked (Astra 04 A-12).
+func ForgetRememberToken(ctx context.Context, db *sql.DB, token string, clock func() time.Time) error {
 	if !rememberTokenFormat.MatchString(token) {
 		return nil
 	}
 	return retryDeadlock(ctx, func() error {
-		return forgetRememberToken(ctx, db, token, now)
+		return forgetRememberToken(ctx, db, token, clock)
 	})
 }
 
@@ -486,7 +493,7 @@ func ForgetRememberToken(ctx context.Context, db *sql.DB, token string, now time
 // ended, or any older one. The token it replaced while the device still works ends only the device: a sign-in whose
 // answer never came is forgotten that way (the client never sends such a token again), no sign of a copy. A forget
 // carries no e-mail, so the own-e-mail rule of a login's copy check can't apply.
-func forgetRememberToken(ctx context.Context, db *sql.DB, token string, now time.Time) error {
+func forgetRememberToken(ctx context.Context, db *sql.DB, token string, clock func() time.Time) error {
 	hash := HashToken(token)
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -495,21 +502,28 @@ func forgetRememberToken(ctx context.Context, db *sql.DB, token string, now time
 	defer tx.Rollback()
 
 	copied := ""
+	replaced := false
 	row, err := scanTokenRow(tx.QueryRowContext(ctx, fmt.Sprintf(tokenRowQuery, "id"), hash))
 	if errors.Is(err, sql.ErrNoRows) {
 		row, err = scanTokenRow(tx.QueryRowContext(ctx, fmt.Sprintf(tokenRowQuery, "previous_id"), hash))
+		replaced = true
 		if errors.Is(err, sql.ErrNoRows) {
 			row, err = scanTokenRow(tx.QueryRowContext(ctx, fmt.Sprintf(tokenRowQuery, "chain"), token[:rememberTokenChainLength]))
 			if errors.Is(err, sql.ErrNoRows) {
 				return nil
 			}
 			copied = "an older token of the device, sent to forget it"
-		} else if err == nil && now.Unix() > row.expires {
-			copied = "the token it replaced, sent to forget it after the device ended"
+			replaced = false
 		}
 	}
 	if err != nil {
 		return err
+	}
+	// (Astra 04 A-12) the time, now that the device's row is locked: a forget that ended the device while this one waited
+	// came first, so this one, when it sent the token the device replaced, is a copy (D94)
+	now := clock()
+	if replaced && now.Unix() > row.expires {
+		copied = "the token it replaced, sent to forget it after the device ended"
 	}
 	if copied != "" {
 		return endCopy(ctx, tx, row, copied)

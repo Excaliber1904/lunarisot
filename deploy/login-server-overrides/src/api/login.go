@@ -85,7 +85,8 @@ func (_api *Api) login(c *gin.Context) {
 		// the Lunaris Client's "Forget This Device": that device's tokens end (always answered the same way)
 		if _api.DB != nil && payload.Token != "" {
 			ctx, cancel := context.WithTimeout(context.Background(), loginTimeout)
-			if err := database.ForgetRememberToken(ctx, _api.DB, payload.Token, time.Now()); err != nil {
+			// (the clock, read once the device is locked: Astra 04 A-12)
+			if err := database.ForgetRememberToken(ctx, _api.DB, payload.Token, time.Now); err != nil {
 				logger.Error(fmt.Errorf("forgetting a remember token failed: %w", err))
 			}
 			cancel()
@@ -260,7 +261,8 @@ func (_api *Api) loginWithToken(c *gin.Context, payload models.RequestPayload, i
 	}
 	var characters []*login_proto_messages.Character
 	var refused *login_proto_messages.LoginResponse
-	acc, next, sessionKey, err := database.UseRememberToken(ctx, _api.DB, email, payload.Token, ip, time.Now(), func(tx *sql.Tx, acc *database.Account) error {
+	// (the clock, not a time read here: the token's transaction reads it once the device is locked, Astra 04 A-12)
+	acc, next, sessionKey, err := database.UseRememberToken(ctx, _api.DB, email, payload.Token, ip, time.Now, func(tx *sql.Tx, acc *database.Account) error {
 		characters, refused = grpc_login_server.LoadAccountCharacters(ctx, tx, acc)
 		if refused != nil {
 			return errLoginRefused

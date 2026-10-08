@@ -4,6 +4,8 @@
 #   p5_astra04.php                   the round-1 fixes of Astra review 04 (a throwaway account; no game login)
 #   p5_astra04_r2.php                its round-2 fixes: a session that fails leaves the token, a forgotten device's mark
 #                                    (owner D94); a throwaway account, no game login, about 40 seconds
+#   p5_astra04_r3.php                its round-3 fixes: a forget that commits while a token login or another forget waits
+#                                    for the device's row (A-12); a throwaway account, no game login, about 20 seconds
 #   login-session-check.php          sessions, tokens, refusals and failed logins; at the end Bot Tester 9 enters server 1's
 #                                    game with its session: announce the run to the chats using server 1 (CLAUDE.md 2)
 #   rw_login_ready.php               the Lunaris Client's "daily reward ready" list against the game's reward day (the
@@ -18,7 +20,7 @@ $results = @()
 $env:TIBIAOT_LOGIN_URL = $LoginUrl
 if ($LoginLog) { $env:TIBIAOT_LOGIN_LOG = $LoginLog }
 try {
-	foreach ($test in 'p5_astra04.php', 'p5_astra04_r2.php', 'login-session-check.php', 'rw_login_ready.php') {
+	foreach ($test in 'p5_astra04.php', 'p5_astra04_r2.php', 'p5_astra04_r3.php', 'login-session-check.php', 'rw_login_ready.php') {
 		Write-Host "=== $test"
 		& $php "$R\deploy\tests\$test"
 		$results += [pscustomobject]@{ Test = $test; Exit = $LASTEXITCODE }
