@@ -40,10 +40,8 @@ return function(t)
 		Result.free(rid)
 	end
 	local inbox = p:getStoreInbox()
-	local inboxBefore = {}
-	for _, item in ipairs(inbox:getItems(true)) do
-		inboxBefore[item] = true
-	end
+	-- (the test's items: those its claims delivered from now on, RwCrash.inboxSince; never told apart by their userdata)
+	local since = systemTime()
 	local realContainer = { addItem = rawget(Container, "addItem"), getMaxCapacity = rawget(Container, "getMaxCapacity") }
 
 	local function putBack()
@@ -54,10 +52,8 @@ return function(t)
 		if not p2 then
 			return
 		end
-		for _, item in ipairs(p2:getStoreInbox():getItems(true)) do
-			if not inboxBefore[item] then
-				item:remove()
-			end
+		for _, item in ipairs(RwCrash.inboxSince(p2, since)) do
+			item:remove()
 		end
 		db.query("DELETE FROM `daily_reward_history` WHERE `id` > " .. historyId .. " AND `player_id` = " .. p2:getGuid())
 		p2:setStorageValue(S.avoidDouble, saved.avoidDouble)
@@ -89,8 +85,8 @@ return function(t)
 	end
 	local function count(id, charges)
 		local n = 0
-		for _, item in ipairs(inbox:getItems(true)) do
-			if not inboxBefore[item] and item:getId() == id then
+		for _, item in ipairs(RwCrash.inboxSince(p, since)) do
+			if item:getId() == id then
 				n = n + (charges and 1 or item:getCount())
 				if charges and item:getCharges() ~= charges then
 					n = n - 1000
@@ -100,13 +96,7 @@ return function(t)
 		return n
 	end
 	local function newItems()
-		local n = 0
-		for _, item in ipairs(inbox:getItems(true)) do
-			if not inboxBefore[item] then
-				n = n + 1
-			end
-		end
-		return n
+		return #RwCrash.inboxSince(p, since)
 	end
 	-- a fresh day (claimable): yesterday's claim
 	local function openDay(day)
@@ -197,10 +187,8 @@ return function(t)
 			t.check(p:getStorageValue(S.currentDayStreak) == 1, "the lane moved on to day 2")
 
 			-- 3. an Instant Reward Access: a refused pick (too many items) keeps it; a good one spends exactly one
-			for _, item in ipairs(inbox:getItems(true)) do
-				if not inboxBefore[item] then
-					item:remove()
-				end
+			for _, item in ipairs(RwCrash.inboxSince(p, since)) do
+				item:remove()
 			end
 			openDay(0)
 			p:setStorageValue(S.collectionTokens, 2)
@@ -214,20 +202,16 @@ return function(t)
 			t.check(p:getCollectionTokens() == 1 and count(266) == 4, "a second claim in the same cycle is refused and costs nothing")
 
 			-- 4. day 6: two training swords are two items with 50 charges each
-			for _, item in ipairs(inbox:getItems(true)) do
-				if not inboxBefore[item] then
-					item:remove()
-				end
+			for _, item in ipairs(RwCrash.inboxSince(p, since)) do
+				item:remove()
 			end
 			openDay(5)
 			claim(true, { { 28540, 2 } })
 			t.check(count(28540, 50) == 2, "two training swords are two items with 50 charges each (" .. count(28540, 50) .. ")")
 
 			-- 5. all or nothing: one free slot for two pieces
-			for _, item in ipairs(inbox:getItems(true)) do
-				if not inboxBefore[item] then
-					item:remove()
-				end
+			for _, item in ipairs(RwCrash.inboxSince(p, since)) do
+				item:remove()
 			end
 			local inboxId = inbox:getId()
 			rawset(Container, "getMaxCapacity", function(self, ...)
@@ -273,10 +257,8 @@ return function(t)
 			p:syncStoreInboxCapacity()
 			t.check(ok3 and count(28540, 50) == 2 and DailyReward.isRewardTaken(p:getId()),
 				"no free capacity: two training swords all the same (" .. count(28540, 50) .. ", " .. tostring(err3) .. ")")
-			for _, item in ipairs(inbox:getItems(true)) do
-				if not inboxBefore[item] then
-					item:remove()
-				end
+			for _, item in ipairs(RwCrash.inboxSince(p, since)) do
+				item:remove()
 			end
 			p:syncStoreInboxCapacity()
 

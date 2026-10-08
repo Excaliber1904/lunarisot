@@ -40,11 +40,8 @@ return function(t)
 		historyId = Result.getNumber(rid, "id")
 		Result.free(rid)
 	end
-	local inbox = p:getStoreInbox()
-	local before = {}
-	for _, item in ipairs(inbox:getItems(true)) do
-		before[item] = true
-	end
+	-- (the test's items: those its claims delivered from now on, RwCrash.inboxSince; never told apart by their userdata)
+	local since = systemTime()
 	-- messages the bot gets (the claim's and the login's), caught and passed on
 	local messages = {}
 	local realSend = rawget(Player, "sendTextMessage")
@@ -76,10 +73,8 @@ return function(t)
 		-- (this month's joker already given: only the claim's rules are tested here)
 		local d = os.date("*t", GetScheduledLastServerSave())
 		p:setStorageValue(S.avoidDoubleJoker, DailyReward.jokerMonthMark and DailyReward.jokerMonthMark(d) or d.month)
-		for _, item in ipairs(inbox:getItems(true)) do
-			if not before[item] then
-				item:remove()
-			end
+		for _, item in ipairs(RwCrash.inboxSince(p, since)) do
+			item:remove()
 		end
 	end
 	local function streak()
@@ -291,10 +286,8 @@ return function(t)
 	end
 	DailyReward.forgiven = graceListBefore
 	-- put back: the bot's state and inbox, its history rows, its place (a moment for the teleport limit)
-	for _, item in ipairs(inbox:getItems(true)) do
-		if not before[item] then
-			item:remove()
-		end
+	for _, item in ipairs(RwCrash.inboxSince(p, since)) do
+		item:remove()
 	end
 	db.query("DELETE FROM `daily_reward_history` WHERE `id` > " .. historyId .. " AND `player_id` = " .. p:getGuid())
 	p:setStorageValue(S.avoidDouble, saved.avoidDouble)

@@ -4,7 +4,7 @@
 # piped); a test passes when its log lines have no FAIL, its DONE is there, and every [error] line Canary logged meanwhile
 # is one the test causes on purpose (none so far). A test's Helper (a PHP script: a second database connection) is
 # started just before it and must end with exit 0. Bot Tester 3 (the daily reward tests' bot) is snapshotted before and
-# compared after.
+# compared after, with a marker kept in its Store inbox (rw_inbox_guard): a test that removes items it never made fails.
 # Last, the scripts that stop, kill or restart server 2: only with -WithRestarts (announce them to the other chats first).
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\systems-suite.ps1 [-Only rw_claim,rw_claim_crash] [-WithRestarts]
 # Never pipe this script (Canary would inherit the pipe if run.ps1 had to start it).
@@ -51,7 +51,18 @@ function Test-Errors([string[]]$lines, [hashtable]$entry) {
 
 $failed = 0
 if (-not $SkipSnapshot -and ($tests -or $scripts)) {
-	& $php "$PSScriptRoot\bot_snapshot.php" --server=2 save "$outDir\bot-before.json" $bot
+	# the marker in the bot's Store inbox (rw_inbox_guard, kept there for good): the snapshot holds an item the tests never
+	# made, so a test that removes the inbox's other items fails the compare at the end
+	$guardOut = "$outDir\rw_inbox_guard.txt"
+	Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\run.ps1", '-Server', '2', '-Bots', '3', '-Seconds', '10', 'rw_inbox_guard' `
+		-RedirectStandardOutput $guardOut -RedirectStandardError "$guardOut.err" -WindowStyle Hidden -PassThru | Wait-Process
+	if (-not (Select-String -Path $guardOut -Pattern '\[test rw_inbox_guard\] DONE \d+ passed, 0 failed' -Quiet)) { throw "the marker could not be put in $bot's Store inbox (rw_inbox_guard): $guardOut" }
+	# (the bots' logout saves the marker; the snapshot needs the bot logged out)
+	for ($try = 0; $try -lt 10; $try++) {
+		Start-Sleep 2
+		& $php "$PSScriptRoot\bot_snapshot.php" --server=2 save "$outDir\bot-before.json" $bot
+		if ($LASTEXITCODE -eq 0) { break }
+	}
 	if ($LASTEXITCODE -ne 0) { throw "bot_snapshot save failed (is $bot logged out?)" }
 }
 

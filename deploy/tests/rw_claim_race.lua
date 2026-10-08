@@ -12,7 +12,7 @@ return function(t)
 	if not t.check(bot ~= nil, "Bot Tester 3 is online") then
 		return t.done()
 	end
-	if not t.check(RwCrash.swords(bot) == 0, "no training sword in the bot's Store inbox (else: run rw_crash_c to put it back)") then
+	if not t.check(not RwCrash.leftover(), "no interrupted run's state is left (else: run rw_crash_c to put the bot back)") then
 		return t.done()
 	end
 	if not t.check(RwCrash.saveOriginal(bot), "the bot's state is kept in " .. RwCrash.FILE) then
@@ -47,6 +47,13 @@ return function(t)
 	bot:teleportTo(spot)
 	RwCrash.openDay(bot)
 	bot:save()
+	-- (the training swords the bot has in the database before the claim: the claim adds 2 to them)
+	local swordsBefore = 0
+	local countId = db.storeQuery("SELECT COUNT(*) AS `n` FROM `player_items` WHERE `player_id` = " .. guid .. " AND `itemtype` = " .. RwCrash.SWORD)
+	if countId then
+		swordsBefore = Result.getNumber(countId, "n")
+		Result.free(countId)
+	end
 	db.query("CREATE TABLE IF NOT EXISTS `tibiaot_test_signal` (`name` VARCHAR(32) NOT NULL PRIMARY KEY, `value` VARCHAR(64) NOT NULL DEFAULT '')")
 	db.query("REPLACE INTO `tibiaot_test_signal` (`name`, `value`) VALUES ('rwclaim', 'ready:" .. guid .. "')")
 
@@ -81,8 +88,8 @@ return function(t)
 		end
 		local released = signal()
 		t.check(released == "released:1", "the save waited behind the second connection's lock (" .. released .. ")")
-		t.check(stored == DailyReward.cycleStart() and swords == 2,
-			string.format("after the lock: the database holds the reward and its mark together (mark %s, swords %d)", tostring(stored), swords))
+		t.check(stored == DailyReward.cycleStart() and swords == swordsBefore + 2,
+			string.format("after the lock: the database holds the reward and its mark together (mark %s, swords %d, %d before)", tostring(stored), swords, swordsBefore))
 		RwCrash.claim(b)
 		t.check(RwCrash.swords(b) == 2, "a claim right after is refused (" .. RwCrash.swords(b) .. " swords)")
 		finish(t)

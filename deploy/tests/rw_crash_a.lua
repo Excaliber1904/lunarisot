@@ -9,7 +9,7 @@ return function(t)
 	if not t.check(bot ~= nil, "Bot Tester 3 is online") then
 		return t.done()
 	end
-	if not t.check(RwCrash.swords(bot) == 0, "no training sword in the bot's Store inbox (else: run rw_crash_c to put it back)") then
+	if not t.check(not RwCrash.leftover(), "no interrupted run's state is left (else: run rw_crash_c to put the bot back)") then
 		return t.done()
 	end
 	if not t.check(RwCrash.saveOriginal(bot), "the bot's state is kept in " .. RwCrash.FILE) then

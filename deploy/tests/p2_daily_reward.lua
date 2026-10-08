@@ -62,10 +62,9 @@ return function(t)
 	p:setStorageValue(DailyReward.storages.avoidDouble, scheduled - 86400 + 300)
 	t.check(not DailyReward.isRewardTaken(p:getId()), "a reward claimed yesterday does not count as collected today")
 
-	local inbox = p:getStoreInbox()
-	for _, item in ipairs(inbox:getItems()) do
-		item:remove()
-	end
+	-- (the test's items: those its claims deliver from now on, RwCrash.inboxSince; the inbox was emptied here, and at
+	-- the end, whatever the bot had in it)
+	local since = systemTime()
 	local function claim(columns)
 		local values = { 0, #columns } -- 0 = from the reward shrine (no instant reward token)
 		for _, c in ipairs(columns) do
@@ -81,7 +80,7 @@ return function(t)
 	end
 	local function inboxCount(id)
 		local n = 0
-		for _, item in ipairs(inbox:getItems(true)) do
+		for _, item in ipairs(RwCrash.inboxSince(p, since)) do
 			if item:getId() == id then
 				n = n + item:getCount()
 			end
@@ -112,7 +111,7 @@ return function(t)
 	t.check(inboxCount(266) == 5, "a second claim the same day is refused")
 
 	-- put everything back
-	for _, item in ipairs(inbox:getItems()) do
+	for _, item in ipairs(RwCrash.inboxSince(p, since)) do
 		item:remove()
 	end
 	db.query("DELETE FROM `daily_reward_history` WHERE `id` > " .. historyId .. " AND `player_id` = " .. p:getGuid())
