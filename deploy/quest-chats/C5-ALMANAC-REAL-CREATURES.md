@@ -148,6 +148,16 @@ as a decision row (the number right before you stage) and in the design doc's D1
 - **Adversarial review** before the commit of the boss's part (rewards and progress are the Critical class): a reviewer
   subagent with CLAUDE.md section 3 and the diff, asked to get two rewards, skip a step, or break the fight with a
   relog. Fix or record what it finds.
+- **The release check (the release build chat, 2026-10-08; D101 (4); `deploy/BOSS-SPRITES.md` section 9):** the VPS
+  bundle is built only once your rework is committed. On 2026-10-08 the release's server files still hold 69 places
+  that stop it: the custom creature names (the Hall's spawns, `moon_hunts.lua`, `almanac_fight.lua`'s `name`,
+  `fullMoonType` and `bound`, `almanac_hall.lua`'s `A.ECHO`) and `almanac_fight.lua:14`'s `race = 10001`, which is
+  also what `A.onBossReward` (line 536) credits the kill by: the real boss's race goes there, with a kill-credit test.
+  After your commit, `tools\php\php.exe deploy\release\release-datapack.php build --out <a new scratch folder>
+  --server-appearances server\data\items\appearances.dat` must pass, and `deploy\tests\release-build-run.ps1` then
+  builds from your files and drops its own test-only stand-in (real creatures by name in its scratch copy) by itself.
+  The held files stay as they are in the release list (`deploy/release/release-list.json`): tell the release build
+  chat, or the owner, if a file moves.
 
 ## Step 5: the records
 

@@ -145,6 +145,28 @@ func TestReleaseWithNothingLaunchedIsCipSoftsFiles(t *testing.T) {
 	}
 }
 
+// a client folder given through a junction (deploy\tests\release-build-run.ps1's scratch tree) is copied whole: Go's
+// walk does not enter a root that is a link, and the first version copied nothing outside assets (found by that runner)
+func TestReleaseThroughAJunction(t *testing.T) {
+	root, _, original := releaseFixture(t)
+	link := filepath.Join(t.TempDir(), "client-link")
+	junction(t, link, root)
+	out := filepath.Join(t.TempDir(), "release")
+	if _, err := releaseBuild(writeList(t, ``, heldTestObjects), link, t.TempDir(), out); err != nil {
+		t.Fatal(err)
+	}
+	sameSnapshot(t, withoutPersonal(original), snapshot(t, filepath.Join(out, "client")), "the release client of a client given through a junction")
+}
+
+// a client folder with nothing outside its assets is no client (a link not followed, a wrong folder): refused
+func TestReleaseRefusesAClientWithoutItsProgram(t *testing.T) {
+	root := makeBase(t)
+	_ = os.WriteFile(filepath.Join(root, "assets", "map-x.dat"), []byte("a map file the catalog names"), 0o644)
+	if _, err := releaseBuild(writeList(t, ``, heldTestObjects), root, t.TempDir(), filepath.Join(t.TempDir(), "release")); err == nil || !strings.Contains(err.Error(), "outside its assets") {
+		t.Fatalf("a client folder without any file outside its assets was taken: %v", err)
+	}
+}
+
 // a launched source goes in, built on CipSoft's base; the installed test objects and a source no entry names stay out
 func TestReleaseTakesOnlyTheLaunchedSources(t *testing.T) {
 	root, _, _ := releaseFixture(t)
@@ -250,6 +272,7 @@ func TestReleaseListRules(t *testing.T) {
 		strings.Replace(good, `"decision":"D99",`, ``, 1),
 		strings.Replace(good, `"what":"a map",`, `"what":" ",`, 1),
 		strings.Replace(good, `"maps":`, `"files":`, 1),
+		strings.Replace(good, `"files":["a.lua"]`, `"files":["a.lua"],"maps":["x.otbm"]`, 1),
 		strings.Replace(good, `"object:64000-64025"`, `"object:5-9"`, 1),
 		strings.Replace(good, `"object:64000-64025"`, `"thing:64000"`, 1),
 		strings.Replace(good, `"object:64000-64025"`, `"object:64025-64000"`, 1),

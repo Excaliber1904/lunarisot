@@ -219,6 +219,7 @@ $env:GOPROXY='off'; $env:GOTOOLCHAIN='local'; $env:GOFLAGS='-mod=mod'
 | `render -assets "<build>;client\assets" -kind -id -out` | every frame on the binding circle's floors, a scene with a citizen for scale, GIFs |
 | `art lean / outline / palette / check` | the clean-up helpers of step 4; `check` also reports an outfit's base, mass and walk steps per direction and warns when the base reaches into the next square, a direction shrinks under 80% or the walk pauses or lurches (S1b, lesson L37), and how cleanly each direction is drawn (S1d, section 8) |
 | `art quality [-frames <folder>] [-outfits <ids>] [-csv <file>]` | the quality measures of section 8 per direction, standing and walking: for our frames, or for CipSoft's outfits read from `client\assets` (the reference set, measured only) |
+| `release` / `release-check` | the release copy of the client files from the release list, and the check that stops a package holding anything held: section 9 (the release build chat, 2026-10-08) |
 
 - **What install does, in order:**
   1. refuses a test build without `-allow-test`, and a build with a held object (one it took with `-with-held`, or one
@@ -397,3 +398,46 @@ finishing (D-S1.15).
   - a west view mirrored from the east one is mirrored along the slant (both lean up-left: x_w = C(y) - x_e, C growing
     0.8 px a row downwards at a lean of 0.40), but small parts (a book, a hand) are written for each side: mirrored,
     they come out skewed.
+
+## 9. The release: what reaches players (the release build chat, 2026-10-08; the owner's D93, D99, D100, D101)
+
+Installed objects stay in `client\assets`, both test servers and both datapack copies (D93: nothing is deleted). What
+reaches players is built apart, from one list, and a check stops any build that lets something held through.
+
+- **The list:** `deploy/release/release-list.json`. `stage` is `beta` or `launch`. `launch` entries name what of ours
+  ships (`sources` from `deploy\assets\lunaris`, custom `maps`, `questLog` modules, `achievements`); `held` entries
+  name what stays out, each with its decision (`sources`, `objects` as `kind:id`, `items`, `files`, exact `lines`,
+  `creatures`, `globals`, `talkactions`, `achievements`). Anything of ours (objects 64000+, outfits 4000+, effects
+  1000+, races 10000+, Quest Log modules 100-124, achievements 4000+, custom maps) that no launch entry names counts as
+  held. `minimap` rows of `deploy\ltc\minimap\hidden-areas.tsv` stay hidden until the stage is `launch` (D101 (2)).
+  The tool refuses a list with unknown keys, a launched source that is held or paused, or a source launched twice.
+- **The commands:**
+
+| Command | What it does |
+|---|---|
+| `boss-sprites release -list <list> -client client -src deploy\assets\lunaris -out <new folder>` | a copy of the client folder with CipSoft's base files plus only the launched sources (built and verified on the base; none today: the copy is CipSoft's files byte for byte), and `server\appearances.dat` to go with it; the client is only read (a junction is followed); personal files are left out |
+| `boss-sprites release-check -list <list> -src ... -server <appearances.dat> -assets "a;b" -files "a;b"` | stops (exit 1) on an id of ours the list does not launch in any package's appearances or staticdata or the server's appearances, our sprite sheets while nothing is launched, a server object a package lacks (S2's M5), an install tool's file (`lunaris-*`, `*.s1tmp`) |
+| `php deploy\release\release-datapack.php build --out <new> --server-appearances <file> [--source git:HEAD]` | the server files from the commit without the held files, lines and `items.xml` entries, with the release's server appearances, then its `check` (held content anywhere: names, globals, talkactions, achievements, Quest Log modules, custom maps, ids of ours in any Lua or XML file) |
+| `powershell -File deploy\build-bundle.ps1 [-Domain <domain>]` | all of it, in order, from the list as the commit has it: the release copy, the minimap's areas, the server files, the creature pictures, both checks before the bundle is packed; with `-Domain`, the Standard Client (checked before its zip), the Lunaris Client (`build-ltc.ps1 -ReleaseList`, checked before its zip, a stamp beside it), the signed stable release and `deploy\out\update-upload` (only that release's objects: the one to upload). The earlier build's files at the upload names go into `build-<time>\previous` first |
+
+- **Only through the check:** a stable (players') Lunaris Client is built only with `-ReleaseList`
+  (`build-ltc.ps1` refuses otherwise); `release-update.ps1 -Channel stable` and a release Setup (`make-installer.ps1`)
+  refuse a client without the check's stamp (`<client>.release-check.json`, `deploy\ltc\release-stamp.ps1`) or whose
+  game files changed since.
+- **On the VPS:** `install.sh` (its block "the release's server files") moves out a held file an earlier bundle shipped
+  (the bundle's `release-held.txt`, into `backups/held-<time>/`), copies the release's server files, renames
+  OTServBR's own `world/custom/otservbr-custom*` to `#...` and leaves `toggleMapCustom` on, so the Hall of Phases loads.
+  `items.xml` entries for ids the server's `appearances.dat` lacks are skipped by Canary without a word (proven on the
+  release server, 2026-10-08): the list strips them anyway.
+- **When the owner approves something** (a boss's sprite, an item set): its source loses its `hold`; a `launch` entry
+  names it (`sources`, and its achievements, Quest Log module or map); the matching `held` entry, or the part of it,
+  goes; its server code is no longer listed. `release-check` and the datapack check then let exactly that through.
+- **When the owner pauses something:** a `held` entry with the decision: its sources or `kind:id`s, its files and exact
+  lines, its creatures, globals, talkactions, achievements. Run `deploy\tests\release-suite.ps1 -Quick`; a list that no
+  longer fits the files (a held line changed, a held file renamed) stops the build and names the entry.
+- **When it comes back:** the reverse; nothing was deleted, so the repo, `client\assets` and the test servers still
+  carry it.
+- **The tests:** `deploy\tests\release-suite.ps1` (the Go tests, `release_datapack_test.php`, `install-release-check`,
+  `release-stamp-check`, `release-build-run.ps1`: the whole bundle and both packages from scratch copies that carry all
+  our content, which must reach no artifact; `-Live`: the release server and a release client hunting in the Hall of
+  Phases). Mutation checks: `tools\boss-sprites\mutation-check.php` and `deploy\release\mutation-check.php`.

@@ -47,7 +47,15 @@ param(
 	[string]$Exe = '',
 	# the 15.11 client folder the game files come from (default: the repository's client\; a test gives a scratch copy,
 	# deploy\ltc\feasibility\package-run.ps1)
-	[string]$ClientDir = ''
+	[string]$ClientDir = '',
+	# the release (deploy\build-bundle.ps1; the owner's D101, 2026-10-07): the squares the minimap leaves off (default:
+	# deploy\ltc\minimap\hidden-areas.tsv; the release's copy follows deploy/release/release-list.json's stage), and the
+	# release list and the server's appearances that the game files are checked against before the zip is made
+	# (tools\boss-sprites release-check: no id of ours the list does not launch, no server object the files lack, no
+	# install tool's file); a failed check leaves no zip
+	[string]$HiddenAreas = '',
+	[string]$ReleaseList = '',
+	[string]$ReleaseServer = ''
 )
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -78,6 +86,13 @@ if ($UpdateUrl -and -not $UpdateUrl.EndsWith('/')) { $UpdateUrl += '/' }
 if ($UpdateUrl -and $UpdateUrl -cnotmatch '^https://[A-Za-z0-9.-]+(:\d+)?(/[^@#\s]*)?$' -and -not ($Channel -eq 'test' -and $UpdateUrl -cmatch '^http://127\.0\.0\.1(:\d+)?(/[^@#\s]*)?$')) {
 	throw "-UpdateUrl must be https://<name>[:port]/..., or http://127.0.0.1[:port]/... for the test channel (no user part, '#' or space): $UpdateUrl"
 }
+# the players' channel only through the release check (the release build chat, 2026-10-08; the owner's D101; the
+# adversarial review's H2: a stable build from client\, which holds everything of ours, went out unchecked): a stable
+# build needs the release list, and its stamp (deploy\ltc\release-stamp.ps1) is what release-update.ps1 -Channel stable
+# and a release Setup ask for
+if ($Channel -eq 'stable' -and -not $ReleaseList) {
+	throw "a stable build (the players' channel) is made only with -ReleaseList and -ReleaseServer (deploy\build-bundle.ps1 -Domain gives them): its game files are checked for held content before the zip"
+}
 $src = "$R\otclient\$Version"
 $winZip = "$src\otclient-windows-solution-opengl.zip"
 $androidZip = "$src\otclient-android-release.zip"
@@ -95,6 +110,12 @@ if (-not $FixBase) { $package = Get-ClientPackageAssets -Client $client }
 $stage = "$Out\LunarisClient"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null
+# the earlier build's zip and release-check stamp go with its folder (the adversarial review's M1: a build stopped by the
+# release check left the earlier zip at the name that is uploaded)
+. "$PSScriptRoot\release-stamp.ps1"
+foreach ($old in "$Out\LunarisClient-$Version-windows.zip", "$Out\LunarisClient-$Version-windows.zip.sha256", (Get-ReleaseStampPath $stage)) {
+	if (Test-Path $old) { [IO.File]::Delete($old) }
+}
 
 # 1. the program (Windows, OpenGL) and OTClient's Lua/data (the same release's data.zip, carried inside its APK)
 $tmp = "$Out\ltc-tmp"
@@ -470,7 +491,9 @@ Copy-Item "$client\sounds\*" "$stage\data\sounds\1511" -Recurse -Force
 #     what the character sees (cxx c11). Nothing of CipSoft's minimap stays: for each part of the map the client takes
 #     the first file by name, which could be CipSoft's
 Get-ChildItem "$stage\data\things\1511" -Filter 'minimap-*.bmp.lzma' | Remove-Item -Force
-$minimapOut = & "$PSScriptRoot\minimap\make-minimap.ps1" -Out "$tmp\minimap" -Client $client
+$minimapArgs = @{ Out = "$tmp\minimap"; Client = $client }
+if ($HiddenAreas) { $minimapArgs.HiddenAreas = $HiddenAreas }
+$minimapOut = & "$PSScriptRoot\minimap\make-minimap.ps1" @minimapArgs
 $minimapOut | Where-Object { $_ -match '^(custom map|open sea|hidden|wrote)' } | ForEach-Object { "minimap: $_" }
 $made = @(Get-ChildItem "$tmp\minimap" -Filter 'minimap-*.bmp.lzma')
 if ($made.Count -lt 100) { throw "the minimap came out with only $($made.Count) files (make-minimap.ps1)" }
@@ -479,6 +502,18 @@ Copy-Item $made.FullName "$stage\data\things\1511" -Force
 # the game files hold exactly the package's files and our minimap: nothing the catalog doesn't name, no lunaris-* or
 # *.s1tmp file (client chat 3, part A)
 Assert-ClientPackageAssets -Package $package -AssetsDir "$stage\data\things\1511" -RootInAssets -Except 'minimap-*'
+# 5a2. the release's check (deploy\build-bundle.ps1 gives -ReleaseList): nothing held among the game files, before any zip
+if ($ReleaseList) {
+	$bossSprites = "$R\tools\boss-sprites\boss-sprites.exe"
+	if (-not (Test-Path $bossSprites)) { throw "$bossSprites is not built (deploy\build-bundle.ps1 builds it)" }
+	if (-not $ReleaseServer) { throw '-ReleaseList needs -ReleaseServer (the release''s server appearances)' }
+	$checkOut = & $bossSprites release-check -list $ReleaseList -server $ReleaseServer -assets "$stage\data\things\1511" -files $stage
+	$checkExit = $LASTEXITCODE
+	$checkOut | ForEach-Object { "release-check: $_" }
+	if ($checkExit -ne 0) { throw "the release check found held content in the Lunaris Client's game files (listed above): no zip is made" }
+	# the stamp beside the folder: these game files passed (nothing after this step writes into data\things\1511)
+	"release-check: stamp $(Write-ReleaseStamp $stage $ReleaseList $ReleaseServer)"
+}
 
 # 5b. the real wheel's icons (CipSoft's art; owner D56, 2026-10-03: shipped with CipSoft's permission), unpacked from
 #     the Standard Client's own resource file into the build, never into git; without it the wheel shows our own icons

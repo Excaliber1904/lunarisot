@@ -22,6 +22,9 @@
 //	recover  [-client client]   (after an install or uninstall cut off by a crash: every file back as before it)
 //	release  -out <folder> [-list deploy\release\release-list.json] [-client client] [-src ...]   (the client files that
 //	         reach players: CipSoft's base plus what the release list launches, and the server's appearances; release.go)
+//	release-check -server <appearances.dat> -assets <dir>[;<dir>...] [-files <dir>[;...]] [-list ...] [-src ...]
+//	         (before anything is packed: no id of ours the list does not launch, no server object a package lacks;
+//	         release_check.go)
 //	diff     <appearances a> <appearances b>
 //	render   -assets <dir>[;<dir>...] -kind outfit|object|effect -id N -out <prefix>
 //	art lean|outline|palette  -in <png> -out <png> [-k 0.7] [-base -1] [-offset -1] [-color 040404] [-palette <png>]
@@ -396,6 +399,29 @@ func main() {
 		}
 		if err != nil {
 			die("%v", err)
+		}
+	case "release-check":
+		// what reaches players, checked before anything is packed (release_check.go; deploy\build-bundle.ps1)
+		fs := flag.NewFlagSet("release-check", flag.ExitOnError)
+		list := fs.String("list", filepath.Join("deploy", "release", "release-list.json"), "the release list")
+		src := fs.String("src", defSrc, "our objects' sources (the launched ones' ids)")
+		server := fs.String("server", "", "the server's appearances that ship")
+		assets := fs.String("assets", "", "the assets folders that ship, ';'-separated (each package's, the creature pictures')")
+		files := fs.String("files", "", "more folders that ship, ';'-separated (a package's root: no install tool's file)")
+		parse(fs, args)
+		if *server == "" || *assets == "" {
+			die("release-check needs -server and -assets")
+		}
+		problems, err := releaseCheck(*list, *src, *server, splitList(*assets), splitList(*files))
+		if err != nil {
+			die("%v", err)
+		}
+		for _, p := range problems {
+			fmt.Println("  HELD:", p)
+		}
+		fmt.Printf("release-check: %d assets folder(s) and the server's appearances, %d problem(s)\n", len(splitList(*assets)), len(problems))
+		if len(problems) > 0 {
+			os.Exit(1)
 		}
 	case "recover":
 		fs := flag.NewFlagSet("recover", flag.ExitOnError)

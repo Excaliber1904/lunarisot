@@ -142,7 +142,9 @@ function Invoke-StandardStage([string]$bundleText, [string]$to) {
 	$end = [Array]::FindIndex($lines, [Predicate[string]] { param($l) $l -match '^\s*\$ini = \[IO\.File\]::ReadAllText\(' })
 	if ($from -lt 0 -or $end -le $from) { throw 'build-bundle.ps1 has no staging lines between "$cs = " and its config.ini step' }
 	$segment = ($lines[$from..($end - 1)] -join "`n").Replace('"$R\client', '"$ClientDir')
-	$Out = $to; $Stamp = 'test'; $ClientDir = $scratch
+	# (the client folder by both names: build-bundle.ps1 stages the release copy, $releaseClient, since the release build
+	# chat, 2026-10-08; before, $ClientDir)
+	$Out = $to; $Stamp = 'test'; $ClientDir = $scratch; $releaseClient = $scratch
 	if (Test-Path "$to\build-test") { Remove-Item "$to\build-test" -Recurse -Force }
 	. ([scriptblock]::Create($segment))
 	return "$to\build-test\LunarisOT-client"
@@ -203,9 +205,13 @@ if ($Old) {
 			Check ($run.Exit -ne 0 -and $run.Text -match "(?s)$expect") "build-ltc.ps1 stops: $label (exit $($run.Exit))"
 			Check ((Get-Item "$Work\ltc\LunarisClient-4.1-windows.zip").LastWriteTimeUtc -eq $stamp) "build-ltc.ps1 left the last build as it was: $label"
 			if ($Bundle) {
-				$before = @(Get-ChildItem "$R\deploy\out" -Directory -Filter 'build-*' | ForEach-Object { $_.Name })
-				$run = Invoke-Child "$R\deploy\build-bundle.ps1" @('-ClientDir', $scratch) 'stop-bundle'
-				$made = @(Get-ChildItem "$R\deploy\out" -Directory -Filter 'build-*' | Where-Object { $before -notcontains $_.Name })
+				# (into a folder of its own, never deploy\out: the owner's files are there, and a build that goes further than
+				# it should acts on them; the release build chat, 2026-10-08, lesson L58)
+				$bundleOut = "$Work\bundle-out"
+				New-Item -ItemType Directory -Force $bundleOut | Out-Null
+				$before = @(Get-ChildItem $bundleOut -Directory -Filter 'build-*' | ForEach-Object { $_.Name })
+				$run = Invoke-Child "$R\deploy\build-bundle.ps1" @('-ClientDir', $scratch, '-Out', $bundleOut) 'stop-bundle'
+				$made = @(Get-ChildItem $bundleOut -Directory -Filter 'build-*' | Where-Object { $before -notcontains $_.Name })
 				Check ($run.Exit -ne 0 -and $run.Text -match "(?s)$expect" -and $made.Count -eq 0) "build-bundle.ps1 stops before it builds anything: $label (exit $($run.Exit), new folders $($made.Count))"
 			}
 		} finally {

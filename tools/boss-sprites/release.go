@@ -140,8 +140,12 @@ func readReleaseList(path string) (*releaseList, error) {
 		}
 	}
 	for i := range l.Held {
-		if err := check(&l.Held[i], "held"); err != nil {
+		e := &l.Held[i]
+		if err := check(e, "held"); err != nil {
 			return nil, err
+		}
+		if len(e.Maps)+len(e.QuestLog) > 0 {
+			return nil, fmt.Errorf("held entry %q names maps or questLog: those are launch entries' (a map or Quest Log module of ours that no launch entry names is held already)", e.What)
 		}
 	}
 	for _, m := range l.Minimap {
@@ -378,17 +382,20 @@ func ourFileNameSafe(n string) bool {
 }
 
 // releaseOtherFiles: the client's files outside assets that a release copies (slashes, relative, sorted); a lunaris-* or
-// *.s1tmp file anywhere means an install of ours runs or was cut off: refused
+// *.s1tmp file anywhere means an install of ours runs or was cut off: refused. The walk starts at the folder's real path:
+// Go's walk does not enter a root that is a link, and a client given through a junction gave no file at all (found by
+// deploy\tests\release-build-run.ps1); a client with nothing outside its assets is refused
 func releaseOtherFiles(client string) ([]string, error) {
 	var out []string
-	err := filepath.WalkDir(client, func(path string, d fs.DirEntry, err error) error {
+	root := realPath(client)
+	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if path == client {
+		if path == root {
 			return nil
 		}
-		rel, _ := filepath.Rel(client, path)
+		rel, _ := filepath.Rel(root, path)
 		rel = filepath.ToSlash(rel)
 		name := strings.ToLower(d.Name())
 		if strings.HasPrefix(name, "lunaris-") && rel != "assets/lunaris-assets.json" || strings.HasSuffix(name, ".s1tmp") {
@@ -409,6 +416,9 @@ func releaseOtherFiles(client string) ([]string, error) {
 		return nil
 	})
 	sort.Strings(out)
+	if err == nil && len(out) == 0 {
+		return nil, fmt.Errorf("the client folder %s has no file outside its assets: it is no whole client (a link that was not followed?)", client)
+	}
 	return out, err
 }
 

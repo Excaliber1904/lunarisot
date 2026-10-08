@@ -206,6 +206,7 @@ $M = [
   ['release list: a stage', 'release.go', "\tif l.Stage != \"beta\" && l.Stage != \"launch\" {", "\tif false && l.Stage != \"beta\" && l.Stage != \"launch\" {", 'TestReleaseListRules'],
   ['release list: what and decision', 'release.go', "\t\tif strings.TrimSpace(e.What) == \"\" || strings.TrimSpace(e.Decision) == \"\" {", "\t\tif false && (strings.TrimSpace(e.What) == \"\" || strings.TrimSpace(e.Decision) == \"\") {", 'TestReleaseListRules'],
   ['release list: no held-only field in a launch entry', 'release.go', "\t\tif len(e.Objects)+len(e.Items)", "\t\tif false && len(e.Objects)+len(e.Items)", 'TestReleaseListRules'],
+  ['release list: no launch-only field in a held entry', 'release.go', "\t\tif len(e.Maps)+len(e.QuestLog) > 0 {", "\t\tif false && len(e.Maps)+len(e.QuestLog) > 0 {", 'TestReleaseListRules'],
   ['release list: ids inside our ranges', 'release.go', "\t\tif last < first || first < r[0] || last > r[1] {", "\t\tif false && (last < first || first < r[0] || last > r[1]) {", 'TestReleaseListRules'],
   ['release list: minimap entries', 'release.go', "\t\tif strings.TrimSpace(m.What) == \"\" || strings.TrimSpace(m.Decision) == \"\" || m.HiddenUntil != \"launch\" || len(m.Rows) == 0 {", "\t\tif false && (strings.TrimSpace(m.What) == \"\" || strings.TrimSpace(m.Decision) == \"\" || m.HiddenUntil != \"launch\" || len(m.Rows) == 0) {", 'TestReleaseListRules'],
   ['release out: never the client, inside or around', 'release.go', "\t\tif within(d, client) || within(client, d) {", "\t\tif false && (within(d, client) || within(client, d)) {", 'TestReleaseOutIsItsOwnFolder'],
@@ -219,6 +220,21 @@ $M = [
   ['verify release: every launched id there', 'release.go', "c.ok(found[k], \"the list launches %s, which the release does not hold\", k)", "c.ok(true || found[k], \"the list launches %s, which the release does not hold\", k)", 'TestVerifyReleaseCatchesChanges'],
   ['verify release: the server copy as planned', 'release.go', "c.ok(err == nil && bytes.Equal(srv, p.server), \"server\\\\appearances.dat is not the planned server appearances\")", "c.ok(err == nil || len(srv) >= 0, \"server\\\\appearances.dat is not the planned server appearances\")", 'TestVerifyReleaseCatchesChanges'],
   ['verify release: no server object the client lacks', 'release.go', "c.ok(appIDs[num][id], \"the server's appearances hold %s %d, which the release client lacks\", kind, id)", "c.ok(true || appIDs[num][id], \"the server's appearances hold %s %d, which the release client lacks\", kind, id)", 'TestVerifyReleaseCatchesChanges'],
+  ['release: a client through a junction walked at its real path', 'release.go', "\troot := realPath(client)", "\troot := client", 'TestReleaseThroughAJunction'],
+  ['release: a client with nothing outside its assets', 'release.go', "\tif err == nil && len(out) == 0 {", "\tif false && err == nil && len(out) == 0 {", 'TestReleaseRefusesAClientWithoutItsProgram'],
+  // release-check (release_check.go; the release build chat, 2026-10-07)
+  ['release-check: an id of ours in a package', 'release_check.go', "add(\"%s: the package's appearances hold %s, which the list does not launch (held)\", dir, k)", "_ = k", 'TestReleaseCheckFindsHeldIDs'],
+  ['release-check: a race of ours in a package', 'release_check.go', "add(\"%s: the package's staticdata holds %s, which the list does not launch (held)\", dir, k)", "_ = k", 'TestReleaseCheckFindsHeldIDs'],
+  ['release-check: our sprite sheet, nothing launched', 'release_check.go', "if e.Last >= spriteStart && nLaunched == 0 {", "if false && e.Last >= spriteStart && nLaunched == 0 {", 'TestReleaseCheckFindsHeldIDs'],
+  ['release-check: an install tool\'s file', 'release_check.go', "add(\"%s: an install tool's file would ship\", path)", "_ = path", 'TestReleaseCheckFilesAndShapes'],
+  ['release-check: a held id on the server', 'release_check.go', "add(\"the server's appearances hold %s, which the list does not launch (held)\", k)", "_ = k", 'TestReleaseCheckFindsHeldIDs'],
+  ['release-check: a server object a package lacks', 'release_check.go', "add(\"the server's appearances hold %s %d, which the package lacks (%s)\", kind, id, p.dir)", "_ = p", 'TestReleaseCheckServerObjectsInEveryPackage'],
+  ['release-check: launched ids allowed', 'release_check.go', "launched[heldKey(s)] = true", "_ = heldKey(s)", 'TestReleaseCheckAllowsOnlyLaunchedIDs'],
+  ['release-check: a missing catalog is an error', 'release_check.go', "return nil, fmt.Errorf(\"%s: no catalog: %w\", dir, err)", "continue", 'TestReleaseCheckFilesAndShapes'],
+  ['release-check: a missing server file is an error', 'release_check.go', "return nil, fmt.Errorf(\"the server's appearances: %w\", err)", "return problems, nil", 'TestReleaseCheckFilesAndShapes'],
+  // (the adversarial review's L3, 2026-10-08)
+  ['release-check: a package through a junction is walked', 'release_check.go', "err := filepath.WalkDir(realPath(dir), func(", "err := filepath.WalkDir(dir, func(", 'TestReleaseCheckFilesThroughAJunction'],
+  ['release-check: a folder with no file is refused', 'release_check.go', "if seen == 0 {", "if seen < 0 {", 'TestReleaseCheckFilesThroughAJunction'],
 ];
 
 $bad = 0;

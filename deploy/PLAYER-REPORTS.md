@@ -60,6 +60,9 @@ moment". Reports, and their lines in the index (with the player's first words), 
    - the fix's commit, its test, and the release that ships it.
 5. Fix the cause (not only the symptom), add a test that fails without the fix, run the suites.
 6. Release it (`deploy/ltc/release-update.ps1`); its notes come from `setup/releases.json` (section 5).
+   (The release build chat, 2026-10-08: the players' channel is built by `deploy\build-bundle.ps1 -Domain`, which signs
+   it too; `release-update.ps1 -Channel stable` on its own refuses a client without the release check's stamp, D101.
+   Upload `deploy\out\update-upload`: `deploy/DEPLOY.md` step 5.)
 7. Tell the players who reported it (Discord, by report number) once the release is out.
 
 Server problems (Canary stopping, the login server, the website) are watched by the VPS health check

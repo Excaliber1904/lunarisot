@@ -63,6 +63,13 @@ if (-not (Test-Path $exe)) { throw "no LunarisClient.exe in $Client" }
 $init = [IO.File]::ReadAllText((Join-Path $Client 'init.lua'))
 $built = [regex]::Match($init, 'LUNARIS_CHANNEL = "([a-z]+)"').Groups[1].Value
 if ($built -ne $Channel) { throw "this client was built for the '$built' channel (build-ltc.ps1 -Channel $Channel)" }
+# the players' channel carries only game files the release check passed, unchanged since (the release build chat,
+# 2026-10-08; the owner's D101; deploy\ltc\release-stamp.ps1)
+if ($Channel -eq 'stable') {
+	. "$PSScriptRoot\release-stamp.ps1"
+	$stamp = Assert-ReleaseStamp $Client
+	"release check: the game files are those the check passed (list sha256 $($stamp.listSha256.Substring(0, 12))...)"
+}
 $label = [regex]::Match($init, 'LUNARIS_BUILD = "([^"]+)"').Groups[1].Value
 if ($Channel -eq 'stable' -and $label.EndsWith('+')) { throw "the build has uncommitted changes ($label): commit, build again, then release" }
 $testMods = @(Get-ChildItem (Join-Path $Client 'mods') -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'lunaris_*' })

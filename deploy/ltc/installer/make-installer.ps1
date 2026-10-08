@@ -23,6 +23,11 @@ if ($Test) {
 } else {
 	if ($compact -ne 'lunarisclient') { throw "a release Setup packs the release client (settings name lunarisclient, not $compact)" }
 	if ($build -match '\+' -or $build -match ' test') { throw "a release Setup packs a committed build without test mods (this one is '$build')" }
+	# only game files the release check passed, unchanged since (the release build chat, 2026-10-08; the owner's D101;
+	# deploy\ltc\release-stamp.ps1)
+	. "$R\deploy\ltc\release-stamp.ps1"
+	$stamp = Assert-ReleaseStamp $Client
+	"release check: the game files are those the check passed (list sha256 $($stamp.listSha256.Substring(0, 12))...)"
 }
 # the package's baseline (release-update.ps1 -Baseline): what this Setup holds, so the first update check after it knows
 # (security review, 2026-10-04: a Setup without one, over a newer install, left that install's newer baseline over

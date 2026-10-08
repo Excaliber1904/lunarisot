@@ -1,0 +1,10 @@
+Module
+  name: relprobe
+  description: the release client probe (test only, never shipped; deploy\tests\release-client-run.ps1)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ relprobe ]
+  @onLoad: RelProbe.init()
+  @onUnload: RelProbe.terminate()

@@ -34,6 +34,10 @@ new key. A dead PC without this backup means a new key in every player's client:
    (by hand: `build-ltc.ps1 ... -Trust stable-b,stable-c`, then `release-update.ps1 -Client deploy\out\LunarisClient
    -Channel stable -Key stable-b -Baseline -Zip`). The release step checks that the client trusts the key it signs
    with, and that the release published now checks out with one of our keys.
+   (The release build chat, 2026-10-08: by hand, `build-ltc.ps1` now needs the release check's `-ReleaseList` and
+   `-ReleaseServer` for a stable build, and `release-update.ps1 -Channel stable` refuses a client without that check's
+   stamp beside it, so the one command above is the way: `build-bundle.ps1` gives them. The players' channel carries
+   only game files the release list lets through, D101.)
 4. Upload the feed (`deploy/DEPLOY.md`, "Give players the client"). Every client takes it with its next update check
    and from then on trusts stable-b and stable-c only: a release signed with stable-a is refused.
 5. Make them the defaults, so no later build trusts stable-a again: in the keys folder, a file `stable-trust.txt`

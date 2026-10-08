@@ -316,10 +316,37 @@ if [[ ! -f "$SERVER/data-otservbr-global/world/otservbr.otbm" ]]; then
 	mv "$TMP/otservbr.otbm" "$SERVER/data-otservbr-global/world/otservbr.otbm"
 fi
 
+# --- the release's server files (deploy/tests/install-release-check.sh replays this block) ---
+# The bundle's server-overrides is the release copy of our server files (the release build chat, 2026-10-07; the
+# owner's D101; deploy/release/release-datapack.php): what the release list holds is never in it. Its release-held.txt
+# names the held files: one an earlier bundle shipped is moved out of the server (into $BASE/backups/held-<time>/,
+# never deleted), so a pause takes effect on a re-run too. OTServBR's own custom map (a trading island, an "Event Room"
+# hub and a casino NPC in Thais that real Tibia does not have) is turned off by a '#' before its file names, as on our
+# test servers (efbada58), so config-settings.lua's toggleMapCustom = true loads only our own maps (the Hall of Phases,
+# D99).
 if [[ -d "$BUNDLE/server-overrides" ]]; then
+	if [[ -f "$BUNDLE/release-held.txt" ]]; then
+		while IFS= read -r rel || [[ -n "$rel" ]]; do
+			[[ -n "$rel" ]] || continue
+			[[ "$rel" =~ ^[A-Za-z0-9_#-][A-Za-z0-9._#/-]*$ && "$rel" != *..* ]] || die "release-held.txt: not a plain path inside the server: $rel"
+		done <"$BUNDLE/release-held.txt"
+		HELD_KEEP="$BASE/backups/held-$(date +%Y%m%d-%H%M%S)"
+		while IFS= read -r rel || [[ -n "$rel" ]]; do
+			[[ -n "$rel" && -e "$SERVER/$rel" ]] || continue
+			mkdir -p "$HELD_KEEP/$(dirname "$rel")"
+			mv -f "$SERVER/$rel" "$HELD_KEEP/$rel"
+			echo "Held by the release list: $rel moved to $HELD_KEEP"
+		done <"$BUNDLE/release-held.txt"
+	fi
 	cp -a "$BUNDLE/server-overrides/." "$SERVER/" # TibiaOT's own scripts on top of Canary's
-	echo "Applied TibiaOT server overrides"
+	echo "Applied TibiaOT server overrides (the release's server files)"
 fi
+for f in "$SERVER"/data-otservbr-global/world/custom/otservbr-custom*; do
+	[[ -e "$f" ]] || continue
+	mv -f "$f" "$(dirname "$f")/#$(basename "$f")"
+	echo "OTServBR's own custom map turned off: #$(basename "$f")"
+done
+# --- end of the release's server files ---
 
 [[ -f "$SERVER/config.lua" ]] || cp "$SERVER/config.lua.dist" "$SERVER/config.lua"
 set_lua() { # key value
@@ -350,9 +377,10 @@ set_lua gameProtocolPort 7172
 set_lua statusProtocolPort 7171 # MyAAC always queries status on 7171
 set_lua dataPackDirectory '"data-otservbr-global"'
 set_lua toggleDownloadMap false
-# Real-Tibia fidelity: skip OTServBR's custom add-on map (a trading island, an "Event Room" hub and a casino NPC
-# in Thais that don't exist in real Tibia) and keep dropped items until the daily server save.
-set_lua toggleMapCustom false
+# Real-Tibia fidelity: keep dropped items until the daily server save. (Custom maps: config-settings.lua's
+# toggleMapCustom = true loads our own, world/custom/lunaris-*.otbm; OTServBR's own add-on map is off by the '#' before
+# its file names, above. Until 2026-10-07 this line set toggleMapCustom false and the Hall of Phases never loaded here:
+# the release build chat, D99, D101.)
 set_lua toggleSaveIntervalCleanMap false
 # In-game store pictures (website/images/store): each player's client downloads them, so this must be the public
 # site, never 127.0.0.1. HTTPS when a certificate exists or is requested with --email (logins need it anyway).

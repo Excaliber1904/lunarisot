@@ -195,7 +195,20 @@ scp deploy\out\LunarisOT-client.zip* deploy\out\LunarisClient-4.1-windows.zip* r
 The Lunaris Client's update feed goes up in this order, so a client never reads a release whose files are not there
 yet: `objects/`, then `lists/`, then `stable/release.json` last.
 
+**Correction (the release build chat, 2026-10-08): upload `deploy\out\update-upload`, not `deploy\out\update`.**
+`deploy\build-bundle.ps1 -Domain` writes `update-upload` with only this release's `release.json`, its lists and the
+objects they name, each game file the one its release check passed. The feed folder `deploy\out\update` keeps every
+channel's objects: on 2026-10-08 its test channel held the Phase Regalia's pictures, which are held (D93), so uploading
+it would put them on the website. The two lines written before (the second block below) are kept as they were; do not
+use them.
+
 ```powershell
+scp -r deploy\out\update-upload\objects deploy\out\update-upload\lists root@YOUR_VPS_IP:/var/www/tibiaot/files/update/
+scp deploy\out\update-upload\stable\release.json root@YOUR_VPS_IP:/var/www/tibiaot/files/update/stable/
+```
+
+```powershell
+# (superseded 2026-10-08, see the correction above: these upload every channel's objects, held ones too)
 scp -r deploy\out\update\objects deploy\out\update\lists root@YOUR_VPS_IP:/var/www/tibiaot/files/update/
 scp deploy\out\update\stable\release.json root@YOUR_VPS_IP:/var/www/tibiaot/files/update/stable/
 ```

@@ -75,6 +75,15 @@ chats (the client launch chat changes `build-bundle.ps1`; wait for its commits b
    /opt/tibiaot/server/key.pub.txt /home/ubuntu/key.pub.txt"`, then `scp ubuntu@135.148.136.8:key.pub.txt
    deploy\keys\game-key-production.txt`). Never write it with PowerShell's `>` (UTF-16), and check its `fingerprint=`
    line against the one install.sh printed.
+   **The release (the release build chat, 2026-10-08; D93, D99, D100, D101; `deploy/BOSS-SPRITES.md` section 9):**
+   `build-bundle.ps1` now builds everything from `deploy/release/release-list.json` as the last commit has it, and the
+   server files from the last commit (never the working folder), without the held content (the Phase Regalia, Antirra,
+   the Almanac's custom creatures); a check stops the build before anything is packed. **It stops today**, on purpose,
+   until C5's rework of the Almanac on real creatures is committed (D101 (4): the Hall's spawns and the boss still name
+   the custom creature types): build after C5. Upload `deploy\out\update-upload` (not `deploy\out\update`: DEPLOY.md
+   step 5's correction). `-Domain` replaces `deploy\out\LunarisClient` (the owner's test copy) and signs a stable release
+   with stable-a: only for the real release. install.sh now turns custom maps on (the Hall of Phases loads), turns
+   OTServBR's own off and moves out a held file an earlier bundle shipped. Proof: `deploy\tests\release-suite.ps1`.
 5. **Closed until the beta:** the game in maintenance mode (LAUNCH-DAY.md 0.1), the payment providers off, until the
    owner opens them. Decide with the owner what the website shows meanwhile (it is the launch countdown page today).
 6. **Check it all:** `sudo tibiaot status`, `sudo tibiaot health`, `sudo tibiaot drill`, a login test, the client
