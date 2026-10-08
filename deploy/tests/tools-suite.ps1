@@ -16,6 +16,8 @@ $tests = @(
 	'deploy\tests\tools_make_items.php'
 	# tools/npc-audit/n3-apply.php keeps an NPC's own trade flag (quest lane 1, P0-G, 2026-10-07)
 	'deploy\tests\tools_n3_apply_flags.php'
+	# deploy/tests/quest-regression.ps1 -List reads every test's header through (quest lane 2, P0-F, 2026-10-08)
+	'deploy\tests\tools_quest_regression_list.php'
 )
 $failed = 0
 foreach ($t in $tests) {

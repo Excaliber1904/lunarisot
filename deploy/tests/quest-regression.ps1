@@ -87,6 +87,7 @@ function Get-RunArgs([string]$test) {
 	while ($true) {
 		$rest = $rest.TrimStart()
 		if ($rest -match '^-Restart\b') { $rest = $rest.Substring(8); continue } # quest-regression decides restarts
+		if ($rest -match '^-Server\s+\d+') { $rest = $rest.Substring($Matches[0].Length); continue } # and the server (its own -Server)
 		if ($rest -match '^(-Bots|-Seconds)\s+(\d+)') { $runArgs += $Matches[1], $Matches[2]; $rest = $rest.Substring($Matches[0].Length); continue }
 		if ($rest -match '^--\s') { $rest = $rest.Substring(2); continue }
 		if ($rest -match '^"([^"]*)"') { $runArgs += $Matches[1]; $rest = $rest.Substring($Matches[0].Length); continue }
