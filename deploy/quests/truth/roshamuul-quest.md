@@ -6,7 +6,7 @@
 | Tier, batch | P0 / P0-G (Roshamuul repair), then P0-G2 |
 | Chat, date | quest lane 1, 2026-10-07 |
 | Static check | `tools/quest-audit`: see the commits' lines |
-| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), `rs2_giant_traverse.lua` (the mortar, the troughs, the cave ramps); later ones for the Walls and Eruaran (`quest-regression.ps1` row `rs`) |
+| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), `rs2_giant_traverse.lua` (the mortar, the troughs, the cave ramps), `rs3_sandomo.lua` (Sandomo's tally, book and clusters; Maun's trade words), `n3_roshamuul_camp.lua` (the camp's CipSoft lines); later ones for the Walls and Eruaran (`quest-regression.ps1` row `rs`) |
 | Commits | see the register row |
 
 ## The Quest in Short
@@ -41,9 +41,9 @@ Lines are copied from the sources by script (`deploy/n3/src/roshamuul/`), never 
 
 | NPC | Position (ours) | Source | This batch |
 |---|---|---|---|
-| Sandomo | 33506,32553,7 | s2ward `Lower_Roshamuul/Sandomo.txt`; TibiaWiki BR (newer "mortar" and the post-breach "wall") | the whole talk: mission, bridge, mortar, wall, gratitude, repairs, destroying, books, trade, record and the lore topics |
+| Sandomo | 33506,32553,7 | s2ward `Lower_Roshamuul/Sandomo.txt`; TibiaWiki BR (newer "mortar" and the post-breach "wall") | the whole talk: mission, bridge, mortar, wall, gratitude, repairs, destroying, books, trade, record and the lore topics. No source has his answers to the book's "yes", to "record" or to a cluster trade (its result and refusals): ours, worded as OTServBR's script had them. TibiaWiki: patch 10.31 (2013-12-18) reworded his "book" answer and greeting; s2ward's recording cannot be dated against it and is used |
 | Mortis | 33536,32503,5 | s2ward `Lower_Roshamuul/Mortis.txt` | his CipSoft lines (N3; the N3 batch 15 missed s2ward's sub-folders) |
-| Maun | camp (33523,32563,7 per TibiaWiki 130.243,127.51) | s2ward `Lower_Roshamuul/Maun.txt` | his lines; trade list checked against the client |
+| Maun | camp (33523,32563,7 per TibiaWiki 130.243,127.51) | s2ward `Lower_Roshamuul/Maun.txt`; TibiaWiki "Maun" (the list can be filtered by tools, potions, runes, ammunition; ammunition shows his distance weapons too) | his lines; his list matches CipSoft's trade data (`tools/npc-shops.php`: 0 differences); "trade", "supplies", "ammunition" and "runes" open the list or its part with the transcript's line ("tools" and "potions" have no recorded line: N4) |
 | Gederas | camp | s2ward `Lower_Roshamuul/Gederas.txt` | his lines |
 | Eruaran | 33618,32372,5 | s2ward `Eruaran.txt` (post-forge, pre-monk: katars added by TibiaWiki "Umbral Creation") | the whole talk |
 | Morax, Dream Butterfly | Upper Roshamuul | s2ward `Upper_Roshamuul/*.txt`, TibiaWiki BR | P0-G2 |
@@ -180,7 +180,8 @@ raid. The world change's stages: none here (D-RS2).
 | ramps: a random cave at every step, the event twice a step (the startup table's aid 55000 on each ramp's ground and stairs) | `movements_lower_roshamuul.lua`, `startup/tables/item.lua` | each ramp keeps its cave for 2 minutes (`RS.rampDestination`), the map's own aid 1500 |
 | eleven gravels or chalk spots fill a bucket (TibiaWiki: ten); the counts in an in-memory table never emptied; a chalk spot back after 30 s (TibiaWiki: 2 minutes); the Falcon's chalk squares counted toward Roshamuul too | `actions_gravel.lua`, `actions_chalk.lua` | ten, storages 44405/44406, that residue's own 2 minutes; the Falcon's squares as before and counting nothing |
 | trough gives no message | `actions_trough.lua` | CipSoft's message |
-| Sandomo: no "destroying", no lore topics, older mortar and wall lines | `npc/sandomo.lua` | (Giant Traverse and Walls commits) |
+| Sandomo: no lore topics, older mortar and wall lines; "bridge" only after "mission", "mortar" only after "bridge"; the tally refused when it was 0 and "trade" when the book held under 100 (lines of OTServBR's, not CipSoft's); clusters added without a room check (they fell on the floor) | `npc/sandomo.lua` | his topics from the transcripts (N3), the tally and "trade" as CipSoft's (zeros too), "books" banks everything earned (as the transcript, after other topics), clusters only with capacity and a free slot per stack, the gold taken after them (`RS.tradeClusters`); "destroying": the Walls commit |
+| Maun: no trade words; Mortis and Gederas silent (the N3 batch 15 missed their transcripts) | `npc/maun.lua`, `mortis.lua`, `gederas.lua` | their CipSoft lines (N3); Maun's trade words |
 | horn + mouthpiece, horn on the wall, shrines, chamber gold, Sights gold, both achievements: missing; the plateau raid starts at the first success | scripts | (Walls commit) |
 | mouthpiece box: the boss cooldown (about 20 h), not 24 h | `bigfoot_burden/actions_mouthpiece.lua` | (Walls commit) |
 | Eruaran: "or ... and" precedence (L16 class), the mask flag on Percht1's key (30043), no base outfit, rates 70/55/45% against TibiaWiki's measured 63/39/8%, no forge check, a failed creation keeps the clusters | `npc/eruaran.lua` | (Eruaran commit) |
@@ -193,6 +194,7 @@ raid. The world change's stages: none here (D-RS2).
 - The trough squares (33536,32499,5 and 33538,32499,5) are ours: the only sources are TibiaWiki BR's 2013 screenshots of
   the bridge then being built (two troughs one square apart; measured from the pictures' scale, Mortis's sprite 50 px
   for 64), CipSoft's satellite map is too coarse (2 px a square) and no other map has troughs. To confirm in a playtest.
-- Sandomo "will mark some of the spots" on the map (BR): which spots and texts is unknown; no marks added.
+- Sandomo "will mark some of the spots" on the map (BR): which spots and texts is unknown; no marks added (N4).
+- Maun's "tools" and "potions" (TibiaWiki: filter words) have no recorded line (N4).
 - The chance of a horn from a bone pile (ours 20%) and of a resonating chamber breaking (BR: 50%) are not in CipSoft's
   data; the plateau's waves follow TibiaWiki (8, 11, 11, 15 silencers; 3-5 Sights).

@@ -260,6 +260,85 @@ function RS.gatherChalk(player, item)
 	return true
 end
 
+-- Sandomo's inquisition gold (npc/sandomo.lua). TibiaWiki's spoiler: a mortar delivered 100, a frazzlemaw or a silencer
+-- killed 1 ("repairs"). The counters run until Sandomo adds their gold to his book (Roshamuul_Gold_Record); 100 gold
+-- from the book is one cluster of solace.
+RS.REPAIRS = { { key = "Roshamuul_Mortar_Thrown", gold = 100 }, { key = "Roshamuul_Killed_Frazzlemaws", gold = 1 }, { key = "Roshamuul_Killed_Silencers", gold = 1 } }
+RS.CLUSTER, RS.GOLD_PER_CLUSTER = 20062, 100
+
+local function counted(player, name)
+	return math.max(0, player:getStorageValue(Storage.Quest.U10_30.RoshamuulQuest[name]))
+end
+
+-- the mortar, frazzlemaws and silencers counted so far
+function RS.repairs(player)
+	return counted(player, "Roshamuul_Mortar_Thrown"), counted(player, "Roshamuul_Killed_Frazzlemaws"), counted(player, "Roshamuul_Killed_Silencers")
+end
+
+-- the gold the repairs' counters are worth
+function RS.repairsGold(player)
+	local gold = 0
+	for _, r in ipairs(RS.REPAIRS) do
+		gold = gold + counted(player, r.key) * r.gold
+	end
+	return gold
+end
+
+-- all the gold earned and not yet in Sandomo's book
+function Player.getInquisitionGold(self)
+	return RS.repairsGold(self)
+end
+
+function RS.goldRecord(player)
+	return counted(player, "Roshamuul_Gold_Record")
+end
+
+-- Sandomo's book: the earned gold added to the record and the counters back to 0, in this one call (storages: they
+-- reach the database together, with the player's save). Returns the gold added.
+function RS.bookGold(player)
+	local gold = player:getInquisitionGold()
+	player:setStorageValue(Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Gold_Record, RS.goldRecord(player) + gold)
+	for _, r in ipairs(RS.REPAIRS) do
+		player:setStorageValue(Storage.Quest.U10_30.RoshamuulQuest[r.key], 0)
+	end
+	return gold
+end
+
+-- the free bag slots a stack of clusters can go into: the backpack's and those of the containers in it, quivers left
+-- out (they take ammunition only; Container:getEmptySlots(true) counts them too, and a stack that finds no slot falls
+-- on the player's square)
+local function clusterSlots(backpack)
+	local slots = backpack:getEmptySlots(false)
+	for _, item in ipairs(backpack:getItems(true)) do
+		if item:isContainer() and not ItemType(item:getId()):isQuiver() then
+			slots = slots + item:getEmptySlots(false)
+		end
+	end
+	return slots
+end
+
+-- clusters of solace for gold from the book: enough gold, then room for them (capacity, and a free bag slot for each
+-- stack of 100), then the clusters, then the gold taken from the book, all in this one call (the clusters in the bags
+-- and the storage reach the database together, with the player's save). Returns true, or false and why ("gold" or
+-- "room").
+function RS.tradeClusters(player, count)
+	local record = RS.goldRecord(player)
+	if count * RS.GOLD_PER_CLUSTER > record then
+		return false, "gold"
+	end
+	local backpack = player:getSlotItem(CONST_SLOT_BACKPACK)
+	if not backpack or not backpack:isContainer() then
+		return false, "room"
+	end
+	-- the weight of one times the count: ItemType:getWeight(count) reads a 16-bit count
+	if player:getFreeCapacity() < ItemType(RS.CLUSTER):getWeight() * count or clusterSlots(backpack) < math.ceil(count / 100) then
+		return false, "room"
+	end
+	player:addItem(RS.CLUSTER, count)
+	player:setStorageValue(Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Gold_Record, record - count * RS.GOLD_PER_CLUSTER)
+	return true
+end
+
 -- The troughs for the mortar (20216, blocking): none on our map. TibiaWiki: "Located on the bridge in Roshamuul near
 -- Mortis". TibiaWiki BR's two screenshots (2013-11-27) show two troughs in one row, one square apart, on the bridge then
 -- being built, a few rows north of Mortis; our bridge (the finished one) is three squares wide, so they stand on its two

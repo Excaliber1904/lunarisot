@@ -1,0 +1,21 @@
+Sources of this folder (P0-G Roshamuul repair, quest lane 1, 2026-10-07)
+
+CipSoft's NPC transcripts, copied unchanged (byte for byte, the Markdown line-end spaces kept: each file's git blob
+checked against the repository's listing on 2026-10-07), from github.com/s2ward/tibia (main):
+  data/npcs/text/Roshamuul/Lower_Roshamuul/Sandomo.txt  -> Sandomo.txt  (blob 3ee4634f, 11,178 bytes)
+  data/npcs/text/Roshamuul/Lower_Roshamuul/Mortis.txt   -> Mortis.txt   (blob aadcba5d, 2,882 bytes)
+  data/npcs/text/Roshamuul/Lower_Roshamuul/Maun.txt     -> Maun.txt     (blob ed4b7015, 2,341 bytes)
+  data/npcs/text/Roshamuul/Lower_Roshamuul/Gederas.txt  -> Gederas.txt  (blob c94d463c, 3,541 bytes)
+  data/npcs/text/Roshamuul/Eruaran.txt                  -> Eruaran.txt  (blob 55e2ae6a, 13,285 bytes)
+The N3 batch 15 (2026-10-01) looked only in the folder's top level and missed the Lower_Roshamuul sub-folder.
+
+Sandomo_BR.txt (2,896 bytes, SHA-256 A825B82C9BC2961FE482678A2EAD47940624F1D078C7D809BED4B01A1895C2FB)
+  TibiaWiki BR (tibiawiki.com.br) "Roshamuul Quest", revision 428136 (2025-07-23): its two Sandomo transcripts, made
+  by script in the browser (the wiki API's wikitext, "Jogador" written "Player", nothing else changed; checked by
+  hash against the page text: the site answers 403 to scripts outside a browser). They are newer than s2ward's
+  recording: "mortar" with "a pick or similar tool" and the map mark, "wall" after the breach (our island is open
+  from day one, owner D-RS2).
+
+Used by deploy/n3/p0g_build.php (the plain topics -> deploy/n3/roshamuul_camp.json -> tools/npc-audit/n3-apply.php)
+and by npc/sandomo.lua's and npc/maun.lua's quest code (their quest lines; deploy/tests/rs3_sandomo.lua checks them).
+The lines are CipSoft's NPC text, as OTServBR ships; facts from the wikis (CC BY-SA).
