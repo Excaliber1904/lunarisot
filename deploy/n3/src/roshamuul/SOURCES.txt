@@ -19,3 +19,26 @@ Sandomo_BR.txt (2,896 bytes, SHA-256 A825B82C9BC2961FE482678A2EAD47940624F1D078C
 Used by deploy/n3/p0g_build.php (the plain topics -> deploy/n3/roshamuul_camp.json -> tools/npc-audit/n3-apply.php)
 and by npc/sandomo.lua's and npc/maun.lua's quest code (their quest lines; deploy/tests/rs3_sandomo.lua checks them).
 The lines are CipSoft's NPC text, as OTServBR ships; facts from the wikis (CC BY-SA).
+
+Added for P0-G2 Upper Roshamuul (quest lane 1, 2026-10-08)
+
+CipSoft's NPC transcripts, copied unchanged the same way (each file's git blob checked against the repository's listing
+on 2026-10-08), from github.com/s2ward/tibia (main):
+  data/npcs/text/Roshamuul/Upper_Roshamuul/Morax.txt            -> Morax.txt            (blob 40538d97, 2,789 bytes)
+  data/npcs/text/Roshamuul/Upper_Roshamuul/Morax_Dream.txt      -> Morax_Dream.txt      (blob 63e5500d, 3,228 bytes)
+  data/npcs/text/Roshamuul/Upper_Roshamuul/Dream_Butterfly.txt  -> Dream_Butterfly.txt  (blob eb012fed, 3,718 bytes)
+
+Roshamuul_Quest_Spoiler_EN.wiki (42,803 bytes, SHA-256 59844E6B78AEA90675FAEBD64E82E4447E12ADE871B59882B57E68DF5039E3F5)
+  TibiaWiki (tibia.fandom.com) "Roshamuul Quest/Spoiler", revision 1104388 (2025-06-03): the wiki API's wikitext of that
+  revision, unchanged. Its {{Infobox Transcript}} blocks give Morax's greeting and Not Afraid of the Dark, and the
+  Dream Butterfly's turn-ins (A Retched Beginning, Face Your Fears, Mend What's Broken, Soothing Bad Dreams), which
+  the s2ward recordings lack.
+Roshamuul_Quest_BR.wiki (63,118 bytes, SHA-256 B8DA4806978B3D66BB594B8C1EE976AF4B7F7B095B16B280DB6A41B6D244CCEB)
+  TibiaWiki BR "Roshamuul Quest", revision 428136 (2025-07-23, the revision Sandomo_BR.txt comes from): the wiki API's
+  wikitext of that revision, fetched in the browser as above, unchanged. Its {{transcrições}} blocks (the NPCs' lines
+  in English) give Morax's Ancient Dreams and Waters of Life, the dreaming Morax's "parched" greeting, and the Dream
+  Butterfly's task offers.
+
+Used by deploy/n3/p0g2_build.php: it writes lib/quests/roshamuul_lines.lua (RoshamuulLines, for the NPCs' quest code)
+and the plain topics (deploy/n3/roshamuul_upper.json -> tools/npc-audit/n3-apply.php); each quest line's source
+(file, block and keyword) is named where the script picks it, and --check proves the written files are current.

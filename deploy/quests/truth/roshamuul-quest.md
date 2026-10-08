@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Register row | `deploy/quests/QUEST-REGISTER.md`: PARTIAL -> PARTIAL (this batch: the cistern's stairs, the Lower Roshamuul tasks, Eruaran; the Upper Roshamuul missions, the Quest Log and The First Mate go to P0-G2, D-RS1) |
-| Tier, batch | P0 / P0-G (Roshamuul repair), then P0-G2 |
-| Chat, date | quest lane 1, 2026-10-07 |
+| Register row | `deploy/quests/QUEST-REGISTER.md`: PARTIAL -> PARTIAL (P0-G: the cistern's stairs, the Lower Roshamuul tasks, Eruaran; P0-G2: the Upper Roshamuul missions, Morax's dream, the Quest Log and The First Mate, D-RS1) |
+| Tier, batch | P0 / P0-G (Roshamuul repair), then P0-G2 (Upper Roshamuul) |
+| Chat, date | quest lane 1, 2026-10-07 (P0-G); quest lane 1, 2026-10-08 (P0-G2) |
 | Static check | `tools/quest-audit`: see the commits' lines |
-| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), `rs2_giant_traverse.lua` (the mortar, the troughs, the cave ramps), `rs4_walls.lua` (the box, the bones, the horns, the shrines, the excretions, the chambers and the raid, the Sights), `mon010_roshamuul_kills.lua` (the kills Sandomo pays for), `rs3_sandomo.lua` (Sandomo's tallies, book and clusters; Maun's trade words), `q2025_sandomo_record.lua` (the book adds to the record), `n3_roshamuul_camp.lua` (the camp's CipSoft lines), `rs5_eruaran.lua` (Eruaran's Umbral creation and the Dream Warden addons), `n3_roshamuul_eruaran.lua` (his CipSoft lines) (`quest-regression.ps1` row `rs`) |
+| Walkthrough tests | `deploy/tests/rs1_cistern_stairs.lua` (the cistern), `rs2_giant_traverse.lua` (the mortar, the troughs, the cave ramps), `rs4_walls.lua` (the box, the bones, the horns, the shrines, the excretions, the chambers and the raid, the Sights), `mon010_roshamuul_kills.lua` (the kills Sandomo pays for), `rs3_sandomo.lua` (Sandomo's tallies, book and clusters; Maun's trade words), `q2025_sandomo_record.lua` (the book adds to the record), `n3_roshamuul_camp.lua` (the camp's CipSoft lines), `rs5_eruaran.lua` (Eruaran's Umbral creation and the Dream Warden addons), `n3_roshamuul_eruaran.lua` (his CipSoft lines); P0-G2: `rs6_morax.lua` (Morax's Not Afraid of the Dark and Ancient Dreams), `rs7_mines.lua` (the mines' box, lanterns and nebuliser; the kill count), `n3_roshamuul_upper.lua` (Morax's and the Dream Butterfly's CipSoft lines) (`quest-regression.ps1` row `rs`) |
 | Commits | see the register row |
 
 ## The Quest in Short
@@ -32,8 +32,15 @@ The Spoiler groups the tasks; all repeatable, none gated by another.
 | 4 | Lower: The Walls, Desecrating Shrines | a silencer excretion | used on a maw shrine (each shrine 10 min soiled, a guzzlemaw): 10 gold | yes |
 | 5 | Lower: The Walls, Luring Silencers | silencer resonating chambers on the Silencer Plateau | each success 50 gold; five successes light five lava holes and bring four silencer waves and 3-5 Sights of Surrender; achievement Luring Silence; again after 25 min | yes |
 | 6 | Lower: The Walls, Killing Sights of Surrender | killing them | each 10 gold; 100 = achievement Never Surrender | yes |
-| 7-14 | Upper: Ancient Dreams, A Cup of Tea, Not Afraid of the Dark, Waters of Life (Morax); A Retched Beginning, Face Your Fears, Mend What's Broken, Soothing Bad Dreams (Dream Butterfly) | NPCs in Upper Roshamuul | see the Spoiler | **no: P0-G2** |
-| 15 | The First Mate (11 messages in bottles, a dig spot, Han's papers, achievement Nevermending Story) | fishing the bottles | the skeleton | **no: P0-G2** |
+| 7 | Upper: Ancient Dreams (Morax; repeatable) | "ancient" at Morax, or simply bringing dreams | three ancient dreams from the mines given to Morax: 1 essence of dread; again 3 hours after | P0-G2 |
+| 8 | Upper: A Cup of Tea (Morax; Quest Log "Private Investeagator") | "tea" at Morax, or finding a tea item | the tea brewed and given to Morax in his dream ("parched"): 1 cluster of solace; from then on his dream trades essences for clusters | P0-G2 |
+| 9 | Upper: Not Afraid of the Dark (Morax; repeatable) | "terrors" at Morax | 100 terrorsleeps killed (kills before the task count): 2 essences of dread | P0-G2 |
+| 10 | Upper: Waters of Life (Morax) | "waters" at Morax: the pendulum | the three cistern levers pulled, the Shiversleep chamber's three guardians hypnotised, the reward room's essence of wishful thinking taken, Morax told | P0-G2 |
+| 11 | Upper: A Retched Beginning (Dream Butterfly; repeatable) | "horrors" at the Dream Butterfly | 100 retching horrors killed: 3 essences of dread (and the achievement Ending the Horror); again 3 hours after | P0-G2 |
+| 12 | Upper: Face Your Fears (Dream Butterfly; repeatable) | "fears" at the Dream Butterfly | 500 choking fears killed: 12 essences of dread; again 3 hours after | P0-G2 |
+| 13 | Upper: Mend What's Broken (Dream Butterfly; repeatable) | "mend" at the Dream Butterfly | three shimmying butterflies set free at the half-buried faces' mouths with broken dreams, reported, the stony pond's room: 2 essences of wishful thinking; again 2 hours after; 100 butterflies = the achievement Dream Wright | P0-G2 |
+| 14 | Upper: Soothing Bad Dreams (Dream Butterfly; repeatable) | "soothe" at the Dream Butterfly: a delicate pan | dream sand from the river, the sneeze blossoms' song, five bad dreams soothed, reported, the tar yard's reward room: 3 essences of dread; again 3 hours after | P0-G2 |
+| 15 | The First Mate (11 messages in bottles, a dig spot, Han's papers, achievement Nevermending Story) | fishing a bottle | the skeleton in the first mate's cave | P0-G2 |
 
 ## NPCs and Keywords
 
@@ -46,12 +53,174 @@ Lines are copied from the sources by script (`deploy/n3/src/roshamuul/`), never 
 | Maun | camp (33523,32563,7 per TibiaWiki 130.243,127.51) | s2ward `Lower_Roshamuul/Maun.txt`; TibiaWiki "Maun" (the list can be filtered by tools, potions, runes, ammunition; ammunition shows his distance weapons too) | his lines; his list matches CipSoft's trade data (`tools/npc-shops.php`: 0 differences); "trade", "supplies", "ammunition" and "runes" open the list or its part with the transcript's line ("tools" and "potions" have no recorded line: N4) |
 | Gederas | camp | s2ward `Lower_Roshamuul/Gederas.txt` | his lines |
 | Eruaran | 33618,32372,5 (TibiaWiki: 131.88,126.113,5 = 33624,32369,5) | s2ward `Eruaran.txt` (post-forge, pre-monk: katars added by TibiaWiki "Umbral Creation") | the whole talk: his topics (N3, `deploy/n3/roshamuul_eruaran.json`), the Umbral creation and the Dream Warden addons as CipSoft's lines; ours: the katar in his lists, a step's result (OTServBR's words, what a failure took added), the forge's refusal, no room, the claw before the mask, an addon he has already |
-| Morax, Dream Butterfly | Upper Roshamuul | s2ward `Upper_Roshamuul/*.txt`, TibiaWiki BR | P0-G2 |
+| Morax (awake, sleepwalking) | 33628,32344,6 (CipSoft's client data: 33631,32343,6) | s2ward `Upper_Roshamuul/Morax.txt` (his topics); TibiaWiki's spoiler (the terror task) and TibiaWiki BR (the ancient dreams, the waters, the terror task) | P0-G2: his topics and four tasks (below) |
+| Morax (dreaming) | CipSoft: 33670,32217,15; **nothing there on our map** (nor on Crystal Server's): his dream built as a separate map file (owner D-RS3) | s2ward `Upper_Roshamuul/Morax_Dream.txt` (his topics and the essence trade); TibiaWiki BR (the tea: "parched") | P0-G2 |
+| Dream Butterfly | 33716,32376,6 (CipSoft: 33715,32378,6) | s2ward `Upper_Roshamuul/Dream_Butterfly.txt`; TibiaWiki's spoiler (the four tasks' transcripts) and TibiaWiki BR (the starts) | P0-G2 |
 
 ## Quest Log
 
-Real Tibia has one ("Roshamuul (Lower Roshamuul) > The Walls of Roshamuul" shows the Never Surrender count, TibiaWiki
-"Never Surrender"). Its texts are not in any source checked yet: **P0-G2** (D-RS1).
+Real Tibia lists two entries (TibiaWiki "Quest Log", rev 1114335, 2025-07-26): **"Roshamuul"** and **"Roshamuul (Lower
+Roshamuul)"**, both among the questlines that never read "completed". Known from the sources:
+
+- "Roshamuul (Lower Roshamuul)" > "The Walls of Roshamuul" shows the Never Surrender count (TibiaWiki "Never Surrender");
+  "Roshamuul (Lower Roshamuul)" > "The First Mate" shows how many bottles were found (TibiaWiki BR: "Para saber quantas
+  garrafas já pegou, basta ir no Quest log, em Roshamuul (Lower Roshamuul) e depois The First Mate").
+- A Cup of Tea is listed as **"Private Investeagator"** when started at Morax (TibiaWiki BR).
+- No source records a single mission text, nor the other missions' names: the names are TibiaWiki's spoiler headings
+  (CipSoft's for the two above and the tea), the texts ours (short, present tense, what to do next; owner to confirm).
+
+Ours (P0-G2): catalog modules `060_roshamuul.lua` ("Roshamuul": Morax's and the Dream Butterfly's eight tasks, mission ids
+59101-59108) and `061_roshamuul_lower.lua` ("Roshamuul (Lower Roshamuul)": The Giant Traverse, The Walls of Roshamuul,
+The First Mate, 59201-59203). Mission texts: the quest library's `questLog` functions (each state's text in one place).
+
+## Upper Roshamuul: the Tasks in Detail (P0-G2)
+
+Sources: TibiaWiki "Roshamuul Quest/Spoiler" (rev 1104388, 2025-06-03: the current revision too), TibiaWiki BR "Roshamuul
+Quest" (rev 428136, 2025-07-23), CipSoft's transcripts (s2ward `Upper_Roshamuul/`), the item and creature pages, and the
+two wikis' screenshots (2014-2023; the in-game messages read from them). Lines are copied by script from
+`deploy/n3/src/roshamuul/`, never retyped.
+
+### Ancient Dreams (Morax)
+
+- **Talk** (BR): "ancient" -> "In the mines... sleep the crude dreams of the ancients ..." / "We need the dreams to rebuild
+  the city... will you bring me the ancient dreams...?" -> "yes" -> "Take a dream nebuliser from the box at the mine
+  entrance... Use it to detach the ancient dreams from the rock. ..." / "Veil yourself with fog from the lanterns first
+  ... Only when veiled are you a little protected against the dreams' evil and can detach them. ..." / "Be careful. They
+  crumble easily and are guarded by terror sleeps. Farewell." Handing in: "ancient" (or "dream") -> "You were there...
+  the dreams you found, give them to me." -> "give" -> "Ah... they are... small. I will give you this for three of
+  them." (three ancient dreams for one essence of dread); fewer than three: "Too small an amount. We require ...more,
+  brother." (s2ward). BR: the task can be done without asking Morax first.
+- **The mines** (the Roshamuul Mines, stairs 33690,32348,7 -> z8): a box at the entrance gives a dream nebuliser (20049)
+  every 3 hours; fog lanterns (20095, 20097; lit 20096, 20098) on the walls veil the user for 10 seconds (BR's pictures:
+  the player turns invisible) and replenish after 2.5 minutes; traces of an ancient dream (20051, "It is embedded in
+  stone and must be carefully removed.") take the nebuliser only while veiled and regrow in 5 minutes (20128, "It grows
+  new crystal spikes at a slow pace."). Outcomes: "You blasted the dream to pieces." (remains of a crude dream), "The
+  nebuliser accidentally liberated hostile living energy." (a feversleep or a terrorsleep), "You successfully removed an
+  Ancient Dream from the rock." (20047). A nebuliser takes nine dreams; used once more it breaks and leaves a dream sand
+  (BR).
+- **Repeat:** Morax takes dreams again 3 hours after a hand-in (TibiaWiki, 2021).
+
+### A Cup of Tea (Morax; Quest Log "Private Investeagator")
+
+- **The items** (TibiaWiki: "3 flasks for each"; BR: one of each per character): broken pottery (20186) gives a tea cup
+  (20094: 33682,32264,9; 33674,32280,11; 33693,32362,9), a bowl of tea leaves (20190: 33737,32296,6; 33673,32359,6;
+  33601,32390,7) or a tea spoon (20189: 33729,32380,7; 33712,32418,7; 33663,32421,7). All nine on our map. A lost item:
+  tell Morax its name and the pottery gives it again (BR).
+- **The brew:** leaves on the cup -> a filled cup (20210); the filled cup on the Dream Sand River (flowing water 20137,
+  33723-33733,32281-32291,6): "The water reacts with the leaves into a sort of tea glue."; the spoon on the cup: "That's
+  quite a strong brew stirred up. The spoon stuck solid." (BR's screenshots).
+- **The dream:** Morax's bed (20091 "bed chamber", 33580,32367,5) takes the player into his dream (TibiaWiki: with an
+  essence of dread or of wishful thinking in the backpack; BR: also to hear where the ingredients are); there the
+  dreaming Morax greets "Hello, child. I believe you are late for your duties. I'm {parched}." -> "parched" -> "Ah, the
+  tea. Very good! You may continue your work. Here, take this item and catalogue it." (1 cluster of solace).
+- **Afterwards** his dream trades 3 essences of dread or 2 essences of wishful thinking for a cluster of solace
+  (TibiaWiki "Essence of Dread", "Essence of Wishful Thinking"); his lines for it (s2ward `Morax_Dream.txt`): greeting
+  "Ah, it's you again. I take it you have something I should see?", "yes" -> "This is capital! Catalogue this, please.
+  Anything else I should see?", not enough -> "Ah... well. Not bad. But those are rather small samples, aren't they? ..."
+  / "Try to find some more for my experiments. - I meant files! Er, you can keep those to tinker with if you like.",
+  "no" -> "Oh, well. Forget I asked. Go file those samples over there, please."
+
+### Not Afraid of the Dark (Morax)
+
+"terrors" -> "Can't... sleep... can't  wake... torment... terror... must be... {killed}..." -> "yes"/"killed" -> "Must...
+sleep... Kill... the terror sleep... Yes?" -> "yes" -> "Yes. Good. Go.  I... will try.. to.. chrzzz"; "no" -> "Oh no...
+no... must not sleep. <mumble>". Report: "terrors" -> "You have killed... <mumble> terror?" -> "yes" -> "Ah, ah! ... I can
+sleep easier again! ...Thank you. Take this." (2 essences of dread). 100 terrorsleeps (feversleeps do not count); kills
+before the task count, 100 are taken at the hand-in (BR). Repeatable (BR: "after some time (5 hours?)"; no other source).
+
+### Waters of Life (Morax)
+
+- **Talk** (BR): "waters" -> "The waters of the city <mumble> polluted, cut off. Terror sleeps in the deep cistern. We
+  need water... will you help?" -> "yes" -> "Good... Three levers for central flows... pull them. Transform the guardian
+  dreams and take the essence they guard ..." / "It's dangerous to go alone...Take this. Use it to entrance... poison
+  thorns... shiversleep. <mumble>" (a pendulum, 20141). Report: "waters" -> "guardian" (BR; no recorded answer: ours);
+  "He will tell you to keep the essence." (TibiaWiki). Once (BR: the mission cannot be taken again).
+- **The cistern:** the pendulum clears poison spines (20191-20197) in the way; three levers by the water wheels:
+  33677,32276,8 (on our map), 33676,32281,8 and 33699,32262,8 (TibiaWiki's marks; **not on our map**). A pulled lever:
+  "The water wheel powers up again." (TibiaWiki's screenshots); it can be pulled again after about 2 minutes. Only a
+  player who pulled all three enters the Shiversleep chamber, one at a time ("$": 33675,32274,11 -> 33693,32266,10).
+- **The chamber:** three shiversleeps ambush the player ("Quickly now! Hypnotise the guardians before they throw you
+  out."); the pendulum on one: "The shiversleep believes itself to be a butterfly." (it becomes a shimmying butterfly).
+  Then the instable vortex on the west side leads to the reward room: a pile of bones with an essence of wishful
+  thinking ("You have found essence of wishful thinking."), "<cough> What a foul stench! Best get out quickly." (BR's
+  screenshot), and stairs out to 33675,32304,7. Too long in the chamber or the reward room: thrown out to the "safe
+  zone" (33673,32279,11).
+- **Our map:** the chamber is the pool at 33678-33695,32261-32277,10 (the wikis' 2014 floor map shows it unexplored;
+  ours lacks the screenshots' statues and the vortex), the reward room the pipe pocket at 33682,32271-32273,11 (pipes, a
+  boiler and water as in BR's screenshot; ours is two squares). The cistern's two stairs no source names lie exactly
+  there: 33683,32274,10 at the chamber's west side (the vortex's place) and 33682,32273,11 in the pocket (its stairs out).
+
+### A Retched Beginning and Face Your Fears (Dream Butterfly)
+
+"horrors" -> "You know what they do; so do to them as they did to us - kill, kill, bye, bye!" (100 retching horrors);
+"fears" -> "The land gasps for air, there, in dark dreams, screams! Kill the choking fears and let it breathe deeply,
+freely!" (500 choking fears). Report: "horrors" -> "You went to kill the horrors, horrors? Let's see, let's see, hee,
+hee!" -> "yes"/"kill" -> "Oh, we are thrilled, they are chilled, many killed! You can have their distilled quintessence as
+our thanks, many thanks!" (3 essences of dread, the achievement Ending the Horror), too few -> "The balance is still
+off, love; we need more horrors stilled, more horrors killed!", "no" -> "Oh, no. Then go, go.", anything else -> "You
+mumble so, so, so... yes or no?"; "fears" -> "You killed the fierce fear, I hear?" -> "yes" -> "Ah, ah! The land can
+breathe easier. See their essence now restored - take it from us as reward, build a hoard, never grow bored!" (12
+essences of dread). Again: "You killed many fierce a fear, my dear. Want to face it again, again?" -> "again" -> "Yes,
+the land must breathe again, be easy again! Go now, go kill at will many a fear, my dear!", "no" -> "For shame, for
+shame, so lame, so lame. You are to blame!"; resting: "You killed many a fear, dear, many a fear. Rest now, don't be
+queasy, be easy." Kills before a task count; 100 or 500 are taken at the hand-in; again 3 hours after (TibiaWiki, 2021).
+
+### Mend What's Broken (Dream Butterfly)
+
+- **Talk:** "mend" -> "The dreams, they are broken. Broken, broken! Will you find them, mend them, set my brethren free,
+  free?" -> "free" -> "Broken dreams, hidden in the landscape, everywhere! Half-buried dreamers, not dreaming whole, not
+  finishing a dream, not setting us free! ..." / "Make the broken dreams whole at the dreamers' mouths, set free three of
+  my kind, kind, kind!" (BR); again: "Ah, my friend, you want to mend broken dreams again, again?" -> "yes" -> "Mend the
+  broken dreams, set free three, three, three of us!"; not yet: "Still alone, alone... Broken dreams must mend to set my
+  kin free, see? Caught in plants and monster dreams, not everything is as lifeless as it seems!"; three freed: "Some
+  brethren free, I thank thee! Nightmares, too, oh phoo, oh phoo. Oh well. Go to the southernmost here pond ..." / "Use it
+  to look beyond... take from the chest the essence and be blest!"
+- **Broken dreams** (20029): retching horror loot, or the glimmering objects (20099 and 20100 sleepless twine, 20101
+  and 20102 the tall cypresses, 20103 ether captor, 20104 rooted evil, 20105 pester maws, 20106 crimson fin, 20107
+  cormo dementi, 20108 blister egg plant), each back after 5 minutes: "Nothing happens.", "You found a broken dream.",
+  rubbish ("You poke into the thing, but there's only some rubbish inside.", "A twig dropped out of the cypress. It's
+  rubbish.", "You shook some leaves off the cypress. They're rubbish.", "You shake out the glowing contents, but it's
+  only dew and rubbish.", "You cut open the eggs, but there's only rubbish inside.").
+- **The faces' mouths** (TibiaWiki's five; ours: 20032 at 33585,32348,7 and 33653,32400,7, 20044 at 33593,32374,7, 20041
+  at 33659,32387,7, 20036 at 33651,32439,7): "The Broken Dream crumbles in your hands.", "Uh-oh. You mended a
+  nightmare." (a nightmare), "A dream butterfly emerges and flits, flits, flits away. Hurray!" (a shimmying butterfly);
+  after a creature the face rests 3 minutes. At most three per task (10.36).
+- **The reward:** the stony pond (20316-20319, 33719-33720,32397-32398,7) leads to a room with a chest (2472 at
+  33718,32400,8; its stairs out 33720,32399,8): 2 essences of wishful thinking. Again 2 hours after. 100 butterflies
+  (34 tasks) = Dream Wright. A killed shimmying butterfly: the Dream Butterfly curses at the next talk (TibiaWiki).
+
+### Soothing Bad Dreams (Dream Butterfly)
+
+- **Talk:** "soothe" -> "Bad dreams, stirring, stirring! Talking in their sleep, calling up the evils to come, come! ..." /
+  "Will you {soothe} them?" (BR; again: "Bad dreams, astir, awhirr; they need your song, your song again. Will you
+  {soothe} them?") -> "yes" -> "First take this and go to the river up high, up high in the mountains, wash out the
+  sand, the dream sand ..." / "Then go find a sneeze blossom that sings, sings a tune.  ..." / "Learn it to soothe a
+  handful of bad dreams, dreams, and blow, blow the dream sand in their eyes!" (a delicate pan, 20048). Help: "Did you not
+  find what you seek? Use the pan! ..."; "blossoms", "pan" ("It's too exhausting for us to purl another dream sand pan
+  this fast, this fast. Only later, a little later."), a lost pan replaced ("It melted, wilted, was lost, lost, lost?
+  ..."). No source records the hand-in answer (ours).
+- **Dream sand:** the pan on the Dream Sand River: "You sieve the water, but without luck.", "You found some useless
+  pebbles and crystals." (remains of a crude dream), "You find some dream sand nuggets in your pan." (dream sand, 20030),
+  "You accidentally drop the pan in the whirling water." (the pan lost).
+- **The song:** three sneeze blossoms that hum (20132: the coast 33712,32274,7, the aqueduct 33682,32375,6, the waterfall
+  33633,32386,7), each hinting at the next; the third used again teaches the song: strange good night songs (20050; BR:
+  or an eerie song book, 20140, whose reward room is another).
+- **Soothing:** the book in the shield hand, dream sand used on a bad dream (the junkyard's six): "<humming a disturbing
+  grating tune> - The dream settles down a little."; the bad dream vanishes for about 5 minutes (BR). Five.
+- **The reward:** the stairs among the tar (33686,32417,7) into the bookcase room (2435 at 33686,32414,7; exits 33684 and
+  33688,32414,7): "You have found essence of dread." (3 essences of dread; TibiaWiki's screenshot); out after 30 seconds
+  (BR). Eerie song book: up at 33687,32404,7 (a room on floor 6 our map has without a container). Again 3 hours after.
+
+### The First Mate
+
+Eleven messages in bottles (20168 floating) along the shores of Lower Roshamuul and Guzzlemaw Valley, fished with a rod:
+"You cast your fishing rod to see if you can catch the bottle." then, on success, "You find a letter inside the bottle. It
+says: '<word>'"; the eleventh: "You have found all messages in this puzzle, now you can piece together all the clues."
+The words: Three, green, you, will, show, where, in, to, bedded, stones, dig. ("Three stones bedded in green will show you
+where to dig."). Digging between the three stones on mossy ground (33677,32511,7; BR: with a pick, only after all eleven)
+takes the player into the first mate's cave: Han's chained skeleton ("use": the achievement Nevermending Story) and two
+papers ("<page 1 of some scribblings>" and "<page 2 ...>", TibiaWiki's spoiler has their full text). Our map: three of the
+bottles (33497,32567,7 "Three"; 33616,32539,7 "stones"; 33676,32533,7 "bedded"), no cave: built (owner D-RS4).
 
 ## Items and Positions
 
@@ -169,6 +338,11 @@ raid. The world change's stages: none here (D-RS2).
 | TibiaWiki "Template:Roshamuul State" | rev 802453, 2020-05-15 | new worlds start at stage 1 (D-RS2) |
 | TibiaWiki "Umbral Creation", "/Statistics" | 2025-04-08, 2021-08-03 | Eruaran's numbers |
 | s2ward/tibia `data/npcs/text/Roshamuul/` | main, fetched 2026-10-07 | CipSoft's transcripts |
+| s2ward/tibia `data/npcs/text/Roshamuul/Upper_Roshamuul/` (`Morax.txt` blob 40538d97, `Morax_Dream.txt` 63e5500d, `Dream_Butterfly.txt` eb012fed) | main, fetched 2026-10-08 | Morax's, the dreaming Morax's and the Dream Butterfly's topics (P0-G2) |
+| TibiaWiki BR "Roshamuul Quest" | rev 428136, 2025-07-23 (before 15.11's cut-off) | the Upper tasks' starts (Morax, the Dream Butterfly), the Quest Log names, the tea's places, the bottles' places, the reward rooms |
+| TibiaWiki "Quest Log", "Never Surrender", the Upper items' and creatures' pages | 2021-2025 (each page's revision in the fetch log) | the two Quest Log entries, item ids, messages |
+| The 15.11 client's own NPC list (`client/assets/map-*.dat`) | client 15.11 | the dreaming Morax at 33670,32217,15 |
+| TibiaWiki's and TibiaWiki BR's screenshots of the tasks (2014-2023), read for their in-game messages | the files' upload dates | the lever, chamber, reward room, tea and pond messages and places (research copies only, not in the repository) |
 | TibiaMaps `markers.json` (MIT) | `reference/tibiamaps/` | spot checks |
 
 ## Our Code Compared
@@ -190,10 +364,22 @@ raid. The world change's stages: none here (D-RS2).
 | the bone pile's message misses a word ("you find  large"), and every use ended in "You cannot use this object." (the script answered nothing) | `actions_bone.lua` | TibiaWiki's "you find a large"; the use answers true |
 | mouthpiece box: the boss cooldown (about 20 h), not 24 h | `bigfoot_burden/actions_mouthpiece.lua` | 24 hours |
 | Eruaran: "or ... and" precedence (L16 class: "blade" and "axe" answered at any time), the mask flag on Percht1's key (30043), no base outfit, rates 70/55/45% against TibiaWiki's measured 63/39/8%, no forge check, a failed creation took the dream matter and kept the clusters (the other way round), OTServBR's lines, no "one handed or two handed", a greeting that said "Welcome" the first time | `npc/eruaran.lua` | `RS.umbralStep` (TibiaWiki's materials, the statistics' chances, a failed creation takes the 20 clusters and keeps the dream matter, a failure's two outcomes half each, unfused pieces only, a created piece only with room for it: nothing taken otherwise), CipSoft's talk (one greeting: in the lore he met you in your dreams), the addons on their own keys (44411, 44412) and kept for the base outfit (`dream-warden-outfits.md`) |
+| P0-G2: Morax and the Dream Butterfly silent (their voices only); none of Upper Roshamuul's tasks could be done: no box in the mines, no script for the fog lanterns, the nebuliser or the traces, no terrorsleep count | `npc/morax.lua`, `npc/dream_butterfly.lua`, the mines | their CipSoft topics (N3, `deploy/n3/roshamuul_upper.json`); Not Afraid of the Dark and Ancient Dreams (`lib/quests/roshamuul_morax.lua`, `actions_mines.lua`; the box placed at startup, uid 41200); the Quest Log's "Roshamuul" (catalog 060); the other tasks follow in the batch |
+| the counted kills (frazzlemaws, silencers; P0-G2: terrorsleeps) went to a shared-experience party's members who did not fight (`onDeathForParty`, tracker finding (90)), and without a party only to the most-damage killer | `creaturescripts_lower_roshamuul.lua` | each player who hurt the creature, once (`Roshamuul.hitters`, the damage map, as the Sights already were; a summon's hits count for its player); a tracked Not Afraid of the Dark shows each new count |
 
 ## Open Questions
 
-- The three cistern stairs no source names (above) and the Shiversleep chamber: P0-G2 (Waters of Life).
+- The three cistern stairs no source names (above) and the Shiversleep chamber: P0-G2 (Waters of Life). *P0-G2: two of
+  them are the chamber's way to the reward room and the reward room's way out (above, "Waters of Life").*
+- P0-G2: no source records any Quest Log text, the Dream Butterfly's hand-in answers for the soothing or a curse, Morax's
+  answer to "guardian", the blossoms' hints or the lanterns' message: ours, marked in the code and listed for the owner.
+- P0-G2: repeat waits no source gives: Not Afraid of the Dark (BR guesses 5 hours; ours: 3, as the island's other tasks).
+  A Cup of Tea is done once (TibiaWiki says nothing of a repeat; BR guesses "1-3 hours?").
+- P0-G2: the nebuliser's chances are in no source (BR: the chance of a dream is "extremamente pequena", extremely small):
+  ours, 5 in 100 a dream, 15 a creature, 80 the dream blasted; a trace liberates one creature at a time (they have no
+  spawn and stay until killed). The box's square (33691,32346,8) is ours, read from BR's picture.
+- P0-G2: Morax's dream and the first mate's cave are on no map we have; built after the screenshots (owner D-RS3, D-RS4),
+  their exact shape is ours.
 - The stairs and arrivals moved into the nearest squares of our truncated rooms (D, E, #, X): exact once a map chat adds
   the missing rows (finding).
 - The trough squares (33536,32499,5 and 33538,32499,5) are ours: the only sources are TibiaWiki BR's 2013 screenshots of

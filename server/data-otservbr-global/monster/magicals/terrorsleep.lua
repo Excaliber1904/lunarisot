@@ -13,6 +13,11 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- LunarisOT (P0-G2): Morax's Not Afraid of the Dark counts every kill (scripts/quests/roshamuul_quest/creaturescripts_lower_roshamuul.lua)
+monster.events = {
+	"RoshamuulKillsDeath",
+}
+
 monster.raceId = 1016
 monster.Bestiary = {
 	class = "Magical",

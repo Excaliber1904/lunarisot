@@ -2077,6 +2077,45 @@ Storage = {
 				Roshamuul_Shrines_Desecrated = 44408,
 				Roshamuul_Silencers_Lured = 44409,
 				Roshamuul_Killed_Sights = 44410,
+				-- LunarisOT (P0-G2): Upper Roshamuul's tasks and The First Mate, 44413-44443 (truth sheet
+				-- deploy/quests/truth/roshamuul-quest.md). A task state 1 = taken; the "...Next" keys hold the os.time()
+				-- when a repeatable task (or the mines' box) can be done again. The keys of the tasks the batch builds later
+				-- are reserved here, with the values planned for them.
+				-- The Quest Log's two entries, real Tibia's "Roshamuul" and "Roshamuul (Lower Roshamuul)"
+				Questline = 44413,
+				LowerQuestline = 44414,
+				-- Morax's tasks (lib/quests/roshamuul_morax.lua)
+				AncientDreams = 44415, -- 1 asked (again), 2 dreams handed in
+				AncientDreamsNext = 44416,
+				NebuliserNext = 44417,
+				CupOfTea = 44418, -- 1 started, 2 the tea given to Morax in his dream
+				TeaFinds = 44419, -- the tea items the pottery gave: 1 cup, 2 leaves, 4 spoon
+				WatersOfLife = 44420, -- 1 the pendulum, 2 the essence taken, 3 told Morax
+				WatersLevers = 44421, -- the cistern's levers this character pulled: 1, 2, 4
+				NotAfraid = 44422, -- 1 asked, 2 turned in
+				TerrorsleepKills = 44423,
+				NotAfraidNext = 44424,
+				-- the Dream Butterfly's tasks
+				RetchedBeginning = 44425, -- 1 asked, 2 turned in at least once
+				RetchingHorrorKills = 44426,
+				RetchedNext = 44427,
+				FaceYourFears = 44428, -- 1 asked, 2 turned in at least once
+				ChokingFearKills = 44429,
+				FearsNext = 44430,
+				MendWhatsBroken = 44431, -- 1 asked, 2 three freed and reported (the pond open), 3 the essences taken
+				MendFreed = 44432, -- butterflies set free in this task (0-3)
+				MendFreedTotal = 44433, -- every butterfly set free (Dream Wright: 100)
+				MendTimes = 44434, -- tasks finished
+				MendNext = 44435,
+				SoothingBadDreams = 44436, -- 1 asked, 2 five soothed and reported (the reward room open), 3 the essences taken
+				BadDreamsSoothed = 44437,
+				SoothingNext = 44438,
+				SongBlossoms = 44439, -- the humming sneeze blossoms used (1, 2, 4), 8 the song learned
+				PanNext = 44440,
+				ButterflyKilled = 44441, -- a shimmying butterfly killed: the Dream Butterfly curses at the next talk
+				-- The First Mate
+				FirstMateBottles = 44442, -- the eleven messages fished (1, 2, 4 ... 1024)
+				FirstMate = 44443, -- 1 a message found, 2 all eleven, 3 the first mate found
 			},
 		},
 		U10_37 = { -- update 10.37 - Reserved Storages 44501 - 44550

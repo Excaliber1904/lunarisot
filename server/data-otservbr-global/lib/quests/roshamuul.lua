@@ -362,6 +362,80 @@ function RS.tradeClusters(player, count)
 	return true
 end
 
+-- LunarisOT (P0-G2): the Upper Roshamuul tasks' rewards. Room for `count` of an item (capacity, and a free bag slot for
+-- each stack of 100 or for each piece of an item that does not stack); nothing is given without it, so nothing falls on
+-- the floor or is lost (a stack added to a full inventory can lose its rest: tracker finding (101)). Returns true, or
+-- false and the engine's own reason (RETURNVALUE_NOTENOUGHCAPACITY, RETURNVALUE_NOTENOUGHROOM).
+function RS.room(player, itemId, count)
+	count = count or 1
+	local itemType = ItemType(itemId)
+	local backpack = player:getSlotItem(CONST_SLOT_BACKPACK)
+	-- the weight of one times the count: ItemType:getWeight(count) reads a 16-bit count
+	if player:getFreeCapacity() < itemType:getWeight() * count then
+		return false, RETURNVALUE_NOTENOUGHCAPACITY
+	end
+	local stacks = itemType:isStackable() and math.ceil(count / 100) or count
+	if not backpack or not backpack:isContainer() or clusterSlots(backpack) < stacks then
+		return false, RETURNVALUE_NOTENOUGHROOM
+	end
+	return true
+end
+
+-- the reward given when there is room for all of it, else the engine's message and nothing given (true or false)
+function RS.give(player, itemId, count)
+	local ok, why = RS.room(player, itemId, count)
+	if not ok then
+		player:sendCancelMessage(why)
+		return false
+	end
+	player:addItem(itemId, count or 1)
+	return true
+end
+
+-- a storage's value, 0 when it was never set
+function RS.value(player, key)
+	return math.max(0, player:getStorageValue(key))
+end
+
+-- the Quest Log's "Roshamuul" entry (Upper Roshamuul's tasks) appears with the first of them
+function RS.startUpper(player)
+	local key = Storage.Quest.U10_30.RoshamuulQuest.Questline
+	if player:getStorageValue(key) < 1 then
+		player:setStorageValue(key, 1)
+	end
+end
+
+-- LunarisOT (P0-G2): Upper Roshamuul's objects our map lacks, placed at startup, and the action ids the tasks' objects
+-- get (startup/README.md: 41200-41249). place = the item placed on that square (none placed twice); uid/aid = the id it
+-- gets; on = an item already on the square that gets the id instead. Each entry names what it is for.
+RS.UPPER_OBJECTS = {
+	{ what = "the Roshamuul Mines' box (Ancient Dreams)", place = 2469, pos = Position(33691, 32346, 8), uid = 41200 },
+}
+
+-- Startup: places the objects and sets their ids. Returns the number done and a list of problems.
+function RS.setupUpperObjects()
+	local done, problems = 0, {}
+	for _, o in ipairs(RS.UPPER_OBJECTS) do
+		local tile = Tile(o.pos)
+		local item = tile and tile:getItemById(o.place or o.on)
+		if not item and tile and o.place then
+			item = Game.createItem(o.place, 1, o.pos)
+		end
+		if not item then
+			problems[#problems + 1] = string.format("%s at %s: %s", o.what, o.pos:toString(), tile and "no item " .. (o.place or o.on) or "no square")
+		else
+			if o.uid then
+				item:setAttribute(ITEM_ATTRIBUTE_UNIQUEID, o.uid)
+			end
+			if o.aid then
+				item:setActionId(o.aid)
+			end
+			done = done + 1
+		end
+	end
+	return done, problems
+end
+
 -- The troughs for the mortar (20216, blocking): none on our map. TibiaWiki: "Located on the bridge in Roshamuul near
 -- Mortis". TibiaWiki BR's two screenshots (2013-11-27) show two troughs in one row, one square apart, on the bridge then
 -- being built, a few rows north of Mortis; our bridge (the finished one) is three squares wide, so they stand on its two
@@ -695,13 +769,13 @@ function RS.useChamber(player, chamber)
 	return true
 end
 
--- a Sight of Surrender killed (creaturescripts_lower_roshamuul.lua): each player who hurt it counts it, 10 gold and a step
--- to Never Surrender (100; TibiaWiki: "Anyone participating in the fight will receive one point"). The damage map holds
--- each attacker's own id: a summon's hits count for its player (while the summon lives: a summon gone before the Sight
--- has no master to find), and a player counts once.
-function RS.sightKilled(sight)
-	local credited = {}
-	for attackerId in pairs(sight:getDamageMap() or {}) do
+-- the players who hurt a creature, each once: the damage map holds each attacker's own id, and a summon's hits count for
+-- its player (while the summon lives: a summon gone before the creature died has no master to find). LunarisOT (P0-G2):
+-- the island's counted kills use it too, so a shared-experience party's members who did not fight get nothing (tracker
+-- finding (90): onDeathForParty gives them the kill).
+function RS.hitters(creature)
+	local players, seen = {}, {}
+	for attackerId in pairs(creature:getDamageMap() or {}) do
 		local player = Player(attackerId)
 		if not player then
 			local attacker = Creature(attackerId)
@@ -710,11 +784,20 @@ function RS.sightKilled(sight)
 				player = Player(master:getId())
 			end
 		end
-		if player and not credited[player:getId()] then
-			credited[player:getId()] = true
-			RS.addCount(player, "Roshamuul_Killed_Sights")
-			player:addAchievementProgress("Never Surrender", 100)
+		if player and not seen[player:getId()] then
+			seen[player:getId()] = true
+			players[#players + 1] = player
 		end
+	end
+	return players
+end
+
+-- a Sight of Surrender killed (creaturescripts_lower_roshamuul.lua): each player who hurt it counts it, 10 gold and a step
+-- to Never Surrender (100; TibiaWiki: "Anyone participating in the fight will receive one point")
+function RS.sightKilled(sight)
+	for _, player in ipairs(RS.hitters(sight)) do
+		RS.addCount(player, "Roshamuul_Killed_Sights")
+		player:addAchievementProgress("Never Surrender", 100)
 	end
 end
 

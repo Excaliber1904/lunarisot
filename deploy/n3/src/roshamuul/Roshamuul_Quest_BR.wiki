@@ -1,0 +1,877 @@
+{{Infobox_Quest|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name         = Roshamuul Quest
+| reward       = [[Arquivo:Outfit Dream Warden Male.gif|link=]] [[Arquivo:Outfit Dream Warden Female.gif|link=]]</br>[[Dream Warden Outfits]], [[Achievement]]s, [[Essence of Dread]], [[Essence of Wishful Thinking]], [[Inquisition Gold]] (que podem ser trocados por [[Cluster of Solace]]s), acesso completo do [[servidor]] para [[Roshamuul]] e habilidade de trocar itens com o NPC [[Morax]].  
+| location     = [[Roshamuul]]
+| lvl          = 0
+| lvlreq       = 250+
+| premium      = sim
+| duration     = Longa
+| team         = 
+| teamnote     = 
+| dif          = 3
+| quests       = 
+| dangers      = [[Silencer]]s, [[Frazzlemaw]]s, [[Guzzlemaw]]s, [[Shock Head]]s, [[Sight of Surrender|Sights of Surrender]], [[Choking Fear]]s, [[Retching Horror]]s, [[Terrorsleep]]s, [[Feversleep]]s e [[Shiversleep]]s.
+| mini         = Nenhum.
+| bosses       = 
+'''Para servidores novos:'''</br>[[Gaz'Haragoth]].</br>
+'''Durante invasões:'''</br>[[Gaz'Haragoth]], [[Mawhawk]] e [[Omrafir]].</br>
+'''Roshamuul Prison (opcional):'''</br>[[Horadron]], [[Prince Drazzak]], [[Terofar]] e [[Zavarash]].
+| imgleg       = Rooted Evil
+| legend       = Um reino de pesadelos e tormento foi descoberto pela inquisição, ajude [[Mortis]], [[Sandomo]], [[Morax]] e a [[Dream Butterfly]] na guerra contra o reino do pesadelo eterno de Roshamuul.
+| implemented  = 10.30
+| spoiler      =
+__NOTOC__
+= Requerimentos =
+* [[Bucket]]s
+* [[Pick]]
+* [[Fishing Rod]]
+* [[Silencer Resonating Chamber]]s
+
+= Método =
+A única maneira de acessar a ilha de [[Roshamuul]] é viajando com o [[Captain Bluebear|Capitão Bluebear]] em [[Thais]], peça a ele por uma passagem para '''Roshamuul'''. Chegando em [[Roshamuul]], vá para nordeste e você irá encontrar [[Sandomo]], membro da Inquisição e líder da missão na ilha. Falando ''mission'', você receberá algumas missões para ajudar na cruzada dos Inquisidores. 
+
+<gallery mode="nolines">
+Arquivo:Roshamuul (Lower) 1.png
+Arquivo:Roshamuul (Lower) 2.png
+</gallery>
+
+Realizando estas tasks você liberará o acesso permanente do [[servidor]] a outras partes da ilha. 
+
+{{DASH|'''Aviso:''' Devido a grande quantidade de criaturas pela ilha e a força delas, é extremamente recomendado a ir com um pequeno grupo de jogadores para fazer as missões por motivos de segurança, sem ter o constante perigo de luring de outros jogadores.}} 
+
+== [[Arquivo:Giant Hand.gif|50px|link=]] Lower Roshamuul [[Arquivo:Giant Hand.gif|50px|link=]] ==
+<span class="titulo-quest"><h3>The Giant Traverse</h3></span>
+Repita as tasks descritas abaixo para que a ponte na montanha ao norte seja reconstruída, assim você irá liberar o acesso a parte superior de [[Lower Roshamuul]]. Cada task feita por cada jogador conta, portanto chame seus amigos, pois a '''quantidade de repetições requerida é grande'''.
+
+{{DASH|'''Atenção:''' O reparo da ponte é '''permanente''', uma vez que a passagem seja liberada, ficará  assim para sempre.}}
+
+'''Falando com Sandomo'''
+
+{{transcrições|npc=Sandomo|texto=
+''Jogador:'' '''Hi'''</br>
+'''Sandomo:''' Hm. Greetings.</br>
+''Jogador:'' '''Bridge'''</br>
+'''Sandomo:''' Our brother Mortis is constantly working on keeping the bridge intact. We tried some simple wood planks first but it didn't work out that... well. ...</br>
+'''Sandomo:''' What we need is enough mortar to actually build a durable traverse. And we will need even more ''mortar'' to maintain it as it constantly gets attacked by vile ''critters''.</br>
+''Jogador:'' '''Mortar'''</br>
+'''Sandomo:''' We scouted some caves beneath the island which hold plenty of chalk to mix some good mortar. The entrances are not very far from here in fact. ...</br>
+'''Sandomo:''' However, the entrances are somewhat... twisted. The entrance we had mapped to a certain cave one day, would lead to a completely different cave on the next. ...</br>
+'''Sandomo:''' And even when emerging from one of the caves you never know where you are since its exits are just as deceptive. I will try to mark the general area on your map. ...</br>
+'''Sandomo:''' Once you gathered some chalk, you should also find gravel on the island. If you have a pick or similar tool and a ''bucket'', you should be able to collect enough fine gravel to mix some mortar by just combining the gravel and chalk and adding water. ...</br>
+'''Sandomo:''' Do not forget to bring some ''buckets'', you can pick up gravel or chalk as long as you have one of those in your inventory. If you are in short supply, brother ''Maun'' will hand some out to you - for a fee of course.}}
+
+<span class="titulo-quest">'''Repair the Bridge'''</span></br>
+A primeira task é reparar a ponte ao norte do acampamento. Diga ''mortar'' para fazê-la. [[Sandomo]] irá contar que já tentaram repará-la com madeira mas não foi o suficiente, pois as criaturas da área a destruíram novamente. Portanto deve-se utilizar um material mais resistente, é neste momento que ele lhe explica como criar o ''mortar''.
+
+Primeiramente você precisará de pelo menos 3 [[bucket]]s (você pode comprar com o NPC [[Maun]] ao leste da ilha). Com eles em mão dirija-se até as cavernas subterraneas ao leste do acampamento.
+
+Uma vez lá você deve dar ''use'' na areia branca (o [[Chalk]]), fazendo isso você receberá a mensagem ''You fill some of the fine chalk into a bucket.'', '''repita''' o processo '''11''' vezes até encher um balde e assim obter um [[Bucket Filled with Chalk]]. Note que a área utilizada leva um tempo para voltar ao normal.
+
+Agora você precisa do [[Fine Gravel]], procure [[Stone (Fine Gravel)|pedras]] especificas como a exibida abaixo. Você pode encontrar uma, ({{mapa|33527,32526,6:2|aqui}}), ({{mapa|33509,32516,6:2|aqui}}) e ({{mapa|33548,32524,6:2|aqui}}) e em outros locais. 
+
+Use uma [[Pick]] para parti-lá em pedaços. Um [[Frazzlemaw]] poderá aparecer '''ou''' um pouco de [[Fine Gravel]] aparecerá no chão, neste caso de ''use'' no local, o [[Stone (Fine Gravel)]] leva 1 minuto para voltar ao normal. '''Repita''' o processo '''11''' vezes até encher um balde e assim obter um [[Bucket Filled with Gravel]].
+
+{{DASH|'''Dica:''' Você não precisa ir até a entrada de cada caverna, sempre que você descer uma escada, você terá a chance de cair em uma caverna diferente.}}
+
+<gallery mode="nolines" widths="200px" heights="200px">
+Arquivo:Strange caves location.png|Localização das cavernas.
+</gallery>
+
+<gallery mode="nolines">
+Arquivo:Pegando_chalk.png|Pegando o [[Chalk]].
+Arquivo:Gravel stone.png
+Arquivo:Sumonando frazz stone.png|[[Frazzlemaw]] aparecendo ao quebrar a rocha.
+Arquivo:Crushing stone.png|Produzindo [[Fine Gravel]] ao quebrar a rocha.
+Arquivo:Usable_fine_gravel.png|"Use" este [[Fine Gravel]].
+Arquivo:Coletando gravel.png|Mensagem ao coletar um pouco de [[Fine Gravel]].
+</gallery>
+
+Com o [[Bucket Filled with Chalk]] e o [[Bucket Filled with Gravel]] em mãos use um no outro para obter um [[Gravel and Chalk in a Bucket]], por fim use este último em um balde com água (ou qualquer outro recipiente com água) para obter o [[Bucket Full of Mortar]].
+
+{{DASH|'''Dica:''' Você pode pegar água no pequeno riacho ao lado do NPC Maun, basta utilizar um balde no [[Small Brook|sqm]] sem pedras.}}
+
+Siga até a ponte e use-o em um dos [[Trough for Mortar]] existentes lá.
+
+<gallery mode="nolines">
+Arquivo:Usando_Trough_for_Mortar.png|Use o Bucket Full of Mortar nesses [[Trough for Mortar]].
+Arquivo:Usando mortar.png|Ao usar você receberá esta mensagem.
+</gallery>
+
+Para cada [[Bucket Full of Mortar]] que você usar, [[Sandomo]] lhe gratificará com 100 [[Inquisition Gold]]s.
+
+<span class="titulo-quest">'''Matar Frazzlemaws e Silencers'''</span></br>
+
+Nesta task você deve matar [[Silencer]]s e [[Frazzlemaw]]s. Cada [[Silencer]] morto lhe garantirá 1 [[Inquisition Gold]] e cada [[Frazzlemaw]] lhe renderá 01 [[Inquisition Gold]].
+
+<span class="titulo-quest">'''Recompensas'''</span></br>
+Ao fazer uma grande quantidade de missões, o acesso a parte superior de [[Lower Roshamuul]] será liberado para todo o [[servidor]] no próximo [[Server Save]].
+
+<span class="titulo-quest"><h3>The Walls of Roshamuul</h3></span></br>
+Repita as tasks descritas abaixo para que a muralha ao norte seja destruída,  assim você irá liberar o acesso a [[Upper Roshamuul]]. Cada task feita por cada jogador conta, portanto chame seus amigos, pois a '''quantidade de repetições requerida é grande'''.
+
+{{DASH|'''Atenção:''' A ruptura da muralha é '''permanente''', uma vez que a passagem seja liberada assim ficará para sempre.}}
+
+'''Falando com Sandomo'''
+
+{{transcrições|npc=Sandomo|texto=
+'''Sandomo:''' Hm. Greetings.</br>
+''Jogador:'' '''Wall'''</br>
+'''Sandomo:''' The wall has been breached. Yet, I still lack the men I need to bring the fight to the cursed inhabitants of this sordid place. ...</br>
+'''Sandomo:''' I will bring every trained man, woman and every volunteer I can muster to this battlefield. We will! Prevail. We will! Throw them back into the abyss they spawned from. ...</br>
+'''Sandomo:''' As I did not get that far into the island yet, I cannot give you much advice. Try to use your ''surroundings''. Find something that works and make this wall tumble down. Maybe you can even make use of those mouthpieces someone brought. ...</br>
+'''Sandomo:''' It would also still help the warriors down there if we could draw some of the creatures there away from it, as they are surely connected to this thing. I presume it is similar to the creatures guarding the bridge. ...</br>
+'''Sandomo:''' We saw an elevated plateau somewhere after the bridge, maybe some creatures can be lured to that spot somehow to draw their attention off the wall. ...</br>
+'''Sandomo:''' Maybe you can also make some creatures angry somehow to make them focus on something else? We saw a few really strange constructions, something like ''shrines''. ...</br>
+'''Sandomo:''' Maybe they worship something there, wouldn't it be a pity if those would be... desecrated by something? ...</br>
+'''Sandomo:''' Well, whatever you do, put your utmost effort into it. I will also mark some of the spots I mentioned on your map.}}
+
+{{Menu Quest
+| qtdBtn            = 4
+| altura            = 30
+| boss              = não
+<!------------------------------------------------------------------------------------------------------------------------------->
+| imgBtn01          = Large Pile of Various Bones
+| imgBtnSize01      = 50
+| txtBtn01          = Blowing Horns
+| tituloTxtBtn01    = Blowing Horns
+| spoilerTxtBtn01   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 --------------------------------------------------->
+=== <span class="titulo-quest">Blowing Horns</span> ===
+{{DASH|'''Notas:'''
+* Esta task lhe renderá 100 [[Inquisition Gold]]s, você pode repeti-la quantas vezes desejar. Note que existe um intervalo de tempo (24 horas) que você deve esperar para que possa pegar o [[Mouthpiece for a Horn]] novamente.
+* De acordo com a quantidade de berrantes usados na muralha, o ambiente pode mudar no [[Server Save]] seguinte, com monstros diferentes. Existem 2 estágios: no primeiro irão aparecer [[Sight of Surrender|Sights of Surrender]] por todo o Valley, no segundo o local estará livre dessas criaturas.}}
+
+Sua task é destruir a muralha usando o [[Crude Horn with Mouthpiece]]. Para montá-lo você precisará juntar duas partes, [[Crude Horn of Bone]] e [[Mouthpiece for a Horn]].
+
+O [[Mouthpiece for a Horn]] você pode encontrar na área inicial de [[Roshamuul]] ({{mapa|33503,32546,7:2|aqui}}), na box mostrada na imagem abaixo:
+
+<gallery mode="nolines">
+Arquivo:Mouthpiece box.png|Local da Mouthpiece for a Horn
+</gallery>
+
+Agora você precisará do [[Crude Horn of Bone]], você os encontrará dando ''use'' nas [[Large Pile of Various Bones]], existe uma chance de pegar o item '''ou''' de um [[Guzzlemaw]] aparecer. Você encontrará essas [[Large Pile of Various Bones|pilhas]] ao leste de [[Roshamuul]], perto da muralha ({{mapa|33665,32472,7:2|por aqui}}), você pode usar várias pilhas diferentes mas precisará esperar 02 minutos para poder usar a mesma pilha.
+
+<gallery mode="packed" heights="300px">
+Arquivo:Local Bones Rosha.png
+</gallery>
+
+<gallery mode="packed">
+Arquivo:Pile horn.png|Dê ''use'' nessas [[Large Pile of Various Bones|pilhas de ossos]].
+Arquivo:Horn fail.png|[[Guzzlemaw]] aparecendo.
+Arquivo:Pegando horn.png|Mensagem ao pegar o [[Crude Horn of Bone]].
+</gallery>
+
+Com o [[Crude Horn of Bone]] e o [[Mouthpiece for a Horn]] em mãos ''use'' um no outro, assim você criará o [[Crude Horn with Mouthpiece]]. Agora dirija-se até a muralha e ''use'' o berrante na parede, como na imagem abaixo:
+
+<gallery mode="nolines">
+Arquivo:Quebrando wall.png
+</gallery>
+{{Voltar|link=Blowing_Horns}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 ---------------------------------------------------->
+| imgBtn02          = Guzzlemaw
+| imgBtnSize02      = 50
+| txtBtn02          = Desecrating Shrines
+| tituloTxtBtn02    = Desecrating Shrines
+| spoilerTxtBtn02   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 --------------------------------------------------->
+=== <span class="titulo-quest">Desecrating Shrines</span> ===
+{{DASH|'''Notas:'''
+* Para cada sucesso você receberá 10 [[Inquisition Gold]]s, você pode repeti-la quantas vezes desejar, note que você deve esperar 10 minutos para que cada altar volte ao ''normal''.}}
+
+Os [[Frazzlemaw]]s e os [[Guzzlemaw]]s reverenciam um  falso ''deus'' e, portanto, constroem altares para reverenciá-lo. Sua task não é destruir os altares, mas sim zombar deles. A melhor forma para fazer isto é usando excremento de [[Silencer]]s. Eles defecam por toda a ilha, então você pode encontrar suas fezes em praticamente qualquer parte de ilha, basta ficar atento ao chão:
+
+<gallery mode="nolines">
+[[Arquivo:Silencer bosta.png]]
+</gallery>
+
+Com o [[Silencer Excretion]] na backpack, vá para a área ao norte da ponte e procure pelos altares, ''use'' o [[Silencer Excretion]] no altar para ''sujá-lo''. Ao usar, um [[Guzzlemaw]] aparecerá para tirar satisfação.
+
+<gallery mode="nolines">
+Arquivo:Altar limpo.png|Altar onde deve-se usar o [[Silencer Excretion]]
+Arquivo:Altar usado.png|[[Guzzlemaw]] aparecendo
+Arquivo:Altar usado2.png|Aparência do altar depois de ser sujo
+</gallery>
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 ---------------------------------------------------->
+| imgBtn03          = Silencer
+| imgBtnSize03      = 50
+| txtBtn03          = Luring Silencers
+| tituloTxtBtn03    = Luring Silencers
+| spoilerTxtBtn03   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 --------------------------------------------------->
+=== <span class="titulo-quest">Luring Silencers</span> ===
+{{DASH|'''Notas:'''
+* Você pode repetir esta task a cada 25 minutos.
+* Para cada sucesso você receberá 50 [[Inquisition Gold]], você pode usar quantos [[Silencer Resonating Chamber]]s quiser.}}
+
+Sua task aqui é afastar os [[Silencer]]s da muralha, para isto você deve atraí-los para o '''Silencer Plateau''' ({{mapa|33648,32527,5:2|aqui}}).
+
+Mate [[Silencer]]s até conseguir uma boa quantidade de [[Silencer Resonating Chamber]] e se dirija ao '''Silencer Plateau'''. Ao chegar no topo do local, se posicione à extrema esquerda, onde você verá cinco ''lava holes'' inativos:
+
+<gallery mode="nolines">
+Arquivo:1plateau.PNG
+</gallery>
+
+Dê ''use'' no [[Silencer Resonating Chamber]]. O item pode quebrar, mas se funcionar uma mensagem <span style="color: #D14703;">'''PRRRROOOOO AAAAAHHHH!!!'''</span> aparecerá. Ao usar um Silencer Resonating Chamber com sucesso, um lava hole se acenderá. Note que a chance de quebrar é 50%, portanto como o acesso ao local é difícil leve o máximo de Silencer Resonating Chambers possível. Use rapidamente quantos Silencer Resonating Chamber forem necessários até que todos os cinco lava holes se acendam. Quatro waves de [[Silencer]]s com aproximadamente 15-20 deles acontecerá, e, logo em seguida uma quinta wave de [[Sight of Surrender]]s com 3-5 deles.
+
+<gallery mode="nolines">
+Arquivo:2plateau.PNG|O primeiro lava hole é aceso.
+Arquivo:3plateau.png|Quando todos os lava holes estiverem acesos, a invasão ocorrerá.
+Arquivo:Luresilencer.png
+Arquivo:RLQ Luresilencer01.jpg|[[Sight of Surrender]]s.
+</gallery>
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após completar essa task, você receberá o achievement '''"{{Achievement|Luring Silence}}"'''.}}
+{{Voltar|link=Luring_Silencers}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 ---------------------------------------------------->
+| imgBtn04          = Sight of Surrender
+| imgBtnSize04      = 50
+| txtBtn04          = Wretched Eyeballs
+| tituloTxtBtn04    = Wretched Eyeballs
+| spoilerTxtBtn04   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 04 --------------------------------------------------->
+=== <span class="titulo-quest">Wretched Eyeballs</span> ===
+Mate [[Sight of Surrender|Sights of Surrender]], cada [[Sight of Surrender]] lhe renderá 10 [[Inquisition Gold]]s.
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao matar 100 deles, você ganhará o achievement "'''{{Achievement|Never Surrender}}'''".}}
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 04 ---------------------------------------------------->
+}}
+<span class="titulo-quest">'''Recompensas'''</span></br>
+Se forem feitas missões suficientes, uma abertura no muro que dá acesso a Upper Roshamuul aparecerá. Agora, os jogadores deverão derrotar o terrível [[Gaz'Haragoth]] para ter acesso aos NPCs e novas tasks.
+
+== [[Arquivo:Giant Hand.gif|50px|link=]] Upper Roshamuul [[Arquivo:Giant Hand.gif|50px|link=]] ==
+<span class="titulo-quest">'''Gaz'Haragoth'''</span><span style="padding-left:10px">[[Arquivo:Gaz'Haragoth.gif|link=]]</span></br>
+{{DASH|img=The Dreamcatcher Device|size=72px|'''Atenção:'''
+* Enfrentar '''Gaz'Haragoth''' na área do [[The Dreamcatcher Device]] só ocorre em servidores novos que não tenham feito o acesso a Upper Roshamuul ainda, após ser derrotado pela primeira vez, '''Gaz'Haragoth''' só irá aparecer novamente em invasões dentro da [[Roshamuul Prison]].}}
+
+A criatura por si só já é muito forte, em conjunto com seus summons, o desafio aumenta mais ainda caso os shooters sejam descuidados. Quando um [[Minion of Gaz'Haragoth]] morre, ao invés de sumir, seus restos mortais transformam-se em um portal-redemoinho que leva os que passam por ele ao pesadelo de Gaz'Haragoth. A área é infestada de [[Nightmare of Gaz'Haragoth]]s, criaturas muito fortes. Não é aconselhável matá-los, pois quando um morre, outro é automaticamente invocado. Então, caso você entre em um pesadelo, é altamente recomendável que corra na direção sudeste, lá existe um portal que o levará a um local seguro.
+
+<gallery mode="nolines">
+Arquivo:Gaz'haragoth World Raid Calmera 1-1.png|{{character|Kharsek}} tentando "'''blockar'''" o boss.
+Arquivo:Gaz'haragoth World Raid Calmera 1-2.png|Jogadores falhando ao tentar matar o boss.
+Arquivo:Gaz'haragoth World Raid Calmera 1-3.png|Boss nos calabouços da [[Roshamuul Prison]].
+</gallery>
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após derrotar o '''Gaz'Haragoth''' ou um de seus [[Minion of Gaz'Haragoth|minions]], você receberá o achievement "'''{{Achievement|Prison Break}}'''".}}
+
+Após matar Gaz'Haragoth seu objetivo é realizar pequenas tasks para a NPC [[Dream Butterfly]] ({{mapa|33715,32377,6:5|aqui}}) e o NPC [[Morax]] ({{mapa|33635,32344,6:2|aqui}}), afim de receber [[Cluster of Solace|Clusters of Solace]] e liberar o [[Dream Warden Outfits]].
+
+{{Menu Quest
+| qtdBtn            = 8
+| altura            = 30
+| boss              = não
+<!------------------------------------------------------------------------------------------------------------------------------->
+| imgBtn01          = Retching Horror
+| imgBtnSize01      = 50
+| txtBtn01          = A Retched Beginning
+| tituloTxtBtn01    = A Retched Beginning
+| spoilerTxtBtn01   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 --------------------------------------------------->
+=== <span class="titulo-quest">A Retched Beginning</span> ===
+Para fazer esta task você deve matar 100 [[Retching Horror]]s. Pegue a task falando '''Hi - Mission - Help - Horrors''' ou simplesmente '''Hi - Horrors'''. Entregue a task falando '''Hi - Horrors - Kill'''. Você poderá repetir essa task a cada 3 horas.
+
+<span class="titulo-quest">'''Recompensas'''</span></br>
+* 03 [[Essence of Dread]] [[Arquivo:Essence of Dread.gif|link=]]
+
+{{DASH|'''Nota:''' Os monstros que você matou antes de pedir a task irão contar! Quando você entregar a task somente 100 serão "descontados", portanto você não precisa esperar o tempo para continuar a matar os [[Retching Horror]]s.}}
+
+'''Falando com a Dream Butterfly''' {{mapa|33715,32377,7:1|aqui}}
+
+{{transcrições|npc=Dream Butterfly|texto=
+''Jogador:'' '''Hi'''</br>
+'''Dream Butterfly:''' Hello, stranger, stranger, stranger...</br>
+''Jogador:'' '''Mission'''</br>
+'''Dream Butterfly:''' Oh! You are here to help, help, help?</br>
+''Jogador:'' '''Help'''</br>
+'''Dream Butterfly:''' Oh, many things, many, many! Bad dreams to '''soothe''', broken dreams to '''mend''', or cleanse the land from '''horrors''' and '''fears'''. Choose, choose!</br>
+''Jogador:'' '''Horrors'''</br>
+'''Dream Butterfly:''' You know what they do; so do to them as they did to us - kill, kill, bye, bye!}}
+
+'''Reportando a task'''
+
+{{transcrições|npc=Dream Butterfly|texto=
+''Jogador:'' '''Hi'''</br>
+'''Dream Butterfly:''' Hello, stranger, stranger, stranger...</br>
+''Jogador:'' '''Horrors'''</br>
+'''Dream Butterfly:''' You went to kill the horrors, horrors? Let's see, let's see, hee, hee!</br>
+''Jogador:'' '''Kill'''</br>
+'''Dream Butterfly:''' Oh, we are thrilled, they are chilled, many killed! You can have their distilled quintessence as our thanks, many thanks!}}
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao completar essa task você receberá o achievement "'''{{Achievement|Ending the Horror}}'''".}}
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 ---------------------------------------------------->
+| imgBtn02          = Choking Fear
+| imgBtnSize02      = 50
+| txtBtn02          = Face Your Fears
+| tituloTxtBtn02    = Face Your Fears
+| spoilerTxtBtn02   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 --------------------------------------------------->
+=== <span class="titulo-quest">Face Your Fears</span> ===
+Para fazer esta task você deve matar 500 [[Choking Fear]]s. Pegue a task falando '''Hi - Mission - Help - Fears''' ou simplesmente '''Hi - Fears'''. Entregue a task falando '''Hi - Fears - Yes'''. Você poderá repetir essa task a cada 3 horas.
+
+<span class="titulo-quest">'''Recompensas'''</span></br>
+* 12 [[Essence of Dread]] [[Arquivo:Essence of Dread.gif|link=]]
+
+{{DASH|'''Nota:''' Os monstros que você matou antes de pedir a task irão contar! Quando você entregar a task somente 500 serão "descontados", portanto você não precisa esperar o tempo para continuar a matar os [[Choking Fear]]s.}}
+
+'''Falando com a Dream Butterfly'''
+
+{{transcrições|npc=Dream Butterfly|texto=
+''Jogador:'' '''Hi'''</br>
+'''Dream Butterfly:''' Hello, stranger, stranger, stranger...</br>
+''Jogador:'' '''Mission'''</br>
+'''Dream Butterfly:''' Oh! You are here to help, help, help?</br>
+''Jogador:'' '''Help'''</br>
+'''Dream Butterfly:''' Oh, many things, many, many! Bad dreams to '''soothe''', broken dreams to '''mend''', or cleanse the land from '''horrors''' and '''fears'''. Choose, choose!</br>
+''Jogador:'' '''Fears'''</br>
+'''Dream Butterfly:''' The land gasps for air, there, in dark dreams, screams! Kill the choking fears and let it breathe deeply, freely!}}
+
+'''Reportando a task'''
+
+{{transcrições|npc=Dream Butterfly|texto=
+''Jogador:'' '''Hi'''</br>
+'''Dream Butterfly:''' Hello, stranger, stranger, stranger...</br>
+''Jogador:'' '''Fears'''</br>
+'''Dream Butterfly:''' You killed the fierce fear, I hear?</br>
+''Jogador:'' '''Yes'''</br>
+'''Dream Butterfly:''' Ah, ah! The land can breathe easier. See their essence now restored - take it from us as reward, build a hoard, never grow bored!}}
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 ---------------------------------------------------->
+| imgBtn03          = Cormo Dementi
+| imgBtnSize03      = 50
+| txtBtn03          = Mend Broken Dreams
+| tituloTxtBtn03    = Mend Broken Dreams
+| spoilerTxtBtn03   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 --------------------------------------------------->
+=== <span class="titulo-quest">Mend Broken Dreams</span> ===
+Para fazer esta task você deve "libertar" três [[Shimmying Butterfly|Shimmying Butterflies]]. Pegue a task falando '''Hi - Mission - Help - Mend - Free''' ou simplesmente '''Hi - Mend - Free'''. <!--Entregue a task falando '''Hi - Mend - Yes'''. -->Você poderá repetir essa task a cada 2 horas.
+
+<span class="titulo-quest">'''Recompensas'''</span></br>
+* 02 [[Essence of Wishful Thinking]] [[Arquivo:Essence of Wishful Thinking.gif|link=]]
+
+'''Falando com a Dream Butterfly'''
+
+{{transcrições|npc=Dream Butterfly|texto=
+''Jogador:'' '''Hi'''</br>
+'''Dream Butterfly:''' Hello, stranger, stranger, stranger...</br>
+''Jogador:'' '''Mission'''</br>
+'''Dream Butterfly:''' Oh! You are here to help, help, help?</br>
+''Jogador:'' '''Help'''</br>
+'''Dream Butterfly:''' Oh, many things, many, many! Bad dreams to '''soothe''', broken dreams to '''mend''', or cleanse the land from '''horrors''' and '''fears'''. Choose, choose!</br>
+''Jogador:'' '''Mend'''</br>
+'''Dream Butterfly:''' The dreams, they are broken. Broken, broken! Will you find them, mend them, set my brethren free, free?</br>
+''Jogador:'' '''Free'''</br>
+'''Dream Butterfly:''' Broken dreams, hidden in the landscape, everywhere! Half-buried dreamers, not dreaming whole, not finishing a dream, not setting us free! ...</br>
+'''Dream Butterfly:''' Make the broken dreams whole at the dreamers' mouths, set free three of my kind, kind, kind!}}
+
+'''Repetindo a task'''
+
+{{transcrições|npc=Dream Butterfly|texto=
+''Jogador:'' '''Hi'''</br>
+'''Dream Butterfly:''' Hello, stranger, stranger, stranger...</br>
+''Jogador:'' '''Mission'''</br>
+'''Dream Butterfly:''' Oh! You are here to help, help, help?</br>
+''Jogador:'' '''Help'''</br>
+'''Dream Butterfly:''' Oh, many things, many, many! Bad dreams to '''soothe''', broken dreams to '''mend''', or cleanse the land from '''horrors''' and '''fears'''. Choose, choose!</br>
+''Jogador:'' '''Mend'''</br>
+'''Dream Butterfly:''' Ah, my friend, you want to mend broken dreams again, again?</br>
+''Jogador:'' '''Yes'''</br>
+'''Dream Butterfly:''' Mend the broken dreams, set free three, three, three of us!}}
+
+Andando pela área além da muralha você notará que algumas árvores brilham. Ao dar ''Use'' nelas você poderá pegar um [[Broken Dream]] [[Arquivo:Broken Dream.gif|link=]], segue a lista de árvores (e semelhantes) ''utilizáveis'':
+
+{{div col}}
+* [[Tall Dusky Cypress (Usable)|Tall Dusky Cypress]]   [[Arquivo:Tall Dusky Cypress (Usable).gif|link=]]
+* [[Gloomy Cypress (Usable)|Gloomy Cypress]]           [[Arquivo:Gloomy Cypress (Usable).gif|link=]]
+* [[Tall Gloomy Cypress (Usable)|Tall Gloomy Cypress]] [[Arquivo:Tall Gloomy Cypresse (Usable).gif|link=]]
+* [[Dark Cypress (Usable)|Dark Cypress]]               [[Arquivo:Dark Cypress (Usable).gif|link=]]
+* [[Ether Captor (Usable)|Ether Captor]]               [[Arquivo:Ether Captor (Usable).gif|link=]]
+* [[Cormo Dementi (Usable)|Cormo Dementi]]             [[Arquivo:Cormo Dementi (Usable).gif|link=]]
+* [[Sleepless Twine (Usable)|Sleepless Twine]]         [[Arquivo:Sleepless Twine (Usable).gif|link=]]
+* [[Sleepless Twine (Usable)|Sleepless Twine]]         [[Arquivo:Sleepless Twine (Usable) 2.gif|link=]]
+* [[Rooted Evil]] (não brilha)                         [[Arquivo:Rooted Evil.gif|link=]]
+{{div col end}}
+
+Além de poder pegar o [[Broken Dream]] nas plantas você pode obter eles como loot dos [[Retching Horror]]s.
+
+<gallery mode="nolines">
+Arquivo:Nothinghappens.png|Falha ao tentar pegar o [[Broken Dream]].
+Arquivo:Brokenfail.jpeg|Ao falhar a mensagem pode ser essa também.
+Arquivo:Findbrokendream.png|Sucesso ao pegar o [[Broken Dream]].
+</gallery>
+
+Com o [[Broken Dream]] em mãos siga para uma [[Half-Buried Face]] e '''use-o no queixo'''. Após usar o item podem ocorrer 3 coisas: Ser sumonado um [[Nightmare]]; O item pode quebrar; e se for bem sucedido você irá libertar uma [[Shimmying Butterfly]]. 
+
+{{DASH|'''Nota:''' Caso o item quebre continue usando o Broken Dream até summonar um Nightmare ou libertar uma Shimmying Butterfly. Quando um dos dois aparecer você deverá esperar 3 minutos para usar o Broken Dream novamente.}} 
+
+Você encontrará essa ''face'' ({{mapa|33585,32348,7:2|aqui}}), ({{mapa|33594,32374,7:2|aqui}}), ({{mapa|33660,32387,7:2|aqui}}), ({{mapa|33653,32401,7:2|aqui}}) e ({{mapa|33650,32438,7:2|aqui}}). Existem outras, porém note que não são em todas que funciona. 
+
+<gallery mode="nolines">
+Arquivo:Nightmare.png|Falha ao usar o [[Broken Dream]], um [[Nightmare]] aparece.
+Arquivo:Crumbles.png|Falha ao usar o [[Broken Dream]], continue tentando.
+Arquivo:Shimmyng.png|Sucesso ao usar o [[Broken Dream]], uma [[Shimmying Butterfly]] aparece.
+Arquivo:Brokenantesdotempo.jpeg|Mensagem se tentar usar o [[Broken Dream]] antes dos 3 minutos.
+</gallery>
+
+Após libertar '''três''' [[Shimmying Butterfly|Shimmying Butterflies]] volte a falar com a [[Dream Butterfly]] para reportar a task. Caso você tenha matado uma ou mais borboletas, ao reportar sua task ao NPC você tem uma chance de ficar [[Cursed]], se isso acontecer é só reportar uma segunda vez dizendo '''Hi - Mend''' para que a task seja efetivamente concluída.
+
+Com a task concluída, dirija-se diretamente ao sul da NPC, ({{mapa|33720,32397,7:2|aqui}}), lá você encontrará uma [[Stony Pond|fonte]], dê ''Use'' nela e então pegue sua recompensa no baú: 02 [[Essence of Wishful Thinking]].
+
+<gallery mode="nolines">
+Arquivo:Use fonte.png|De ''use'' na área destacada.
+Arquivo:Reward mend.png|Ao entrar na sala de recompensa, use o baú e pegue seus itens.
+Arquivo:Kikadodacave.jpeg|Depois de certo tempo a mensagem aparece e você é expulso da sala de recompensa.
+</gallery>
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao fazer essa task repetidas vezes e libertar um total de 100 [[Shimmying Butterfly|Shimmying Butterflies]], você receberá o achievement  "'''{{Achievement|Dream Wright}}'''".}}
+{{Voltar|link=Mend_Broken_Dreams}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 ---------------------------------------------------->
+| imgBtn04          = Bad Dream
+| imgBtnSize04      = 50
+| txtBtn04          = Soothing Bad Dreams
+| tituloTxtBtn04    = Soothing Bad Dreams
+| spoilerTxtBtn04   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 04 --------------------------------------------------->
+=== <span class="titulo-quest">Soothing Bad Dreams</span> ===
+Para fazer esta task você deve acalmar alguns sonhos ruins, para isso você precisará coletar alguns itens e conhecer uma música de ninar. Pegue a task falando '''Hi - Mission - Help - Soothe - Yes''' ou simplesmente '''Hi - Soothe - Yes'''. <!--Entregue a task falando '''Hi - Soothe - Yes'''. -->Você poderá repetir essa task a cada 3 horas. Após realizar a task 20 vezes o servidor terá acesso as '''Roshamuul Mountains'''.
+
+<span class="titulo-quest">'''Recompensas'''</span></br>
+* 03 [[Essence of Dread]] [[Arquivo:Essence of Dread.gif|link=]]
+
+'''Falando com a Dream Butterfly'''
+
+{{transcrições|npc=Dream Butterfly|texto=
+''Jogador:'' '''Hi'''</br>
+'''Dream Butterfly:''' Hello, stranger, stranger, stranger...</br>
+''Jogador:'' '''Mission'''</br>
+'''Dream Butterfly:''' Oh! You are here to help, help, help?</br>
+''Jogador:'' '''Help'''</br>
+'''Dream Butterfly:''' Oh, many things, many, many! Bad dreams to '''soothe''', broken dreams to '''mend''', or cleanse the land from '''horrors''' and '''fears'''. Choose, choose!</br>
+''Jogador:'' '''Soothe'''</br>
+'''Dream Butterfly:''' Bad dreams, stirring, stirring! Talking in their sleep, calling up the evils to come, come! ...</br>
+'''Dream Butterfly:''' Will you '''soothe''' them?</br>
+''Jogador:'' '''Yes'''</br>
+'''Dream Butterfly:''' First take this and go to the river up high, up high in the mountains, wash out the sand, the dream sand ...</br>
+'''Dream Butterfly:''' Then go find a sneeze blossom that sings, sings a tune.  ...</br>
+'''Dream Butterfly:''' Learn it to soothe a handful of bad dreams, dreams, and blow, blow the dream sand in their eyes!}}
+
+<span class="titulo-quest">'''Dream Sand'''</span></br>
+Ao pedir a task você receberá um [[Delicate Pan]] [[Arquivo:Delicate Pan.gif|link=]], dirija-se para a montanha ao norte e use o [[Delicate Pan]] no rio de areia dos sonhos, ({{mapa|33733,32288,6:2|aqui}}).
+
+<gallery mode="nolines">
+Arquivo:Sandnoluck.png|Falha ao usar o [[Delicate Pan]].
+Arquivo:Findnugget.png|Sucesso ao usar o [[Delicate Pan]].
+Arquivo:Sandlostpan.png|Após usar várias vezes você acabará perdendo seu [[Delicate Pan]].
+</gallery>
+
+Você poderá pegar [[Dream Sand]]s [[Arquivo:Dream Sand.gif|link=]] e [[Broken Dream]]s [[Arquivo:Broken Dream.gif|link=]] ao usar o [[Delicate Pan]] no rio. Quando conseguir 5 [[Dream Sand]]s prossiga com a task. Após algumas horas o [[Delicate Pan]] some, portanto tente ir para a montanha usar o mais rápido possível. Caso o Delicate Pan suma, basta falar ''pan'' para a [[Dream Butterfly]] e você receberá outro.
+
+<span class="titulo-quest">'''A Canção de Ninar'''</span></br>
+Você deve aprender a canção de ninar com as [[Sneeze Blossom (Quest)|Sneeze Blossoms]] [[Arquivo:Sneeze Blossom.gif|link=]]. Existem três locais aonde você encontra essas flores:
+* Na ''Coast'' (Costa) ({{mapa|33710,32275,7:2|aqui}}).
+* Na ''Waterfall'' (Cachoeira) ({{mapa|33632,32384,7:2|aqui}}).
+* No ''Aqueduct'' (Aqueduto) ({{mapa|33682,32376,6:2|aqui}}).
+
+De ''Use'' primeiro na flor localizada na costa, você deverá receber um livro, caso isso não ocorra, tente nas outras blossoms da cachoeira e do aqueduto até ter sucesso.
+
+<gallery mode="nolines">
+Arquivo:Blossom 1.png
+Arquivo:Blossom 2.png
+Arquivo:Blossom 3.png
+</gallery>
+
+Dependendo da sua sorte, você receberá um dos dois livros para tocar a música de ninar: [[Eerie Song Book]] [[Arquivo:Eerie Song Book.gif|link=]] ou [[Strange Good Night Songs]] [[Arquivo:Strange Good Night Songs.gif|link=]]. Conforme o livro que você receber, o local para coletar a recompensa será diferente.
+
+<span class="titulo-quest">'''Acalme os Sonhos Ruins'''</span></br>
+Com um dos livros obtidos e as 5 [[Dream Sand]]s em mãos vá para o [[Roshamuul Dream Junkyard]], ({{mapa|33687,32428,7:2|aqui}}).
+Lá você encontrará alguns [[Bad Dream]]s, coloque o livro obtido na task ''A Canção de Ninar'' em seu slot de shield, se aproxime do [[Bad Dream|inimigo]] [[Arquivo:Bad Dream.gif|link=]] e então use a [[Dream Sand]] nele, fazendo isto ele se acalmará. Você deve repetir o processo 5 vezes, seja com [[Bad Dream]]s diferentes ou esperando o mesmo se restaurar (leva aproximadamente 5 minutos).
+
+Abaixo temos o mapa com a localização de todos os Bad Dreams e também dos locais de coleta de recompensa.
+
+<gallery mode="packed" heights="300px">
+Arquivo:Local Bad Dreams Rosha.png
+</gallery>
+
+<gallery mode="packed">
+Arquivo:Usousand.png|Com o seu novo shield equipado, use a [[Dream Sand]] no [[Bad Dream]].
+Arquivo:Acabou sand.png|Após acalmar os 5 [[Bad Dream]]s, a mensagem mostrada aparece se você tentar acalmar outro.
+</gallery>
+
+Tendo acalmado os 5 [[Bad Dream]]s volte a falar com a NPC [[Dream Butterfly]], ao reportar o seu sucesso ela lhe garantirá acesso a uma das salas onde você poderá pegar 03 [[Essence of Dread|Essences of Dread]].</br>
+A sala muda de acordo com o livro que você coletou:
+* Para quem pegou o [[Strange Good Night Songs]], a sala fica localizada ({{mapa|33686,32417,7:2|aqui}});
+* Para quem pegou o [[Eerie Song Book]], basta subir ({{mapa|33687,32404,7:2|aqui}}).
+
+Basta dar ''use'' no armário ou no esqueleto e sair pela escada mais próxima.
+
+{{DASH|'''Importante:'''
+* Após 30 segundos no mesmo andar que você pega as [[Essence of Dread|Essences of Dread]], você será teleportado para fora, esteja atento.
+* Se você perder o seu livro fale ''lost'' para a [[Dream Butterfly]] e então você poderá fazer novamente a task para pegar um dos três livros.}}
+
+{{DASH|'''Para abrir os Dark Grounds (Covil dos Sight of Surrender):'''
+* Reúna o máximo possível de [[Dream Sand]] usando sua [[Delicate Pan]], recomenda-se usar o item até que o mesmo desapareça de sua backpack. Você pode acumular a areia na sua mochila e pular essa etapa na próxima vez que fizer a tarefa.
+* Você também não precisa clicar novamente nas Sneeze Blossoms. Basta fazer isso na primeira vez e manter a [[Strange Good Night Songs]] na sua mochila.
+* Contanto que você tenha 5 [[Dream Sand]] de tasks anteriores, tudo o que precisa fazer é pedir a tarefa para a [[Dream Butterfly]], usar as 5 Dream Sands nos Maus Sonhos ([[Bad Dream]]s) e relatar de volta ao NPC.}}
+{{Voltar|link=Soothing_Bad_Dreams}}
+
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 04 ---------------------------------------------------->
+| imgBtn05          = Morax
+| imgBtnSize05      = 50
+| txtBtn05          = A Cup of Tea
+| tituloTxtBtn05    = A Cup of Tea
+| spoilerTxtBtn05   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 05 --------------------------------------------------->
+=== <span class="titulo-quest">A Cup of Tea</span> ===
+
+{{DASH|'''Notas:'''
+* Você pode começar a task sem falar com [[Morax]].
+* Caso inicie a quest com [[Morax]], ela será mostrada no Quest Log com o nome '''Private Investeagator'''.
+* Após (1-3 horas?) você pode fazer essa task novamente.
+* Você também pode pegar a task [[Roshamuul_Quest#Waters_Of_Life|Waters of Life]] e fazer durante o percurso.
+* Se você errar algum passo da receita ou perder algum item, fale com [[Morax]] dizendo o nome do item perdido, então você poderá pegá-lo novamente nos [[Broken Pottery]]s.}}
+
+[[Morax]] parece estar em um estado de sonambulismo, para ajudá-lo você deve preparar um chá bem forte. Encontre os ingredientes por toda [[Roshamuul]] e prepare o chá. Dando ''use'' na cama do [[Morax]] encontrada {{mapa|33579,32367,7:2|aqui}}, você receberá dicas de onde encontrar os ingredientes para o chá (basta entrar no sonho dele e sair). Note que a ordem com que você pega os ''ingredientes'' não importa.
+
+Para encontrar o primeiro ingrediente, vá para a [[Roshamuul Cistern]], ({{mapa|33666,32272,7:2|aqui}}), nele você encontrará o [[Tea Cup]] ({{mapa|33681,32264,9:2|aqui}}). Siga o seguinte mapa:
+
+[[Arquivo:Mapa cup.png|500px]]
+
+<gallery mode="nolines">
+Arquivo:Pottery cup.png|De ''use'' no [[Broken Pottery]] circulado.
+</gallery>
+
+Para pegar o segundo ingrediente, você pode ir em três lugares diferentes, ({{mapa|33674,32359,6:2|aqui}}), ({{mapa|33736,32296,6:2|aqui}}) e ({{mapa|33601,32390,7:2|aqui}}), basta dar ''use'' no [[Broken Pottery]] para ganhar o [[Bowl of Tea Leaves]]. Note que você só precisa de 01, então se você pegá-lo em um lugar não poderá pegar nos outros.
+
+<gallery mode="nolines">
+Arquivo:Pottery tea1.png
+Arquivo:Pottery tea2.png
+Arquivo:Pottery tea3.png
+</gallery>
+
+Por fim encontre a [[Tea Spoon]] ({{mapa|33730,32380,7:2|aqui}}), ({{mapa|33712,32417,7:2|aqui}}) ou ({{mapa|33663,32422,7:2|aqui}}), basta dar ''use'' no [[Broken Pottery]]. Note que você só precisa de 1, então se você pegá-lo em um lugar não poderá pegar nos outros.
+
+<gallery mode="nolines">
+Arquivo:Pottery spoon1.png
+Arquivo:Pottery spoon2.png
+Arquivo:Pottery spoon3.png
+</gallery>
+
+Com os itens em mãos ''use'' o [[Bowl of Tea Leaves]] no [[Tea Cup]], assim você obterá um [[Filled Cup]]. Sua task agora é adicionar água no [[Filled Cup]], mas tem que ser uma água especial encontrada somente na montanha ao norte ({{mapa|33733,32288,6:2|aqui}}).
+
+<gallery mode="nolines">
+Arquivo:Usandocupnaagua.png|''Use'' seu [[Filled Cup]] na água, a mensagem aparecerá se estiver tudo certo.
+</gallery>
+
+Finalmente use a [[Tea Spoon]] no seu Filled Cup.
+
+<gallery mode="nolines">
+Arquivo:Usandospoon.png|Ao usar a [[Tea Spoon]] a mensagem aparecerá se estiver tudo certo.
+</gallery>
+
+Você deve entregar o chá para o [[Morax]], mas deve ser no seu sonho. Para isto você deve voltar até a sua cama ({{mapa|33580,32367,7:2|aqui}}).
+
+<gallery mode="nolines">
+Arquivo:Sonhomorax.png
+</gallery>
+
+'''Entregando o Chá'''
+
+{{transcrições|npc=Morax|texto=
+''Jogador:'' '''Hi'''</br>
+'''Morax:''' Hello, child. I believe you are late for your duties. I'm '''parched'''.</br>
+''Jogador:'' '''Parched'''</br>
+'''Morax:''' Ah, the tea. Very good! You may continue your work. Here, take this item and catalogue it.}}
+
+De agora em diante você pode trocar 3 [[Essence of Dread|Essences of Dread]] ou 2 [[Essence of Wishful Thinking|Essences of Wishful Thinking]] por 1 [[Cluster of Solace]]. '''Nota:''' Você só poderá entrar na cama do Morax se tiver ao menos um desses dois itens na sua backpack.
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao concluir as missões [[Roshamuul_Quest#Upper_Roshamuul|Ancient Dreams]], [[Roshamuul_Quest#Upper_Roshamuul|Private Investeagator]] e [[Roshamuul_Quest#Upper_Roshamuul|Waters of Life]], você receberá o achievement "'''{{Achievement|Sleepwalking}}'''".}}
+{{Voltar|link=Private_Investeagator}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 05 ---------------------------------------------------->
+| imgBtn06          = Giant Face
+| imgBtnSize06      = 50
+| txtBtn06          = Ancient Dreams
+| tituloTxtBtn06    = Ancient Dreams
+| spoilerTxtBtn06   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 06 --------------------------------------------------->
+=== <span class="titulo-quest">Ancient Dreams</span> ===
+{{DASH|'''Nota:''' Você pode começar a task sem falar com [[Morax]].}}
+
+Na mina dos [[Terrorsleep]]s, ({{mapa|33691,32348,7:2|aqui}}) você encontrará um [[Dream Nebuliser]] dentro de uma box, use as lâmpadas na parede para ficar invisível e então use o [[Dream Nebuliser]] nos [[Traces of an Ancient Dream]] (enquanto ele estiver com a descrição '''It is embedded in stone and must be carefully removed.'''), porém a chance de sucesso para pegar o [[Ancient Dream]] é extremamente pequena.
+
+'''Falando com Morax'''
+
+{{transcrições|npc=Morax|texto=
+''Jogador:'' '''Hi'''</br>
+'''Morax:''' Chrzzz.... '''tea'''... hm? Oh - hello....</br>
+''Jogador:'' '''Ancient'''</br>
+'''Morax:''' In the mines... sleep the crude dreams of the ancients ...</br>
+'''Morax:''' We need the dreams to rebuild the city... will you bring me the ancient dreams...?</br>
+''Jogador:'' '''Yes'''</br>
+'''Morax:''' Take a dream nebuliser from the box at the mine entrance... Use it to detach the ancient dreams from the rock. ...</br>
+'''Morax:''' Veil yourself with fog from the lanterns first ... Only when veiled are you a little protected against the dreams' evil and can detach them. ...</br>
+'''Morax:''' Be careful. They crumble easily and are guarded by terror sleeps. Farewell.}}
+
+<gallery mode="nolines">
+Arquivo:Nebuliser box.png|Pegue o [[Dream Nebuliser]] nesta ''box''.
+Arquivo:Usando-lamp.gif|De ''use'' na lâmpada para ficar invisível (você deve dar use no SQM e não no desenho).
+Arquivo:Sucesso nebuliser.png|Uma vez invisível ''use'' o [[Dream Nebuliser]] nos [[Traces of an Ancient Dream]].
+Arquivo:Falha nebuliser.png|Ao falhar você pode receber um [[Remains of Crude Dream]] (acredita-se que não tem utilidade).
+Arquivo:Falha nebuliser2.png|Ao falhar você pode summonar um [[Terrorsleep]].
+</gallery>
+
+Note que é necessário esperar um tempo após usar a lâmpada e o [[Traces of an Ancient Dream]], você pode usar quantos [[Traces of an Ancient Dream]] quiser (desde que você esteja invisível). 
+
+Repita o processo até pegar pelo menos 3 [[Ancient Dream]]s (Se você chegar a coletar 9 [[Ancient Dream]]s, ao usar seu [[Dream Nebuliser]] mais uma vez ele quebrará e você receberá uma [[Dream Sand]]). Tente sempre pegar os 9 [[Ancient Dream]]s pois [[Morax]] só irá aceitar [[Ancient Dream]] novamente 3 horas após a sua ultima entrega.
+
+[[Morax]] então trocará 3 [[Ancient Dream]]s por uma [[Essence of Dread]]:
+
+'''Reportando a task'''
+
+{{transcrições|npc=Morax|texto=
+''Jogador:'' '''Hi'''</br>
+'''Morax:''' Chrzzz.... '''tea'''... hm? Oh - hello....</br>
+''Jogador:'' '''Ancient'''</br>
+'''Morax:''' You were there... the dreams you found, give them to me.</br>
+''Jogador:'' '''Give'''</br>
+'''Morax:''' Ah... they are... small. I will give you this for three of them.}}
+
+Lembre-se que você pode trocar 3 [[Essence of Dread|Essences of Dread]] por 1 [[Cluster of Solace]] após terminar a task ''Private Investeagator'', portanto 9 [[Ancient Dream]]s equivalem a 1 [[Cluster of Solace]].
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao concluir as missões [[Roshamuul_Quest#Upper_Roshamuul|Ancient Dreams]], [[Roshamuul_Quest#Upper_Roshamuul|Private Investeagator]] e [[Roshamuul_Quest#Upper_Roshamuul|Waters of Life]], você receberá o achievement "'''{{achievement|Sleepwalking}}'''".}}
+{{Voltar|link=Ancient_Dreams}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 06 ---------------------------------------------------->
+| imgBtn07          = Shiversleep
+| imgBtnSize07      = 50
+| txtBtn07          = Waters of Life
+| tituloTxtBtn07    = Waters of Life
+| spoilerTxtBtn07   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 07 --------------------------------------------------->
+=== <span class="titulo-quest">Waters of Life</span> ===
+{{DASH|'''Notas:'''
+* Para fazer essa task você '''deve''' falar com [[Morax]].
+* Você também pode pegar a task [[Roshamuul_Quest#A_Cup_of_Tea|A Cup of Tea]] e fazer durante o percurso.
+* Se estiver fazendo a quest em grupo, todos do time devem ativar as alavancas. Para isso, basta esperar aproximadamente 3 minutos para a próxima pessoa poder usar.
+* Caso você se perca no caminho, utilize esse [http://tibiawiki.com.br/images/f/fa/Mapa_Deep_Cisterns.png mapa] completo da área (note que cada número representa uma escada que você entra "x '''i'''" e um local onde você sai "x '''o'''").
+* Ao concluir a task [[Roshamuul_Quest#Waters_of_Life|Waters of Life]], o jogador pode falar a palavra '''essence''' ao invés de '''guardian'''.
+* Nesse caso, o Quest Log irá se atualizar e a task desaparece, como se não tivesse sido feita e o NPC [[Morax]] não permite reabrir a task. Porém, é possível obter o outfit e achievement da mesma forma.}}
+
+A fonte de água potável da cidade foi atacada por [[Terrorsleep]]s e cabe a você o trabalho de derrotar os invasores para que água potável volte a circular na cidade. Fale com [[Morax]] e ele lhe passará a task.
+
+'''Falando com Morax'''
+
+{{transcrições|npc=Morax|texto=
+''Jogador:'' '''Hi'''</br>
+'''Morax:''' Chrzzz.... '''tea'''... hm? Oh - hello....</br>
+''Jogador:'' '''Waters'''</br>
+'''Morax:''' The waters of the city <mumble> polluted, cut off. Terror sleeps in the deep cistern. We need water... will you help?</br>
+''Jogador:'' '''Yes'''</br>
+'''Morax:''' Good... Three levers for central flows... pull them. Transform the guardian dreams and take the essence they guard ...</br>
+'''Morax:''' It's dangerous to go alone...Take this. Use it to entrance... poison thorns... shiversleep. <mumble>}}
+
+Você receberá um [[Pendulum]], com ele em mãos dirija-se a [[Roshamuul Cistern]], ({{mapa|33666,32272,7:4|aqui}}), lá você deverá puxar 3 alavancas, siga o mapa abaixo, passo a passo, seguindo as setas (observe que as vezes será necessário entrar na mesma escada de onde saiu):
+
+[[Arquivo:Mapa levers.png|300px]]
+
+Puxe cada uma das três alavancas, nos passos 5 e 10 você deverá "cortar" os [[Poison Spine]]s do caminho usando o seu [[Pendulum]], como mostrado também na terceira imagem abaixo:
+
+<gallery mode="nolines">
+Arquivo:Cisternlever1.png|Uma das alavancas a ser puxada (passo 5 na imagem acima).
+Arquivo:Cisternlever2.png|Uma das alavancas a ser puxada (passo 5 na imagem acima).
+Arquivo:Cisternlever3.png|Uma das alavancas a ser puxada (passo 10 na imagem acima).
+</gallery>
+
+Após puxar as 3 alavancas siga para a escada mostrada no passo 14, ao subir nela você se encontrará em uma sala com 3 [[Shiversleep]]s, use seu [[Pendulum]] neles para que se transformem em [[Shimmying Butterfly]]s, ficando assim mais fácil de derrotá-los. Uma vez derrotados entre no [[Instable Vortex]], que fica na parte esquerda da sala.
+
+<gallery mode="nolines">
+Arquivo:Stair cistern.png|Após ter puxado as 3 alavancas você poderá subir esta escada (passo 14 na imagem acima).
+Arquivo:Guardian pendulum.png|Use seu [[Pendulum]] nos [[Shiversleep]] para que ele se transforme em uma [[Shimmying Butterfly]].
+Arquivo:Vortex cistern.png|Ao derrotar seus inimigos dirija-se rapidamente para o [[Instable Vortex]].
+Reward cistern.png|Pegue a [[Essence of Wishful Thinking]] e saia pela escada.
+</gallery>
+
+Após pegar o item dentro do esqueleto tenha cuidado para subir a escada da saída, você se encontrará no meio de inúmeros inimigos, ({{mapa|33675,32305,7:2|aqui}}).
+
+Entregue a task falando '''Hi - Waters - Guardian'''.
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao concluir as missões [[Roshamuul_Quest#Ancient_Dreams|Ancient Dreams]], [[Roshamuul_Quest#A_Cup_of_Tea|A Cup of Tea]] e [[Roshamuul_Quest#Waters_of_Life|Waters of Life]], você receberá o achievement "'''{{Achievement|Sleepwalking}}'''".}}
+{{Voltar|link=Waters_of_Life}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 07 ---------------------------------------------------->
+| imgBtn08          = Terrorsleep
+| imgBtnSize08      = 50
+| txtBtn08          = Not Afraid of the Dark
+| tituloTxtBtn08    = Not Afraid of the Dark
+| spoilerTxtBtn08   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 08 --------------------------------------------------->
+=== <span class="titulo-quest">Not Afraid of the Dark</span> ===
+Morax irá pedir que você mate 100 [[Terrorsleep]]s. 
+
+{{DASH|'''Notas:'''
+* Você poderá repetir essa task depois de algum tempo (5 horas?).
+* Os monstros que você matou antes de pedir a task irão contar! Quando você entregar a task somente 100 serão "descontados", portanto você não precisa esperar o tempo para continuar a matar os [[Terrorsleep]]s.}}
+
+<span class="titulo-quest">'''Recompensas'''</span></br>
+* 02 [[Essence of Dread]] [[Arquivo:Essence of Dread.gif|link=]]
+
+{{transcrições|npc=Morax|texto=
+''Jogador:'' '''Hi'''</br> 
+'''Morax:''' Chrzzz.... '''tea'''... hm? Oh - hello....</br>
+''Jogador:'' '''Terrors'''</br>
+'''Morax:''' Can't... sleep... can't  wake... torment... terror... must be... '''killed'''...</br>
+''Jogador:'' '''Killed'''</br>
+'''Morax:''' Must... sleep... Kill... the terror sleep... Yes?</br>
+''Jogador:'' '''Yes'''</br>
+'''Morax:''' Yes. Good. Go.  I... will try.. to.. chrzzz}}
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 08 ---------------------------------------------------->
+}}
+
+== [[Arquivo:Giant Hand.gif|50px|link=]] The First Mate [[Arquivo:Giant Hand.gif|50px|link=]] ==
+'''Esta missão não é dada por nenhum NPC.''' Sua missão é recuperar 11 mensagens em 11 [[Message in a Bottle (Objeto)|Message in the Bottles]] espalhadas na costa de [[Roshamuul]]. Devido a correnteza do mar, essas garrafas podem ser encontradas em vários lugares. Para pega-la, será necessário uma [[Fishing Rod]] (Você pode comprar no NPC [[Maun]]).
+
+<gallery mode="packed" heights="300px">
+Arquivo:Mapa_garrafas.jpg
+</gallery>
+
+Ao utilizar a [[Fishing Rod]] na garrafa, você poderá resgatá-la de primeira ou terá que usa-lá mais vezes, até que seu [[Quest Log]] seja atualizado e apareça no seu [[Server Log]] a mensagem encontrada naquela garrafa.
+
+Obs: Para saber quantas garrafas já pegou, basta ir no Quest log, em Roshamuul (Lower Roshamuul) e depois The First Mate.
+
+<span class="titulo-quest">'''Localização:'''</span></br>
+# Mensagem: '''show''', ({{mapa|33519,32440,7:2|aqui}}).
+# Mensagem: '''will''', ({{mapa|33498,32468,7:2|aqui}}).
+# Mensagem: '''you''', ({{mapa|33491,32529,7:2|aqui}}).
+# Mensagem: '''green''', ({{mapa|33491,32543,7:2|aqui}}).
+# Mensagem: '''Three''', ({{mapa|33497,32567,7:2|aqui}}).
+# Mensagem: '''dig.''', ({{mapa|33576,32564,7:2|aqui}}).
+# Mensagem: '''stones''', ({{mapa|33616,32538,7:2|aqui}}).
+# Mensagem: '''bedded''', ({{mapa|33677,32532,7:2|aqui}}).
+# Mensagem: '''to''', ({{mapa|33684,32526,7:2|aqui}}).
+# Mensagem: '''in''', ({{mapa|33698,32507,7:2|aqui}}).
+# Mensagem: '''where''', ({{mapa|33729,32461,7:2|aqui}}).
+
+'''Mensagens:'''</br>''you Throw Your Fishing Rod To See If You Can Catch The Bottle.</br>you Find A Letter Inside The Bottle. It Says: '''<mensagem>'''</br>Your questlog has been updated.''
+
+<gallery mode="packed" heights="120px">
+Arquivo:Roshamuul Message07.jpg|Mensagem: '''show''' 
+Arquivo:Roshamuul Message08.png|Mensagem: '''will'''
+Arquivo:Localgarrafa3.png|Mensagem: '''you'''
+Arquivo:Roshamuul Message01.jpg|Mensagem: '''green'''
+Arquivo:Localgarrafa5.jpeg|Mensagem: '''Three''' 
+Arquivo:Localgarrafa6.jpeg|Mensagem: '''dig.''' 
+Arquivo:Roshamuul Message05.png|Mensagem: '''stones''' 
+Arquivo:Localgarrafa8.png|Mensagem: '''bedded''' 
+Arquivo:Localgarrafa9.jpeg|Mensagem: '''to''' 
+Arquivo:Localgarrafa10.png|Mensagem: '''in''' 
+Arquivo:Localgarrafa11.jpeg|Mensagem: '''where'''
+</gallery>
+
+Uma ordem compreensível para as mensagens é: '''"Three stones bedded in green, will show you where to dig."''' ou '''"Three stones in green bedded, will show you where to dig."'''. Ao pegar a ultima garrafa a mensagem '''"You have found all messagens in this puzzle, now you can piece together all the clues."''' aparecerá. Repare que a ultima garrafa está dentro da área do [[Mawhawk]], então você deverá esperar o boss aparecer para poder ter a chance de pega-lá.
+
+A entrada para a caverna secreta é localizada ({{mapa|33677,32511,7:2|aqui}}), entre três pedras, note que você deve usar sua [[Pick|picareta]] para entrar e apenas aqueles que recuperaram as 11 mensagens podem entrar. Acredita-se que ao final da quest você deva receber as devidas recompensas, mas até o momento não houve progresso. A partir do momento que você recuperar as garrafas, essa caverna poderá se tornar um safespot nas suas hunts.
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao "usar" um [[Skeleton (Tortured)|esqueleto]] desta caverna, você receberá o achievement '''"{{Achievement|Nevermending Story}}"'''.}}
+
+Ao lado do esqueleto são encontrados dois livros, que ao dar use você recebe notas que contam a história dos primeiros marinheiros a encontrar a ilha, a história de mistério e morte indica que a quest deve ter um grade desfecho relacionado ao [[Ring of Ending]].
+
+<gallery mode="nolines">
+Arquivo:Entradacaverna.jpeg|Entrada da caverna.
+Arquivo:Cavernarosha.jpg|Dentro da caverna.
+</gallery>
+
+= Extras =
+<span class="titulo-quest">'''Roshamuul Prison Bosses'''</span></br>
+Ao derrotar [[Gaz'Haragoth]] é possível dropar [[Unrealized Dream]]s [[Arquivo:Unrealized Dream.gif|link=]] de onde é possível obter chaves para enfrentar outros bosses demônios que estão presos na [[Roshamuul Prison]]. Estes bosses também podem dropar [[Unrealized Dream]]s e com isso possibilitar o acesso uns aos outros, os bosses demônios e suas respectivas chaves são:
+
+* [[Arquivo:Copper Prison Key.gif|link=]] [[Copper Prison Key]] para enfrentar [[Horadron]].
+* [[Arquivo:Golden Prison Key.gif|link=]] [[Golden Prison Key]] para enfrentar [[Prince Drazzak]].
+* [[Arquivo:Silver Prison Key.gif|link=]] [[Silver Prison Key]] para enfrentar [[Terofar]].
+* [[Arquivo:Bronze Prison Key.gif|link=]] [[Bronze Prison Key]] para enfrentar [[Zavarash]].
+
+{{DASH|'''Atenção:''' Não é necessário enfrentar estes bosses para prosseguir na quest.}}
+
+{{Menu Quest
+| qtdBtn            = 4
+| altura            = 30
+| boss              =
+<!------------------------------------------------------------------------------------------------------------------------------->
+| imgBtn01          = Horadron
+| imgBtnSize01      = 50
+| txtBtn01          = Horadron
+| tituloTxtBtn01    = Horadron
+| spoilerTxtBtn01   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 --------------------------------------------------->
+=== <span style="padding-right:10px">[[Arquivo:Copper Prison Key.gif|link=]]</span> <span class="titulo-quest">Horadron</span> <span style="padding-left:10px">[[Arquivo:Horadron.gif|link=]]</span> ===
+Você tem 15 minutos para derrotar esta criatura. Ele é bem resistente e rápido, sendo difícil manter distância com as invocações que sempre usam [[paralise]] em você.
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 ---------------------------------------------------->
+| imgBtn02          = Prince Drazzak
+| imgBtnSize02      = 50
+| txtBtn02          = Prince Drazzak
+| tituloTxtBtn02    = Prince Drazzak
+| spoilerTxtBtn02   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 --------------------------------------------------->
+=== <span style="padding-right:10px">[[Arquivo:Golden Prison Key.gif|link=]]</span> <span class="titulo-quest">Prince Drazzak</span> <span style="padding-left:10px">[[Arquivo:Prince Drazzak.gif|link=]]</span> ===
+Não se sabe ainda qual é a ligação desta criatura com a entidade cultuada pelos [[Yalahari]] conhecida como [[Variphor]], mas durante o combate é comum ver a criatura gritando o nome dela. Talvez este seja o segundo boss mais poderoso do jogo, perdendo apenas para [[Gaz'Haragoth]]. Por ele teleportar os jogadores para o centro da cela, torna grande parte da estratégias normais difícil de serem utilizadas. É impossível manter ele trapado por mais de 30 segundos. Quando ele grita o nome de uma vocação, a vocação em questão poderá sofrer danos altíssimos, podendo inclusive morrer se não estiver devidamente preparada para o ataque.
+
+Uma estratégia interessante é fazer com que o Knight do time use [[Exeta Res]] em todos os demons que são sumonados na cela, e os leve para próximo do Prince Drazzak, pois as magias especiais desse Boss acertam os demons (Quando ele manda sua magia especial para sorcerers, por exemplo, mata instantaneamente todos os demons próximos). Isso reduz um pouco a chance de morte dos shotters.
+
+Depois de um certo tempo em combate com o Boss e ele não for morto, todos que estão em combate com a criatura são teleportados para fora do local de confronto.
+
+A cada grito para matar uma vocação, o dano em área muda:</br>
+- Knights: [[Fire Damage|Fire]].</br>
+- Paladins: [[Energy Damage|Energy]].</br>
+- Sorcerers: [[Death Damage|Death]].</br>
+- Druids: [[Poison Damage|Poison]].</br>
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após derrotá-lo, você receberá o achievement "'''{{Achievement|Noblesse Obliterated}}'''".}}
+
+<gallery mode="nolines">
+Arquivo:Arena do Prince Drazzak01.png|Jogadores tentando matar o Boss.
+Arquivo:Killing Prince Drazzak.jpg|Grupo de jogadores conseguindo derrotar o temível [[Prince Drazzak]].
+</gallery>
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 ---------------------------------------------------->
+| imgBtn03          = Terofar
+| imgBtnSize03      = 50
+| txtBtn03          = Terofar
+| tituloTxtBtn03    = Terofar
+| spoilerTxtBtn03   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 --------------------------------------------------->
+=== <span style="padding-right:10px">[[Arquivo:Silver Prison Key.gif|link=]]</span> <span class="titulo-quest">Terofar</span> <span style="padding-left:10px">[[Arquivo:Terofar.gif|link=]]</span> ===
+Como ele frequentemente usa a magia de redução de skill, aconselha-se usar [[Bullseye Potion]], [[Berserk Potion]] ou [[Mastermind Potion]], conforme a vocação,  para aumentar os skills. O jogador tem 15 minutos para derrotar esta criatura.
+
+<gallery mode="nolines">
+Arquivo:Arena do Terofar.png|Jogador na sala do Boss.
+</gallery>
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 ---------------------------------------------------->
+| imgBtn04          = Zavarash
+| imgBtnSize04      = 50
+| txtBtn04          = Zavarash
+| tituloTxtBtn04    = Zavarash
+| spoilerTxtBtn04   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 04 --------------------------------------------------->
+=== <span style="padding-right:10px">[[Arquivo:Bronze Prison Key.gif|link=]]</span> <span class="titulo-quest">Zavarash</span> <span style="padding-left:10px">[[Arquivo:Zavarash.gif|link=]]</span> ===
+Você tem 15 minutos para derrotar este boss. Na sua cela você encontrará uma cópia (sempre visível), a qual tem uma magia que cura o original, portanto, a primeira coisa a se fazer para derrotar esse boss é separá-lo de sua cópia, utilizando [[Magic Wall]]s ou [[Wild Growth]]s para prendê-lo em um canto da sala. Feito isso, empurre o original para o canto oposto, afim de evitar que a cópia volte a te atacar. Para fazê-lo ficar visível, basta usar poison nele, seja por meio de uma [[Poison Field Rune]] ou por [[Envenom]].
+
+<gallery mode="nolines">
+Arquivo:Boss Zavarsh.png|Boss durante o Test Server.
+</gallery>
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 04 ---------------------------------------------------->
+}}
+<span class="titulo-quest">'''Shock Head Mount'''</span></br>
+Ao enfrentar os bosses [[Gaz'Haragoth]], [[Omrafir]] ou [[Prince Drazzak]] você pode dropar um [[Nightmare Horn]] [[Arquivo:Nightmare Horn.gif|link=]] que serve para domar um [[Shock Head]].</br>
+
+'''Montaria:'''</br>
+[[Arquivo:Shock Head (Mount).gif|link=]]</br>
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após domar um Shock Head, você receberá o achievement '''"{{Achievement|Personal Nightmare}}"'''.}}
+
+<span class="titulo-quest">'''Parabéns, você concluiu a quest!'''</span></br>
+Para addons do outfit, confira outros spoilers:
+
+* Addons 1 & 2: [[Dream Warden Outfits Quest]].
+
+Para outros mistérios:
+{{veja|Quests}}
+}}
