@@ -122,18 +122,23 @@ try {
 			CURLOPT_POSTFIELDS => json_encode(['type' => 'login', 'email' => $email, 'token' => $t0, 'remember' => true])]);
 		curl_multi_add_handle($mh, $ch);
 		$held = false;
+		$waitedMs = 0;
 		for ($i = 0; $i < 400 && !$held; $i++) {
 			curl_multi_exec($mh, $running);
-			$held = (int)db()->query("SELECT COUNT(*) n FROM information_schema.PROCESSLIST WHERE INFO LIKE '%INSERT INTO `account_sessions`%' AND TIME_MS > 300")->fetch()['n'] > 0;
+			$waitedMs = (int)db()->query("SELECT COALESCE(MAX(TIME_MS), 0) t FROM information_schema.PROCESSLIST WHERE INFO LIKE '%INSERT INTO `account_sessions`%'")->fetch()['t'];
+			$held = $waitedMs > 300;
 			usleep(20000);
 		}
 		check($held, "A-11: the token login waits at its game session's insert, held by a second connection");
-		// (held until the login gives up and answers: 3 seconds on the build before, the login's 10 now)
-		$start = microtime(true);
+		// (held until the insert gives up on its own 3-second lock wait and the login answers; Astra 04 round 3, B-11: the
+		// time is measured from the insert's start, so a lost limit, the login's 10 seconds, fails here)
+		$start = microtime(true) - $waitedMs / 1000;
 		do {
 			curl_multi_exec($mh, $running);
 			curl_multi_select($mh, 0.1);
 		} while ($running > 0 && microtime(true) - $start < 40);
+		$gaveUp = microtime(true) - $start;
+		check($gaveUp >= 2.5 && $gaveUp < 6, sprintf("A-11: the held insert gives up on its own 3-second lock wait (the login answered %.1f s after it began waiting)", $gaveUp));
 		$answer = json_decode((string)curl_multi_getcontent($ch), true) ?: [];
 		curl_multi_remove_handle($mh, $ch);
 		curl_multi_close($mh);
