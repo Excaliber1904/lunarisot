@@ -1,0 +1,190 @@
+##### TibiaWiki BR "Saideh" rev 436074 2026-06-13T19:30:12Z
+{{Infobox_NPC|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name        = Saideh
+| job         = Roleplay
+| city        = Kilmaresh
+| subarea     = Issavi
+| location    = [[Issavi]] ({{mapa|33844,31638,7|aqui}}).
+| implemented = 12.20
+| buysell     = não
+| buys        = 
+| sells       =
+| notes       = 
+<noinclude><p><spoiler>
+* Faz parte da [[Kilmaresh Quest]].
+</spoiler></p></noinclude>
+| falas       = 
+''Jogador:'' '''Hi'''</br>
+[[Saideh]]: Welcome stranger!</br>
+''Jogador:'' '''Job'''</br>
+[[Saideh]]: In principle I have to guide people through this grave complex. But as I told you this is not possible right now. Therefore I'm jobless.</br>
+''Jogador:'' '''Ogres'''</br>
+[[Saideh]]: These creatures have explored this holy place for themselves. Only the bravest of the brave might be able to overcome this threat. ...</br>
+[[Saideh]]: There is just one possibility to change this situation for all of us who want to worship our beloved hero: The remains must be reburied into a safe place, accessible for everyone and protected from the ogres.</br>
+''Jogador:'' '''Hero'''</br>
+[[Saideh]]: His name is Dayyan the Brave. He was also called the Scorpion.</br>
+''Jogador:'' '''Dayyan'''</br>
+[[Saideh]]: He was the bravest of the brave. Our hero!</br>
+''Jogador:'' '''Help'''</br>
+[[Saideh]]: I would like you to face the ogres and reach the grave of our beloved hero. To open it is a bit tricky. The handle in the front of the sarcophagus is just for distraction and could wound somebody who touches it. ...</br>
+[[Saideh]]: The only way to open the grave is to put your left hand on the top and the right hand on the right edge at the same time. Speaking out loudly 'open scorpio ' will open it.</br>
+''Jogador:'' '''Grave'''</br>
+[[Saideh]]: Dayyan was our beloved emperor many years ago. He was kindhearted to his folk and sturdy towards all threats from outside, especially the dreaded ogres.</br>
+|}}<noinclude>[[Categoria:NPC em Revisão]]</noinclude>
+##### TibiaWiki BR "Quest:Kilmaresh Puzzle" rev 371999 2022-11-21T14:09:58Z
+<noinclude>
+{{warning|Esta página pode conter spoiler, o que pode estragar parte da  diversão do jogo. Se você não quiser ver, sugerimos que [[Home|saia  desta página]].}}
+== Revenge of the Ogres ==
+</noinclude>
+{{DASH|'''Atenção:''' A partir de agora o spoiler combina duas quests: a '''Grave Danger Quest''' e a '''Kilmaresh Quest'''. Durante o spoiler, avisos irão indicar quais partes pertencem a cada quest.}}
+
+Esse local é de difícil acesso, devido aos testes e principalmente a quantidade de monstros encontradas no local.<br>
+Procure pela NPC [[Saideh]] ao sul de [[Kilmaresh]] ({{mapa|33846,31639,7:2|aqui}}).
+{{DASH|'''Caminho:'''
+* Saia pelo sul da cidade ({{mapa|33939,31552,7:2|aqui}}), <br>
+* Siga ao oeste até encontrar uma escada ({{mapa|33884,31595,7:2|aqui}}), <br>
+* Suba e atravesse a ponte, desça a escada e suba a outra escada ao sul ({{mapa|33869,31601,7:2|aqui}}),<br>
+* Desça a escada e siga pelo sul até chegar na água (escura), vá para a esquerda, <br>
+* Seguindo pela margem do rio, você irá subir e chegará num ponto onde terá que usar uma machete para cortar a vegetação, <br>
+* No local com areia, entre na água ({{mapa|33849,31655,7:2|aqui}}), <br>
+* Siga nadando sentido a cachoeira e entre nela para encontrar a NPC Saideh.}}
+
+Fale '''Hi - Mission''' com Saideh, ela pedirá ajuda para recuperar os restos mortais de um grande herói chamado '''Dayyan''', ele está na tumba porém o local está tomado pelos Ogros, mas não são os Ogros que conhecemos em [[Krailos]], são bem mais fortes, como o [[Ogre Ruffian]], [[Ogre Sage]] e [[Ogre Rowdy]] o que dificulta o trabalho.<br>
+
+'''Falando com Saideh'''
+
+{{transcrições|npc=Saideh|texto=
+''Jogador'': '''hi'''<br>
+[[Saideh]]: Hello, my name is Saideh. Once this was the entry of the crypt of our heroes. One of the graves belongs to our beloved hero Dayyan. Nowdays it is not a good idea to visit this place...<br>
+[[Saideh]]: Unfortunately hordes of ogres have hagged it. A brave adventurer could change this situation.<br>
+''Jogador'': '''mission'''<br>
+[[Saideh]]: I would like you to visit the grave of our beloved hero Dayyan. His remains have to be reburied, because a horde of ogres controls this place. Do you want to start this holy mission?<br>
+''Jogador'': '''yes'''<br>
+[[Saideh]]: Well, I appreciate that. Good Luck!}}
+
+Ao passar pela porta, cuidado pois há de fato muitos Ogros no local, o ideal é ir com um time.<br>
+Siga a norte e desça as escadas ({{mapa|33851,31613,7:2|aqui}}). O seu objetivo é pegar a [[Wooden Cage Key]] [[Arquivo:Wooden Cage Key.gif|link=]], ({{mapa|33769,31624,8:2|aqui}}), que nos abrirá uma porta que dá acesso á tumba.<br>
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Local da Wooden Cage Key.png|Local da Key 
+</gallery>
+
+Com a chave em mãos siga para sudeste, sempre com cuidado, até encontrar uma porta, ({{mapa|33835,31666,8:2|aqui}}), use a [[Wooden Cage Key]]. Após isso a chave irá sumir (ou seja cada jogador terá que usar a sua própria key).
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Ogre Revenge Quest 1.png
+</gallery>
+
+Desça a única escada do local e chegaremos na tumba onde passaremos pelos Puzzles.
+
+<big>'''Teste 1 - What is your vocation?'''</big><br>
+Esse teste é o mais fácil do local. Basta entrar no teleport que tem o item correspondente a sua vocação, conforme imagem abaixo:
+
+{{DASH|'''Atenção:''' Caso você erre o primeiro Teste, será jogado '''para fora da caverna''', no meio das criaturas e próximo á cachoeira.}}
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Ogre Revenge Puzzle 1.png
+</gallery>
+
+<big>'''Teste 2 - Trails of Blaze'''</big><br>
+Ao passar o primeiro teste você estará em outra sala. Nesse teste teremos que passar no portal correspondente ao número de [[Coal Basin]]s <span style="vertical-align:text-bottom">[[Arquivo:Coal Basin.gif|link=]]</span> acesos:
+* Todos [[Coal Basin]]s '''apagados''' = Teleport 1
+* 01 [[Coal Basin]] '''aceso''' = Teleport 2
+* 02 [[Coal Basin]]s '''acesos''' = Teleport 3
+* Todos [[Coal Basin]]s '''acesos''' = Teleport 4
+
+{{DASH|'''Nota:''' Caso erre aqui, você voltará para a sala do Teste 1.}}
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Ogre Revenge Puzzle 2.png
+</gallery>
+
+<big>'''Teste 3 - Mummies in the Dark'''</big></br>
+Ao fazer tudo corretamente, você estará no próximo teste, que é um pouco menos complicado mas requer atenção.<br>
+Você deverá entrar em um dos 4 teleports de acordo com a cor do piso ([[Black Marble Floor|preto]]), quando qualquer uma das 2 [[Mummy]]s estiverem pisando.<br>
+Veja um exemplo na imagem abaixo, onde nesse caso seria possível passar pelo teleport 2 ou o 4.<br>
+
+{{DASH|'''Nota''': Caso erre aqui, você voltará para a sala do Teste 1.}}
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Ogre Revenge Puzzle 3.png
+</gallery>
+
+<big>'''Teste 4 - Pathway of Ever Changing Knowledge'''</big><br>
+Ao fazer tudo corretamente, você estará no próximo teste, que requer agilidade e boa memória (ou então um outro jogador para ficar te ajudando).
+
+Há na sala uma sequência de pisos ao sul que ficam se alternando a cada 7-8 segundos.<br>
+Funciona da seguinte maneira: a ordem que está embaixo é a ordem que você terá que pisar para avançar no caminho de cima.<br>
+
+{{DASH|'''Nota:''' Caso erre aqui, você voltará para a sala do Teste 1.}}
+
+Temos como exemplo a foto a seguir:
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Ogre Revenge Puzzle 4.png
+</gallery>
+
+Nesse caso o jogador teria que passar conforme mostra a linha desenhada para conseguir chegar ao fim, porém esse trajeto é quase impossível de se fazer dentro do tempo, neste caso sugerimos algumas opções:<br>
+# O jogador irá aguardar uma sequência fácil de seguir, ou seja, quase em linha reta, passando de uma vez.
+# O jogador passa a primeira, e espera na sequência uma ordem mais fácil de passar as 3 seguintes.
+# O jogador pede para um amigo ir falando a ordem para ele. 
+
+Passando este teste abra a porta a sua esquerda e tome cuidado com as criaturas do local, [[Black Sphinx Acolyte]], [[Priestess Of The Wild Sun]] e [[Burning Gladiator]]s. Logo ao norte, ({{mapa|33825,31594,9:2|aqui}}) haverá uma outra porta, '''abra para liberar o atalho''' e não precisar mais passar por esses 4 testes (apenas abra e volte).
+
+Na sala você achará um túmulo com dois [[Scorpion]]s (um de cada lado), clique do lado '''ESQUERDO''' do túmulo, pois o direito irá lhe dar um dano de fogo referente a metade de seu hp. Ao clicar no túmulo correto, descobriremos que está vazio.
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Ogre Revenge Fire Damage.png|Jogador clicando do lado errado.
+Arquivo:Scorpion Grave.png|Jogador clicando no local correto.
+</gallery>
+
+{{DASH|'''Atenção:''' A partir deste ponto a missão da '''Kilmaresh Quest''' está concluída e o spoiler continua com a missão da '''Grave Danger Quest'''. Caso só esteja aqui devido a '''Kilmaresh Quest''', reporte sua missão agora para a NPC [[Saideh]].}}
+
+<big>'''Teste 5 - The More You See the Less You Fear'''</big><br>
+Esse teste provavelmente será o que o jogador mais erre. Aqui você tem que ver qual piso tem mais e entrar no teleport correspondente (conforme foto abaixo).
+
+Os pisos mudam de posição a cada 10 segundos, logo o jogador não terá tempo de contar todos os pisos, então terá que "deduzir" por sua conta qual tem mais. Uma dica é tentar entrar sempre pelo piso de madeira ou o piso preto, pois se destacam dos demais.<br>
+Passando por esse teste corretamente, abra a porta ao norte para destrancá-la e depois siga ao sul e estaremos no último teste.
+
+{{DASH|'''Nota:''' Caso erre aqui, você voltará para a sala do Teste 1. Mas agora você poderá entrar pela porta ao norte que destrancamos no Teste anterior, não havendo necessidade então de passar novamente por todos eles.}}
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Ogre Revenge Puzzle 5.png
+</gallery>
+
+<big>'''Teste 6 - The Labyrinth of Ancient Melody'''</big><br>
+Esse teste é o mais fácil, basta pisar em todos os pisos brilhantes na ordem correta, fazendo com que apareça uma nota musical '''VERDE'''.<br>
+Você deverá pisar uma única vez em cada piso, caso pise duas vezes em um piso ou no piso errado, notas musicais '''VERMELHAS''' irão aparecer, fizemos um mapa do qual você irá passar apenas uma vez em cada ''sqm'', ficando fácil de resolver.<br>
+No lado esquerdo do labirinto existe uma alavanca, puxe-a se precisar "resetar" o seu processo.<br>
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Ogre Revenge Puzzle 6.png|Siga a linha vermelha do "Começo" ao "Fim" e entre na porta ao norte.
+</gallery>
+
+Se você chegar ao final e conseguir usar a porta, significa que você fez tudo certo e basta continuar a quest, caso contrário "resete" os ''sqms'' puxando a alavanca e passe pelos pisos brilhantes novamente.
+
+Passando pela porta selada, haverá uma outra porta a direita, ({{Mapa|33817,31651,9:2|aqui}}) que libera acesso fácil a este local e uma escada que te leva ao andar inferior do [[Kilmaresh Puzzle]].<br>
+Desça as escadas e apenas siga para o norte onde haverá uma última passagem, ({{Mapa|33812,31639,10:2|aqui}}), passe por ela e você estará em uma sala onde estará o túmulo, use o [[Vial of Potent Holy Water]] [[Arquivo:Vial of Potent Holy Water.gif|link=]], abençoando o túmulo e impedindo que a "Legião" leve esse Lich-knight.<br>
+
+<gallery mode="nolines">
+Arquivo:Túmulo Kilmaresh.png|Finalizando a parte da Grave Danger
+</gallery>
+
+{{DASH|'''Atenção:''' A partir deste ponto a missão da '''Grave Danger Quest''' está concluída e temos como complemento as falas com a NPC [[Saideh]] para poder finalizar a parte da '''Kilmaresh Quest'''.}}
+
+Volte a NPC [[Saideh]] para reportar a sua missão, falando '''Hi - Mission''', e receba 20k de experiência e o [[Golden Bijou]] [[Arquivo:Golden Bijou.gif|link=]], uma das 4 partes necessárias para montarmos o [[The Regalia of Suon]].
+
+'''Reportando a missão'''
+
+{{transcrições|npc=Saideh|texto=
+''Jogador'': '''hi'''<br>
+[[Saideh]]: Hello, my name is Saideh. Once this was the entry of the crypt of our heroes. One of the graves belongs to our beloved hero Dayyan. Nowdays it is not a good idea to visit this place...<br>
+[[Saideh]]: Unfortunately hordes of ogres have hagged it. A brave adventurer could change this situation.<br>
+''Jogador'': '''mission'''<br>
+[[Saideh]]: The grave has been violated? It seems that the ogres aren't the most dangerous threat. These creatures are not capable to surpass the second floor with all the puzzles. But the monsters around the desecrated grave are different, much more intelligent. ...<br>
+[[Saideh]]: Although your mission was not as successful as I hoped, I would like to thank you for your help. Take this as a little reward. It's a precious relic from earlier times. More precisely, it's one of four parts of the relic called the Regalia of Suon. ...<br>
+[[Saideh]]: Should you ever find the other three parts, a talented jeweler might be able to combine them and recreate the regalia for you.}}
+
+<gallery mode="nolines">
+Arquivo:Pegando Golden Bijou.png|Finalizando a missão ''The Revenge of the Ogres''.
+</gallery>

@@ -2992,6 +2992,18 @@ Storage = {
 					Remains = 46925,
 				},
 				AccessDoor = 46926,
+				-- LunarisOT (P0-F): The Revenge of the Ogres, Saideh's mission (data-otservbr-global/lib/quests/kilmaresh.lua)
+				Ogres = {
+					Mission = 46930, -- 1 accepted, 2 Dayyan's grave found empty, 3 reported to Saideh
+					CageGate = 46931, -- 1: the wooden cage key opened the cage gate for good (quest door 33835,31666,8)
+					PathDoor = 46932, -- 1: the door after the fourth test (quest door 33824,31603,9)
+					ScorpionShortcut = 46933, -- 1: opened from the Scorpion Grave's room (quest door 33824,31596,9)
+					BoardShortcut = 46934, -- 1: opened after the fifth test (quest door 33792,31627,9)
+					LabyrinthShortcut = 46935, -- 1: opened from the stair room (quest door 33817,31651,9)
+					Labyrinth = 46936, -- the sixth test's sparkles stepped on, one bit each (Kilmaresh.Ogres.SPARKLES)
+					LabyrinthFailed = 46937, -- 1: a sparkle stepped on twice, until the lever resets the test
+					LabyrinthSolved = 46938, -- 1: every sparkle once (quest door 33812,31655,9)
+				},
 			},
 			Orcsoberfest = {},
 		},

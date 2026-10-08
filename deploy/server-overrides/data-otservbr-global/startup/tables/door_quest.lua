@@ -753,6 +753,9 @@ QuestDoorAction = {
 			{ x = 32543, y = 31856, z = 6 },
 			{ x = 33376, y = 32798, z = 8 },
 			{ x = 33812, y = 31639, z = 10 },
+			-- LunarisOT (P0-F): the Kilmaresh grave hall's north door, beside its south door above (it was a quest door
+			-- without an action id, sealed for everyone)
+			{ x = 33812, y = 31613, z = 10 },
 			{ x = 32959, y = 31541, z = 7 },
 			{ x = 33288, y = 32479, z = 9 },
 			{ x = 32355, y = 32163, z = 11 },
@@ -865,6 +868,41 @@ QuestDoorAction = {
 			{ x = 33855, y = 31450, z = 9 },
 			{ x = 33912, y = 31466, z = 9 },
 		},
+	},
+	-- LunarisOT (P0-F): The Revenge of the Ogres (lib/quests/kilmaresh.lua, Kilmaresh.Ogres). These quest doors had no
+	-- action id (four had the placeholder 65535), so each was sealed for everyone and the crypt could not be entered.
+	-- Saideh's door behind the waterfall: open once her mission is taken
+	[Storage.Quest.U12_20.KilmareshQuest.Ogres.Mission] = {
+		itemId = 5289,
+		itemPos = { { x = 33845, y = 31635, z = 7 } },
+	},
+	-- the cage gate on floor 8: the wooden cage key opens it for good (actions_cagekey.lua)
+	[Storage.Quest.U12_20.KilmareshQuest.Ogres.CageGate] = {
+		itemId = 5287,
+		itemPos = { { x = 33835, y = 31666, z = 8 } },
+	},
+	-- the doors that open from one side (revenge_of_the_ogres.lua): after the fourth test, from the Scorpion Grave's room,
+	-- after the fifth test, from the stair room after the sixth
+	[Storage.Quest.U12_20.KilmareshQuest.Ogres.PathDoor] = {
+		itemId = 31568,
+		itemPos = { { x = 33824, y = 31603, z = 9 } },
+	},
+	[Storage.Quest.U12_20.KilmareshQuest.Ogres.ScorpionShortcut] = {
+		itemId = 9567,
+		itemPos = { { x = 33824, y = 31596, z = 9 } },
+	},
+	[Storage.Quest.U12_20.KilmareshQuest.Ogres.BoardShortcut] = {
+		itemId = 9558,
+		itemPos = { { x = 33792, y = 31627, z = 9 } },
+	},
+	[Storage.Quest.U12_20.KilmareshQuest.Ogres.LabyrinthShortcut] = {
+		itemId = 9567,
+		itemPos = { { x = 33817, y = 31651, z = 9 } },
+	},
+	-- the sealed door north of the labyrinth: open once every sparkle was stepped on once
+	[Storage.Quest.U12_20.KilmareshQuest.Ogres.LabyrinthSolved] = {
+		itemId = 9558,
+		itemPos = { { x = 33812, y = 31655, z = 9 } },
 	},
 	[Storage.Quest.U12_60.APiratesTail.TentuglyDoor] = {
 		itemId = false,

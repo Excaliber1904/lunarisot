@@ -56,6 +56,7 @@ local questModules = {
 	"055_child_of_destiny", -- LunarisOT: the Isle of Destiny route
 	"056_venore_daily_tasks", -- LunarisOT: Norman the Foreman's jobs
 	"057_goblin_merchant", -- LunarisOT: Rafzan's six tasks
+	"059_kilmaresh_quest", -- LunarisOT (P0-F): the Kilmaresh Quest (real Tibia's; mission ids 59001-59008)
 	"100_almanac_of_the_dark_orders", -- LunarisOT: The Almanac of the Dark Orders (Track B, the flagship quest)
 }
 

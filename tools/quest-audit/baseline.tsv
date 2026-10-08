@@ -68,18 +68,6 @@ dead-aid	50254	LAUNCH-PLAN Quests finding (4)	aid 50254 is registered in data-ot
 dead-aid	50390	LAUNCH-PLAN Quests finding (4)	aid 50390 is registered in data-otservbr-global/scripts/movements/teleport/fibula.lua but no item on a map has it
 dead-aid	50391	LAUNCH-PLAN Quests finding (4)	aid 50391 is registered in data-otservbr-global/scripts/movements/teleport/fibula.lua but no item on a map has it
 dead-aid	57303	register: Dangerous Depths Quest (P0-H1); Makeshift Warrior Outfits Quest (P0-H1)	aid 57303 is registered in data-otservbr-global/scripts/quests/dangerous_depth/actions_crude_lava_pump_achievements.lua but no item on a map has it
-dead-aid	57531	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57531 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_tpvoc.lua but no item on a map has it
-dead-aid	57532	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57532 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_tpvoc.lua but no item on a map has it
-dead-aid	57533	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57533 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_tpvoc.lua but no item on a map has it
-dead-aid	57534	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57534 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_tpvoc.lua but no item on a map has it
-dead-aid	57535	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57535 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_steptile.lua but no item on a map has it
-dead-aid	57536	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57536 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_steptile.lua but no item on a map has it
-dead-aid	57537	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57537 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_steptile.lua but no item on a map has it
-dead-aid	57538	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57538 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_steptile.lua but no item on a map has it
-dead-aid	57539	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57539 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_firetp.lua but no item on a map has it
-dead-aid	57540	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57540 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_firetp.lua but no item on a map has it
-dead-aid	57541	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57541 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_firetp.lua but no item on a map has it
-dead-aid	57542	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	aid 57542 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/movements_firetp.lua but no item on a map has it
 dead-aid	64015	LAUNCH-PLAN Quests finding (4)	aid 64015 is registered in data-otservbr-global/scripts/quests/extension_mota/movements_extension_mota.lua but no item on a map has it
 dead-aid	64016	LAUNCH-PLAN Quests finding (4)	aid 64016 is registered in data-otservbr-global/scripts/quests/extension_mota/movements_extension_mota.lua but no item on a map has it
 dead-uid	1056	LAUNCH-PLAN Quests finding (4)	uid 1056 is registered in data-otservbr-global/scripts/actions/rookgaard/bear_room_quest/bear_room_quest_lever.lua but no item on a map has it
@@ -96,9 +84,6 @@ dead-uid	50513	register: Oramond Quest (P1-G1); Rathleton Quest (P1-G1)	uid 5051
 dead-uid	50624	register: Oramond Quest (P1-G1); Rathleton Quest (P1-G1)	uid 50624 is registered in data-otservbr-global/scripts/movements/oramond/teleport.lua but no item on a map has it
 dead-uid	50625	register: Oramond Quest (P1-G1); Rathleton Quest (P1-G1)	uid 50625 is registered in data-otservbr-global/scripts/movements/oramond/teleport.lua but no item on a map has it
 dead-uid	57528	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	uid 57528 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/actions_tortoise.lua but no item on a map has it
-dead-uid	57530	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	uid 57530 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/actions_cagekey.lua but no item on a map has it
-dead-uid	57543	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	uid 57543 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/actions_tumulo.lua but no item on a map has it
-dead-uid	57544	register: Citizen of Issavi Outfits Quest (P0-F); Kilmaresh Quest (P0-F)	uid 57544 is registered in data-otservbr-global/scripts/quests/kilmaresh_quest/actions_tumuloerro.lua but no item on a map has it
 dup-npc-type	harlow	LAUNCH-PLAN Quests finding (18)	"harlow" is defined in 2 files (they share one type): data-otservbr-global/npc/harlow.lua, data-otservbr-global/npc/harlow_trade.lua
 event-unknown	bossesMission	register: Cults of Tibia Quest (P0-L2)	creature event "bossesMission" is used by data-otservbr-global/scripts/quests/cults_of_tibia/creaturescripts_machine.lua but nothing registers it
 missing-creature	Mindmasher summon	LAUNCH-PLAN Quests finding (27)	unused spell (no monster casts it); Mindmasher, a Hive boss, has no monster file -> P2-I2; used in data-otservbr-global/scripts/spells/monster/mindmasher_summon.lua:16
@@ -143,7 +128,6 @@ ql-coverage	Feaster of Souls Quest	register: Feaster of Souls Quest (P0-J2)	real
 ql-coverage	Ferumbras' Ascension Quest	register: Ferumbras' Ascension Quest (P0-K)	real Tibia has a Quest Log entry for this quest; ours has none (PARTIAL)
 ql-coverage	Heart of Destruction Quest	register: Heart of Destruction Quest (P0-H2)	real Tibia has a Quest Log entry for this quest; ours has none (BROKEN)
 ql-coverage	Hero of Rathleton Quest	register: Hero of Rathleton Quest (P1-G2)	real Tibia has a Quest Log entry for this quest; ours has none (LIKELY OK)
-ql-coverage	Kilmaresh Quest	register: Kilmaresh Quest (P0-F)	real Tibia has a Quest Log entry for this quest; ours has none (BROKEN)
 ql-coverage	Kissing a Pig Quest	register: Kissing a Pig Quest (P2-B3)	real Tibia has a Quest Log entry for this quest; ours has none (MISSING)
 ql-coverage	Krailos Quest	register: Krailos Quest (P2-B2)	real Tibia has a Quest Log entry for this quest; ours has none (PARTIAL)
 ql-coverage	Liquid Black Quest	register: Liquid Black Quest (P1-F3)	real Tibia has a Quest Log entry for this quest; ours has none (LIKELY OK)

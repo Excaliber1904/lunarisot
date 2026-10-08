@@ -1706,6 +1706,28 @@ ItemAction = {
 			{ x = 33916, y = 31642, z = 9 },
 		},
 	},
+	-- LunarisOT (P0-F): The Revenge of the Ogres, the crypt's teleports (lib/quests/kilmaresh.lua, Kilmaresh.Ogres; the
+	-- scripts registered these ids, but no map item carried them). The first test, under the bone club, the snakebite rod,
+	-- the crossbow and the wand of inferno (movements_tpvoc.lua)
+	[57531] = { itemId = 1949, itemPos = { { x = 33829, y = 31642, z = 9 } } },
+	[57532] = { itemId = 1949, itemPos = { { x = 33831, y = 31642, z = 9 } } },
+	[57533] = { itemId = 1949, itemPos = { { x = 33833, y = 31642, z = 9 } } },
+	[57534] = { itemId = 1949, itemPos = { { x = 33835, y = 31642, z = 9 } } },
+	-- the second test, for 0, 1, 2 and 3 lit basins (movements_firetp.lua)
+	[57539] = { itemId = 1949, itemPos = { { x = 33829, y = 31630, z = 9 } } },
+	[57540] = { itemId = 1949, itemPos = { { x = 33831, y = 31630, z = 9 } } },
+	[57541] = { itemId = 1949, itemPos = { { x = 33833, y = 31630, z = 9 } } },
+	[57542] = { itemId = 1949, itemPos = { { x = 33835, y = 31630, z = 9 } } },
+	-- the third test, one for each black stripe (movements_steptile.lua)
+	[57535] = { itemId = 1949, itemPos = { { x = 33829, y = 31620, z = 9 } } },
+	[57536] = { itemId = 1949, itemPos = { { x = 33831, y = 31620, z = 9 } } },
+	[57537] = { itemId = 1949, itemPos = { { x = 33833, y = 31620, z = 9 } } },
+	[57538] = { itemId = 1949, itemPos = { { x = 33835, y = 31620, z = 9 } } },
+	-- the fifth test, on white marble, black marble, stone tile and wooden floor (revenge_of_the_ogres.lua)
+	[57545] = { itemId = 1949, itemPos = { { x = 33792, y = 31617, z = 9 } } },
+	[57546] = { itemId = 1949, itemPos = { { x = 33792, y = 31618, z = 9 } } },
+	[57547] = { itemId = 1949, itemPos = { { x = 33792, y = 31620, z = 9 } } },
+	[57548] = { itemId = 1949, itemPos = { { x = 33792, y = 31621, z = 9 } } },
 	-- The Rookie Guard Quest - Mission 02: Defence!
 	-- Path: data\scripts\actions\quests\the_rookie_guard\mission02_defense.lua
 	-- Stone piles
@@ -3404,6 +3426,12 @@ ItemUnique = {
 		itemPos = { x = 33755, y = 32161, z = 14 },
 	},
 	-- Kilmaresh Quest
+	-- LunarisOT (P0-F): The Revenge of the Ogres, the box beside the fire pit on floor 8 that holds the wooden cage key
+	-- (kilmaresh_quest/actions_cagekey.lua; the script registered this id, but no map item carried it)
+	[57530] = {
+		itemId = 2469,
+		itemPos = { x = 33768, y = 31623, z = 8 },
+	},
 	[57505] = {
 		itemId = 31349,
 		itemPos = { x = 33899, y = 31643, z = 9 },

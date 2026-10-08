@@ -1,0 +1,11 @@
+Kilmaresh Quest sources for deploy/n3/p0f_build.php (LunarisOT P0-F, quest lane 2, 2026-10-08).
+
+Each file is TibiaWiki BR (tibiawiki.com.br, CC BY-SA; the NPC lines quoted there are CipSoft's) fetched through the
+wiki's own api.php in the built-in browser (the site refuses scripts outside a browser), saved byte for byte and checked
+with SHA-256 against the text the page returned. The facts are TibiaWiki's; the lines are CipSoft's.
+
+br-saideh-kilmaresh-puzzle.txt
+  pages: "Saideh" rev 436074 (2026-06-13T19:30:12Z), "Quest:Kilmaresh Puzzle" rev 371999 (2022-11-21T14:09:58Z)
+  sha256 b10fcdd1c1631f0984247433c3f63f5526d0744b1dab1002930804a29c10758a, 13491 bytes
+  used for: Saideh's lines (The Revenge of the Ogres), the six tests, the doors, the reward (20,000 experience and the
+  Golden Bijou)

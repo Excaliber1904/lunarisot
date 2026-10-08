@@ -211,7 +211,8 @@ local function creatureSayCallback(npc, creature, type, message)
 			player:addAchievement("Sculptor Apprentice", 'Congratulations! You earned the achievement "Sculptor Apprentice".')
 			player:addItem(31574, 1)
 			npcHandler:say({ "Congratulations, you have completed the 3 jobs I gave you." }, npc, creature) -- needs review, this is not the speech of the global
-			player:setStorageValue(Storage.Quest.U12_20.KilmareshQuest.Fourteen.Remains, 1)
+			-- LunarisOT (P0-F): this set Fourteen.Remains, the key that opened Saideh's mission; her mission stands on its
+			-- own now (Kilmaresh.Ogres, as in real Tibia), so nothing reads it any more
 			npcHandler:setTopic(playerId, 14)
 		else
 			npcHandler:say({ "Sorry." }, npc, creature)
