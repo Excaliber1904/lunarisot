@@ -108,7 +108,7 @@ Template:
 | L63 | 2026-10-08 | Canary, datapack | An Action registered by square on a square players can stand on: the items a player carries there find no Action (potions, runes, food do nothing) | Register by the item's unique or action id; the quest audit's `pitfall-position-action`; memory `canary-engine-pitfalls` | Closed for ours; 5 others recorded (Quests finding (113)) |
 | L64 | 2026-10-08 | NPC lib, tests | An NPC farewell set as a table of lines is never said (the talk's end cancels it), and the tests passed: they record what the script hands to `NpcHandler:say`, not what the player gets | A farewell or walk-away line is one line of text; the quest audit's `pitfall-npc-table-end`; `tools_npc_end_lines.php` in `tools-suite.ps1`; memory `canary-engine-pitfalls` | Closed |
 | L65 | 2026-10-08 | Login server, races | A request read the time before it waited for the row it judged: a forget that committed during the wait was judged by the earlier time | A time compared with a locked row is read after the lock, on every try: the clock passed as a function, a test whose clock moves at the lookup, a live test that ends the row during the wait | Closed (sweep: the login server's and the website's time comparisons) |
-| L66 | 2026-10-08 | Tests, client data | A use handler waited for a target the client can never send: the sacramental wine has no "use with", so the Aspiring Oracle's sacrifices could never count in the game, while its test passed a statue as the target | Tests call handlers as the engine does (`KM.onUse`: a plain use gets the engine's stand-in table, "use with" only for items with the multiuse flag); a quest item a player uses gets one real-client use in a test; the quest audit's check (next commit) | Closed for ours (sweep: the Kilmaresh items; the audit check for the rest) |
+| L66 | 2026-10-08 | Tests, client data | A use handler waited for a target the client can never send: the sacramental wine has no "use with", so the Aspiring Oracle's sacrifices could never count in the game, while its test passed a statue as the target | Tests call handlers as the engine does (`KM.onUse`: a plain use gets the engine's stand-in table, "use with" only for items with the multiuse flag); a quest item a player uses gets one real-client use in a test; the quest audit's `pitfall-use-target` | Closed for ours; The Curse Spreads' symbol open (finding (117)) |
 
 ## The lessons
 
@@ -1690,11 +1690,14 @@ Template:
   counted nothing there).
 - **Prevention:** `KM.onUse` (`deploy/tests/km_lib.lua`): a plain use gets the engine's stand-in table, and a "use
   with" call for an item without the multiuse flag fails the test. A quest item a player uses gets one real-client
-  use in a test (the `km3b`/`km6b` pattern: GOD's client, `"@use 65535,0,0,<id>,0"`). Next, a check that blocks: the
-  quest audit reports an Action on item ids whose handler reads its target while none of the ids has the multiuse
-  flag (its own commit). Memory `canary-engine-pitfalls` (use and use with, the stand-in table).
+  use in a test (the `km3b`/`km6b` pattern: GOD's client, `"@use 65535,0,0,<id>,0"`). A check that blocks: the quest
+  audit's `pitfall-use-target` reports an Action on item ids whose handler reads its target while none of the ids has
+  the multiuse flag (the commit that adds this line; with the first Oracle it reports the wine). Memory
+  `canary-engine-pitfalls` (use and use with, the stand-in table).
 - **Sweep:** every Kilmaresh item a handler uses on something: the sceptre 31414, the potion 31350, the shards
   31354-31356, the pick 31613, the peeler 31328, the honey glass 31331, the auger 31334, the cage key 31379, the wool
   31725, the net 31489, the small emerald 3032 and the gem 36706 have the flag; only the wine has not
   (`server/data/items/appearances.dat` and both client assets agree). 93 test files call use handlers directly (285
-  calls in `deploy/tests`); they were not checked one by one: the audit check covers the code they test.
+  calls in `deploy/tests`); they were not checked one by one: the audit check covers the code they test. Its first
+  run over the datapack found one more: The Curse Spreads' golden symbol of Suon (27499), whose handler waits for a
+  totem as its target, so the mission's totems step cannot be done (finding (117), High; its test passed a totem).

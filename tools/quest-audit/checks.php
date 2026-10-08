@@ -49,8 +49,10 @@ function qaLoad(string $ROOT, string $SERVER, string $OUT): array {
     $D['teleports'] = qaTsv("$OUT/map/teleports.tsv");
     $D['custom'] = qaTsv("$OUT/map/custom-maps.tsv");
     $D['app'] = [];
+    $D['appMultiuse'] = false; // whether the dump has the multiuse column (older dumps reused with --reuse do not)
     foreach (qaTsv("$OUT/map/appearances.tsv") as $r) {
-        $D['app'][(int)$r['id']] = ['top' => (int)$r['top'], 'container' => $r['container'] === 'true', 'market' => (int)$r['market'], 'unpass' => ($r['unpass'] ?? '') === 'true'];
+        $D['app'][(int)$r['id']] = ['top' => (int)$r['top'], 'container' => $r['container'] === 'true', 'market' => (int)$r['market'], 'unpass' => ($r['unpass'] ?? '') === 'true', 'multiuse' => ($r['multiuse'] ?? '') === 'true'];
+        if (isset($r['multiuse'])) $D['appMultiuse'] = true;
     }
     // the squares scripts register Actions on, as the server has them: status and items, bottom first (null: no
     // squares.tsv, older dumps reused with --reuse)
@@ -205,6 +207,7 @@ const QA_FINDING = [
     'q0' => 'LAUNCH-PLAN Quests finding (18)', // the quest audit's other checks (Q0)
     'sign' => 'LAUNCH-PLAN "Findings (onHealthChange chat)" (1)', // damage read as positive in onHealthChange (L32)
     'posaction' => 'LAUNCH-PLAN Quests finding (113)', // Actions by square on squares players can stand on (L63)
+    'usetarget' => 'LAUNCH-PLAN Quests finding (117)', // use handlers that wait for a target their items never get (L66)
 ];
 
 function qaRowsPointer(array $rows): string {
@@ -921,6 +924,27 @@ function qaCheckNpcTableEnds(array $D, array &$P): void {
     }
 }
 
+// An Action on item ids whose use handler reads its target while none of the ids has the client's "use with" (the
+// appearance's multiuse flag): the client offers no "use with" for them and Canary's Game::playerUseItemEx refuses one,
+// so a plain use hands the handler the engine's stand-in for no target and the code that waits for a target never runs
+// in the game (lesson L66, P0-F, 2026-10-08: the Aspiring Oracle's wine). The harness reads each handler's own source
+// (a handler that hands `target` on to a library counts as reading it).
+function qaCheckUseTarget(array $D, array &$P): void {
+    if (!$D['appMultiuse']) {
+        qaAdd($P, 'pitfall-use-target', '(no multiuse column)', 'the map dumps\' appearances.tsv has no multiuse column (older dumps reused with --reuse?): run the audit without --reuse', QA_FINDING['usetarget']);
+        return;
+    }
+    foreach ($D['regs'] as $r) {
+        if ($r['kind'] !== 'action' || ($r['usetarget'] ?? '') !== 'yes') continue;
+        $ids = array_values(array_filter(array_map('intval', explode(',', $r['ids'])), fn($id) => $id > 0));
+        if (!$ids) continue;
+        $aimable = array_filter($ids, fn($id) => $D['app'][$id]['multiuse'] ?? false);
+        if ($aimable) continue;
+        $names = implode(', ', array_map(fn($id) => ($D['itemName'][$id] ?? '?') . " ($id)", array_slice($ids, 0, 6))) . (count($ids) > 6 ? ', ...' : '');
+        qaAdd($P, 'pitfall-use-target', "{$r['file']} ids " . implode(',', $ids), "its use handler reads its target, but none of its items can be used with something in the client ($names: no multiuse flag): a player can only use them, and the handler gets no target; go by the player's position or the item itself (lesson L66)", QA_FINDING['usetarget']);
+    }
+}
+
 function qaCheckHarness(array $D, array &$P): void {
     foreach ($D['status'] as $s) {
         if ($s['status'] === 'ok') continue;
@@ -1002,6 +1026,7 @@ const QA_CHECKS = [
     'pitfall-damage-sign' => 'Pitfall: onHealthChange reads damage as positive (Canary: negative)',
     'pitfall-position-action' => 'Pitfall: an Action by square on a square players can stand on (their carried items do nothing there)',
     'pitfall-npc-table-end' => 'Pitfall: an NPC farewell or walk-away line set as a table (never said)',
+    'pitfall-use-target' => 'Pitfall: a use handler reads its target, but none of its items has "use with" (the target never comes)',
     'lua-load-error' => 'Lua file that fails while loading',
     'startup-log' => 'Startup log warning or error',
 ];
@@ -1021,6 +1046,7 @@ function questAuditMain(string $ROOT, string $TOOL, string $SERVER, string $OUT,
     qaCheckPitfalls($D, $P);
     qaCheckPositionActions($D, $P);
     qaCheckNpcTableEnds($D, $P);
+    qaCheckUseTarget($D, $P);
     qaCheckHarness($D, $P);
     $logFile = isset($opts['no-log']) ? null : qaCheckLog($D, $P, $opts);
     ksort($P);

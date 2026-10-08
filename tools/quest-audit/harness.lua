@@ -353,6 +353,45 @@ local CALLBACKS = {
 	"onExtendedOpcode", "onAdvance", "onStartup", "onShutdown", "onTime", "onRecord", "onPeriodChange", "onSave",
 	"onCastSpell", "onUseWeapon",
 }
+-- whether a use handler reads its target (lesson L66): its fourth parameter (onUse(player, item, fromPosition, target,
+-- ...), whatever it is called; with fewer it cannot) named in the function's own source after its parameter list, string
+-- literals and comments taken out. "yes", "no", or "" when the source cannot be read. A handler that hands its target on
+-- to a library counts as reading it.
+local SOURCES = {}
+local function readsTarget(fn)
+	local info = type(fn) == "function" and debug.getinfo(fn, "S")
+	if not info or info.what ~= "Lua" or type(info.source) ~= "string" or info.source:sub(1, 1) ~= "@" then
+		return ""
+	end
+	local name = debug.getlocal(fn, 4)
+	if not name then
+		return "no"
+	end
+	local path = info.source:sub(2)
+	local lines = SOURCES[path]
+	if not lines then
+		local f = realOpen(path, "r")
+		if not f then
+			return ""
+		end
+		lines = {}
+		for l in f:lines() do
+			lines[#lines + 1] = l
+		end
+		f:close()
+		SOURCES[path] = lines
+	end
+	local body = {}
+	for i = info.linedefined, info.lastlinedefined do
+		local l = (lines[i] or ""):gsub('"[^"]*"', '""'):gsub("'[^']*'", "''"):gsub("%-%-.*$", "")
+		if i == info.linedefined then
+			l = l:gsub("^.-function[^%(]*%b()", "") -- (the parameter list names it)
+		end
+		body[#body + 1] = l
+	end
+	return table.concat(body, "\n"):find("%f[%w_]" .. name:gsub("%p", "%%%0") .. "%f[^%w_]") and "yes" or "no"
+end
+
 local function makeClass(kind)
 	local class = {}
 	local objmt = {
@@ -399,6 +438,9 @@ local function makeClass(kind)
 		if rec and not rec.registered then
 			seq = seq + 1
 			rec.seq, rec.registered = seq, true
+			if kind == "action" then
+				rec.useTarget = readsTarget(rawget(o, "onUse"))
+			end
 			REC[#REC + 1] = rec
 		end
 		return true
@@ -660,13 +702,13 @@ local function writer(name, header)
 end
 
 -- registrations
-local fr = writer("registrations.tsv", "seq\tfile\tphase\tkind\tname\twords\taids\tuids\tids\tpositions\ttypes\tmonsters")
+local fr = writer("registrations.tsv", "seq\tfile\tphase\tkind\tname\twords\taids\tuids\tids\tpositions\ttypes\tmonsters\tusetarget")
 for _, r in ipairs(REC) do
 	fr:write(
 		string.format("%d", r.seq or 0), "\t", clean(r.file), "\t", clean(r.phase), "\t", r.kind, "\t", clean(r.name), "\t",
 		clean(table.concat(r.words, "|")), "\t", table.concat(r.aids, ","), "\t", table.concat(r.uids, ","), "\t",
 		table.concat(r.ids, ","), "\t", table.concat(r.positions, ";"), "\t", clean(table.concat(r.types, ",")), "\t",
-		clean(table.concat(r.monsters or {}, "|")), "\n"
+		clean(table.concat(r.monsters or {}, "|")), "\t", r.useTarget or "", "\n"
 	)
 end
 fr:close()

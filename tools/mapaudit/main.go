@@ -18,7 +18,8 @@
 //
 // Also writes, for the quest audit (tools/quest-audit): all-map-ids.tsv (every action/unique id on every map),
 // teleports.tsv (every teleport of every map with its destination's status), appearances.tsv (client object
-// flags: on-top order, container, market category) and custom-maps.tsv (each custom map, active or why not).
+// flags: on-top order, container, market category, unpassable, multiuse) and custom-maps.tsv (each custom map, active
+// or why not).
 // SQUARES=<file> (one x,y,z per line): also squares.tsv, each of those squares as the server has it (the map that
 // holds it and its status) with the item ids on it, bottom first (the quest audit's squares of position Actions).
 //
@@ -135,11 +136,13 @@ func fields(b []byte, fn func(num, wire int, v uint64, data []byte)) {
 }
 
 // appInfo: the client object flags Canary's item type comes from (Items::loadFromProtobuf): on-top order (clip 1,
-// bottom 2, top 3), the container flag and the market category (the item type when present).
+// bottom 2, top 3), the container flag, the market category (the item type when present) and multiuse (the client's
+// "use with": without it a use hands the script no target, lesson L66).
 type appInfo struct {
 	top       int
 	container bool
 	market    int
+	multiuse  bool
 }
 
 var appearances = map[uint16]appInfo{}
@@ -181,6 +184,8 @@ func loadUnpassable(assets string) map[uint16]bool {
 							top = v3 != 0
 						case n3 == 5 && w3 == 0 && v3 != 0: // container
 							info.container = true
+						case n3 == 9 && w3 == 0 && v3 != 0: // multiuse ("use with")
+							info.multiuse = true
 						case n3 == 36 && w3 == 2: // market: field 1 = category
 							fields(d3, func(n4, w4 int, v4 uint64, _ []byte) {
 								if n4 == 1 && w4 == 0 {
@@ -927,9 +932,9 @@ func main() {
 	app := make([]string, 0, len(ids))
 	for _, id := range ids {
 		a := appearances[uint16(id)]
-		app = append(app, fmt.Sprintf("%d\t%d\t%v\t%d\t%v", id, a.top, a.container, a.market, unpass[uint16(id)]))
+		app = append(app, fmt.Sprintf("%d\t%d\t%v\t%d\t%v\t%v", id, a.top, a.container, a.market, unpass[uint16(id)], a.multiuse))
 	}
-	must(os.WriteFile(filepath.Join(outDir, "appearances.tsv"), []byte("id\ttop\tcontainer\tmarket\tunpass\n"+strings.Join(app, "\n")+"\n"), 0o644))
+	must(os.WriteFile(filepath.Join(outDir, "appearances.tsv"), []byte("id\ttop\tcontainer\tmarket\tunpass\tmultiuse\n"+strings.Join(app, "\n")+"\n"), 0o644))
 	var cm []string
 	for _, c := range customs {
 		cm = append(cm, fmt.Sprintf("%s\t%s\t%d\t%d\t%s\t%s\t%s\t%s", c.name, c.state, c.m.tileCount, c.m.houseTiles,

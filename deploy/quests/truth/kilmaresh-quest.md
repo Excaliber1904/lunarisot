@@ -7,7 +7,7 @@
 | Chat, date | quest lane 2 (P0-F), 2026-10-08 |
 | Static check | `tools/quest-audit`: the batch's 15 dead action and unique ids of the crypt gone with The Revenge of the Ogres; First.Access, First.JamesfrancisTask (only read) stay for the NPC missions |
 | Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km3b_carried_setup.lua` (a player's own items on the peeler's crates' squares, through GOD's real client), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need), `km6_oracle.lua` (Aspiring Oracle), `km6b_wine_setup.lua` (the sacramental wine through GOD's real client); the other missions' tests come with their commits; all in `quest-regression.ps1` as `km` |
-| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id 6509c364; The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73; Aspiring Oracle: this commit |
+| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id 6509c364; The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73; Aspiring Oracle: b7d14d11; the quest audit's `pitfall-use-target` (L66): this commit |
 
 ## The Quest in Short
 
@@ -462,7 +462,7 @@ Premium (the island). No level required. The crypt's shortcuts are kept per char
 | No Quest Log entry for The Boards that Mean the World | catalog 059 | the mission (texts ours) (a6283db6) |
 | A Shark in Need had no code: Ninev spoke a Thais priest's template (his greeting and farewell), nothing gave the recipe, the balm or the wool, and the wool and the box did nothing together | `npc/ninev.lua`; nothing else | the mission, her lines and topics, the book, the ashes, the sheep, the salve, the Quest Log (76f98b73) |
 | The peeler's crates went by their squares (ours, cf09f8af; OTServBR's unique id 57518 was on no map item), which players can stand on: a player standing there could use no potion, rune or food from the bags | `actions_peeler.lua` | by the unique ids 57518-57520 on the top crates (6509c364); the quest audit's `pitfall-position-action` keeps the class out (lesson L63) |
-| Aspiring Oracle had no code: no Taya, no Enusat, nothing gave the frame, the gem, the wine or the mosaics, and the statues did nothing; Narsai knew nothing of it and had no farewell of her own (the library's "Good bye, <name>.") | nothing; `npc/narsai.lua` | the mission: Taya (new NPC), Narsai's three answers and the spoiler's farewell (as text, lesson L64), the cask by a unique id, the sarcophagus placed at startup, the Eye, the sacrifices, Enusat (new monster and spawn, a second sphinx), the mosaics, the Quest Log (this commit) |
+| Aspiring Oracle had no code: no Taya, no Enusat, nothing gave the frame, the gem, the wine or the mosaics, and the statues did nothing; Narsai knew nothing of it and had no farewell of her own (the library's "Good bye, <name>.") | nothing; `npc/narsai.lua` | the mission: Taya (new NPC), Narsai's three answers and the spoiler's farewell (as text, lesson L64), the cask by a unique id, the sarcophagus placed at startup, the Eye, the sacrifices, Enusat (new monster and spawn, a second sphinx), the mosaics, the Quest Log (b7d14d11) |
 
 ## Open Questions
 
