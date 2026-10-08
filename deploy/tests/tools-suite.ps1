@@ -26,6 +26,10 @@ $tests = @(
 	# whose kill it is by the damage map (Kilmaresh.mostDamagePlayer: Enusat, the Fafnar cultists), the cases one bot
 	# cannot reach, with LuaJIT and stand-ins (quest lane 2, P0-F, 2026-10-08; lesson L61 seen again)
 	'deploy\tests\km_most_damage.php'
+	# the boss portals' rooms (Kilmaresh's outlaws, Grimvale's, An Ancient Feud's and Feaster of Souls' bosses): each visit's
+	# timer sends out only its own visit's player, every square of a room's box counts; LuaJIT, Canary's Spectators library
+	# and stand-ins (quest lane 2, P0-F, 2026-10-08; lesson L54 seen again)
+	'deploy\tests\boss_portal_rooms.php'
 )
 $failed = 0
 foreach ($t in $tests) {

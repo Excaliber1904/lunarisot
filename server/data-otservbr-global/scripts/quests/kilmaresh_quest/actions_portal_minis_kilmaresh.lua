@@ -1,7 +1,7 @@
 local config = {
 	[1] = {
 		teleportPosition = { x = 33886, y = 31477, z = 6 },
-		bossName = "Neferi The Spy",
+		bossName = "Neferi the Spy", -- LunarisOT (P0-F): her name as the game writes it (was "Neferi The Spy")
 		requiredLevel = 250,
 		timeToFightAgain = 10, -- In hour
 		timeToDefeat = 10, -- In minutes
@@ -55,6 +55,27 @@ local config = {
 	},
 }
 
+-- LunarisOT (P0-F, 2026-10-08): the Kilmaresh Quest's Wanted (lib/quests/kilmaresh_wanted.lua). Each room's visits are
+-- counted, and a visit's ten-minute timer sends out only its own visit: a player who went in after an earlier visit
+-- ended early was sent out by that visit's timer (lesson L54; test deploy/tests/boss_portal_rooms.php)
+local visits = {}
+
+-- LunarisOT (P0-F, 2026-10-08): every square of a room's box counts. Spectators centres its box on whole squares and
+-- halves its size downwards, so a room an odd number of squares across lost its last row or column: a player standing
+-- there was not seen (a newcomer was let in and the fight's boss removed) nor sent out (lesson L54)
+local function inRoom(box, onlyPlayers)
+	local rx = math.ceil((box.to.x - box.from.x) / 2)
+	local ry = math.ceil((box.to.y - box.from.y) / 2)
+	local list = {}
+	for _, creature in ipairs(Game.getSpectators(Position(box.from.x + rx, box.from.y + ry, box.from.z), false, onlyPlayers, rx, rx, ry, ry)) do
+		local pos = creature:getPosition()
+		if pos.z == box.from.z and pos.x >= box.from.x and pos.x <= box.to.x and pos.y >= box.from.y and pos.y <= box.to.y then
+			list[#list + 1] = creature
+		end
+	end
+	return list
+end
+
 local teleportBoss = MoveEvent()
 function teleportBoss.onStepIn(creature, item, position, fromPosition)
 	if not creature or not creature:isPlayer() then
@@ -71,7 +92,7 @@ function teleportBoss.onStepIn(creature, item, position, fromPosition)
 			spec:setOnlyPlayer(false)
 			spec:setRemoveDestination(value.exitPosition)
 			spec:setCheckPosition(value.specPos)
-			spec:check()
+			spec:setCreatureDetect(inRoom(value.specPos, false))
 			if spec:getPlayers() > 0 then
 				creature:teleportTo(fromPosition, true)
 				creature:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
@@ -98,10 +119,15 @@ function teleportBoss.onStepIn(creature, item, position, fromPosition)
 			creature:teleportTo(value.destination)
 			creature:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 			creature:setBossCooldown(value.bossName, os.time() + value.timeToFightAgain * 3600)
+			visits[index] = (visits[index] or 0) + 1
+			local visit = visits[index]
 			addEvent(function()
+				if visits[index] ~= visit then
+					return -- a later visit has the room now
+				end
 				spec:clearCreaturesCache()
 				spec:setOnlyPlayer(true)
-				spec:check()
+				spec:setCreatureDetect(inRoom(value.specPos, true))
 				spec:removePlayers()
 			end, value.timeToDefeat * 60 * 1000)
 		end
