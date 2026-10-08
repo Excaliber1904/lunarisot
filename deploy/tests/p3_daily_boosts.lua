@@ -8,12 +8,27 @@ return function(t)
 	local bad = {}
 	for _, name in ipairs(creatures) do
 		local mType = MonsterType(name)
-		if mType:BestiaryStars() > 3 or mType:experience() <= 0 or #mType:getLoot() == 0 or not names[name:lower()] then
+		if mType:BestiaryStars() > 3 or mType:experience() <= 0 or #mType:getLoot() == 0 or not names[name:lower()] or not mType:isHostile() or #mType:getAttackList() == 0 then
 			bad[#bad + 1] = name
 		end
 	end
-	t.check(#creatures > 100 and #bad == 0, string.format("%d creature candidates, all Harmless to Medium, with experience and loot, spawning on the map%s", #creatures, #bad > 0 and (": wrong " .. table.concat(bad, ", ")) or ""))
+	t.check(#creatures > 100 and #bad == 0, string.format("%d creature candidates, all Harmless to Medium, with experience and loot, attacking players (D97), spawning on the map%s", #creatures, #bad > 0 and (": wrong " .. table.concat(bad, ", ")) or ""))
 	t.check(table.contains(creatures, "Rat") or table.contains(creatures, "rat"), "a normal creature (Rat) can be boosted")
+	-- D97 (owner, 2026-10-07): the bestiary creatures that never attack players (not hostile, or no attack) are never candidates
+	local harmless = {}
+	for _, name in ipairs(Game.getBestiaryList(true)) do
+		local mType = MonsterType(name)
+		if mType and (not mType:isHostile() or #mType:getAttackList() == 0) then
+			harmless[#harmless + 1] = name
+		end
+	end
+	local candidate = {}
+	for _, name in ipairs(harmless) do
+		if DailyBoosts.isCreatureCandidate(name) then
+			candidate[#candidate + 1] = name
+		end
+	end
+	t.check(#harmless > 0 and #candidate == 0, string.format("%d bestiary creatures never attack players (%s ...): none is a candidate%s", #harmless, table.concat(harmless, ", ", 1, math.min(5, #harmless)), #candidate > 0 and (": " .. table.concat(candidate, ", ")) or ""))
 	local excluded = {}
 	for _, name in ipairs(Game.getBestiaryList(true)) do
 		if not DailyBoosts.isCreatureCandidate(name) then
@@ -106,7 +121,7 @@ return function(t)
 	local row = db.storeQuery("SELECT `date`, `boostname` FROM `boosted_creature`")
 	local rowName, rowDate = Result.getString(row, "boostname"), Result.getNumber(row, "date")
 	Result.free(row)
-	t.check(creature ~= nil and rowName == creature and rowDate == tonumber(os.date("%d")), string.format("server save pick: creature %s written for day %d", tostring(creature), rowDate))
+	t.check(creature ~= nil and rowName == creature and rowDate == tonumber(os.date("%d")) and DailyBoosts.isCreatureCandidate(creature), string.format("server save pick: creature %s written for day %d", tostring(creature), rowDate))
 	t.check(nextBoss ~= nil and table.contains(bosses, nextBoss), "server save pick: boss " .. tostring(nextBoss))
 	-- a cooldown on the next boss, which the restart must reset (checked by p3_daily_boosts_after)
 	if nextBoss and bot then

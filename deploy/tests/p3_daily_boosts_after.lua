@@ -1,9 +1,11 @@
--- Phase 3 (#3 B/C), after the restart of p3_daily_boosts.ps1: Canary loaded the pair DailyBoosts.prepareNext wrote
--- (it keeps a row dated today), and start-up recorded it.
+-- Phase 3 (#3 B/C), after a restart of p3_daily_boosts.ps1: Canary loaded the pair we wrote (it keeps a row dated
+-- today), whether the server save's pick (DailyBoosts.prepareNext) or, after p3_daily_boosts_missed, the start-up step's
+-- own (D97: a start that missed the save no longer lets Canary pick), and start-up recorded it.
 return function(t)
 	local planned = tostring(KV.scoped("daily-boosts"):get("planned") or "")
 	local day, creature, boss = planned:match("^(%d+)|([^|]*)|([^|]*)$")
-	t.check(day == os.date("%Y%m%d"), "a pick was planned for today (" .. planned .. ")")
+	t.check(day == DailyBoosts.serverDay(), "a pick was planned for the server day (" .. planned .. ")")
+	t.check(creature ~= nil and DailyBoosts.isCreatureCandidate(creature), "the planned creature passes the rules, attacking players included (" .. tostring(creature) .. ")")
 	t.check(Game.getBoostedCreature() == creature, string.format("Canary boosted the planned creature: %s (planned %s)", Game.getBoostedCreature(), tostring(creature)))
 	t.check(Game.getBoostedBoss() == boss, string.format("Canary boosted the planned boss: %s (planned %s)", Game.getBoostedBoss(), tostring(boss)))
 	t.check(KV.scoped("daily-boosts"):get("recorded") == planned, "start-up handled the new pair (history, cooldown reset)")
