@@ -125,6 +125,10 @@ What the planning chat traced (`server/data/scripts/talkactions/god/create_item.
   its bags (`player.cpp:4809-4811`), so the new backpack stays virtual; `mainContainer:addItem` then fails
   (`VirtualCylinder::queryAdd`, `cylinder.hpp:183-184`), the script only logs a warning and stops (`:42-48`), and the
   green effect plays anyway (`:51`) with no message. Even with room, one call adds at most one new backpack.
+  (Correction, playtest chat C, 2026-10-14: the adds into the never-placed backpack succeed, since an unplaced
+  container is its own top parent and nothing refuses them; so the potions were made, and lost with the backpack when
+  the command ended, and no "Failed to add item" warning came: none in the server log of `gi_create_item`'s run on
+  Canary's script, which found nothing in GOD's bags and nothing on his square. Fixed in 8e6caccb.)
 - The owner's attempts are in `server/data/logs/GOD commands.log` (about lines 516-530: `/i strong mana potion, 1000`
   and smaller counts, right after `/i strong health potion, 1000` and `/i Ghost Backpack`).
 - Non-stackables use `player:addItem` (`:78`), which drops on the floor when there is no room: that is why they "work".
