@@ -271,6 +271,13 @@ where to dig."). Digging between the three stones on mossy ground (33677,32511,7
 takes the player into the first mate's cave: Han's chained skeleton ("use": the achievement Nevermending Story) and two
 papers ("<page 1 of some scribblings>" and "<page 2 ...>", TibiaWiki's spoiler has their full text). Our map: three of the
 bottles (33497,32567,7 "Three"; 33616,32539,7 "stones"; 33676,32533,7 "bedded"), no cave: built (owner D-RS4).
+P0-G2 (2026-10-14, `lib/quests/roshamuul_firstmate.lua`): the other eight placed at startup on the open water nearest to
+TibiaWiki BR's marks (green 33490,32542; you 33493,32531; will 33498,32468; show 33519,32439; where 33729,32462; in
+33699,32508; to 33685,32526; dig. 33575,32564; all z7); the cave under the dig spot (33673-33686,32506-32514,8, in
+`world/custom/real-roshamuul.otbm`, after TibiaWiki BR's "Cavernarosha.jpg": Roshamuul's earth, its brown mountain, Han's
+skeleton 28517 at the east rock (unique id 41220), his parchments and the quill, a ladder up); his two pages are
+parchments (9171) read by their action ids (41221, 41222). Ours: a catch one in three, all eleven floating at once
+(TibiaWiki: one after each server save), the cave's shape and ladder, the Quest Log's texts.
 
 ## Items and Positions
 

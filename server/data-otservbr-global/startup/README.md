@@ -43,7 +43,8 @@ map world/custom/lunaris-hall-of-phases.otbm; 41152 is a quest door, so the bloc
 RS.UPPER_OBJECTS lists each id set at startup; 41205-41209 = Waters of Life's levers, stairway "$", vortex, pile of
 bones and stairs out; 41211 = Morax's dream's way out, in world/custom/real-roshamuul.otbm; 41212-41214 = Mend What's
 Broken's pond, the pond room's chest and its stairs out; 41215-41219 = Soothing Bad Dreams' stairs into its two rooms,
-their stairs out, the bookcase and the eerie room's pile of bones)
+their stairs out, the bookcase and the eerie room's pile of bones; 41220-41223 = The First Mate: Han's skeleton, his two
+pages (set on the pages given) and the quill in its ink, in world/custom/real-roshamuul.otbm's cave)
 
 This folder was created exclusively for tables and functions that are loaded at startup or that cannot be reloaded, thus maintaining greater organization in the files.
 

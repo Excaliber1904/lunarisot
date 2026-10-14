@@ -33,7 +33,7 @@
 -- used, the shrine it soiled with its 10 minutes, the lava holes it lit: never a real player's); the summon, the
 -- excretion it made, the bot's items, storages and achievement progress, place and health.
 local MOUTHPIECE_KEY = 43903 -- Storage.Quest.U9_60.BigfootsBurden.Mouthpiece
-local K = { horns = 44407, shrines = 44408, lured = 44409, sights = 44410 }
+local K = { horns = 44407, shrines = 44408, lured = 44409, sights = 44410, lower = 44414 } -- lower: the Quest Log's Lower Roshamuul entry a counted deed starts (P0-G2)
 local HORN, HORN_M, MOUTHPIECE, EXCRETION, BOX_ITEM = 20055, 20056, 20057, 20165, 2469
 local BOX = Position(33502, 32545, 7)
 local PILES = { Position(33666, 32472, 7), Position(33658, 32462, 7) } -- the dice for success, for failure

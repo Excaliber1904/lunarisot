@@ -10,7 +10,8 @@ function lowerRoshamuulTrough.onUse(player, item, fromPosition, target, toPositi
 		toPosition:sendMagicEffect(10)
 		-- LunarisOT (P0-G): the message (TibiaWiki BR's screenshot); the troughs are placed at startup (lib/quests/roshamuul.lua)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You fill the trough with the mortar from your bucket.")
-		player:setStorageValue(Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Mortar_Thrown, math.max(0, player:getStorageValue(Storage.Quest.U10_30.RoshamuulQuest.Roshamuul_Mortar_Thrown)) + 1)
+		-- (P0-G2: counted through RS.addCount, which also starts the Quest Log's Lower Roshamuul entry)
+		Roshamuul.addCount(player, "Roshamuul_Mortar_Thrown")
 	end
 	return true
 end

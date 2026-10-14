@@ -58,6 +58,7 @@ local questModules = {
 	"057_goblin_merchant", -- LunarisOT: Rafzan's six tasks
 	"059_kilmaresh_quest", -- LunarisOT (P0-F): the Kilmaresh Quest (real Tibia's; mission ids 59001-59008)
 	"060_roshamuul", -- LunarisOT (P0-G2): the Roshamuul Quest's Upper Roshamuul tasks (real Tibia's "Roshamuul"; 59101-59108)
+	"061_roshamuul_lower", -- LunarisOT (P0-G2): Lower Roshamuul (real Tibia's "Roshamuul (Lower Roshamuul)"; 59201-59203)
 	"100_almanac_of_the_dark_orders", -- LunarisOT: The Almanac of the Dark Orders (Track B, the flagship quest)
 }
 

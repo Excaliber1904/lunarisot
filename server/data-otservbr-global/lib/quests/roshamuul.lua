@@ -311,6 +311,18 @@ function RS.goldRecord(player)
 	return counted(player, "Roshamuul_Gold_Record")
 end
 
+-- LunarisOT (P0-G2): the Quest Log's "Roshamuul (Lower Roshamuul)" texts for Sandomo's two kinds of work ("repairs":
+-- The Giant Traverse; "walls": The Walls of Roshamuul, with the Never Surrender count, TibiaWiki "Never Surrender"). Ours:
+-- no source records a mission text (truth sheet, Quest Log).
+function RS.lowerLog(player, which)
+	if which == "repairs" then
+		return string.format("Sandomo of the inquisition pays for the repairs of the Giant Traverse: mortar thrown into the troughs on the bridge, frazzlemaws and silencers killed. Not yet in his book: %d mortar, %d frazzlemaws, %d silencers.", RS.repairs(player))
+	end
+	local horns, shrines, lured, sights = RS.destroying(player)
+	local surrender = player:hasAchievement("Never Surrender") and 100 or math.min(100, tonumber(player:kv():scoped("achievements"):get("Never Surrender-progress")) or 0)
+	return string.format("Sandomo pays for the destroying at the Walls of Roshamuul: horns blown at the great wall, maw shrines desecrated, silencers lured into the resonating chambers, Sights of Surrender killed. Not yet in his book: %d horns, %d shrines, %d silencers, %d Sights of Surrender. Never Surrender: %d/100.", horns, shrines, lured, sights, surrender)
+end
+
 -- Sandomo's book: the earned gold added to the record and the counters back to 0, in this one call (storages: they
 -- reach the database together, with the player's save). Returns the gold added.
 function RS.bookGold(player)
@@ -442,6 +454,16 @@ RS.UPPER_OBJECTS = {
 	{ what = "the eerie room's stairs out (Soothing Bad Dreams)", on = 20142, pos = Position(33687, 32397, 6), aid = 41217 },
 	{ what = "the bookcase room's bookcase (Soothing Bad Dreams)", on = 2435, pos = Position(33686, 32414, 7), uid = 41218 },
 	{ what = "the eerie room's pile of bones (Soothing Bad Dreams; our map has no container there)", place = 4285, pos = Position(33685, 32396, 6), uid = 41219 },
+	-- The First Mate's eight messages in bottles our map lacks (lib/quests/roshamuul_firstmate.lua: the open water nearest
+	-- to TibiaWiki BR's marks; "Three", "bedded" and "stones" float on our map already)
+	{ what = "the message in a bottle 'green' (The First Mate)", place = 20168, pos = Position(33490, 32542, 7) },
+	{ what = "the message in a bottle 'you' (The First Mate)", place = 20168, pos = Position(33493, 32531, 7) },
+	{ what = "the message in a bottle 'will' (The First Mate)", place = 20168, pos = Position(33498, 32468, 7) },
+	{ what = "the message in a bottle 'show' (The First Mate)", place = 20168, pos = Position(33519, 32439, 7) },
+	{ what = "the message in a bottle 'where' (The First Mate)", place = 20168, pos = Position(33729, 32462, 7) },
+	{ what = "the message in a bottle 'in' (The First Mate)", place = 20168, pos = Position(33699, 32508, 7) },
+	{ what = "the message in a bottle 'to' (The First Mate)", place = 20168, pos = Position(33685, 32526, 7) },
+	{ what = "the message in a bottle 'dig.' (The First Mate)", place = 20168, pos = Position(33575, 32564, 7) },
 }
 
 -- Startup: places the objects and sets their ids. Returns the number done and a list of problems.
@@ -533,6 +555,16 @@ end
 function RS.addCount(player, name)
 	local key = Storage.Quest.U10_30.RoshamuulQuest[name]
 	player:setStorageValue(key, math.max(0, player:getStorageValue(key)) + 1)
+	RS.startLower(player)
+end
+
+-- LunarisOT (P0-G2): the Quest Log's "Roshamuul (Lower Roshamuul)" entry (catalog 061_roshamuul_lower.lua) appears with
+-- the first deed Sandomo counts or the first message in a bottle
+function RS.startLower(player)
+	local key = Storage.Quest.U10_30.RoshamuulQuest.LowerQuestline
+	if player:getStorageValue(key) < 1 then
+		player:setStorageValue(key, 1)
+	end
 end
 
 -- an item a "use with" aimed at (a plain Use passes a table without methods)

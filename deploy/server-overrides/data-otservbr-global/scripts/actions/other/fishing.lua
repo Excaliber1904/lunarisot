@@ -30,6 +30,10 @@ end
 local fishing = Action()
 
 function fishing.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	-- LunarisOT (P0-G2): Roshamuul's messages in bottles (The First Mate: lib/quests/roshamuul_firstmate.lua)
+	if target.itemid == 20168 and Roshamuul and Roshamuul.FirstMate then
+		return Roshamuul.FirstMate.fish(player, target, toPosition) ~= false
+	end
 	if not table.contains(waterIds, target.itemid) then
 		return false
 	end

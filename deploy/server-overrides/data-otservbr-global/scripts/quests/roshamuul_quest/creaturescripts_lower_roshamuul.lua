@@ -34,6 +34,9 @@ function lowerRoshamuul.onDeath(creature, _corpse, _lastHitKiller, _mostDamageKi
 	-- party gave the kill to members who did not fight (tracker finding (90))
 	for _, player in ipairs(Roshamuul.hitters(creature)) do
 		player:setStorageValue(monster, math.max(0, player:getStorageValue(monster)) + 1)
+		if name == "frazzlemaw" or name == "silencer" then
+			Roshamuul.startLower(player) -- Sandomo's repairs: the Quest Log's Lower Roshamuul entry
+		end
 		local task = tracked[name]
 		if task and player:getStorageValue(task) == 1 then
 			player:refreshTrackedMissions()

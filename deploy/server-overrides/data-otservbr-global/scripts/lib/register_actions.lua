@@ -519,6 +519,10 @@ function onUsePick(player, item, fromPosition, target, toPosition, isHotkey)
 	if CurseSpreads and CurseSpreads.onMine(player, target, toPosition) then
 		return true
 	end
+	-- LunarisOT (P0-G2): The First Mate's dig spot on Roshamuul (lib/quests/roshamuul_firstmate.lua)
+	if Roshamuul and Roshamuul.FirstMate and Roshamuul.FirstMate.dig(player, toPosition) then
+		return true
+	end
 	local stonePos = Position(32648, 32134, 10)
 	if toPosition == stonePos then
 		local tile = Tile(stonePos)

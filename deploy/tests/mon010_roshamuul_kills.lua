@@ -8,6 +8,9 @@ return function(t)
 	}
 	local pos = t.player:getPosition()
 	local godId = t.player:getId()
+	-- a counted kill also starts the Quest Log's Lower Roshamuul entry (P0-G2): put back too
+	local lowerKey = Storage.Quest.U10_30.RoshamuulQuest.LowerQuestline
+	local lowerBefore = t.player:getStorageValue(lowerKey)
 	for name, key in pairs(keys) do
 		local before = t.player:getStorageValue(key)
 		local monster = Game.createMonster(name, Position(pos.x + 2, pos.y, pos.z), false, true)
@@ -23,5 +26,7 @@ return function(t)
 		end
 		t.player:setStorageValue(key, before)
 	end
+	t.check(t.player:getStorageValue(lowerKey) == 1, "a counted kill starts the Quest Log's Lower Roshamuul entry")
+	t.player:setStorageValue(lowerKey, lowerBefore)
 	t.done()
 end

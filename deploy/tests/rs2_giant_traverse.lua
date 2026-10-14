@@ -33,7 +33,7 @@ local OTHER_CHALK = { Position(33198, 31760, 4), Position(34057, 31494, 11) } --
 local TROUGHS, MIDDLE = { Position(33536, 32499, 5), Position(33538, 32499, 5) }, Position(33537, 32499, 5)
 local RAMPS = { Position(33560, 32525, 7), Position(33554, 32545, 7), Position(33573, 32547, 7), Position(33543, 32562, 7), Position(33579, 32567, 7) }
 local CAVES = { Position(33560, 32523, 8), Position(33554, 32543, 8), Position(33573, 32545, 8), Position(33543, 32560, 8), Position(33579, 32565, 8), Position(33527, 32597, 8) }
-local KEYS = { mortar = 44401, gravel = 44405, chalk = 44406 }
+local KEYS = { mortar = 44401, gravel = 44405, chalk = 44406, lower = 44414 } -- lower: the Quest Log's Lower Roshamuul entry a counted mortar starts (P0-G2)
 local TAKE_BACK = { PICK, BUCKET, GRAVEL_BUCKET, CHALK_BUCKET, MIX_BUCKET, MORTAR_BUCKET, FINE_CHALK_BUCKET }
 
 local function key(p)

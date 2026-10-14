@@ -9,7 +9,7 @@
 # "shown" when its area is open to players, "hidden" until then (its squares are left out, the main map's stay where it
 # changes them). A custom map with no line stops the build, so no new area shows on every player's minimap by itself.
 map	lunaris-hall-of-phases.otbm	shown	the Hall of Phases (C2, 2026-10-05): its catacombs and gate hall are open to everyone; what lies behind its gate, door and lever is left off below
-map	real-roshamuul.otbm	shown	real Tibia's Roshamuul places our map lacks (quest lane 1, P0-G2, 2026-10-08; D-RS3): Morax's dream around 33670,32217,15, open to every player through his bed (A Cup of Tea)
+map	real-roshamuul.otbm	shown	real Tibia's Roshamuul places our map lacks (quest lane 1, P0-G2, 2026-10-08; D-RS3): Morax's dream around 33670,32217,15, open to every player through his bed (A Cup of Tea); the first mate's cave under 33677,32511,8 (2026-10-14, D-RS4; painted as rock below)
 #
 # Not the world: OTServBR's leftover and test squares, and its teleport island to its own custom map (off on our server),
 # at x below 30000 or y below 30000. No teleport or script of ours leads there (tools/quest-audit's teleports.tsv,
@@ -30,3 +30,4 @@ map	real-roshamuul.otbm	shown	real Tibia's Roshamuul places our map lacks (quest
 33037	33088	33088	33124	12	12	-	the Hall of Phases: the inner hall and the binding circle (behind the Door of Phases and the lever; D-AL32)
 33005	33141	33113	33179	12	12	-	the Hall of Phases: the three wings (behind the Gate of Phases; D-AL32)
 33005	33141	33113	33179	11	11	-	the Hall of Phases: the moon statues' tops above the wings (D-AL32)
+33673	32506	33686	32514	8	8	86	the first mate's cave (The First Mate, quest lane 1, P0-G2, 2026-10-14): a secret found by the eleven bottles' clue, drawn as the rock around it

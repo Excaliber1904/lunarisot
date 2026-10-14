@@ -9,6 +9,7 @@
 //   15x11 squares are copied square by square (the player's square 33666,32218); beyond them the island is ours (closed
 //   off), and so are the way in (the bed sends the player to 33662,32222) and the way out (a strange vortex at
 //   33663,32224, action id 41211: back to the bed). Every walkable square is a protection zone.
+//   The first mate's cave (owner D-RS4): under The First Mate's dig spot, 33677,32511,8 (see $cave below).
 // Edges: Roshamuul's earth (19271-19278) and pebbles (19825-19832) take their edge pieces on the squares next to them
 // (19279-19290 and 19849-19860: north, south, west, east, the small corners SE, SW, NW, NE, the big corners N+E, N+W,
 // E+S, S+W), as CipSoft's map has them (counted on our map's Roshamuul, floors 5-7, 2026-10-08). Pebbles border onto
@@ -93,6 +94,40 @@ $dream = [
 ];
 
 $places = [$dream];
+
+// The first mate's cave (owner D-RS4; The First Mate, lib/quests/roshamuul_firstmate.lua): under the dig spot
+// 33677,32511,7, where our map has only the grey rock fill (1128). After TibiaWiki BR's screenshot "Cavernarosha.jpg": a
+// cave of Roshamuul's earth walled by its brown mountain, Han's chained skeleton at the east wall with his parchments, a
+// quill in its ink beside them, a pile of bones, cobwebs in the corners. The cave's shape is ours (the screenshot shows
+// part of it), so are the ladder up under the dig spot (the way out) and the brown fill over the whole view.
+// f = floor; any other square next to a floor square (8 directions) is a wall: earth with the mountain's wall piece for
+// the side the floor lies on (CipSoft's map: 16806 floor east, 16808 floor west, 16811 floor south, 16818 floor north,
+// 16805 elsewhere; counted next to the brown fill 16866 on Roshamuul's surface, 2026-10-14); the rest of the view is
+// the brown fill.
+const BROWN_FILL = 16866;
+$cave = [
+	'x' => 33673, 'y' => 32506, 'z' => 8,
+	'view' => [33664, 32499, 33695, 32521], // the fill's box (a player's view from every cave square)
+	'rows' => [
+		'..............', // 32506
+		'....fffff.....', // 32507
+		'...ffffffff...', // 32508
+		'..ffffffffff..', // 32509
+		'..ffffffffff..', // 32510  Han at 33684
+		'..ffffffffff..', // 32511  the ladder at 33677 (under the dig spot)
+		'...fffffffff..', // 32512
+		'....ffffff....', // 32513
+		'..............', // 32514
+	],
+	'things' => [
+		[33677, 32511, 1948], // the ladder up (ours)
+		[33683, 32509, [28517, 'uid' => 41220]], // Han's skeleton, chained at the east rock (the last square the rock does not cover)
+		[33682, 32511, 21425], [33683, 32511, 21425], // his parchments (scenery: they cannot be taken)
+		[33682, 32510, [3509, 'uid' => 41223]], // the quill in its ink (a unique id keeps it in place)
+		[33676, 32512, 4285], // a pile of bones (cannot be moved)
+		[33677, 32507, 185], [33676, 32508, 184], [33677, 32513, 184], // cobwebs in the corners
+	],
+];
 
 // ---------------------------------------------------------------- building the squares
 
@@ -180,6 +215,46 @@ foreach ($places as $p) {
 		}
 		$npcs[] = [$name, $x, $y, $z, $dir];
 	}
+}
+
+// the cave: floor, walls by the floor's side, the brown fill over the view, then its things
+$floor = [];
+foreach ($cave['rows'] as $r => $row) {
+	foreach (str_split($row) as $c => $ch) {
+		if ($ch === 'f') {
+			$floor[($cave['x'] + $c) . ',' . ($cave['y'] + $r)] = true;
+		}
+	}
+}
+$z = $cave['z'];
+[$vx1, $vy1, $vx2, $vy2] = $cave['view'];
+for ($y = $vy1; $y <= $vy2; $y++) {
+	for ($x = $vx1; $x <= $vx2; $x++) {
+		$isFloor = fn($dx, $dy) => isset($floor[($x + $dx) . ',' . ($y + $dy)]);
+		if ($isFloor(0, 0)) {
+			$squares[$z]["$x,$y"] = ['ground' => variant(EARTH, $x, $y), 'items' => [], 'pz' => false];
+			continue;
+		}
+		$near = false;
+		foreach ([[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]] as [$dx, $dy]) {
+			$near = $near || $isFloor($dx, $dy);
+		}
+		if (!$near) {
+			$squares[$z]["$x,$y"] = ['ground' => BROWN_FILL, 'items' => [], 'pz' => false];
+			continue;
+		}
+		$sides = ($isFloor(1, 0) ? 'E' : '') . ($isFloor(-1, 0) ? 'W' : '') . ($isFloor(0, 1) ? 'S' : '') . ($isFloor(0, -1) ? 'N' : '');
+		$piece = match ($sides) { 'E' => 16806, 'W' => 16808, 'S' => 16811, 'N' => 16818, default => 16805 };
+		$squares[$z]["$x,$y"] = ['ground' => variant(EARTH, $x, $y), 'items' => [[$piece, 0, 0]], 'pz' => false];
+	}
+}
+foreach ($cave['things'] as [$x, $y, $what]) {
+	$list = is_array($what) ? $what : [$what];
+	if (!isset($squares[$z]["$x,$y"]) || $squares[$z]["$x,$y"]['ground'] === BROWN_FILL) {
+		fwrite(STDERR, "the cave's item {$list[0]} stands in the rock at $x,$y,$z\n");
+		exit(1);
+	}
+	$squares[$z]["$x,$y"]['items'][] = [$list[0], $list['aid'] ?? 0, $list['uid'] ?? 0];
 }
 
 // ---------------------------------------------------------------- the files

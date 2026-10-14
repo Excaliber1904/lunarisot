@@ -104,7 +104,8 @@ function RSU.runCaught(event)
 	return event.callback(unpack(event.args, 1, event.n))
 end
 
--- a walkable protection-zone square near `center` with no NPC within 8 squares (dj_lib.lua's DJ.quietSpot)
+-- a walkable protection-zone square near `center` with no NPC within 8 squares (dj_lib.lua's DJ.quietSpot), never a
+-- house's (a house refuses a teleport of a player it has not invited, silently: quest lane 2's lesson L69)
 function RSU.quietSpot(center)
 	for radius = 0, 12 do
 		for dx = -radius, radius do
@@ -112,7 +113,7 @@ function RSU.quietSpot(center)
 				if math.max(math.abs(dx), math.abs(dy)) == radius then
 					local pos = Position(center.x + dx, center.y + dy, center.z)
 					local tile = Tile(pos)
-					if tile and tile:getGround() and tile:hasFlag(TILESTATE_PROTECTIONZONE) and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:getTopCreature() then
+					if tile and tile:getGround() and tile:hasFlag(TILESTATE_PROTECTIONZONE) and not tile:getHouse() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:getTopCreature() then
 						local npcNear = false
 						for _, c in ipairs(Game.getSpectators(pos, false, false, 9, 9, 9, 9)) do
 							if c:isNpc() and c:getPosition():getDistance(pos) <= 8 then
