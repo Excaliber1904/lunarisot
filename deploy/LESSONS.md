@@ -112,6 +112,7 @@ Template:
 | L67 | 2026-10-08 | Lua, items | An exchange took the old items first and gave them back when the new one did not fit; the give-back failed for the same reason (a full main backpack, a character over capacity), so parts were lost | An exchange gives the new item first and takes the old ones after; a failure test uses the engine's real refusal, not a stub for one item | Closed (sweep: no other take-then-give-back in data-otservbr-global; the engine's way: finding (120)) |
 | L68 | 2026-10-14 | Engine, Lunaris Client | A stream viewer got the streamer's packets as they were: a creature only the streamer's client had met crashed the viewer's client; only bots that never read creatures had watched in tests | Test a feature that sends one client's view to another with the real receiving client and a state only the sender's client has; `livestream-run.ps1` in the engine suite; QUALITY-STANDARDS 2.6; memory | Closed (sweep: no other forwarding of one connection's packets; the client's other 24 creature lookups guarded) |
 | L69 | 2026-10-14 | Tests | A test helper's square search took a house's square: the engine refuses a forced teleport there to a player who is not invited, with no log line above debug, and the bot stayed where it was | A square picked for a player skips `tile:getHouse()`; a test checks `teleportTo`'s answer; `km_lib_squares.php` in `tools-suite.ps1`; memory | Open (sweep: 11 searches in other chats' helpers; `rsu_lib` fixed in 2d37ca16, ten listed for their owners) |
+| L70 | 2026-10-08 | Canary, login | A login event called its quest library directly: a Lua error there (a library that failed to load, a nil) would refuse every login on the server; caught by part C's review before the commit | A login event looks its library up when it runs and calls it under `pcall` with a nil guard; a test per login event without its library; QUALITY-STANDARDS 2.2 "Login events" | Open (sweep: three unguarded login events, finding (121)) |
 
 ## The lessons
 
@@ -1585,6 +1586,8 @@ Template:
   K4's cultist count did too (finding (114), fixed the same day); 70 datapack files read `mostDamage*` (finding (115)).
   Strengthened: memory `canary-engine-pitfalls`. The Grep tool on `server` with a filter found nothing again; the
   folder `server/data-otservbr-global` found the 70.
+- **Seen again (quest lane 1, P0-G2 part B, 2026-10-08):** the finished tea's check used `Item:getContainer()` on an
+  item that is no container; `rs9_dream` caught it before the commit (cf34d093).
 
 ### L62: A shared test helper's safety timer was shorter than a test that used it (2026-10-08, tests)
 
@@ -1816,3 +1819,24 @@ Template:
   quest lane 1). Possibly, not verified: the
   unexplained way back of K2's bot (L06 seen again, 2026-10-08: left in the Ambassador's Mind) was a teleport to
   `KM.quietSpot`'s square that fell on a house.
+
+### L70: A Lua error in a login event refuses every login (2026-10-08, Canary, login)
+
+- **What happened:** Waters of Life (P0-G2 part C, 9f5b457e) added a login event that calls its quest library to put a
+  player out of the reward room after its time. The first draft called `Roshamuul.Waters.onLogin(player)` directly.
+  Canary's `CreatureEvents::playerLogin` (creatureevent.cpp:63-73) runs every registered login event and refuses the
+  login when any of them fails: a library that did not load, or a nil inside it, would have locked every player out of
+  the server, not just out of Roshamuul.
+- **Why it got through:** login events looked like any other event, where an error only breaks that one script; the
+  tests called the handler with a loaded library, so the failing case never ran. The adversarial review of part C caught
+  it before the commit.
+- **Fixed:** (9f5b457e) the login event looks the library up and calls it under `pcall` with a nil guard, logging the
+  error; test `rs10_waters` "without the library the login still goes through". The later login events of P0-G2
+  (`actions_mend.lua`, `actions_soothe.lua`) do the same, with the same test (`rs12_mend`, `rs13_soothe`).
+- **Prevention:** a rule (QUALITY-STANDARDS 2.2 "Login events": a login event's own work runs under `pcall`, its
+  library looked up at call time) and a test per login event that removes the library; a quest-audit check is proposed
+  in finding (121).
+- **Sweep:** `data-otservbr-global/scripts`, every `onLogin` body that calls a quest library: three without a guard,
+  `almanac/almanac_places.lua:116` (`Almanac.onLoginPlace`), `the_way_of_the_monk/login.lua:7`
+  (`TheWayOfTheMonk.onLogin`), `child_of_destiny/child_of_destiny_events.lua:18` (`ChildOfDestiny.TOWN`): finding (121)
+  for the quality chat. `data/scripts` holds Canary's own login events (left: upstream).
