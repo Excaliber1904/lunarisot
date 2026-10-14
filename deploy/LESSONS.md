@@ -48,7 +48,7 @@ Template:
 | L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed; seen again 2026-10-07 (the login server's limiter, L34) |
 | L04 | 2026-10-05 | Engine, money | Coins written as an absolute value read earlier | Relative SQL rule; h01 | Closed |
 | L05 | 2026-10-05 | Lua, money | Rent paid in SQL, "paid until" in the hourly-saved store | Money and flags together (rule) | Open (house rent) |
-| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack; client chat 3: test problem reports left in the login server's folder, and session marks a forced stop left in test builds, now cleared by their runners, each with a check); seen again 2026-10-08 (quest lane 1: an older test leaked new counters; a test removed a bot's outfit entry it could not see; finding (109); quest lane 2: a test's teleport left Bot Tester 1 in a monster area, where it died; a reward gave it the other sex's outfit, which no check could see) |
+| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack; client chat 3: test problem reports left in the login server's folder, and session marks a forced stop left in test builds, now cleared by their runners, each with a check); seen again 2026-10-08 (quest lane 1: an older test leaked new counters; a test removed a bot's outfit entry it could not see; finding (109); quest lane 2: a test's teleport left Bot Tester 1 in a monster area, where it died; a reward gave it the other sex's outfit, which no check could see); seen again 2026-10-14 (quest lane 1: a test's second put-back took `Player.getLevel` off server 1 and every login failed for 19 minutes; now a check that blocks it: `/test`'s class guard) |
 | L07 | 2026-10-05 | Tests, tooling | `Select-Object -First` killed a test's cleanup: bot left Super Admin | Rule; cleanup in shutdown functions | Closed; seen again 2026-10-07 (a killed test is now put back at its next start) |
 | L08 | 2026-10-03 | Git | Commits swept in other chats' staged work and rows | `git-stage-rows.php`; index check before staging | Closed, seen 3 times |
 | L09 | 2026-10-01 | NPC lib | A shared-lib change broke every long NPC answer; only a wide test caught it | Shared hot paths run the area's regression | Closed |
@@ -293,6 +293,21 @@ Template:
   `removeOutfitAddon` put it back. Strengthened: a bot never goes into a monster area, even for one tick (such a
   teleport is recorded by a stub, and "back at its square" is checked: `km2`, `km9`, `gd3`); a reward that gives both
   sexes' looks is recorded by a stub for the other sex (`km7`, `gd2`, `hi1`); memory `quest-bot-testing`.
+- **Seen again (2026-10-14, quest lane 1, P0-H1): a test took a method off the server.** `bb1_recruitment` faked the
+  bot's level with a stub of `Player.getLevel` and put it back twice: once in a step, once in its finish. The second
+  put-back found no stub saved and wrote `rawset(Player, "getLevel", nil)` (its guard read "a saved stub, or a method
+  there" instead of "a stub in place"). From 15:47 every login on server 1 failed (the blessing's login event calls
+  `getLevel`, lesson L70's path) until the viewer crash chat found it in the log and restarted at 16:06. Fixed:
+  `deploy/tests/bb_lib.lua` `BBT.stub`/`BBT.unstub`: the original is saved once (in a global, so a re-loaded copy of
+  the helper never takes a stub for the original) and put back only while a stub is in place; a run's safety timer acts
+  for its own run only (L62). Strengthened, a check that blocks: `/test` (`tibiaot_test.lua`) keeps the engine's classes,
+  the NPC library and `math` as each test found them; at `t.done` a method that is gone fails the test and is put back
+  at once, and a function a test file left in place is noted and put back 10 minutes later with an `[error]` in the log,
+  unless a later test of the run puts it back first (runs that hand a stub from a setup test to a check test on purpose
+  keep working: `km6b_wine_*`, `gi_setup`/`gi_check`, named by quest lane 2 and playtest chat C). Tests:
+  `deploy/tests/tools_test_guard.php` (in `tools-suite.ps1`): on the old harness 6 of its 14 checks fail; `bb_lib_stubs`
+  (11 checks, a second put-back among them). Tracker finding (109) is partly settled by it (the `math.random` case too;
+  other plain globals stay open).
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 

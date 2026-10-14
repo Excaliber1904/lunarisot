@@ -15,8 +15,101 @@ end
 local queue, current = {}, nil
 local startNext
 
+-- LunarisOT (L06, seen again 2026-10-14): the engine's classes and the NPC library as each test found them. At t.done a
+-- method that is gone fails the test and is put back at once: one test's put-back ran twice and took Player.getLevel off
+-- server 1, and every login failed until a restart. A function a test file made (a stub, a wrapper) still in place is
+-- noted and put back GUARD_HANDOVER_MS later, with an error in the log, unless a test puts it back first: a run of
+-- several tests may hand one over on purpose (km6b_wine_setup's listener, ended by km6b_wine_check). A function from
+-- the datapack (a test that hot-loads a fixed script) is kept.
+local GUARD_HANDOVER_MS = 10 * 60 * 1000
+local GUARDED = {
+	"Player", "Creature", "Monster", "Npc", "Item", "Container", "Teleport", "Tile", "Position", "Game", "Party", "Guild",
+	"House", "Town", "Vocation", "Group", "ItemType", "MonsterType", "NpcType", "Combat", "Condition", "Spell", "Zone",
+	"NpcHandler", "KeywordHandler", "KeywordNode", "FocusModule", "StdModule", "math",
+}
+
+local function normPath(path)
+	return tostring(path):gsub("\\", "/"):lower()
+end
+local testSource = "@" .. normPath(testDir)
+
+-- was this function made by a test file (its source is in the tests folder)?
+local function fromTest(value)
+	if type(value) ~= "function" or not debug or not debug.getinfo then
+		return false
+	end
+	local info = debug.getinfo(value, "S")
+	return info ~= nil and normPath(info.source):sub(1, #testSource) == testSource
+end
+
+local function guardSnapshot()
+	local snap = {}
+	for _, name in ipairs(GUARDED) do
+		local class = rawget(_G, name)
+		if type(class) == "table" then
+			local fields = {}
+			for key, value in next, class do
+				fields[key] = value
+			end
+			snap[#snap + 1] = { name = name, class = class, fields = fields }
+		end
+	end
+	return snap
+end
+
+-- what the test left changed: `removed` (methods gone, put back now: their names) and `left` (test-made functions still
+-- in place: { class, key, value = the one before the test, now, name })
+local function guardCheck(snap)
+	local removed, left = {}, {}
+	for _, s in ipairs(snap) do
+		local class = s.class
+		for key, value in next, s.fields do
+			local now = rawget(class, key)
+			-- (a value that is not a function, e.g. a cache a datapack script clears, is the datapack's business; a test-made
+			-- function the test took off is a hand-over ending: an inherited method's stub goes back to nil)
+			if now ~= value then
+				if now == nil and type(value) == "function" and not fromTest(value) then
+					rawset(class, key, value)
+					removed[#removed + 1] = s.name .. "." .. tostring(key)
+				elseif fromTest(now) then
+					left[#left + 1] = { class = class, key = key, value = value, now = now, name = s.name .. "." .. tostring(key) }
+				end
+			end
+		end
+		for key, now in next, class do
+			if s.fields[key] == nil and fromTest(now) then
+				left[#left + 1] = { class = class, key = key, value = nil, now = now, name = s.name .. "." .. tostring(key) }
+			end
+		end
+	end
+	table.sort(removed)
+	table.sort(left, function(a, b)
+		return a.name < b.name
+	end)
+	return removed, left
+end
+
+-- the hand-over's end: each function still the one the test left goes back to the one before it
+local function guardHandoverEnd(testName, left)
+	for _, entry in ipairs(left) do
+		if rawget(entry.class, entry.key) == entry.now then
+			rawset(entry.class, entry.key, entry.value)
+			logger.error("[test guard] {} left in place by test {} was put back after {} minutes (L06)", entry.name, testName, GUARD_HANDOVER_MS / 60000)
+		end
+	end
+end
+
+local function guardNames(list)
+	local names = {}
+	for i, entry in ipairs(list) do
+		names[i] = type(entry) == "table" and entry.name or entry
+	end
+	return table.concat(names, ", ")
+end
+
 local function newTest(player, name)
 	local t = { name = name, playerId = player:getId(), passed = 0, failed = 0, finished = false }
+	local guard = guardSnapshot()
 
 	function t.log(text)
 		local line = string.format("[test %s] %s", name, tostring(text))
@@ -129,6 +222,18 @@ local function newTest(player, name)
 			return
 		end
 		t.finished = true
+		local ok, removed, left = pcall(guardCheck, guard)
+		if not ok then
+			t.check(false, "the class guard could not run: " .. tostring(removed))
+		else
+			if #removed > 0 then
+				t.check(false, "the test took these off, now put back (L06): " .. guardNames(removed))
+			end
+			if #left > 0 then
+				t.log(string.format("NOTE left in place: %s (a hand-over to a later test of the run is fine; put back in %d minutes unless a test does it first, L06)", guardNames(left), GUARD_HANDOVER_MS / 60000))
+				addEvent(guardHandoverEnd, GUARD_HANDOVER_MS, name, left)
+			end
+		end
 		t.log(string.format("DONE %d passed, %d failed", t.passed, t.failed))
 		current = nil
 		addEvent(startNext, 1000)

@@ -40,6 +40,10 @@ $tests = @(
 	# tools/mapaudit/reach.php: a walk over a dumped box of the map, doors open or closed; is a scripted gate's area
 	# really closed? (quest lane 2, P0-F GD3, 2026-10-14; findings (143), (145))
 	'deploy\tests\tools_mapaudit_reach.php'
+	# the test harness's own safety: /test fails a test that took an engine method off and puts it back, and puts back a
+	# stub left in place after 10 minutes unless a later test of the run does; bb_lib's stubs are put back once, safely
+	# (quest lane 1, P0-H1, 2026-10-14; LuaJIT and stand-ins; lesson L06 seen again: a test took Player.getLevel off server 1)
+	'deploy\tests\tools_test_guard.php'
 )
 $failed = 0
 foreach ($t in $tests) {
