@@ -113,6 +113,7 @@ Template:
 | L68 | 2026-10-14 | Engine, Lunaris Client | A stream viewer got the streamer's packets as they were: a creature only the streamer's client had met crashed the viewer's client; only bots that never read creatures had watched in tests | Test a feature that sends one client's view to another with the real receiving client and a state only the sender's client has; `livestream-run.ps1` in the engine suite; QUALITY-STANDARDS 2.6; memory | Closed (sweep: no other forwarding of one connection's packets; the client's other 24 creature lookups guarded) |
 | L69 | 2026-10-14 | Tests | A test helper's square search took a house's square: the engine refuses a forced teleport there to a player who is not invited, with no log line above debug, and the bot stayed where it was | A square picked for a player skips `tile:getHouse()`; a test checks `teleportTo`'s answer; `km_lib_squares.php` in `tools-suite.ps1`; memory | Open (sweep: 11 searches in other chats' helpers; `rsu_lib` fixed in 2d37ca16, ten listed for their owners) |
 | L70 | 2026-10-08 | Canary, login | A login event called its quest library directly: a Lua error there (a library that failed to load, a nil) would refuse every login on the server; caught by part C's review before the commit | A login event looks its library up when it runs and calls it under `pcall` with a nil guard; a test per login event without its library; QUALITY-STANDARDS 2.2 "Login events" | Open (sweep: three unguarded login events, finding (121)) |
+| L71 | 2026-10-14 | Engine, tests | A fix was judged by three clean runs of a symptom that came once in five: the livestream viewers' "invalid ping" had a second cause, upstream's viewer branch reading the ping bytes the wrong way round | A symptom that depends on a timer's phase is proven by a test that drives the mechanism (the exact bytes in, the exact answers out); read both ends of a protocol before naming a cause; QUALITY-STANDARDS 3.1; memory | Closed (645aa8d2; sweep: the three places in `protocolgame.cpp` that read the ping bytes; two tool traps found: a tracker finding, a memory note) |
 
 ## The lessons
 
@@ -1869,3 +1870,35 @@ Template:
   `almanac/almanac_places.lua:116` (`Almanac.onLoginPlace`), `the_way_of_the_monk/login.lua:7`
   (`TheWayOfTheMonk.onLogin`), `child_of_destiny/child_of_destiny_events.lua:18` (`ChildOfDestiny.TOWN`): finding (121)
   for the quality chat. `data/scripts` holds Canary's own login events (left: upstream).
+
+### L71: A fix was judged by three clean runs of a symptom that came once in five (2026-10-14, engine, tests)
+
+- **What happened:** f05 (8fabf1f7) stopped forwarding the answers to the streamer's pings to livestream viewers, and
+  its record said that ended "Got an invalid ping from server" in the viewers' log: three runs on the new engine had no
+  such line. At 15:15 playtest chat C's engine suite failed on six of them in `livestream-run.ps1`; the run passed alone
+  at 15:21. The error had a second cause: upstream Canary's viewer branch reads a client's ping bytes the wrong way
+  round (it drops the viewer's 0x1D ping and answers its 0x1E reply). The viewer replies to the streamer's forwarded
+  5-second server pings, and when the first of those reaches it before the client's own first ping (a second after it
+  enters), its counters never match again: about one join in five. The engine suite failed on it, by chance, for a chat
+  whose change had nothing to do with it.
+- **Why it got through:** the cause was taken from the first explanation that fitted (a forwarded answer), and the fix
+  was judged by the symptom across a few runs. Three clean runs miss a one-in-five symptom about half the time
+  (0.8 x 0.8 x 0.8 = 0.51). Neither end's ping code was read: the client's (`Game::processPingBack` and its counters)
+  and the server's viewer branch.
+- **Fixed:** f06 in 645aa8d2: the viewer branch answers 0x1D and leaves 0x1E alone, as the player branch does. Test
+  `deploy/tests/ls2_viewer_ping.php`: a bot viewer sends the bytes itself, alone on the stream (the scene's new "leave"
+  and "ping" steps), and its pings must be answered while its replies to a server ping must not be. On the engine
+  before f06 it failed both checks (0 of 3 pings answered, 3 answers it never asked for) while every other check of the
+  run passed; on f06 it passed both, and the run passed. It runs in `livestream-run.ps1`, so in the engine suite. Its
+  adversarial review found that the test as first written put a second viewer beside the real client: two viewers at
+  once raise the streamer's livestream record, which a test can't put back from Lua. The ping viewer now comes alone.
+- **Prevention:** a symptom that depends on a timer's phase (pings, creature thinks, saves, respawns) is proven fixed by
+  a test that drives the mechanism itself (the exact input in, the exact answer out), not by clean runs of the symptom;
+  read both ends of a protocol exchange before naming the cause. QUALITY-STANDARDS 3.1; memory `canary-engine-pitfalls`
+  (the ping bytes, and `setup/tibia-protocol.php` naming them Canary's way).
+- **Sweep:** the ping bytes are read in three places in `protocolgame.cpp`: the player branch and `parsePacketDead` read
+  them as the client sends them, and the viewer branch read them the other way round (f06). The Lunaris Client's side
+  was checked in `protocolgamesend.cpp`, `protocolgameparse.cpp` and `game.cpp`. Two traps found on the way: our bot
+  client's `readFrame` drops a frame's length when the body misses a short timeout (Phase 7 finding (7)), and an
+  uncommitted fix diff in `deploy\canary\fixes` goes into any chat's engine build (f06's sat there 15:36-15:38 while
+  chat C's install build was due; moved out, chat C told; Phase 7 finding (8), memory `tibiaot-project-basics`).

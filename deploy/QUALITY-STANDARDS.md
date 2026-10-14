@@ -119,6 +119,12 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 For a datapack file, restore both copies (`server/` and `deploy/server-overrides/`), and remember that a running server
 keeps the old code until it reloads.
 
+A symptom that depends on a timer's phase (pings, creature thinks, saves, respawns) can pass many runs on the old
+code. Prove such a fix with a test that drives the mechanism itself: send the exact input and read the exact answer,
+as `deploy/tests/ls2_viewer_ping.php` does with a livestream viewer's ping bytes. Clean runs of the symptom prove
+little: three runs miss a one-in-five symptom about half the time. Read both ends of a protocol exchange before you
+name its cause (L71).
+
 ### 3.2 Standalone Lua with LuaJIT (no server)
 
 - Load the file with stand-in tables for what it touches (`db`, `Result`, `Player`, `Game`, `logger`), run its
