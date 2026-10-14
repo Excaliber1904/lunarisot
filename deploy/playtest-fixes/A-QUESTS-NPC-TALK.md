@@ -12,10 +12,13 @@ The planning chat mapped the code and researched real Tibia first (file:line and
 each fact again before you build on it. The overview of all three playtest chats is `deploy/playtest-fixes/README.md`.
 Everything below the line is the prompt.
 
-- **Model and effort:** **Fable 5.1, high** effort. This is the widest of the three: the shared NPC library every NPC
+- **Model and effort:** Opus 5.5, **max** effort. This is the widest of the three: the shared NPC library every NPC
   runs through (lesson L09), about 4,000 NPC lines to restore, the Quest Log message for every quest, a quest to verify
-  again, and new checks that stop the whole class. Long, wide work with traps found only by care. Cheaper fallback:
-  Opus 5.5, max effort.
+  again, and new checks that stop the whole class. The causes are mapped and every step has its fail-first tests,
+  regressions and adversarial reviews, so Fable 5.1 is not needed (the planning chat's revised advice, 2026-10-14,
+  when the owner weighed the weekly usage: Fable costs about 2.5 times as much per token, and this is the longest
+  chat). If one step stalls on a cause the chat cannot find after a real try, the owner may switch the model picker to
+  Fable 5.1 for that step and back.
 - **Order:** side by side with chats B and C (`README.md`). It needs long server windows (the full N3 regression,
   about 105 minutes, and the quest regression), agreed with the quest lanes.
 - **Owner:** needed at the start for about 15 minutes (three decisions, and trying the NPC pacing in the client), and
@@ -23,7 +26,7 @@ Everything below the line is the prompt.
 - **Estimated work:** about 16-24 h. If the chat grows long, stop after part A4 is committed and recorded, and hand
   parts A5-A6 to a new chat with its own prompt file (CLAUDE.md "The next chats").
 
-**To start the chat, paste this** (Fable 5.1, high effort):
+**To start the chat, paste this** (Opus 5.5, max effort):
 
 ```text
 You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/A-QUESTS-NPC-TALK.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, messages to the quest lanes, the reading list, then my three decisions and the pacing try-out while I'm here), then do parts A1 to A6 in order. Check every mapped fact against the code and the sources before you build on it, prove each bug with a test that fails on the old code, commit each part with its tests before the next, and agree every server window and shared file with the chats that hold them. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.

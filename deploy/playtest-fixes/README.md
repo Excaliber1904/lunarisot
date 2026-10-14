@@ -30,13 +30,15 @@ section 2, D103).
 
 | Chat | Prompt | Model and effort | Why this model | Owner needed | Estimate |
 |---|---|---|---|---|---|
-| **A**: NPC talk, the Quest Log message, The Curse Spreads (+ chat N1's two NPC-library traps) | [A-QUESTS-NPC-TALK.md](A-QUESTS-NPC-TALK.md) | **Fable 5.1, high** (fallback Opus 5.5 max) | The widest and longest: the library every NPC runs through, ~4,000 lines to restore, every quest's log message, new checks that block the class | Start: ~15 min (pacing try-out, the notes, the highlight rule); end: replay The Curse Spreads | 16-24 h |
+| **A**: NPC talk, the Quest Log message, The Curse Spreads (+ chat N1's two NPC-library traps) | [A-QUESTS-NPC-TALK.md](A-QUESTS-NPC-TALK.md) | **Opus 5.5, max** | The widest and longest (the library every NPC runs through, ~4,000 lines to restore, every quest's log message, new checks), but its causes are mapped and its tests and reviews carry the quality | Start: ~15 min (pacing try-out, the notes, the highlight rule); end: replay The Curse Spreads | 16-24 h |
 | **B**: the Lunaris Client's Helper and Reward Wall | [B-CLIENT-HELPER-REWARD-WALL.md](B-CLIENT-HELPER-REWARD-WALL.md) | **Opus 5.5, extra** | Plan-driven client work; causes mapped | Start: ~10 min (questions, three Standard Client pictures); end: try the client | 6-9 h |
 | **C**: equipment that drops, the GM's /i, respawn | [C-ITEMS-GM-RESPAWN.md](C-ITEMS-GM-RESPAWN.md) | **Opus 5.5, max** | Engine (C++) item moves: the Critical class (items lost or copied), plus an engine respawn change | Start: ~10 min (the level rule, the respawn rule); end: try both in the game | 10-14 h |
 
-Fable 5.1 is Anthropic's most capable model for long, demanding agentic work and costs about 2.5 times Opus 5.5 per
-token, so it spends the usage limits faster: it goes where breadth and care matter most (A). If the limits are tight,
-run A on Opus 5.5 max.
+**No chat needs Fable 5.1** (revised 2026-10-14, when the owner weighed the weekly usage). Fable is Anthropic's most
+capable model for long, open-ended work, at about 2.5 times Opus 5.5's price per token. Here every cause is already
+traced, and the quality comes from each chat's fail-first tests, regressions and adversarial reviews. A chat that
+stalls on one step (a cause it cannot find after a real try) may be switched to Fable for that step in the model
+picker, and back.
 
 ## Order and side by side
 
@@ -63,7 +65,7 @@ run A on Opus 5.5 max.
 You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/C-ITEMS-GM-RESPAWN.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, the reading list, then my two decisions while I'm here), then do parts C1, C2 and C3 in order. Check every traced fact against the code before you build on it, prove each bug with a test that fails on the old code, commit each fix with its test before the next, get an adversarial review before each engine commit, and agree the engine build and every restart with the chats that use the servers. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
 ```
 
-**A** (Fable 5.1, high effort):
+**A** (Opus 5.5, max effort):
 
 ```text
 You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/A-QUESTS-NPC-TALK.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, messages to the quest lanes, the reading list, then my three decisions and the pacing try-out while I'm here), then do parts A1 to A6 in order. Check every mapped fact against the code and the sources before you build on it, prove each bug with a test that fails on the old code, commit each part with its tests before the next, and agree every server window and shared file with the chats that hold them. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
