@@ -4,9 +4,11 @@
 # client meets a Rabbit (then sent out of sight) and Bot Tester 2 (then logged out); once the viewer watches, the Rabbit
 # comes back, Bot Tester 2 logs in again (this runner starts it at the scene's "relog") with the same creature id, and the
 # streamer teleports. Then a viewer of the other kind of client (setup/bot.php as the Standard Client's kind) tries the same
-# stream and must be told which client to use. Both bots are compared with bot_snapshot.php before and after (after a short
-# login first, see below). Results: the client's "[LSTREAM]" lines, the server half's checks, the other viewer's answer,
-# the bots and the client's own fate (a crash or a client that dies before its DONE line fails), in
+# stream and must be told which client to use. Once the Lunaris Client has left, a bot viewer of the streamer's kind pings
+# by hand, alone (deploy/tests/ls2_viewer_ping.php, f06): its own pings must be answered, and its answers to the
+# streamer's pings must not be. Both bots are compared with bot_snapshot.php before and after (after a short login
+# first, see below). Results: the client's "[LSTREAM]" lines, the server half's checks, the other viewers' answers, the
+# bots and the client's own fate (a crash or a client that dies before its DONE line fails), in
 # logs\livestream-run\<stamp>\.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\livestream-run.ps1 [-Server 2] [-Client <test build>]
 # Server 1 (default): the login server on 8088; server 2 (deploy\tests\engine-suite.ps1 runs it there): 8188, and its
@@ -15,7 +17,9 @@
 #   deploy\ltc\build-ltc.ps1 -Out <repo>\deploy\out\livestream2 -SettingsName lunarisclient-livestream2 -LoginUrl http://127.0.0.1:8188/login -Exe C:\ltcb\bin\otclient_gl_x64.exe
 # What it proved (2026-10-14, server 1): on the engine before f05 a client before c13 crashed when the Rabbit came back
 # (the owner's crash, the same address), and a client with c13 lived but missed the Rabbit and Bot Tester 2 and logged
-# "server said that a creature is known, but it's not" (FAIL); on the engine with f05 both clients passed. The server must
+# "server said that a creature is known, but it's not" (FAIL); on the engine with f05 both clients passed. f06 (2026-10-14):
+# on the engine before it (server 2) the viewer that pings by hand failed both checks (0 of 3 pings answered, 3 answers it
+# never asked for) while every other check passed; on f06 (server 1) it passed both. The server must
 # run with /test (run.ps1 [-Server 2] -Restart once). Never pipe this script (Canary would inherit the pipe if run.ps1 had
 # to start it).
 param([ValidateSet(1, 2)][int]$Server = 1, [string]$Client = '', [int]$Seconds = 150, [int]$Width = 1280, [int]$Height = 800)
@@ -124,6 +128,7 @@ if (Test-Path $phaseFile) { Remove-Item $phaseFile -Force }
 $mod = "$client\mods\lunaris_livestream_test"
 $helper = $null
 $other = $null
+$pinger = $null
 $relog = $null
 $otc = $null
 $serverStarted = $false
@@ -210,6 +215,25 @@ try {
 		if ($lines | Select-String '\[LSTREAM\] DONE' -Quiet) { break }
 	}
 	if (-not $otc.HasExited) { [LtcRealInput]::Shot($h, "$out\end.png") }
+	# 4. (f06, 2026-10-14) the Lunaris Client logged out at the scene's "leave"; at "ping" a bot viewer of the streamer's
+	# kind that pings by hand watches alone (deploy/tests/ls2_viewer_ping.php). Alone: two viewers at once would raise the
+	# streamer's live-record, which the scene can't write back
+	for ($t = 0; $t -lt 120 -and $serverStarted -and -not (Read-Phase 'ping') -and -not (Read-Phase 'done'); $t++) {
+		$relog = Start-Relog $relog
+		Start-Sleep -Milliseconds 500
+	}
+	if ((Read-Phase 'ping') -and -not (Read-Phase 'done')) {
+		$env:TIBIAOT_BOT_OTCR = '1'
+		$env:TIBIAOT_LOGIN_URL = $loginUrl
+		try {
+			$pinger = Start-Process -FilePath "$R\tools\php\php.exe" -ArgumentList "`"$R\deploy\tests\ls2_viewer_ping.php`"", 'watch', "`"$streamer`"", '127.0.0.1', $gamePort `
+				-WorkingDirectory $R -RedirectStandardOutput "$out\viewer-ping.txt" -RedirectStandardError "$out\viewer-ping.err.txt" -WindowStyle Hidden -PassThru
+		} finally {
+			$env:TIBIAOT_BOT_OTCR = $null
+			$env:TIBIAOT_LOGIN_URL = $null
+		}
+		$pinger | Wait-Process -Timeout 60 -ErrorAction SilentlyContinue
+	}
 	# (after a crash too, Bot Tester 2 comes back when the scene asks, so the scene can put it home)
 	for ($t = 0; $t -lt ($Seconds + 60) * 2 -and $serverStarted -and -not (Read-Phase 'done'); $t++) {
 		$relog = Start-Relog $relog
@@ -226,6 +250,7 @@ try {
 	if ($compact -and (Test-Path $crashDir)) { Copy-Item $crashDir "$out\crashes" -Recurse -Force -ErrorAction SilentlyContinue }
 	try { if (Test-Path $mod) { Remove-Item $mod -Recurse -Force } } catch {}
 	if ($other) { $other | Wait-Process -Timeout 40 -ErrorAction SilentlyContinue }
+	if ($pinger) { $pinger | Wait-Process -Timeout 40 -ErrorAction SilentlyContinue }
 	if ($relog) { $relog | Wait-Process -Timeout 90 -ErrorAction SilentlyContinue }
 	if ($helper -and $serverStarted) { $helper | Wait-Process -Timeout ($Seconds + 60) -ErrorAction SilentlyContinue }
 }
@@ -252,6 +277,17 @@ if ($other) {
 	Write-Host 'FAIL the other kind of client never tried (the Lunaris Client never watched)'
 }
 if (-not $otherOk) { $failed++ }
+Write-Host '--- a viewer that pings by hand (f06)'
+if ($pinger) {
+	$pingLines = @(Get-Content "$out\viewer-ping.txt" -ErrorAction SilentlyContinue)
+	$pingLines | ForEach-Object { Write-Host $_ }
+	$pingOk = @($pingLines | Where-Object { $_ -match '^DONE 2 passed, 0 failed$' }).Count -eq 1
+	if (-not $pingOk) { Write-Host 'FAIL the viewer that pings by hand did not pass both checks' }
+} else {
+	$pingOk = $false
+	Write-Host 'FAIL the viewer that pings by hand never started (the Lunaris Client never watched)'
+}
+if (-not $pingOk) { $failed++ }
 Write-Host '--- client'
 $clientLines = @(Get-Content "$out\client.log" -ErrorAction SilentlyContinue | Where-Object { $_ -match '\[LSTREAM\] (PASS|FAIL|DONE|NOTE)|LUA ERROR|\[error\]|creature is known' })
 $clientLines | ForEach-Object { $_ -replace '^.*\[LSTREAM\] ', '' }

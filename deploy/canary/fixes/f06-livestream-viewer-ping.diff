@@ -1,0 +1,22 @@
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index 97f7c22..e6a4243 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -1157,10 +1157,16 @@ void ProtocolGame::parsePacketFromDispatcher(NetworkMessage &msg, uint8_t recvby
+ 			case 0x14:
+ 				logout(true, false);
+ 				break;
++			// LunarisOT (f06): a viewer's client pings with 0x1D and answers a server's ping with 0x1E, as the player branch
++			// below reads them (0x1D: playerReceivePingBack sends the answer; 0x1E: playerReceivePing only notes it). A viewer
++			// gets the streamer's server pings too, and answers them. Upstream dropped 0x1D and answered 0x1E: the viewer's
++			// own pings went unanswered, and each answer it gave came back as an answer it never asked for ("Got an invalid
++			// ping from server" in the Lunaris Client's log, once that began for the rest of the session). A viewer's 0x1E
++			// is not the streamer's pong either: it leaves the streamer's ping time alone
+ 			case 0x1D:
++				sendPingBack();
+ 				break;
+ 			case 0x1E:
+-				sendPingBack();
+ 				break;
+ 			case 0x96:
+ 				parseSay(msg);

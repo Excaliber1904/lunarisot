@@ -3,7 +3,8 @@
 -- never shipped: deploy/ltc/feasibility/livestream-run.ps1 puts this mod in mods\ with creds.txt and takes both away
 -- again, while deploy/tests/ls1_viewer_scene.lua (the server's GOD) streams with Bot Tester 1 and adds each step as a
 -- line to the phase file named in creds.txt: "ready <rabbit> <bot 2>", "back <rabbit> <x,y,z>", "relog <bot 2>",
--- "back2 <bot 2> <x,y,z>", "moved <rabbit> <x,y,z>", "done".
+-- "back2 <bot 2> <x,y,z>", "moved <rabbit> <x,y,z>", "leave" (this client logs out: a bot viewer that pings by hand
+-- watches alone after it, f06), "ping", "done".
 -- This mod signs in as @livestream, enters Bot Tester 1's stream, and checks what the viewer's map holds after each step:
 -- at the join nothing about the Rabbit out of the streamer's sight; the Rabbit that comes back (known to the streamer) on
 -- its square; Bot Tester 2, logged out at the join and back with the id the streamer's client knew, on its square; the
@@ -159,8 +160,13 @@ local function run()
 								string.format('after the streamer\'s teleport the viewer stands with it (viewer at %s, the %s at %d,%d,%d)',
 									mine and string.format('%d,%d,%d', mine.x, mine.y, mine.z) or '?', ANIMAL, moved.pos.x, moved.pos.y, moved.pos.z))
 							checkCreature(moved, ANIMAL, 'beside the streamer after its teleport', 10, function()
-								waitPhase('done', 60, function(done)
-									T.check(done ~= nil, 'the scene put everything back ("done")')
+								-- ("done" too: a scene that stopped early has put everything back and asks no more)
+								local leave
+								T.waitFor(function()
+									leave = readPhase('leave') or readPhase('done')
+									return leave ~= nil
+								end, 60, function()
+									T.check(leave ~= nil and leave.word == 'leave', 'the scene asks this viewer to leave ("leave")')
 									pcall(g_game.safeLogout)
 									T.waitFor(function() return not g_game.isOnline() end, 15, function(ok)
 										T.check(ok, 'the viewer logs out')

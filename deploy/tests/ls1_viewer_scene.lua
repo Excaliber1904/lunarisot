@@ -7,11 +7,13 @@
 -- back ("known creature" to the streamer: the packet that killed the owner's viewer); Bot Tester 2 logs in again (the
 -- runner starts it) and stands beside the streamer; then the streamer teleports (a full map) and the Rabbit follows. A
 -- Rabbit never attacks (the streamer's skills stay as they are), and it is held on its square (setMoveLocked; a teleport
--- still moves it). Each step is a line added to logs/livestream-scene.txt for the runner and the client's half
--- (deploy\ltc\feasibility\livestream_test\): "ready <rabbit> <bot 2>", "back <rabbit> <x,y,z>", "relog <bot 2>",
--- "back2 <bot 2> <x,y,z>", "moved <rabbit> <x,y,z>", "done". Everything is put back: the Rabbit removed, the stream off,
--- both bots where they logged in, Bot Tester 1 with its own level, its livestream keys and its row in
--- active_livestream_casters as they were (the runner and the engine suite compare both bots with bot_snapshot.php).
+-- still moves it). Then the Lunaris Client leaves, and a bot viewer that pings by hand watches alone (f06, 2026-10-14:
+-- deploy/tests/ls2_viewer_ping.php, started by the runner). Each step is a line added to logs/livestream-scene.txt for
+-- the runner and the client's half (deploy\ltc\feasibility\livestream_test\): "ready <rabbit> <bot 2>",
+-- "back <rabbit> <x,y,z>", "relog <bot 2>", "back2 <bot 2> <x,y,z>", "moved <rabbit> <x,y,z>", "leave", "ping", "done".
+-- Everything is put back: the Rabbit removed, the stream off, both bots where they logged in, Bot Tester 1 with its own
+-- level, its livestream keys and its row in active_livestream_casters as they were (the runner and the engine suite
+-- compare both bots with bot_snapshot.php).
 local PHASE = os.getenv("TIBIAOT_TEST_DIR") .. "/../../logs/livestream-scene.txt"
 local STREAMER = "Bot Tester 1"
 local SECOND = "Bot Tester 2"
@@ -323,7 +325,29 @@ return function(t)
 										phase(t, string.format("moved %d %d,%d,%d", animalId, farBeside.x, farBeside.y, farBeside.z))
 										t.after(6000, guarded(function(t)
 											t.check(viewers() >= 1, "the viewer is still watching at the end (" .. viewers() .. ")")
-											finish(t)
+											-- (f06, 2026-10-14) the Lunaris Client logs out at "leave"; then the bot viewer that pings
+											-- by hand watches alone (the runner starts it at "ping"). Alone: two viewers at once would
+											-- raise the streamer's live-record, which is never written back from Lua (see finish)
+											phase(t, "leave")
+											waitFor(30, function()
+												return viewers() == 0
+											end, guarded(function(t, left)
+												if not t.check(left, "the Lunaris Client left the stream (" .. viewers() .. " watching)") then
+													return finish(t)
+												end
+												phase(t, "ping")
+												waitFor(30, function()
+													return viewers() >= 1
+												end, guarded(function(t, joined)
+													t.check(joined, "the viewer that pings by hand joined, alone (" .. viewers() .. " watching)")
+													waitFor(40, function()
+														return viewers() == 0
+													end, guarded(function(t, gone)
+														t.check(gone, "the viewer that pings by hand left (" .. viewers() .. " watching)")
+														finish(t)
+													end))
+												end))
+											end))
 										end))
 									end))
 								end))
