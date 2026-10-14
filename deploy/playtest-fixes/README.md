@@ -16,14 +16,14 @@ section 2, D103).
 |---|---|---|---|
 | 1 | Equipping a higher-level item drops the old one on the ground | Upstream Canary moves the worn item out BEFORE the level check and never moves it back (`game.cpp:2341-2376`); real Tibia doesn't refuse such items at all | C |
 | 2 | Show the spell's name in the Helper | The lists show the name; the slot pictures have no tooltip; some show a wrong picture (clientId 0) | B |
-| 3 | `/i strong mana potion` makes nothing on GOD | Stackables go only into the main backpack or a new one that never gets placed when the main backpack is full; the effect plays anyway | C |
+| 3 | `/i strong mana potion` makes nothing on GOD | Stackables go only into the main backpack or a new one that never gets placed when the main backpack is full; the effect plays anyway. *Correction (chat C, 2026-10-14): adding the stacks into the never-placed backpack succeeds (its top parent is itself), so the potions were made and lost silently, with no "Failed to add item" line. Fixed in 8e6caccb.* | C |
 | 4 | "Quest log updated" after accepting or completing | Sent only for storages the catalog knows, at once (before the NPC's delayed line); never for KV-kept progress | A |
 | 5 | Mission NPCs' text all at once (Daniel Steelsoul, Milos) | The NPC library sends the parts 0.3 s apart | A |
 | 6 | Highlight the words that continue the talk in blue | Our dialogue source (s2ward) strips CipSoft's `{}`: ~4,150 of 4,189 N3 lines and our quest lines have none; the clients draw them fine | A (B checks the colours) |
 | 7 | The Helper should retarget when its monster walks off screen | It targets monsters beyond the visible window and waits 3 s after any cancel | B |
 | 8 | Milos doesn't take the notes | Kept by design (D-CS8), and the research found real Tibia likely keeps them too: the owner decides | A |
 | 9 | The shadow bite plant in the Earth Elemental cave north of Edron | Missing (33156,31715,9, TibiaWiki); the design called it "not needed" | A |
-| 10 | Respawn too fast | Our spawn times are stock, but 1,655 of 1,671 monsters respawn beside the players (not "blockable"); real Tibia waits until players are 7 squares away | C |
+| 10 | Respawn too fast | Our spawn times are stock, but 1,655 of 1,671 monsters respawn beside the players (not "blockable"); real Tibia waits until players are 7 squares away. *Correction (chat C, 2026-10-14): real Tibia's distance is 2 squares off the 15 x 11 screen (a player 8 squares across or 6 up or down blocks the respawn; 9 or 7 doesn't), not 7 squares. Fixed in 814a8d2d (D106).* | C |
 | 11 | The Reward Wall doesn't look like Tibia (buttons, timer) | Never compared with a picture of CipSoft's window; the timer box is pushed right and not centred | B |
 | 12 | (D104, the same day) Focus on the Lunaris Client; CipSoft's client only as a reference; its download off the Downloads page | Its card, steps, "both clients" line and checksum on the Downloads page; its zip built by `build-bundle.ps1`; about 25 marketing texts | B (part B5) |
 
