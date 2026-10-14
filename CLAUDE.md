@@ -121,6 +121,14 @@ must be accurate always."
 **At the end of a chat:** move your board row to "Finished", tell each chat whose finding you fixed, and put anything
 you hand over in the tracker with its owner.
 
+**The next chats** (owner decision D103, 2026-10-14: "its up to the models once they complete a task to let me know what is the most
+appropriate or necessary model or effort level for each new chat that will follow as well as the appropriate detailed
+prompt"): when a task ends, name every follow-up chat the work needs, each with:
+
+- its model (Opus 5.5 or Fable 5.1) and effort, and one line on why;
+- a detailed prompt file with a paste-ready kickoff (memory `chat-prompt-kickoff`);
+- which chats can run side by side, which must wait for which, and the servers, bots and files each one uses.
+
 **Shared things:**
 
 - **Restarts:** message every busy chat before you restart or reload Canary (server 1: `server\`; server 2:
