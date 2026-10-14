@@ -27,7 +27,9 @@ You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/pl
 You are continuing LunarisOT (local repo `C:\Users\svega\TibiaOT`): Canary v3.6.1 with our engine diffs
 (`deploy/canary/fixes/`, built by `deploy/canary/build-canary.ps1`; `server\src` is stock v3.6.1, the patched tree is
 `deploy\out\canary-build\canary\src`), the OTServBR datapack with our overrides (`deploy/server-overrides/`, mirrored in
-`server/`), client 15.11 (the Lunaris Client and CipSoft's Standard Client). Beta Sat 14 Nov, launch Sat 12 Dec 2026.
+`server/`), client 15.11: the Lunaris Client, the one client we ship and fix (owner D104, 2026-10-14), with CipSoft's
+Standard Client kept only as a reference (don't break its login on purpose; spend no effort on its own problems).
+Beta Sat 14 Nov, launch Sat 12 Dec 2026.
 The owner's words: stability, accuracy, quality, Tibia identity, "like real tibia". The rules for every chat are in
 `CLAUDE.md`: read it first and follow it. At every 🛑 ask the owner with AskUserQuestion: recommended option first,
 plain words.
@@ -191,8 +193,8 @@ Do:
 
 - Every fix has a test that fails on the old code and passes on the new one (an engine fix: on the old exe and the
   new), in a runner in the same commit (`deploy/tests/systems-suite.ps1` or the right suite).
-- Engine changes (D65): one small diff each with `deploy/canary/make-fix.ps1`, a PATCHES row, the 15.11 clients and
-  the saves compatible, the old exe kept for a rollback, the soak test (`scripts/soak-test.ps1`) after the install.
+- Engine changes (D65): one small diff each with `deploy/canary/make-fix.ps1`, a PATCHES row, the Lunaris Client and
+  the saves compatible (the Standard Client's login not broken, D104), the old exe kept for a rollback, the soak test (`scripts/soak-test.ps1`) after the install.
 - `data/events/scripts/player.lua` is a shared hot path (CLAUDE.md 4): the quest regression and the systems suite.
 - Critical class: the adversarial review before each engine commit and before the `player.lua` commit.
 - Static checks: `luajit -bl` on changed Lua, the quest audit "0 new problems", `storage-check.php` 0; both datapack

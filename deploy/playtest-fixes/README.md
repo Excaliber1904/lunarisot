@@ -25,13 +25,14 @@ section 2, D103).
 | 9 | The shadow bite plant in the Earth Elemental cave north of Edron | Missing (33156,31715,9, TibiaWiki); the design called it "not needed" | A |
 | 10 | Respawn too fast | Our spawn times are stock, but 1,655 of 1,671 monsters respawn beside the players (not "blockable"); real Tibia waits until players are 7 squares away | C |
 | 11 | The Reward Wall doesn't look like Tibia (buttons, timer) | Never compared with a picture of CipSoft's window; the timer box is pushed right and not centred | B |
+| 12 | (D104, the same day) Focus on the Lunaris Client; CipSoft's client only as a reference; its download off the Downloads page | Its card, steps, "both clients" line and checksum on the Downloads page; its zip built by `build-bundle.ps1`; about 25 marketing texts | B (part B5) |
 
 ## The three chats
 
 | Chat | Prompt | Model and effort | Why this model | Owner needed | Estimate |
 |---|---|---|---|---|---|
 | **A**: NPC talk, the Quest Log message, The Curse Spreads (+ chat N1's two NPC-library traps) | [A-QUESTS-NPC-TALK.md](A-QUESTS-NPC-TALK.md) | **Opus 5.5, max** | The widest and longest (the library every NPC runs through, ~4,000 lines to restore, every quest's log message, new checks), but its causes are mapped and its tests and reviews carry the quality | Start: ~15 min (pacing try-out, the notes, the highlight rule); end: replay The Curse Spreads | 16-24 h |
-| **B**: the Lunaris Client's Helper and Reward Wall | [B-CLIENT-HELPER-REWARD-WALL.md](B-CLIENT-HELPER-REWARD-WALL.md) | **Opus 5.5, extra** | Plan-driven client work; causes mapped | Start: ~10 min (questions, three Standard Client pictures); end: try the client | 6-9 h |
+| **B**: the Lunaris Client's Helper and Reward Wall, then the Lunaris Client as our only download (D104) | [B-CLIENT-HELPER-REWARD-WALL.md](B-CLIENT-HELPER-REWARD-WALL.md) | **Opus 5.5, extra** | Plan-driven client and website work; causes mapped | Start: ~10 min (questions, three Standard Client pictures); end: try the client, look at the Downloads page | 9-13 h |
 | **C**: equipment that drops, the GM's /i, respawn | [C-ITEMS-GM-RESPAWN.md](C-ITEMS-GM-RESPAWN.md) | **Opus 5.5, max** | Engine (C++) item moves: the Critical class (items lost or copied), plus an engine respawn change | Start: ~10 min (the level rule, the respawn rule); end: try both in the game | 10-14 h |
 
 **No chat needs Fable 5.1** (revised 2026-10-14, when the owner weighed the weekly usage). Fable is Anthropic's most
@@ -74,5 +75,5 @@ You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/pl
 **B** (Opus 5.5, extra effort):
 
 ```text
-You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/B-CLIENT-HELPER-REWARD-WALL.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, the reading list, my questions in one round, then the Standard Client pictures while I'm here), then do parts B1 to B4 in order. Check every mapped fact against the code before you build on it, prove each bug with a test that fails on the old build, commit each fix with its test before the next, and book your server windows with the quest lanes by message. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/B-CLIENT-HELPER-REWARD-WALL.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, the reading list, my questions in one round, then the Standard Client pictures while I'm here), then do parts B1 to B5 in order. Check every mapped fact against the code before you build on it, prove each bug with a test that fails on the old build, commit each fix with its test before the next, and book your server windows with the quest lanes by message. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
 ```

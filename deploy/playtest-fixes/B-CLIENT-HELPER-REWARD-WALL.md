@@ -3,22 +3,26 @@
 Written 2026-10-14 by the playtest planning chat at the owner's request ("include the name of the spell in the ingame
 helper ... have the helper switch to nearest target again when a monster moves off screen ... reward wall still doesn't
 look like real tibia. close and history buttons too big. time until next server save is not centered. review again and
-do quality check and fixes."). The planning chat mapped the code first (file:line below, read 2026-10-14): check each
-fact again before you build on it. The overview of all three playtest chats is `deploy/playtest-fixes/README.md`.
-Everything below the line is the prompt.
+do quality check and fixes."). Later the same day the owner decided D104: "I want the focus of work to be on our
+lunaris client. Since that is our main client that is the focus. The tibia client we can keep to have that as a resource
+that will help us reference for features, updates and fixes but the main fixes and focus on functional and stability
+will be to our main lunaris client. We will remove the tibia original client download from the downloads page ... I
+want to waste less effort going into a client we won't be using": part B5. The planning chat mapped the code first
+(file:line below, read 2026-10-14): check each fact again before you build on it. The overview of all three playtest
+chats is `deploy/playtest-fixes/README.md`. Everything below the line is the prompt.
 
 - **Model and effort:** Opus 5.5, **extra** effort. The causes are mapped and the work is client Lua, styles and
-  tests in a known module (plan-driven); no engine, no money.
+  tests in a known module, then a website and release sweep (plan-driven); no engine, no money.
 - **Order:** side by side with chats A and C (`README.md`). It needs short server windows only (the Helper suite on
   server 1, the Reward Wall suite on server 2, each a few minutes), agreed with the quest lanes.
 - **Owner:** needed at the start for about 10 minutes: one round of questions, then three pictures from the
   Standard Client (the Reward Wall, the Helper's place, an NPC talk). Again at the end to look at the new client.
-- **Estimated work:** about 6-9 h.
+- **Estimated work:** about 9-13 h (B1-B4 6-9 h, B5 3-4 h).
 
 **To start the chat, paste this** (Opus 5.5, extra effort):
 
 ```text
-You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/B-CLIENT-HELPER-REWARD-WALL.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, the reading list, my questions in one round, then the Standard Client pictures while I'm here), then do parts B1 to B4 in order. Check every mapped fact against the code before you build on it, prove each bug with a test that fails on the old build, commit each fix with its test before the next, and book your server windows with the quest lanes by message. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/B-CLIENT-HELPER-REWARD-WALL.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, the reading list, my questions in one round, then the Standard Client pictures while I'm here), then do parts B1 to B5 in order. Check every mapped fact against the code before you build on it, prove each bug with a test that fails on the old build, commit each fix with its test before the next, and book your server windows with the quest lanes by message. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
 ```
 
 ---
@@ -38,6 +42,11 @@ This chat fixes what the owner found in the Lunaris Client while playing:
 - **B3.** The Reward Wall should look like CipSoft's: the Close and History buttons are too big, and the time until the
   next server save is not centred. Do a full quality pass of the window against a picture of CipSoft's.
 - **B4.** A check for chat A: the Lunaris Client draws NPC keywords the way the Standard Client does.
+- **B5.** D104: the Lunaris Client is the only client we offer. CipSoft's Standard Client leaves the Downloads page,
+  the release bundle and every text that offers it; it stays on this PC only as our reference.
+
+**The owner's focus (D104, 2026-10-14):** fixes, features and stability go into the Lunaris Client. CipSoft's client is
+a reference to compare with (as in B3 and B4), never a second product: spend no effort on problems only it has.
 
 ## At the start
 
@@ -46,8 +55,11 @@ This chat fixes what the owner found in the Lunaris Client while playing:
 2. `ListAgents`, read `deploy/TEAM-BOARD.md`, and add your row:
    - **files:** `deploy/ltc/client/modules/game_lunaris_helpers/*`, `deploy/ltc/fixes/rewardwall.diff` (or a new fix
      after it), `deploy/ltc/feasibility/helper_suite.lua`, `helper-run.ps1`, `rewardwall_test.lua`,
-     `rewardwall-run.ps1`, `deploy/tests/p4_helper_suite.lua`, `deploy/tests/rw_wall_scene.lua`, your rows in
-     LAUNCH-PLAN, PATCHES and LESSONS;
+     `rewardwall-run.ps1`, `deploy/tests/p4_helper_suite.lua`, `deploy/tests/rw_wall_scene.lua`; for B5
+     `website/plugins/lunaris-client/*` (the Downloads page), `website/plugins/lunaris-client.json`,
+     `deploy/build-bundle.ps1` (the Standard Client's zip), `deploy/linux/install.sh` if it places that zip, the
+     marketing texts in `deploy/marketing/` with `FACTS.md` and `check-facts.php`; your rows in LAUNCH-PLAN, PATCHES
+     and LESSONS;
    - **uses:** server 1 for `helper-run.ps1` (about 8 minutes: it drives GOD's `/test` and Bot Tester 9, so no other
      `run.ps1` may run on server 1 meanwhile), server 2 for `rewardwall-run.ps1` (about 5 minutes), the test builds
      `deploy\out\helper2` and `deploy\out\rewardwall`.
@@ -59,7 +71,8 @@ This chat fixes what the owner found in the Lunaris Client while playing:
      box measured with every text the code can put in it), L19;
    - memory `otclient-ltc` (whole: build and fix tools, the Helper's pitfalls, real input, the HTML engine's traps, the
      Reward Wall note), `layout-readable-symmetrical`, `ingame-text-style`, `tibiaot-project-basics`,
-     `chat-prompt-kickoff`;
+     `chat-prompt-kickoff`; for B5 `client-naming` (D104), `website-page-design`, `website-capitalization`,
+     `website-wording-glossary`, `data-pages-must-add-up`, `vps-deploy-ops` (the release bundle);
    - `deploy/QUALITY-STANDARDS.md` 3.9 (layout checks in the Lunaris Client);
    - the reward wall chat's records: `deploy/REWARD-WALL-DEATHS-SUMMONS-CHAT-PROMPT.md`, its Phase 3 rows in
      `deploy/LAUNCH-PLAN.md` ("The reward wall chat", "Findings (the reward wall chat)"), PATCHES' rewardwall row.
@@ -180,19 +193,50 @@ NPC's head. TibiaWiki "NPCs Channel": NPC text cyan #5FF7F7, the player's own te
 the keyword colour, the click, the text over the head. Fix a difference if there is one (with a test), and message chat
 A what you found. (15.12 replaced the NPCs channel with a dialogue window; 15.11, ours, still uses the channel.)
 
+## B5. The Lunaris Client is the only client we offer (D104)
+
+Do this last, after B1-B4 are committed (its Downloads zip is the client you just built). What the planning chat found
+(2026-10-14):
+
+- **The Downloads page** (`website/plugins/lunaris-client/pages/downloads.php`): the Standard Client's card
+  (`:95-97`, "Classic Experience", D59), the "Pick Your Client" box and its intro (`:101`), the step "Pick a client
+  above." (`:106`), the line "Both clients work with the same account and characters." (`:118`), and its checksum in
+  the "Important" box (`:136-139`). `lib/Downloads.php:18` maps `'official'` to `LunarisOT-client.zip`.
+  `website/plugins/lunaris-client.json`'s description names both clients.
+- **The release bundle** (`deploy/build-bundle.ps1`): it stages the Standard Client (`:293`), sets our game key in its
+  `client.exe` (`deploy/patch-standard-client.ps1`, `:308`), runs the release check on its files (`:311-314`) and zips
+  `LunarisOT-client.zip` with its checksum (`:316-320`; listed at `:63`). Stop building and shipping it; check
+  `deploy/linux/install.sh` and the release docs (`deploy/BOSS-SPRITES.md` section 9, `deploy/DEPLOY.md`) for the zip.
+  Keep `patch-standard-client.ps1` and the owner's local copy working: it stays our reference. This also means we
+  stop handing out CipSoft's files ourselves.
+- **The marketing texts:** about 25 files in `deploy/marketing/` name the Standard Client (the creator kit, the
+  Discord announcements and "pick your client" post, the OTLand and otservlist listings, the news, posts and clips;
+  `out/` holds the generated copies). Change the sources, regenerate `out/` with the tool that made it (check how:
+  `fill.php`), and add the old claim to `check-facts.php` so it fails if it comes back (as D78's words did, L55).
+- **Elsewhere:** `website/plugins/lunaris-rankings/pages/livestreams.php:91` badges a stream "Standard Client" (keep
+  or drop: a stream from CipSoft's client can still exist; decide and say why); the Lunaris Client's own texts, the
+  FAQ, Server Info, the GM handbook, the Support page: search the repo for "Standard Client", "Classic Experience",
+  "both clients", "pick a client" and judge each (a record of history stays as it is; a text players read changes).
+- Mind the owner's website rules (memories above): Title Case, plain words, a scannable page, page checks at 1280 and
+  375 px, the Twig cache cleared (`tools\php\php.exe setup\myaac-clear-cache.php`), `deploy/tests/website-suite.ps1`.
+- **Show the owner the new Downloads page before you commit** (1280 and 375 px pictures).
+
 ## Testing and the definition of done
 
 - Every fix has a test that fails on the old build (build the old client into a scratch `-Out`, never into
   `deploy\out\LunarisClient`; lesson L58) and passes on the new one, in a runner in the same commit.
 - `helper-run.ps1` whole suite and `rewardwall-run.ps1` pass; the build's own guards pass (`check-styles.ps1`,
   `check-lua.ps1`); the Canary log of each server window is clean from your start mark (L06).
+- B5: `php -l` on changed PHP, `deploy/tests/website-suite.ps1`, `deploy/marketing/check-facts.php`, the page checks;
+  `build-bundle.ps1` run only into a scratch `-Out` (lesson L58), and every test that calls it run after your change.
 - Your own diff read line by line (CLAUDE.md 5). No Critical-class change is expected here; if one turns up, an
   adversarial review first.
 - At the end: rebuild the owner's copy (`deploy\out\LunarisClient`, with `-Exe C:\ltcb\bin\otclient_gl_x64.exe`) and
   the Downloads zip, and the test builds the suites use (`helper2`, `rewardwall`; memory `otclient-ltc`), from your
   last commit (a "+" in the label means uncommitted changes: commit first).
-- Records: PATCHES rows; the tracker's Phase 4 rows (your chat's row, "Findings (B: Helper and Reward Wall)"); an
-  Owner to-do "try the new client" with what to look at; a lesson in `deploy/LESSONS.md` (the reward wall was judged
+- Records: PATCHES rows; the tracker's Phase 4 rows (your chat's row, "Findings (B: Helper and Reward Wall)"), D104
+  marked built (a dated line in its row: your commits); an Owner to-do "try the new client and look at the Downloads
+  page" with what to look at; a lesson in `deploy/LESSONS.md` (the reward wall was judged
   by its texts, never by a picture of CipSoft's window; the Helper suite never moved a target off the screen: what
   check now blocks each); `tools\php\php.exe tools\records-check.php` before and after; the session log; your board
   row to "Finished".

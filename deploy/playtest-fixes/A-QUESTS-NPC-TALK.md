@@ -35,8 +35,8 @@ You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/pl
 ---
 
 You are continuing LunarisOT (local repo `C:\Users\svega\TibiaOT`): Canary v3.6.1 with our engine diffs, the OTServBR
-datapack with our overrides (`deploy/server-overrides/`, mirrored in `server/`), client 15.11 (the Lunaris Client and
-CipSoft's Standard Client). Beta Sat 14 Nov, launch Sat 12 Dec 2026. The owner's words: stability, accuracy, quality,
+datapack with our overrides (`deploy/server-overrides/`, mirrored in `server/`), client 15.11: the Lunaris Client, the
+one client we ship and fix (owner D104, 2026-10-14), with CipSoft's Standard Client kept only as a reference. Beta Sat 14 Nov, launch Sat 12 Dec 2026. The owner's words: stability, accuracy, quality,
 player immersion, Tibia identity, "just like real tibia". The rules for every chat are in `CLAUDE.md`: read it first and
 follow it. At every 🛑 ask the owner with AskUserQuestion: recommended option first, plain words.
 
@@ -90,7 +90,7 @@ back:
 5. **🛑 Three decisions, then a try-out (about 15 minutes with the owner):**
    - **Pacing (A1):** no source gives CipSoft's delay between the parts of a long answer (research 2026-10-14:
      TibiaWiki, CipSoft and OTLand are silent). Recommended: let the owner try two or three settings on Daniel
-     Steelsoul in the client (for example a fixed 2.0 s, a fixed 3.0 s, and one that grows with the part's length),
+     Steelsoul in the Lunaris Client (our only client, D104; CipSoft's is a reference only) (for example a fixed 2.0 s, a fixed 3.0 s, and one that grows with the part's length),
      then pick. Make the delay one setting in the library so the try-out needs no restart (`/reload npcs` or a GM
      command; check what reloads without a restart).
    - **Milos and the notes (A4):** the research found **no source saying Milos takes the notes; his later line points

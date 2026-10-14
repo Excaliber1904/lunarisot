@@ -32,6 +32,10 @@ own changes:
 - **The stack:**
   - Canary v3.6.1 with our engine diffs (`deploy/canary/fixes/`, built by `deploy/canary/build-canary.ps1`);
   - client 15.11: the Lunaris Client (`deploy/ltc/`, our own client) and CipSoft's client, the "Standard Client";
+  - **the Lunaris Client is the one we ship and fix** (owner D104, 2026-10-14: "I want to waste less effort going into
+    a client we won't be using"): fixes, features and stability work go there. The Standard Client is our reference
+    for features, looks and behaviour only: its download leaves the website (playtest chat B, part B5), its login is
+    not broken on purpose, and no effort is spent on problems only it has;
   - the OTServBR real map;
   - a MyAAC website (`website/`);
   - our Go login server (`deploy/login-server-overrides/`);
@@ -218,7 +222,8 @@ that prove each one.
   and need a restart (memory `canary-engine-pitfalls`).
 
 **C++ (engine and client):** only where Lua, the datapack or config can't do it properly (D65). Then one small diff
-per fix, with a PATCHES row, a test, saves and the 15.11 clients kept compatible, and a rollback kept.
+per fix, with a PATCHES row, a test, saves and the Lunaris Client kept compatible (the Standard Client: its login only,
+D104), and a rollback kept.
 
 **Upstream code we override** (Canary, OTServBR, MyAAC):
 
