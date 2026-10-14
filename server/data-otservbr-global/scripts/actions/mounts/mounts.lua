@@ -14,7 +14,10 @@ local config = {
 	[12550] = { NAME = "Enraged White Deer", ID = 18, BREAK = true, TYPE = TYPE_MONSTER, CHANCE = 40, FAIL_MSG = { { 2, "The cone broke." }, { 3, "The deer has fled in fear." } }, SUCCESS_MSG = "You have tamed the white deer.", ACHIEV = "Friend of Elves" },
 	[28791] = { NAME = "Flying Book", ID = 126, BREAK = false, TYPE = TYPE_MONSTER, CHANCE = 20, FAIL_MSG = { { 1, "Flying Book has run away." } }, SUCCESS_MSG = "You have converted your library ticket and receive permission to ride a flying book.", ACHIEV = "Bibliomaniac" },
 	[19136] = { NAME = "Gravedigger", ID = 39, BREAK = false, TYPE = TYPE_MONSTER, CHANCE = 40, FAIL_MSG = { { 1, "The gravedigger got scared and ran away." }, { 3, "The gravedigger is trying to nibble." } }, SUCCESS_MSG = "You tamed the hellgrip.", ACHIEV = "Blacknailed" },
-	[31576] = { NAME = "Gryphon", ID = 144, BREAK = false, TYPE = TYPE_MONSTER, CHANCE = 30, FAIL_MSG = { { 1, "Gryphon has run away." } }, SUCCESS_MSG = "You have tamed the gryphon.", ACHIEV = "Gryphon Rider" },
+	-- LunarisOT (P0-F): the gryphon's answers from TibiaWiki "The Regalia of Suon" (the same words as KilmareshLines.gryphon,
+	-- which deploy/tests/km8_regalia.lua compares them with; OTServBR's were "Gryphon has run away." and "You have tamed
+	-- the gryphon."); the gryphon mask's check is below
+	[31576] = { NAME = "Gryphon", ID = 144, BREAK = false, TYPE = TYPE_MONSTER, CHANCE = 30, FAIL_MSG = { { 1, "The gryphon flew off." } }, SUCCESS_MSG = "The gryphon will now accompany you as a friend and ally.", ACHIEV = "Gryphon Rider" },
 	[30171] = { NAME = "Hibernal Moth", ID = 131, BREAK = false, TYPE = TYPE_MONSTER, CHANCE = 20, FAIL_MSG = { { 2, "The hibernal moth is not interested in your lantern and flies away." }, { 4, "The hibernal moth is not interested in your lantern and flies away." } }, SUCCESS_MSG = "You have tamed a hibernal moth.", ACHIEV = "Moth Whisperer" },
 	[12305] = { NAME = "inoperative tin lizzard", ID = 8, BREAK = true, TYPE = TYPE_ITEM, CHANCE = 40, FAIL_MSG = { { 2, "The key broke inside." } }, SUCCESS_MSG = "You wind up the tin lizzard.", ACHIEV = "Knock on Wood" },
 	[12801] = { NAME = "inoperative uniwheel", ID = 15, BREAK = true, TYPE = TYPE_ITEM, CHANCE = 40, FAIL_MSG = { { 3, "The oil have no effect." }, { 2, "Splosh!" } }, SUCCESS_MSG = "The strange wheel seems to vibrate and slowly starts turning continuously.", ACHIEV = "Stuntman" },
@@ -97,6 +100,16 @@ function mounts.onUse(cid, item, fromPosition, itemEx, toPosition)
 			if mount.NAME == "Foxmouse" and player:hasCondition(CONDITION_CURSED) then
 				player:say("The foxmouse senses your curse and refuses to be tamed. Consume Purple Nightshade Blossoms to cure it first.", TALKTYPE_MONSTER_SAY)
 				return true
+			end
+			-- LunarisOT (P0-F, the Kilmaresh Quest): a gryphon is tamed only by a player wearing the gryphon mask (TibiaWiki
+			-- "Gryphon (Mount)"); without it the gryphon rejects the gift and the Regalia of Suon is kept (TibiaWiki lists both
+			-- of the gryphon's answers to a failure; which is said when is ours)
+			if mount.NAME == "Gryphon" then
+				local head = player:getSlotItem(CONST_SLOT_HEAD)
+				if not head or head:getId() ~= 31369 then
+					player:say("The gryphon rejects your gift.", TALKTYPE_MONSTER_SAY)
+					return true
+				end
 			end
 			if rand > mount.CHANCE then
 				doFailAction(cid, mount, toPosition, item, itemEx, mount.BREAK)

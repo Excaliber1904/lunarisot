@@ -81,6 +81,10 @@ end
 
 -- (single lines, as text: a farewell given as a table is never said, lesson L64)
 npcHandler:setMessage(MESSAGE_GREET, LINES.greet[1])
+-- (a gryphon rider is greeted otherwise: the spoiler; lib/quests/kilmaresh_regalia.lua)
+npcHandler:setCallback(CALLBACK_GREET, function(npc, creature)
+	return Kilmaresh.Regalia.greet(npcHandler, creature, LINES.greet[1], LINES.greetRider[1])
+end)
 npcHandler:setMessage(MESSAGE_FAREWELL, LINES.farewell[1])
 -- (no source gives her words when a player walks away: her farewell, ours)
 npcHandler:setMessage(MESSAGE_WALKAWAY, LINES.farewell[1])

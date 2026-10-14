@@ -133,6 +133,10 @@ local function creatureSayCallback(npc, creature, type, message)
 end
 
 npcHandler:setMessage(MESSAGE_GREET, LINES.greet)
+-- (a gryphon rider is greeted otherwise: the spoiler; lib/quests/kilmaresh_regalia.lua)
+npcHandler:setCallback(CALLBACK_GREET, function(npc, creature)
+	return Kilmaresh.Regalia.greet(npcHandler, creature, LINES.greet, LINES.greetRider)
+end)
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Well, bye then.")
 npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
 npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)

@@ -136,6 +136,9 @@ function R.reward(player)
 	player:removeItem(R.ITEM.HIDE, 1)
 	player:setStorageValue(R.S.Mission, 3)
 	player:setStorageValue(R.S.Basin, 2)
+	if Kilmaresh.Regalia then
+		Kilmaresh.Regalia.sunAndSea(player) -- (one of the first five missions: lib/quests/kilmaresh_regalia.lua)
+	end
 	return true
 end
 

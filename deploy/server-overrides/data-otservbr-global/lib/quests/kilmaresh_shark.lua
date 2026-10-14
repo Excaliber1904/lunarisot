@@ -63,6 +63,9 @@ function S.reward(player)
 		return false
 	end
 	player:setStorageValue(S.S.Mission, 2)
+	if Kilmaresh.Regalia then
+		Kilmaresh.Regalia.sunAndSea(player) -- (one of the first five missions: lib/quests/kilmaresh_regalia.lua)
+	end
 	return true
 end
 

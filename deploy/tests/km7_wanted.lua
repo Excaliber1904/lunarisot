@@ -184,11 +184,12 @@ return function(t)
 		local action = toolId == ITEM.OBSIDIAN and skinningUse or toolId == ITEM.KNIFE and knifeUse or gearUse
 		local realRandom = math.random
 		if action == gearUse then
-			math.random = function(a, b2)
-				if a == 100 and b2 == nil then
+			-- (every other call passes through as it came: math.random(n) with one argument too)
+			math.random = function(...)
+				if select("#", ...) == 1 and select(1, ...) == 100 then
 					return 100
 				end
-				return realRandom(a, b2)
+				return realRandom(...)
 			end
 		end
 		local ok, result = pcall(asIfAt, place, function()

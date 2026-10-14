@@ -86,6 +86,9 @@ local function report(npc, creature, player)
 	end
 	player:setStorageValue(O.S.Mission, O.MISSION_DONE)
 	player:addExperience(O.REWARD_EXPERIENCE, true)
+	if Kilmaresh.Regalia then
+		Kilmaresh.Regalia.sunAndSea(player) -- (one of the first five missions: lib/quests/kilmaresh_regalia.lua)
+	end
 	npcHandler:say(LINES.missionReport, npc, creature)
 end
 

@@ -109,6 +109,7 @@ Template:
 | L64 | 2026-10-08 | NPC lib, tests | An NPC farewell set as a table of lines is never said (the talk's end cancels it), and the tests passed: they record what the script hands to `NpcHandler:say`, not what the player gets | A farewell or walk-away line is one line of text; the quest audit's `pitfall-npc-table-end`; `tools_npc_end_lines.php` in `tools-suite.ps1`; memory `canary-engine-pitfalls` | Closed |
 | L65 | 2026-10-08 | Login server, races | A request read the time before it waited for the row it judged: a forget that committed during the wait was judged by the earlier time | A time compared with a locked row is read after the lock, on every try: the clock passed as a function, a test whose clock moves at the lookup, a live test that ends the row during the wait | Closed (sweep: the login server's and the website's time comparisons) |
 | L66 | 2026-10-08 | Tests, client data | A use handler waited for a target the client can never send: the sacramental wine has no "use with", so the Aspiring Oracle's sacrifices could never count in the game, while its test passed a statue as the target | Tests call handlers as the engine does (`KM.onUse`: a plain use gets the engine's stand-in table, "use with" only for items with the multiuse flag); a quest item a player uses gets one real-client use in a test; the quest audit's `pitfall-use-target` | Closed for ours; The Curse Spreads' symbol open (finding (117)); seen again 2026-10-08 (quest lane 2: a test's positions for a carried item, `KM.enginePos`) |
+| L67 | 2026-10-08 | Lua, items | An exchange took the old items first and gave them back when the new one did not fit; the give-back failed for the same reason (a full main backpack, a character over capacity), so parts were lost | An exchange gives the new item first and takes the old ones after; a failure test uses the engine's real refusal, not a stub for one item | Closed (sweep: no other take-then-give-back in data-otservbr-global; the engine's way: finding (120)) |
 
 ## The lessons
 
@@ -1724,3 +1725,22 @@ Template:
   failure of the quest's lib would break every knife): Wanted's hooks guarded; An Ancient Feud's flower line
   (`AncientFeud.ITEM.FLOWER` in `onUseKitchenKnife` and `skinning.lua`) still reads it unguarded (Low, left for its
   next change).
+
+### L67: An exchange took first and gave back on failure, and the give-back failed too (2026-10-08, Lua, items)
+
+- **What happened:** the Regalia of Suon's first version (quest lane 2, K13, before its commit) took Yonan's four parts,
+  then gave the Regalia, and gave the parts back when the Regalia did not fit. Whatever refused the Regalia refused the
+  parts too: a full main backpack (Canary's `Player::queryDestination` skips a full container and never looks in its
+  bags for a non-stackable item) or a character over its capacity (wheel points moved, an imbuement ended, levels
+  lost). With a full main backpack all four parts were lost, once-only mission rewards. Its adversarial review found
+  it and reproduced it with a LuaJIT model before the commit.
+- **Why it got through:** the design assumed "their places are free, so it fits"; and the test stubbed
+  `Kilmaresh.give` to refuse the Regalia only, while the parts went back through the real give: a stub that refuses
+  one item cannot show a cause the others share.
+- **Fixed:** the Regalia into the bags first, nothing taken when it does not fit, then the four parts (the other
+  Kilmaresh rewards' order); `km8_regalia` fills the main backpack for real (labels) with the parts in a bag inside it.
+- **Prevention:** an exchange (parts for a whole, an item for a reward) gives the new item first and takes the old
+  ones after, never a give-back; a test of "it does not fit" uses the engine's real refusal (a full main backpack, too
+  little capacity), not a stub for one item. Memory `canary-engine-pitfalls` (a full main backpack hides its bags).
+- **Sweep:** data-otservbr-global searched for other take-then-give-back code by the review: none. The engine's
+  behaviour is finding (120) (rewards given "anywhere" fail or drop while inner bags have room).

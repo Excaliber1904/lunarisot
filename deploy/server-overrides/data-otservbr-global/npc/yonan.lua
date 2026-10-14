@@ -145,8 +145,9 @@ end
 -- LunarisOT (P0-F, 2026-10-08): Midnight Rituals (lib/quests/kilmaresh_rituals.lua, truth sheet
 -- deploy/quests/truth/kilmaresh-quest.md): his list and the enchanted pick at "mission", his ingredients at "ritual"
 -- (CipSoft's lines, KilmareshLines.yonan: TibiaWiki BR's transcripts). OTServBR's lines and its greeting ("How could I
--- help you?", from another quest's NPC template) are gone; it also gave Narsai's list (31717 for his 31715). (The Regalia
--- of Suon below is OTServBR's until that mission is repaired.)
+-- help you?", from another quest's NPC template) are gone; it also gave Narsai's list (31717 for his 31715). The Regalia of
+-- Suon (P0-F K13, lib/quests/kilmaresh_regalia.lua): the four parts joined with the spoiler's lines; OTServBR's said "You
+-- have all parts" to anyone and dropped the Regalia on the floor with full bags.
 local R = Kilmaresh.Rituals
 local LINES = KilmareshLines.yonan
 
@@ -155,7 +156,6 @@ local function creatureSayCallback(npc, creature, type, message)
 	if not player then
 		return false
 	end
-	local playerId = player:getId()
 
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
@@ -165,23 +165,7 @@ local function creatureSayCallback(npc, creature, type, message)
 		return true
 	end
 
-	if MsgContains(message, "regalia of suon") then
-		npcHandler:say({ "You have all parts of the famous Regalia of Suon! Only a few of them were ever forged, back in the times of the old empire. You are holding a very rare and precious treasure, my friend. ... As you have all four pieces, I could combine them into the full insignia. Shall I do this for you?" }, npc, creature)
-		npcHandler:setTopic(playerId, 5)
-	elseif MsgContains(message, "yes") and npcHandler:getTopic(playerId) == 5 then
-		if player:getItemCount(31572) >= 1 and player:getItemCount(31573) >= 1 and player:getItemCount(31574) >= 1 and player:getItemCount(31575) >= 1 then
-			if player:addItem(31576, 1) then -- regalia of suon
-				player:removeItem(31572, 1) -- blue and golden cordon
-				player:removeItem(31573, 1) -- sun medal
-				player:removeItem(31574, 1) -- sunray emblem
-				player:removeItem(31575, 1) -- golden bijou
-				npcHandler:say({ "Well then, let me have a look." }, npc, creature)
-			end
-		else
-			npcHandler:say({ "Sorry, you dont have the necessary items." }, npc, creature) -- It needs to be revised, it's not the same as the global
-		end
-	end
-
+	Kilmaresh.Regalia.yonanSay(npcHandler, npc, creature, player, message)
 	return true
 end
 

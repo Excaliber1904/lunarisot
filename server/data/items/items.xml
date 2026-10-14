@@ -59064,7 +59064,8 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 	</item>
 	<item id="31576" article="the" name="Regalia of Suon">
 		<attribute key="description" value="A golden sun medal is attached to a silken cordon and soldered on a sunray emblem with a bijou"/>
-		<attribute key="weight" value="850"/>
+		<!-- LunarisOT (P0-F): TibiaWiki's 34.00 oz, its four parts' weight together (was 850) -->
+		<attribute key="weight" value="3400"/>
 	</item>
 	<item id="31577" article="a" name="terra helmet">
 		<attribute key="primarytype" value="helmets"/>

@@ -1,0 +1,38 @@
+##### TibiaWiki
+{{Infobox Object|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = The Regalia of Suon
+| actualname    = the Regalia of Suon
+| itemid        = 31576
+| objectclass   = Tools and other Equipment
+| primarytype   = Taming Items
+| flavortext    = A golden sun medal is attached to a silken cordon and soldered on a sunray emblem with a bijou.
+| implemented   = 12.20.8834
+| lightradius   = 3
+| lightcolor    = 23
+| immobile      = no
+| walkable      = yes
+| pickupable    = yes
+| usable        = yes
+| weight        = 34.00
+| marketable    = yes
+| droppedby     = {{Dropped By|}}
+| value         = Negotiable
+| npcvalue      = 0
+| npcprice      = 0
+| buyfrom       = --
+| sellto        = --
+| notes         = Item used to tame a {{Ilink|Gryphon (Mount)}} [[Gryphon]] while wearing a [[Gryphon Mask]].
+
+Failed: {{Message|type=sound|The gryphon flew off.}}<br />
+Failed: {{Message|type=sound|The gryphon rejects your gift.}}<br />
+Succeeded: {{Message|type=sound|The gryphon will now accompany you as a friend and ally.}}
+
+This item can be assembled from its four pieces:
+
+* {{Ilink|Blue and Golden Cordon}} [[Blue and Golden Cordon]]
+* {{Ilink|Golden Bijou}} [[Golden Bijou]]
+* {{Ilink|Sunray Emblem}} [[Sunray Emblem]]
+* {{Ilink|Sun Medal}} [[Sun Medal]]
+
+Its four parts are rewards of the [[Kilmaresh Quest]]. [[Yonan]] on the city market can assemble it for you.
+}}

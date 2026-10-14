@@ -20,6 +20,7 @@ KilmareshLines = {
 		midnightFlame = { "They are a small circle of chosen knights and seers led by the lamassu Arishum. To honour the blinded lamassu, all members tie gauze scarfs around their eyes. ...", "All of their seers have second sight and are able to foresee certain future events or hidden secrets. They are held in remarkably high esteem by the Anuma." },
 		kallimae = { "She is the leader of the Midnight Flame, a wise and thoughtful woman. I hold her in high esteem." },
 		farewell = { "May Suon and Bastesh guard your ways." },
+		greetRider = { "I feel honoured to speak to a gryphon rider!" },
 	},
 	ambassador = {
 		greet = { "Greetings, friend." },
@@ -66,12 +67,15 @@ KilmareshLines = {
 		omensAsk = { "Did you already find all omens?" },
 		reward = { "Indeed, you did. You completed the Midnight Pilgrimage and shall receive a reward. Take this, traveller, and cherish it. It's a precious relic from earlier times. More precisely, it's one of four parts of the relic called the Regalia of Suon. ...", "Should you ever find the other three parts, a talented jeweller might be able to combine them and recreate the regalia for you." },
 		wanted = { "We are seeing things to yet happen. This is something that lies in the past. But there is a ritual that might grant you a glimpse of the past. ...", "Find a precious golden hand mirror. It has to be made of gold, a silver mirror won't work as a component for this ritual. Then blacken it over a fire and cover it in soot. ...", "You also have to find a mask made from ivory. Then go to the shrine of Suon on the shore north-west of Issavi. ...", "There, in front of the Benevolent King's statue, you have to scratch the soot off the mirror whilst wearing the ivory mask by reciting the following words: ...", "Suon, Benevolent Sun, grant me a glimpse of the past. Then name the four suspects and ask for the innocent one. ...", "The face of the right person will appear in the mirror and the wind will whisper the name into your ear." },
+		greetRider = { "A gryphon rider! What a rare honour!" },
 	},
 	yonan = {
 		greet = { "Greetings, dear guest! I'm looking forward to trade with you." },
 		mission = { "Kallimae sent you to help me with my ritual? She is such a noble soul - and so are you, of course. I already have some of the ingredients but I still need three scorpion tails, twelve veldt flowers and ten nuggets of tagralt ore." },
 		ritual = { "I need three scorpion tails, twelve veldt flowers and ten nuggets of tagralt ore. Did you already find my ingredients?" },
 		thanks = { "Thank you, honourable traveller! Now I can perform my ritual as our order dictates. I am deeply indebted to you!" },
+		regaliaOffer = { "You have all parts of the famous Regalia of Suon! Only a few of them were ever forged, back in the times of the old empire. You are holding a very rare and precious treasure, my friend. ...", "As you have all four pieces, I could combine them into the full insignia. Shall I do this for you?" },
+		regaliaJoined = { "Well then, let me have a look." },
 	},
 	narsai = {
 		greet = { "Greetings, dear guest!" },
@@ -82,6 +86,7 @@ KilmareshLines = {
 		oracleWine = { "You really found the parts and restored the Eye of Suon! I'm impressed! But the artefact won't grant the second sight yet. It has to be activated by a special blessing. ...", "There have been several Anuma, all of them lamassu and sphinxes, who were patrons of seers and oracles. Each of them has a statue, some here in Issavi, some elsewhere in Kilmaresh. ...", "Take this wine and sacrifice it at each of the statues by pouring it out in front of them. Here is a scroll that lists the names of the holy Anuma whose statues you have to find. ...", "If you bring all sacrifices the Eye of Suon will awake." },
 		oracleDone = { "You offered all the sacrifices. Now you can tell Taya about the good news and bring her the Eye of Suon." },
 		farewell = { "Farewell, friend." },
+		greetRider = { "I feel honoured to speak to a gryphon rider!" },
 	},
 	taya = {
 		greet = { "Suon's blessing!" },
@@ -91,6 +96,7 @@ KilmareshLines = {
 		reward = { "You killed the Onyx Wing! Well done, you saved the lives of many villagers out there! Please take this mosaic as a sign of my gratitude." },
 		farewell = { "May Suon bless your path with his light." },
 		voices = { "Ah, the pleasures to be an oracle!", "Praised be Suon, the Benevolent Sun.", "The steppe is dangerous these days." },
+		greetRider = { "A gryphon rider! What a rare honour!" },
 	},
 	oracle = {
 		gemJoined = { "You put together the bright red gem and the golden frame. The Eye of Suon is restored." },
@@ -107,6 +113,11 @@ KilmareshLines = {
 		ritual = { "A young woman's face appears in the mirror and a voice seems to whisper into your ear: 'Petaris is innocent.'" },
 		veil = { "You are now allowed to wear an eye-embroidered veil together with your robes of an Issavi citizen!" },
 		scabbard = { "You are now allowed to wear a tagralt blade veil together with your robes of an Issavi citizen!" },
+	},
+	gryphon = {
+		flewOff = { "The gryphon flew off." },
+		rejects = { "The gryphon rejects your gift." },
+		tamed = { "The gryphon will now accompany you as a friend and ally." },
 	},
 	shimun = {
 		greet = { "Bastesh's blessings, dear guest!" },

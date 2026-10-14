@@ -109,6 +109,16 @@ function soundMessage(string $file, int $n, string $start): array {
     return [$text];
 }
 
+// TibiaWiki's {{Message|type=sound|...}} (an item page's orange texts, e.g. a taming item's): typedSound(<file>, <nth in
+// the file>, <start>)
+function typedSound(string $file, int $n, string $start): array {
+    global $SRC;
+    preg_match_all('/\{\{Message\|type=sound\|(.*?)\}\}/u', file_get_contents("$SRC/$file"), $m);
+    $text = $m[1][$n - 1] ?? null;
+    if ($text === null || strpos($text, $start) !== 0) throw new RuntimeException("$file: sound message $n does not start with '$start'");
+    return [$text];
+}
+
 // TibiaWiki's {{Sound List|a|b|c}} (an NPC's or a creature's sounds): soundList(<file>) -> the lines (the file must hold
 // exactly one list)
 function soundList(string $file): array {
@@ -217,14 +227,15 @@ function falasTopics(string $file, string $npc, array $skip): array {
 
 // pick(<file>, <npc>, <nth block of that npc in the file, 1-based or 'falas'>, <keyword>) -> the NPC's lines
 // (an entry may also be ['s2ward', <file>, <speaker>, <keyword>], ['msg', <file>, <n>, <start>],
-// ['sound', <file>, <n>, <start>], ['soundlist', <file>, 0, ''], ['bold', <file>, 0, <start>], or
-// [<file>, <npc>, 'en<n>', <keyword>] for the n-th English {{Infobox_Transcript}} the NPC speaks in)
+// ['sound', <file>, <n>, <start>], ['typedsound', <file>, <n>, <start>], ['soundlist', <file>, 0, ''], ['bold', <file>,
+// 0, <start>], or [<file>, <npc>, 'en<n>', <keyword>] for the n-th English {{Infobox_Transcript}} the NPC speaks in)
 function pick(string $file, string $npc, $which, string $keyword): array {
     global $SRC;
     static $cache = [];
     if ($file === 's2ward') return s2ward($npc, (string)$which, $keyword);
     if ($file === 'msg') return serverMessage($npc, (int)$which, $keyword);
     if ($file === 'sound') return soundMessage($npc, (int)$which, $keyword);
+    if ($file === 'typedsound') return typedSound($npc, (int)$which, $keyword);
     if ($file === 'soundlist') return soundList($npc);
     if ($file === 'bold') return boldText($npc, $keyword);
     if (is_string($which) && preg_match('/^en(\d+)$/', $which, $en)) return enTranscript($file, $npc, (int)$en[1], $keyword);
@@ -246,6 +257,7 @@ $NET = 'en-net-catches.txt'; // TibiaWiki "Calamary (Item)", "Scorpion (Item)", 
 $NINEV = 'br-ninev.txt'; // TibiaWiki BR "Ninev": her plain topics (falas)
 $TAYA = 'en-taya.txt'; // TibiaWiki "Taya": her sounds
 $CI = 'en-citizen-of-issavi-outfits.txt'; // TibiaWiki "Citizen of Issavi Outfits Quest/Spoiler": the addons' messages
+$RS = 'en-regalia-of-suon.txt'; // TibiaWiki "The Regalia of Suon": the gryphon's answers to the taming
 $spec = [
     // Fafnar's Wrath (P0-F K2): BR's Eshaya blocks 1-6 follow the mission's steps
     'eshaya' => [
@@ -267,6 +279,8 @@ $spec = [
         'midnightFlame' => [$EN, 'Eshaya', 'en1', 'midnight flame'],
         'kallimae' => [$EN, 'Eshaya', 'en1', 'kallimae'],
         'farewell' => [$EN, 'Eshaya', 'en1', 'bye'],
+        // the Regalia of Suon (P0-F K13): his greeting for a gryphon rider (the spoiler)
+        'greetRider' => [$EN, 'Eshaya', 'en1', 'hi'],
     ],
     'ambassador' => [
         'greet' => [$Q, 'Ambassador Of Rathleton', 1, 'hi'],
@@ -321,12 +335,17 @@ $spec = [
         'reward' => [$Q, 'Kallimae', 3, 'yes'],
         // Wanted (P0-F K11): BR's Kallimae block 4, the ritual
         'wanted' => [$Q, 'Kallimae', 4, 'wanted'],
+        // the Regalia of Suon (P0-F K13): her greeting for a gryphon rider (the spoiler)
+        'greetRider' => [$EN, 'Kallimae', 'en1', 'hi'],
     ],
     'yonan' => [
         'greet' => [$Q, 'Yonan', 1, 'hi'],
         'mission' => [$Q, 'Yonan', 1, 'mission'],
         'ritual' => [$Q, 'Yonan', 2, 'ritual'],
         'thanks' => [$Q, 'Yonan', 2, 'yes'],
+        // the Regalia of Suon (P0-F K13): the four parts joined (the spoiler's transcript)
+        'regaliaOffer' => [$EN, 'Yonan', 'en1', 'the regalia of suon'],
+        'regaliaJoined' => [$EN, 'Yonan', 'en1', 'yes'],
     ],
     'narsai' => [
         'greet' => [$Q, 'Narsai', 3, 'hi'],
@@ -338,6 +357,8 @@ $spec = [
         'oracleWine' => [$Q, 'Narsai', 2, 'oracle'],
         'oracleDone' => [$EN, 'Narsai', 'en3', 'oracle'],
         'farewell' => [$EN, 'Narsai', 'en1', 'bye'],
+        // the Regalia of Suon (P0-F K13): her greeting for a gryphon rider (the spoiler)
+        'greetRider' => [$EN, 'Narsai', 'en1', 'hi'],
     ],
     // Aspiring Oracle (P0-F K6): BR's Taya blocks 1-3 follow the mission's steps; her farewell from the spoiler (EN), her
     // sounds from her page
@@ -349,6 +370,8 @@ $spec = [
         'reward' => [$Q, 'Taya', 3, 'oracle'],
         'farewell' => [$EN, 'Taya', 'en2', 'bye'],
         'voices' => ['soundlist', $TAYA, 0, ''],
+        // the Regalia of Suon (P0-F K13): her greeting for a gryphon rider (the spoiler)
+        'greetRider' => [$EN, 'Taya', 'en1', 'hi'],
     ],
     // Aspiring Oracle (P0-F K6): the Eye restored and each statue's sacrifice (TibiaWiki's server messages, in the
     // spoiler's order); the wine used where no listed statue stands (TibiaWiki BR's walkthrough, in bold)
@@ -369,6 +392,12 @@ $spec = [
         'ritual' => ['msg', $EN, 16, "A young woman's face appears in the mirror"],
         'veil' => ['msg', $CI, 1, 'You are now allowed to wear an eye-embroidered veil'],
         'scabbard' => ['msg', $CI, 2, 'You are now allowed to wear a tagralt blade veil'],
+    ],
+    // the Regalia of Suon (P0-F K13): the gryphon's answers to the taming (TibiaWiki "The Regalia of Suon", in its order)
+    'gryphon' => [
+        'flewOff' => ['typedsound', $RS, 1, 'The gryphon flew off.'],
+        'rejects' => ['typedsound', $RS, 2, 'The gryphon rejects your gift.'],
+        'tamed' => ['typedsound', $RS, 3, 'The gryphon will now accompany you'],
     ],
     'shimun' => [
         'greet' => [$Q, 'Shimun', 1, 'hi'],

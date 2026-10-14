@@ -6,8 +6,8 @@
 | Tier, batch | P0 / P0-F |
 | Chat, date | quest lane 2 (P0-F), 2026-10-08 |
 | Static check | `tools/quest-audit`: the batch's 15 dead action and unique ids of the crypt gone with The Revenge of the Ogres; First.Access, First.JamesfrancisTask (only read) stay for the NPC missions |
-| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km3b_carried_setup.lua` (a player's own items on the peeler's crates' squares, through GOD's real client), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need), `km6_oracle.lua` (Aspiring Oracle), `km6b_wine_setup.lua` (the sacramental wine through GOD's real client), `km7_wanted.lua` (Wanted, the Citizen of Issavi addons); all in `quest-regression.ps1` as `km` |
-| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id 6509c364; The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73; Aspiring Oracle: b7d14d11; the quest audit's `pitfall-use-target` (L66): cf22a874; the cultists' kill credit by the damage map: 65d00ffc; Wanted and the Citizen of Issavi addons: 02fb029d; the outlaws' rooms (their timer and box, with three other quests' portals): this commit |
+| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km3b_carried_setup.lua` (a player's own items on the peeler's crates' squares, through GOD's real client), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need), `km6_oracle.lua` (Aspiring Oracle), `km6b_wine_setup.lua` (the sacramental wine through GOD's real client), `km7_wanted.lua` (Wanted, the Citizen of Issavi addons), `km8_regalia.lua` (the Regalia of Suon, the gryphon, a gryphon rider's greetings, Sun and Sea); all in `quest-regression.ps1` as `km` |
+| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id 6509c364; The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73; Aspiring Oracle: b7d14d11; the quest audit's `pitfall-use-target` (L66): cf22a874; the cultists' kill credit by the damage map: 65d00ffc; Wanted and the Citizen of Issavi addons: 02fb029d; the outlaws' rooms (their timer and box, with three other quests' portals): 9df31582; the Regalia of Suon, the gryphon, a gryphon rider's greetings, Sun and Sea: this commit |
 
 ## The Quest in Short
 
@@ -194,6 +194,23 @@ Since 12.70; no other mission is needed first (no source names one).
    "You are now allowed to wear a tagralt blade veil together with your robes of an Issavi citizen!"; both: the
    achievement Citizen of Issavi. Both items drop from the three outlaws (TibiaWiki's item pages).
 
+### The Regalia of Suon, the Gryphon and Sun and Sea (TibiaWiki "Kilmaresh Quest/Spoiler", "The Regalia of Suon", "Gryphon (Mount)", "Sun and Sea"; TibiaWiki BR "Kilmaresh Quest")
+
+1. The four parts: the Sun Medal (Fafnar's Wrath), the Blue and Golden Cordon (Midnight Rituals), the Sunray Emblem (The
+   Boards that Mean the World), the Golden Bijou (The Revenge of the Ogres).
+2. Yonan (Issavi's market, south of the depot), "the regalia of suon" (2 messages: "You have all parts of the famous
+   Regalia of Suon! ...", "As you have all four pieces, I could combine them into the full insignia. Shall I do this for
+   you?"), "yes": "Well then, let me have a look." (the spoiler's transcript; BR "Hi - The Regalia of Suon - Yes"): The
+   Regalia of Suon (34.00 oz, marketable, TibiaWiki).
+3. The Regalia used on a gryphon (the Kilmaresh Mountains) by a player wearing the gryphon mask (Fafnar's Wrath's mask
+   of the "One last favor"): the Gryphon mount and the achievement Gryphon Rider. The gryphon's answers (TibiaWiki "The
+   Regalia of Suon"): failed "The gryphon flew off." and "The gryphon rejects your gift."; succeeded "The gryphon will now
+   accompany you as a friend and ally."
+4. Eshaya and Narsai greet a gryphon rider "I feel honoured to speak to a gryphon rider!", Kallimae and Taya "A gryphon
+   rider! What a rare honour!" (the spoiler's transcripts).
+5. The achievement Sun and Sea (grade 2, 5 points): "Obtainable by completing the first 5 missions of Kilmaresh Quest"
+   (TibiaWiki "Sun and Sea"); TibiaWiki BR: after the four missions that give the Regalia's parts.
+
 ### The Revenge of the Ogres (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Quest:Kilmaresh Puzzle")
 
 1. Saideh stands behind the waterfall in the Kilmaresh Mountains (33844,31638,7). "mission", "yes".
@@ -234,20 +251,20 @@ The NPCs' lines are CipSoft's as TibiaWiki BR records them (and CipSoft's own tr
 
 | NPC | Position | Keyword -> answer (source) | Conditions / effects |
 |---|---|---|---|
-| Eshaya | 33916,31498,6 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer, "yes" (5 messages), the empty house (2), the ring found, "Very good. ...", the proof (BR blocks 1-6); "ring of secret thoughts back", "theft", "ring" (BR blocks 4, 5); "wanted" by step: the offer (3 messages), "yes" (2), Petaris innocent, the reward (BR blocks 7-9); "midnight flame", "kallimae" and his farewell "May Suon and Bastesh guard your ways." (the spoiler) | the mission: Title 1, Investigating 1; the audience only with the three shards in the bags; ours: while a step runs, "mission" repeats his own sentence that names what to do, and with every memory seen but a shard missing he asks for the three shards. Wanted: Wanted.Mission 1 at the "yes" (and the Kilmaresh entry); after the ritual Wanted.Mission 4; with the three outlaws the Citizen of Issavi outfits (both looktypes), Wanted.Mission 5; ours: between the steps a sentence of his request again ("... You could talk to Kallimae, ...", "Bring the rest of them to justice now."), silence to "no" and after the mission (TibiaWiki: Eshaya is male; this row said "her" until K11) |
+| Eshaya | 33916,31498,6 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer, "yes" (5 messages), the empty house (2), the ring found, "Very good. ...", the proof (BR blocks 1-6); "ring of secret thoughts back", "theft", "ring" (BR blocks 4, 5); "wanted" by step: the offer (3 messages), "yes" (2), Petaris innocent, the reward (BR blocks 7-9); "midnight flame", "kallimae" and his farewell "May Suon and Bastesh guard your ways." (the spoiler); to a gryphon rider (the Gryphon mount) the greeting "I feel honoured to speak to a gryphon rider!" (the spoiler) | the mission: Title 1, Investigating 1; the audience only with the three shards in the bags; ours: while a step runs, "mission" repeats his own sentence that names what to do, and with every memory seen but a shard missing he asks for the three shards. Wanted: Wanted.Mission 1 at the "yes" (and the Kilmaresh entry); after the ritual Wanted.Mission 4; with the three outlaws the Citizen of Issavi outfits (both looktypes), Wanted.Mission 5; ours: between the steps a sentence of his request again ("... You could talk to Kallimae, ...", "Bring the rest of them to justice now."), silence to "no" and after the mission (TibiaWiki: Eshaya is male; this row said "her" until K11) |
 | Ambassador of Rathleton | 33872,31490,3 | greeting "Greetings, friend."; "present" (BR); after it, "ring"/"present": "Thank you for again the beautiful ring!" (CipSoft's transcript) | takes the Ring of Secret Thoughts: Recovering 3 |
 | Moe | 33910,31494,5 | greeting; "ring"/"thief"/"help": ten sphinx feathers; "feathers"; "ring" after the hour (BR blocks 1, 2); "thief" off the step: "Sorry, I'm busy. ..." (CipSoft's transcript); "lyre" (2 messages, BR block 3) | Moe 2, 3 (+1 h), 4: the charged ring into the bags or the step waits; ours: without the feathers and while he waits, a sentence of his own; a charged ring lost before the Empress's audience is given again, one an hour at most (a death in the Ambassador's Mind can take it, and only it leads there); "lyre" only while Alyxo's lyre is asked for and not given (Boards.LyreDoor 1: the sealed door opens); ours: nothing to "lyre" otherwise |
 | The Librarian | 33872,31490,5 | greeting; "ring" (2 messages, BR); off the step "A Ring of Secret Thoughts is a powerful artefact." (CipSoft's transcript, for "ring / secret thoughts / shard / memory") | Moe 6, Memories 1; ours: he repeats his instructions while the memories are sought |
 | Faloriel | 33909,31513,7 | greeting; "ring"/"hallucinogen": the offer, "yes": "Great. Here, take it." (BR) | a flask for 1000 gold while Memories is 1-5 (until the Empress's favour): the flask into the bags first, then the gold through the engine's own payment, whose result is checked (both or neither) |
 | The Empress | 33870,31497,3 | greeting with the audience and the shards: 5 messages; after the five statues: 2 messages (BR) | takes the shards, gives the sceptre (Memories 6, Favor 1); the Sun Medal (Favor 11, Title 2); ours: "You have not been granted an audience, mortal being. Leave my palace!" and the palace's entrance (33887,31502,7) for anyone else, "Where is the proof of the Ambassador's treason, mortal being?" when the audience is granted but a shard is missing (no kick-out), and her request's two sentences about the statues while the favour runs |
 | Saideh | 33844,31638,7 (TibiaWiki 132.52,123.150) | greeting -> "Hello, my name is Saideh. Once this was the entry of the crypt of our heroes. ..." + "Unfortunately hordes of ogres have hagged it. ..." (BR, quest page); "mission" -> "I would like you to visit the grave of our beloved hero Dayyan. ... Do you want to start this holy mission?", "yes" -> "Well, I appreciate that. Good Luck!"; after the grave: "mission" -> "The grave has been violated? ..." (3 messages); "job", "ogres", "hero", "dayyan", "help", "grave"; greeting -> "Welcome stranger!" (BR, Saideh's page) | the mission: Ogres.Mission 1; the report: the Golden Bijou into the bags (or the report waits), 20,000 experience, Ogres.Mission 3 |
-| Kallimae | 33935,31484,5 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer (6 messages), "yes"; "Could you already help Yonan, Tefrit, Shimun and Narsai?", "yes": the pilgrimage (5); "Did you already find all omens?", "yes": the reward (2) (BR blocks 1-3) | after Fafnar's Wrath only (Title 2, or OTServBR's Favor 11/12); the members told (their keys 1); the pilgrimage (Rituals.Mission 2, Nine.Owl 1); takes the hide, gives the cordon into the bags (Rituals.Mission 3, Eleven.Basin 2); ours: "yes" without what a step needs brings a sentence of her own lines (the four's names, "Find the owl and the tree, ...", "Bring me the goanna's hide and the sign of sun and sea."); silence before Fafnar's Wrath and after the pilgrimage. Wanted: "wanted" (6 messages, BR block 4) once Eshaya asked, Wanted.Mission 2; ours: her last sentence again while the ritual waits |
-| Yonan | 33922,31513,7 | greeting "Greetings, dear guest! I'm looking forward to trade with you."; "mission", "ritual", "yes" (BR blocks 1, 2) | his list (31715) and the enchanted pick (31613), both into the bags or neither; his ingredients taken only all together; ours: "yes" without them repeats the first sentence of his question; the list and pick again when lost |
-| Narsai | 33913,31530,7 | greeting "Greetings, dear guest!"; "mission", "ritual", "yes" (BR blocks 3, 4); "oracle" by step: the Eye of Suon (5 messages), the wine (4) (BR blocks 1, 2), "You offered all the sacrifices. ..." (the spoiler); her farewell "Farewell, friend." (the spoiler) | her list (31717); her ingredients as Yonan's; the Aspiring Oracle: Oracle.Mission 2; with the Eye carried the wine and the parchment into the bags (both or neither), Oracle.Mission 3; ours: "oracle" without the Eye repeats "Find the two parts and combine them...", during the sacrifices "If you bring all sacrifices the Eye of Suon will awake." and a new wine when none is carried; the oracle's word is heard before her Midnight Rituals words |
+| Kallimae | 33935,31484,5 | greeting "Suon's and Bastesh's blessing, dear guest!"; "mission" by step: the offer (6 messages), "yes"; "Could you already help Yonan, Tefrit, Shimun and Narsai?", "yes": the pilgrimage (5); "Did you already find all omens?", "yes": the reward (2) (BR blocks 1-3); to a gryphon rider the greeting "A gryphon rider! What a rare honour!" (the spoiler) | after Fafnar's Wrath only (Title 2, or OTServBR's Favor 11/12); the members told (their keys 1); the pilgrimage (Rituals.Mission 2, Nine.Owl 1); takes the hide, gives the cordon into the bags (Rituals.Mission 3, Eleven.Basin 2); ours: "yes" without what a step needs brings a sentence of her own lines (the four's names, "Find the owl and the tree, ...", "Bring me the goanna's hide and the sign of sun and sea."); silence before Fafnar's Wrath and after the pilgrimage. Wanted: "wanted" (6 messages, BR block 4) once Eshaya asked, Wanted.Mission 2; ours: her last sentence again while the ritual waits |
+| Yonan | 33922,31513,7 | greeting "Greetings, dear guest! I'm looking forward to trade with you."; "mission", "ritual", "yes" (BR blocks 1, 2); "the regalia of suon" (2 messages), "yes": "Well then, let me have a look." (the spoiler's transcript; CipSoft's own, s2ward's Yonan.txt, is empty) | his list (31715) and the enchanted pick (31613), both into the bags or neither; his ingredients taken only all together; ours: "yes" without them repeats the first sentence of his question; the list and pick again when lost. The Regalia of Suon (any word with "regalia"): his offer with the four parts carried; at the "yes" the Regalia into the bags first, then the four parts taken (when it does not fit, the engine's reason and nothing taken); ours: "Only with all four parts of the Regalia of Suon could I combine them into the full insignia." without them, silence to anything but "yes" after the offer |
+| Narsai | 33913,31530,7 | greeting "Greetings, dear guest!"; "mission", "ritual", "yes" (BR blocks 3, 4); "oracle" by step: the Eye of Suon (5 messages), the wine (4) (BR blocks 1, 2), "You offered all the sacrifices. ..." (the spoiler); her farewell "Farewell, friend." (the spoiler); to a gryphon rider the greeting "I feel honoured to speak to a gryphon rider!" (the spoiler) | her list (31717); her ingredients as Yonan's; the Aspiring Oracle: Oracle.Mission 2; with the Eye carried the wine and the parchment into the bags (both or neither), Oracle.Mission 3; ours: "oracle" without the Eye repeats "Find the two parts and combine them...", during the sacrifices "If you bring all sacrifices the Eye of Suon will awake." and a new wine when none is carried; the oracle's word is heard before her Midnight Rituals words |
 | Shimun | 33758,31494,7 | greeting "Bastesh's blessings, dear guest!"; "mission", "ritual", "yes" (BR blocks 1, 2) | his list (31714); five vials of ink (empty vials do not count) |
 | Tefrit | 33839,31693,5 | greeting "Greetings, traveller! May Bastesh bless you."; "mission" (2 messages), "ritual", "yes" (BR blocks 1, 2) | her list (31716); her trade window unchanged |
 | Ninev | 33871,31528,7 (TibiaWiki 132.76,123.39) | greeting "Bastesh's blessing, dear guest!"; "shark" (2 messages), "yes"; "mission" -> "Did you find the cure?", "yes" (BR blocks 1, 2); her page: "help" (the same question), "no" -> "It is suffering! Please hurry!", her farewell "May Bastesh guard your dreams." and 29 plain topics | Shark.Mission 1 at the "yes"; the report: the figurine into the bags first, then the balm taken (or the figurine back), Shark.Mission 2; ours: "shark" while the mission runs and "yes" without the balm repeat her request's sentence ("What I need is a healing salve that resists salt water."), silence after the mission; her temple services stay (OTServBR's template of a Thais priest: healing, the twist of fate, the adventurer's stone; TibiaWiki: every temple NPC gives the last two), and their walk-away line |
-| Taya | 33815,31464,7 (TibiaWiki 132.23,122.232; new: OTServBR had no Taya) | greeting "Suon's blessing!"; "oracle" by step: the offer (3 messages), "yes"; the Eye blessed (3); Enusat killed (BR blocks 1-3); her farewell "May Suon bless your path with his light." (the spoiler); her three sounds (TibiaWiki "Taya") | Oracle.Mission 1 at the "yes" (and the Kilmaresh entry); with the Eye at step 4 she takes it, Oracle.Mission 5; the reward at step 6: the three parts of the Sun Mosaic into the bags (all or none), Oracle.Mission 7; ours: between the steps her request's sentence again ("Ask Narsai in Issavi about it. ...", "Please, find and kill him ..."), silence without the Eye at step 4, to "no", and after the mission; her walk-away line her farewell; her look matched to TibiaWiki's sprite on the client's own sprites (outfit 1199, 114/0/68/79, every frame exact) |
+| Taya | 33815,31464,7 (TibiaWiki 132.23,122.232; new: OTServBR had no Taya) | greeting "Suon's blessing!"; "oracle" by step: the offer (3 messages), "yes"; the Eye blessed (3); Enusat killed (BR blocks 1-3); her farewell "May Suon bless your path with his light." (the spoiler); her three sounds (TibiaWiki "Taya"); to a gryphon rider the greeting "A gryphon rider! What a rare honour!" (the spoiler) | Oracle.Mission 1 at the "yes" (and the Kilmaresh entry); with the Eye at step 4 she takes it, Oracle.Mission 5; the reward at step 6: the three parts of the Sun Mosaic into the bags (all or none), Oracle.Mission 7; ours: between the steps her request's sentence again ("Ask Narsai in Issavi about it. ...", "Please, find and kill him ..."), silence without the Eye at step 4, to "no", and after the mission; her walk-away line her farewell; her look matched to TibiaWiki's sprite on the client's own sprites (outfit 1199, 114/0/68/79, every frame exact) |
 | Alyxo | 33941,31465,7 | greeting "Greetings, dear art lover! Welcome to the Seaside Theatre!"; "mission"/"demon"/"help"/"quest"/"task" before Fafnar's Wrath: Eshaya first (2 messages, CipSoft's transcript); "mission" by step: the offer (10), "yes" (2); "Did you already find Xogixath, Bragrumol and Mozradek? ...", "yes" (3); "fafnar cultists"; "lyre"; "small tortoise"; "Have you been successful with the tasks I asked you to complete?", "yes" (2) (BR blocks 1-6); her farewell and 51 plain topics (CipSoft's transcript; "time" says the game's time) | after Fafnar's Wrath (Title 2, or OTServBR's Favor 11+); the demons' keys 1; Boards.Mission 2 and the cultists counted from 0; the favours' bits; the Sunray Emblem into the bags (or the report waits), Boards.Mission 3, once; the animals' bits and Sculptor Apprentice; the highlighted words of her lines in braces as our NPCs ({Fafnar cultists}; "a precious and important object" and "special present" left plain: no answer is recorded for them); ours: "yes" without the demons repeats their names (her own sentence), an open favour's word or "yes" without it repeats that favour's sentence from her request, the gifts' thanks are her tortoise thanks' first two sentences, "Here is your small petrified tortoise.", nothing after the emblem; the mission's words are heard before her topics (the keyword handler would answer "fafnar" before "fafnar cultists"); not built: her Royal Costume donation (P1-E) |
 
 ## Quest Log
@@ -409,6 +426,14 @@ Wanted (our map, `tools/mapaudit`; the client's flags; TibiaWiki's and TibiaWiki
 | Ivory Mask | 31371 (worn: the head) | | | Fafnar's Wrath's (again when lost) |
 | Eye-Embroidered Veil, Tagralt-Inlaid Scabbard | 37003, 37002 (marketable; the three outlaws' loot) | | | used: the first, the second addon (the outfit items' script, `data/scripts/actions/items/usable_outfit_items.lua`; after the base outfits, premium); both: the achievement Citizen of Issavi |
 
+The Regalia of Suon (items.xml; the client's flags; TibiaWiki's item pages):
+
+| What | Item id | Does |
+|---|---|---|
+| Blue and Golden Cordon, Sun Medal, Sunray Emblem, Golden Bijou | 31572, 31573, 31574, 31575 (8.50 oz each; marketable, "use with") | the four parts Yonan joins |
+| The Regalia of Suon | 31576 (34.00 oz as TibiaWiki gives it: items.xml had 8.50; marketable, "use with") | used on a gryphon by a player wearing the gryphon mask: the Gryphon mount (144, the client's 1191), Gryphon Rider and Natural Born Cowboy, the Regalia used up; kept when the try fails (`scripts/actions/mounts/mounts.lua`, a 30 in 100 chance as OTServBR's) |
+| Gryphon Mask | 31369 (worn: the head) | Fafnar's Wrath's (again when lost) |
+
 ## Creatures and Bosses
 
 The ogres' cave (floor 8): ogre rowdies, ruffians, sages, clomps. The crypt (floors 9 and 10): burning gladiators,
@@ -439,6 +464,9 @@ visit has its own timer and every square of the room's box counts since the outl
 A kill
 counts for the player who did the most damage (as Enusat's) while Eshaya's word to hunt them is the step; an earlier
 kill counts for nothing (the loot drops all the same).
+The Gryphon (TibiaWiki: 3,200 hitpoints, 1,000 experience, the Kilmaresh Mountains, race 1819; tamed with the Regalia
+of Suon by a player wearing the gryphon mask) spawns 11 times on our map (OTServBR's `monster/magicals/gryphon.lua`); a
+failed try lets it fly off (it leaves the world, as OTServBR's other runaway mounts).
 
 ## Rewards
 
@@ -450,7 +478,10 @@ Cordon (31572), once; the Symbol of Sun and Sea (31431), a keepsake. The Boards 
 the Sun Mosaic's three parts (36915-36917), once, all three into the bags or the report waits. Wanted: the Citizen of
 Issavi outfits (looktype 1386 for men, 1387 for women; both entries, as every outfit), once; the Eye-Embroidered Veil
 (37003) gives the first addon and the Tagralt-Inlaid Scabbard (37002) the second, each used up, premium, only after the
-outfits ("You need the outfit for this part."); both addons: the achievement Citizen of Issavi.
+outfits ("You need the outfit for this part."); both addons: the achievement Citizen of Issavi. The Regalia of Suon:
+from Yonan for the four parts; with it a gryphon tamed: the Gryphon mount and the achievement Gryphon Rider. The
+achievement Sun and Sea (489) when the first five missions are done (Fafnar's Wrath, Midnight Rituals, The Boards that
+Mean the World, The Revenge of the Ogres, A Shark in Need: each one's reward checks the others).
 
 ## Gates and Timers
 
@@ -493,6 +524,10 @@ level 250 at their portals and ten hours between two fights with the same outlaw
 | TibiaWiki "Golden Hand Mirror" (rev 1116141), "Blackened Hand Mirror" (rev 1008186), "Ivory Mask" (rev 1148343), "Fire Bowl" (rev 1139130), "Eye-Embroidered Veil", "Tagralt-Inlaid Scabbard" | as fetched 2026-10-08 | the item ids, the mirrors' looks, the addon items' droppers |
 | TibiaWiki "Neferi the Spy" (rev 1174587), "Sister Hetai" (rev 1140926), "Amenef the Burning" (rev 1140862), "Eshaya" | as fetched 2026-10-08 | the outlaws' hitpoints, experience, Bosstiary class and summons; Eshaya a man (this sheet and our comments had said "she") |
 | CipSoft's client data (`server/data/items/appearances.dat`) | 15.11 | the mirrors, the knives and the secret agent tools have "use with"; the fire bowl and the lit wall lamps are usable map items; the mask is worn on the head |
+| TibiaWiki "Kilmaresh Quest/Spoiler" (above) | rev 1199254 | the Regalia's assembly (Yonan's transcript: "the regalia of suon", "yes"); the greetings of Eshaya, Kallimae, Narsai and Taya to a gryphon rider (their transcripts' first lines) |
+| TibiaWiki "The Regalia of Suon" | rev 1116009 (2025-07-26); saved as `en-regalia-of-suon.txt` | its weight (34.00 oz), its use on a gryphon with the gryphon mask worn, the gryphon's three answers |
+| TibiaWiki "Gryphon (Mount)" (rev 854296), "Gryphon" (rev 1192039), "Gryphon Mask" (rev 1148341), "Sun and Sea" (rev 1064491), "Gryphon Rider" (rev 1064495); TibiaWiki BR "The Regalia of Suon" (rev 382657), "Gryphon Mask" (rev 388130) | as fetched 2026-10-08 | the mount's ids and taming, the creature, the mask's id and slot, the achievements' ids and conditions (EN: the first five missions; BR's quest page: the four Regalia missions) |
+| CipSoft's transcripts (github.com/s2ward/tibia, commit cfa256e5) | 2024-06-26 | `Issavi/Yonan.txt` is empty: no source for his answer without the four parts |
 
 ## Our Code Compared
 
@@ -533,7 +568,10 @@ level 250 at their portals and ten hours between two fights with the same outlaw
 | Aspiring Oracle had no code: no Taya, no Enusat, nothing gave the frame, the gem, the wine or the mosaics, and the statues did nothing; Narsai knew nothing of it and had no farewell of her own (the library's "Good bye, <name>.") | nothing; `npc/narsai.lua` | the mission: Taya (new NPC), Narsai's three answers and the spoiler's farewell (as text, lesson L64), the cask by a unique id, the sarcophagus placed at startup, the Eye, the sacrifices, Enusat (new monster and spawn, a second sphinx), the mosaics, the Quest Log (b7d14d11) |
 | Wanted had no code: Eshaya and Kallimae knew nothing of it, no case held the mirror (items.xml named the case "unknown item"), nothing blackened or scratched the mirror, the outlaws' kills counted for nothing and nothing gave the outfit; Eshaya had no farewell of his own (the library's "Good bye, <name>.") | `npc/eshaya.lua`, `npc/kallimae.lua`; nothing else | the mission: their answers (BR's and the spoiler's), Eshaya's farewell and two topics (the spoiler's), the case named and placed at startup, the mirror, the fires, the knives' and the secret agent tools' own scripts handing the blackened mirror over, the ritual, the outlaws' kill credit, the outfit, the Quest Log (02fb029d) |
 | The Eye-Embroidered Veil and the Tagralt-Inlaid Scabbard did nothing when used | `data/scripts/actions/items/usable_outfit_items.lua` (Canary's) | the two addons and the achievement, the spoiler's messages (02fb029d) |
-| The outlaws' rooms: a player who went in after an earlier visit ended early was sent out by that visit's ten-minute timer, and Sister Hetai's and Amenef's room boxes left out their last row or column (a player standing there let a newcomer in, whose entry removed the fight's outlaw, and was not sent out); "Neferi The Spy" in the portal's words | `scripts/quests/kilmaresh_quest/actions_portal_minis_kilmaresh.lua` (OTServBR's) | each visit's own timer, every square of the box, her name as the game writes it (this commit; Grimvale's, An Ancient Feud's and Feaster of Souls' portals the same, lesson L54 seen again) |
+| Yonan's Regalia (OTServBR's): "You have all parts of the famous Regalia of Suon! ..." to anyone, as one message; "Sorry, you dont have the necessary items."; the Regalia given with `addItem` (onto the floor with full bags) before the parts were taken; the Regalia weighed 8.50 oz | `npc/yonan.lua`, `data/items/items.xml` | the spoiler's two lines with the parts only, the Regalia into the bags first and only then the parts taken (nothing taken when it does not fit), 34.00 oz (this commit) |
+| The gryphon was tamed without the gryphon mask, with OTServBR's words ("Gryphon has run away.", "You have tamed the gryphon.") | `scripts/actions/mounts/mounts.lua` (OTServBR's) | the mask required, TibiaWiki's three answers (this commit) |
+| No greeting for a gryphon rider; nothing gave Sun and Sea | `npc/eshaya.lua`, `kallimae.lua`, `narsai.lua`, `taya.lua`; the five missions' rewards | the spoiler's greetings to a player with the Gryphon mount; Sun and Sea at the fifth of the first five missions (this commit) |
+| The outlaws' rooms: a player who went in after an earlier visit ended early was sent out by that visit's ten-minute timer, and Sister Hetai's and Amenef's room boxes left out their last row or column (a player standing there let a newcomer in, whose entry removed the fight's outlaw, and was not sent out); "Neferi The Spy" in the portal's words | `scripts/quests/kilmaresh_quest/actions_portal_minis_kilmaresh.lua` (OTServBR's) | each visit's own timer, every square of the box, her name as the game writes it (9df31582; Grimvale's, An Ancient Feud's and Feaster of Souls' portals the same, lesson L54 seen again) |
 
 ## Open Questions
 
@@ -624,8 +662,8 @@ level 250 at their portals and ten hours between two fights with the same outlaw
   a statue already given its sacrifice; a tie for the most damage goes to the lower creature id; the Quest Log texts.
   The floating cask (11516) has no "usable" flag in the client data: the server takes a use of it, but whether the
   Standard Client and the Lunaris Client offer "Use" on it is for a playtest (TibiaWiki BR tells players to use it).
-  TibiaWiki's spoiler gives Taya and Narsai the greetings they say to a gryphon rider: not built yet (a later item of
-  this batch).
+  TibiaWiki's spoiler gives Taya and Narsai the greetings they say to a gryphon rider: built with the Regalia of Suon
+  (see there).
 - **Aspiring Oracle, from the adversarial review (2026-10-08), fixed before its commit:** the sacrifices could never
   count in the game: the wine has no "use with" in the client data, so a player can only use it and the engine hands
   the script no target, while the code waited for a statue as the target and the test passed one (lesson L66); it goes
@@ -642,8 +680,8 @@ level 250 at their portals and ten hours between two fights with the same outlaw
   Eshaya's word to hunt them (no source says whether an earlier kill counts); no other mission needed first; the Quest
   Log texts. The portals are OTServBR's: level 250, ten hours between fights, ten minutes in the room, and no check of
   the mission (anyone may fight the outlaws, whose loot holds the addon items); real Tibia's conditions are not
-  recorded. TibiaWiki's spoiler gives Eshaya and Kallimae the greetings they say to a gryphon rider: not built yet (a
-  later item of this batch).
+  recorded. TibiaWiki's spoiler gives Eshaya and Kallimae the greetings they say to a gryphon rider: built with the
+  Regalia of Suon (see there).
 - **Wanted, from the adversarial review (2026-10-08), fixed before its commit:** the secret agent tools could not
   scratch a carried mirror (their chain's machete part refuses any item in a bag: "Sorry, not possible."), and the test
   had called the knives with the player's square, which the engine never sends for a carried item (lesson L66 seen
@@ -655,6 +693,21 @@ level 250 at their portals and ten hours between two fights with the same outlaw
   without its case; the knives' hooks would have broken every knife use had the quest's lib failed to load (guarded
   now). Kept as built: a kill counts for nobody when its player died in the same moment (the damage map counts only
   players in the game).
+- **The Regalia of Suon, ours, to confirm:** Yonan's answer without the four parts ("Only with all four parts of the
+  Regalia of Suon could I combine them into the full insignia.": his transcript has none) and his silence to "no"; any
+  word with "regalia" asks him (the spoiler's player says "the regalia of suon"); which of the gryphon's two failure
+  answers goes with what (built: "The gryphon rejects your gift." without the mask, the Regalia kept; "The gryphon flew
+  off." for a failed try with it, the gryphon gone, the Regalia kept); the 30 in 100 chance (OTServBR's); the
+  greetings for a player who owns the Gryphon mount (whether riding it matters is not recorded); Sun and Sea after the
+  first five missions (TibiaWiki's achievement page) where TibiaWiki BR's walkthrough names the four Regalia missions;
+  a character who had finished all five before this commit gets it only through a mission's reward, so never (before
+  the launch: test characters only); a GM, who owns every mount, gets the riders' greeting.
+- **The Regalia of Suon, from the adversarial review (2026-10-08), fixed before its commit:** Yonan took the four parts
+  first and gave them back when the Regalia did not fit, but whatever refused the Regalia refused the parts too: a full
+  main backpack (the engine gives a new item no place in a full container's bags) or a character over its capacity lost
+  some or all of the parts for good. Now the Regalia goes into the bags first and nothing is taken when it does not fit
+  (lesson L67; the engine's way is the tracker's finding (120)). The test now fills the main backpack for
+  real instead of a stub; it stops when the bot owns the Gryphon or wears a gryphon mask (it could not put those back).
 - **Urmahlullu (a boss chat's):** OTServBR's five forms share thresholds of a 512,000-health pool and a form turns back
   into the one before after 60 s without damage; TibiaWiki gives Urmahlullu the Immaculate 130,000 health and says nothing
   of a return. Fafnar's Wrath no longer depends on the fight's details: the ring comes from the reward hook.
