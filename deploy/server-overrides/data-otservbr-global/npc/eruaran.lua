@@ -63,7 +63,8 @@ end
 
 -- LunarisOT (P0-G): Eruaran as CipSoft's transcript has him (deploy/n3/src/roshamuul/Eruaran.txt; truth sheets
 -- deploy/quests/truth/roshamuul-quest.md, dream-warden-outfits.md): the Umbral creation (lib/quests/roshamuul.lua,
--- RS.umbralStep) and the Dream Warden addons (RS.dreamWardenAddon); his plain topics are the N3 block below
+-- RS.umbralStep) and the Dream Warden outfit (RS.dreamWardenBase, RS.dreamWardenAddon; P0-G2: the base outfit and its
+-- refusal as CipSoft's, "You already have the dream warden outfit" ours); his plain topics are the N3 block below
 -- (deploy/n3/roshamuul_eruaran.json). Ours: the katar in his lists (it came with the monks, after the recording), the
 -- results of a step (OTServBR's words, what a failure took added), the forge's refusal, the claw before the mask and the
 -- addon a player has already (OTServBR's line, without its "son"). OTServBR's script had "a or b and c" (L16: "blade"
@@ -199,9 +200,16 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 0)
 		end
 	elseif topic == TOPIC.ADDON then
-		-- (the base outfit's four missions come with batch P0-G2: until then nobody is worthy yet)
+		-- the base outfit after four Upper Roshamuul missions (P0-G2: RS.dreamWardenBase), with the addons he kept
 		if MsgContains(message, "base") then
-			npcHandler:say("In order to get the dream warden outfit, you have to prove yourself worthy, " .. player:getName() .. ".", npc, creature)
+			local result = Roshamuul.dreamWardenBase(player)
+			if result == "given" then
+				npcHandler:say("Receive the base outfit, " .. player:getName() .. ".", npc, creature)
+			elseif result == "have" then
+				npcHandler:say("You already have the dream warden outfit, " .. player:getName() .. ".", npc, creature)
+			else
+				npcHandler:say("In order to get the dream warden outfit, you have to prove yourself worthy, " .. player:getName() .. ".", npc, creature)
+			end
 		elseif MsgContains(message, "mask") or MsgContains(message, "claw") then
 			local mask = MsgContains(message, "mask")
 			local result = Roshamuul.dreamWardenAddon(player, mask and 1 or 2)

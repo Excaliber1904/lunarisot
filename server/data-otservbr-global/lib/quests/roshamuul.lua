@@ -952,8 +952,8 @@ end
 -- (20276) for the first, the claw (20275) for the second, the claw only after the mask. The base outfit comes from four
 -- Upper Roshamuul missions (batch P0-G2, owner D-RS1). Canary cannot hold an addon without its outfit (an addon given
 -- makes the outfit: Player::addOutfit), so Eruaran takes the item and keeps the addon for the player
--- (Storage.Quest.U10_30.DreamWardenOutfits); the base outfit's batch gives them with it. A player who has the base
--- outfit already (from that batch, or a gamemaster) gets the addon at once too. (To confirm with the owner.)
+-- (Storage.Quest.U10_30.DreamWardenOutfits); "base" (RS.dreamWardenBase, below) gives them with it. A player who has
+-- the base outfit already gets the addon at once too. (Kept so by the owner, 2026-10-08.)
 RS.DREAM_WARDEN = { MALE = 577, FEMALE = 578, MASK = 20276, CLAW = 20275 }
 
 -- the player has the base outfit (staff can wear every outfit: theirs never counts)
@@ -984,7 +984,48 @@ function RS.dreamWardenAddon(player, addon)
 	if hasDreamWardenBase(player) then
 		player:addOutfitAddon(RS.DREAM_WARDEN.MALE, addon)
 		player:addOutfitAddon(RS.DREAM_WARDEN.FEMALE, addon)
+		RS.checkDreamWarden(player)
 		return "given"
 	end
 	return "kept"
+end
+
+-- LunarisOT (P0-G2): the base outfit (TibiaWiki "Dream Warden Outfits Quest/Spoiler"): A Cup of Tea done, Ancient
+-- Dreams handed in once, Waters of Life told to Morax, Mend What's Broken reported once (the same marks as Sleepwalking's
+-- and Mend's own).
+function RS.dreamWardenWorthy(player)
+	local K = Storage.Quest.U10_30.RoshamuulQuest
+	return player:getStorageValue(K.CupOfTea) >= 2 and RS.value(player, K.AncientDreamsNext) > 0 and player:getStorageValue(K.WatersOfLife) >= 3 and RS.value(player, K.MendTimes) >= 1
+end
+
+-- the achievement Dream Warden (347): the base outfit with both addons
+function RS.checkDreamWarden(player)
+	if player:hasAchievement("Dream Warden") or not hasDreamWardenBase(player) or not RS.hasDreamWardenAddon(player, 1) or not RS.hasDreamWardenAddon(player, 2) then
+		return false
+	end
+	player:addAchievement("Dream Warden")
+	return true
+end
+
+-- "base": "have" (the outfit already), "unworthy" (a mission missing), or "given": both looks, with every addon Eruaran
+-- kept for the player; both: Dream Warden
+function RS.dreamWardenBase(player)
+	if hasDreamWardenBase(player) then
+		RS.checkDreamWarden(player) -- a look held from elsewhere with both addons handed in: the achievement now
+		return "have"
+	end
+	if not RS.dreamWardenWorthy(player) then
+		return "unworthy"
+	end
+	local K = Storage.Quest.U10_30.DreamWardenOutfits
+	for _, look in ipairs({ RS.DREAM_WARDEN.MALE, RS.DREAM_WARDEN.FEMALE }) do
+		player:addOutfit(look)
+		for addon, key in ipairs({ K.Mask, K.Claw }) do
+			if player:getStorageValue(key) == 1 then
+				player:addOutfitAddon(look, addon)
+			end
+		end
+	end
+	RS.checkDreamWarden(player)
+	return "given"
 end

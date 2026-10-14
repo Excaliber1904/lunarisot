@@ -292,11 +292,22 @@ return function(t)
 			function p.addOutfitAddon(self, look, addon)
 				self.outfits[look] = bit.bor(self.outfits[look] or 0, addon)
 			end
+			-- the achievement Dream Warden (P0-G2: RS.checkDreamWarden)
+			p.achievements = {}
+			function p.hasAchievement(self, name)
+				return self.achievements[name] == true
+			end
+			function p.addAchievement(self, name)
+				self.achievements[name] = true
+			end
 			return p
 		end
 		local based = stubPlayer(false, { [LOOKS[1]] = 0 })
 		local r = RS.dreamWardenAddon(based, 1)
 		t.check(r == "given" and based.items[MASK] == 0 and based.st[KEYS.mask] == 1 and based:hasOutfit(LOOKS[1], 1) and based:hasOutfit(LOOKS[2], 1), string.format("with the base outfit the mask's addon comes at once, on both looks (%s)", tostring(r)))
+		t.check(not based:hasAchievement("Dream Warden"), "one addon: no Dream Warden")
+		r = RS.dreamWardenAddon(based, 2)
+		t.check(r == "given" and based:hasOutfit(LOOKS[1], 3) and based:hasAchievement("Dream Warden"), string.format("the claw after it: both addons and Dream Warden (%s)", tostring(r)))
 		local staff = stubPlayer(true, {})
 		local s = RS.dreamWardenAddon(staff, 2)
 		t.check(s == "need-mask" and staff.items[CLAW] == 1, string.format("a gamemaster (who can wear every outfit) brings the claw first: the mask first all the same, the claw kept (%s)", tostring(s)))

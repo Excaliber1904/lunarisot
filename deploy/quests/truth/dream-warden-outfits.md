@@ -20,10 +20,10 @@ Gaz'haragoth), and the claw only after the mask. Both addons: the achievement Dr
 
 | # | Step | Needs | Gives | This batch? |
 |---|---|---|---|---|
-| 1 | Base outfit | A Cup of Tea, Ancient Dreams, Waters of Life (Morax), Mend What's Broken (Dream Butterfly) | the outfit | **no: P0-G2** (the missions are P0-G2's); Eruaran answers "base" with CipSoft's "you have to prove yourself worthy" |
+| 1 | Base outfit | A Cup of Tea, Ancient Dreams, Waters of Life (Morax), Mend What's Broken (Dream Butterfly) | the outfit | **P0-G2, done:** "base" gives both looks with the addons he kept ("Receive the base outfit, Player."); without the four "you have to prove yourself worthy" (CipSoft's); the outfit had: "You already have the dream warden outfit, Player." (ours). The marks: A Cup of Tea done, Ancient Dreams handed in once, Waters of Life told to Morax, Mend What's Broken reported once (`RS.dreamWardenWorthy`) |
 | 2 | Addon 1 | a dream warden mask (20276) | the mask | yes: Eruaran takes the mask and keeps the addon for the player (below) |
 | 3 | Addon 2 | addon 1 and a dream warden claw (20275) | the claw | yes, the same way |
-| 4 | Achievement Dream Warden | the outfit with both addons | 5 points | **P0-G2** (with the base outfit) |
+| 4 | Achievement Dream Warden | the outfit with both addons | 5 points | **P0-G2, done:** with the base outfit and both addons, whichever comes last (`RS.checkDreamWarden`) |
 
 **Canary and the addons before the base:** Canary keeps an outfit as one entry with its addons, and an addon given
 makes the entry, so it would give the base outfit too (`Player::addOutfit`, `Player::canWear`: any entry can be worn).
@@ -31,7 +31,7 @@ The base outfit's missions are P0-G2's (owner D-RS1). So Eruaran takes the mask 
 the player (`Storage.Quest.U10_30.DreamWardenOutfits.Mask` 44411, `.Claw` 44412), and P0-G2 gives the addons with the
 base outfit. In real Tibia an addon without its outfit cannot be worn either. A player who has the base outfit already
 (from P0-G2, or a gamemaster) gets the addon at once too, on both looks (`RS.dreamWardenAddon`: "given"); staff, who
-can wear every outfit, count only what they handed in. **To confirm with the owner** (the alternative: the first
+can wear every outfit, count only what they handed in. **The owner kept it so (2026-10-08)** (the alternative was: the first
 addon gives the base outfit too).
 
 ## NPCs and Keywords
@@ -60,7 +60,7 @@ Lines are copied from CipSoft's transcript by script (`deploy/n3/src/roshamuul/E
 
 ## Open Questions
 
-- The addons before the base outfit (above): to confirm with the owner.
+- The addons before the base outfit (above): kept as built (the owner, 2026-10-08).
 - Eruaran's answers when a player has the addon already, or brings the claw before the mask: no source has them (ours,
   above).
 
