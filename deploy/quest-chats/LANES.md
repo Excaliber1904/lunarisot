@@ -24,7 +24,7 @@ The hours are the research's guesses.
 is working on right now (the same NPCs, Quest Log catalog, storage block or startup table), take the next one in the
 queue and say so.
 
-## Lane 1: paste this in a new chat (Opus 5.5; effort = the next batch's: P0-G2 max)
+## Lane 1: paste this in a new chat (Opus 5.5; effort = the next batch's: P0-H1 extra)
 
 ```text
 You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT) as QUEST LANE 1 (test server 1). Read deploy/quest-chats/LANES.md in full: it tells you which batch is yours (the first batch of lane 1's queue that is not done in the register's batch table). Then read that batch's file in deploy/quest-chats/batches/ in full and follow it exactly: everything below its "---" line is your prompt, and it tells you to read deploy/quest-chats/BATCH-RULES.md in full too. Start with its "At the start" section (my open to-dos, ListAgents, the reading list, any open decisions). Use server 1 only for your tests, and message the chats that share it (C3 and the others) before every Canary restart. Do ONE batch in this chat: when it is verified, tested, committed and recorded, stop and tell me which batch of lane 1 comes next and its effort. Quality over speed: each quest tested and committed before the next.

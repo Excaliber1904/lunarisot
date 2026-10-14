@@ -876,3 +876,54 @@ Chelop takes you back. The Upper Roshamuul missions, the Quest Log and The First
 
 - The troughs' squares on the bridge (ours: TibiaWiki BR's 2013 screenshots only).
 - The raid's pace (a wave a minute is ours) and how often silencers leave excretions (ours).
+
+## 17. Upper Roshamuul's missions, the Dream Warden outfit and The First Mate (P0-G2)
+
+Checked by quest lane 1 (2026-10-08 to 2026-10-14; truth sheet `deploy/quests/truth/roshamuul-quest.md`,
+`dream-warden-outfits.md`). Premium. The Quest Log shows two entries, "Roshamuul" (the eight Upper tasks) and
+"Roshamuul (Lower Roshamuul)" (The Giant Traverse, The Walls of Roshamuul with the Never Surrender count, The First
+Mate). The keys are in `lib/core/storages.lua` (`Storage.Quest.U10_30.RoshamuulQuest`, 44413-44443).
+
+### Morax (Upper Roshamuul)
+
+1. **Ancient Dreams:** "dreams", "yes": a dream nebuliser. Use it in the Roshamuul Mines' fog (a fog lantern there):
+   now and then an ancient dream, a creature, or the nebuliser blasted; the mines' box (33691,32346,8) gives a new
+   nebuliser every 3 hours. "give dreams" with three ancient dreams: an essence of dread; again 3 hours after.
+2. **A Cup of Tea** (Quest Log "Private Investeagator"): "tea". Search the pottery for a cup, leaves and a spoon, brew
+   the tea, use Morax's bed: his dream (33662,32222,15). Say "parched" to him there: the tea for a cluster of solace;
+   from then on he trades essences for clusters in his dream. The strange vortex takes you back.
+3. **Not Afraid of the Dark:** "terrors", "yes": 100 terrorsleeps (every kill counts, before the task too): 2
+   essences of dread. Again 3 hours after.
+4. **Waters of Life:** "waters": a pendulum. Pull the cistern's three levers (33677,32276,8; 33677,32280,8;
+   33698,32262,8); the "$" stair (33675,32274,11) opens into the Shiversleep chamber (3 minutes). Use the pendulum on
+   the spines and the guardians; the vortex leads to the reward room (pile of bones: the essence). "guardian" to Morax
+   ends it (the essence is yours). Sleepwalking with Ancient Dreams and A Cup of Tea.
+
+### The Dream Butterfly (33716,32376,6)
+
+1. **A Retched Beginning / Face Your Fears:** "horrors" or "fears": kill retching horrors / choking fears; asked
+   again, "yes" hands them in. Again 3 hours after.
+2. **Mend What's Broken:** "mend", "free". Glimmering plants give broken dreams; a broken dream on one of the five
+   half-buried faces' mouths frees a shimmying butterfly (or a nightmare, or it crumbles). Three freed: "mend"; the
+   pond south of the Dream Butterfly leads to the chest (2 essences of wishful thinking), a minute there. Again 2
+   hours after. Killing a shimmying butterfly: cursed at the next greeting. Dream Wright with the 100th butterfly.
+3. **Soothing Bad Dreams:** "soothe", "yes": a delicate pan. The pan on the Dream Sand River (e.g. 33731,32288,6):
+   dream sand (or pebbles, a broken dream, nothing, the pan lost; "pan" gives a new one after 30 minutes). The three
+   humming sneeze blossoms (the coast 33712,32274,7, the aqueduct 33682,32375,6, the waterfall 33633,32386,7) each
+   hint at the next; one used again: the song and its book (strange good night songs or an eerie song book). With the
+   book in a hand, dream sand on five bad dreams in the junkyard; "soothe": the stairs among the tar
+   (33686,32417,7: the bookcase) or up the aqueduct's stairs (33687,32404,7: the pile of bones), 3 essences of dread,
+   30 seconds there. Again 3 hours after. "lost" (no book): learn the song again.
+
+### Eruaran: the Dream Warden outfit
+
+1. "outfit", "yes", "base" with A Cup of Tea, Ancient Dreams, Waters of Life and Mend What's Broken done: both looks,
+   with the addons he kept ("mask", "claw": the dream warden mask, then the claw). Both addons: Dream Warden.
+
+### The First Mate (Lower Roshamuul)
+
+1. Eleven messages in bottles float off the shores (Lower Roshamuul, Guzzlemaw Valley; squares in
+   `lib/quests/roshamuul_firstmate.lua`). A fishing rod on one: a letter now and then (about one in three).
+2. All eleven ("Three stones bedded in green will show you where to dig."): a pick on the mossy ground between three
+   stones, 33677,32511,7: down into the first mate's cave. Use Han's skeleton: Nevermending Story and his two pages
+   (use them to read). The ladder leads back up.

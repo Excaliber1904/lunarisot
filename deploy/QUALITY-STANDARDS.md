@@ -64,6 +64,9 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 - **Waits a timer ends.** A wait that an `addEvent` ends is ended only by that timer: the state the timer clears is the
   check, never `os.time()` against the same end (whole seconds against milliseconds: up to a second early; L59). The
   timer carries a token (L54).
+- **Login events.** Any login event's Lua error refuses that login, on every character (`CreatureEvents::playerLogin`):
+  a login event looks its quest library up when it runs and calls it under `pcall` with a nil guard, logging the error,
+  and its test removes the library and checks the login still goes through (`rs10_waters`, `rs13_soothe`; L70).
 
 ### 2.3 PHP (the website)
 
