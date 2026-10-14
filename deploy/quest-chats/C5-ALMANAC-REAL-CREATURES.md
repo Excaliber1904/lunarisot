@@ -1,5 +1,9 @@
 # C5: The Almanac of the Dark Orders on real Tibia creatures and a real boss (D100)
 
+> **Not started, and not to be started (2026-10-14):** the owner's D102 scratched our custom quest content, the
+> Almanac of the Dark Orders included (D100 no longer stands); only the Hall of Phases map goes on. This prompt is
+> kept as a record only: do not paste it.
+
 Written 2026-10-07 by client chat 3 at the owner's request: "i want to include the almanac of dark orders quest. but we
 will use monsters and a boss already in tibia ideally ones not used very much that way it feels a bit unique. must
 still be monsters and boss and loot that is appropriate for the level requirements." Everything below the line is the
