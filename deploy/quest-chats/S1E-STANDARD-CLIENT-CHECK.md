@@ -1,5 +1,11 @@
 # Prompt S1e: the Standard Client check (D-S1.3), then S1's finish after S1d
 
+**Do not start (S1c, 2026-10-14, with the owner's yes).** The owner's later decisions leave this prompt without a
+task. D104: the Lunaris Client is our one client; CipSoft's client is a reference only, its download leaves the
+website, its login is not broken on purpose, and no effort goes into problems only it has. Part A's check would stop an
+outdated Standard Client package we no longer offer. D102 (our custom bosses scratched) and the owner's "No antirra
+release planned" (2026-10-08): part B presents Antirra. The prompt stays as written in case the owner revives either;
+the decision D-S1.3 stays in the tracker's D-S1 row for the owner to close.
 Written 2026-10-07 by the S1c chat at the owner's request ("give me the next detailed prompt for the next chat to
 continue making progress"). S1c did the owner's review of Antirra Grayhound and both clients' offline checks; the
 owner then chose to wait for S1d's better-drawn frames before her install (D-S1.14), and left before S1c's step 5,
