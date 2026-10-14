@@ -9,6 +9,10 @@ final class TibiaGameClient
 {
 	public const CLIENT_VERSION = 1511;
 	private const CLIENTOS_NEW_WINDOWS = 5;
+	// (the livestream viewer chat, 2026-10-08) TIBIAOT_BOT_OTCR=1: log in as an OTClient Redemption client, as the
+	// Lunaris Client does (operating system 10): Canary then builds this client's packets in that client's layout
+	// (its extra outfit and item fields), which a livestream test needs for a streamer whose viewer is the Lunaris Client
+	private const CLIENTOS_OTCLIENT_LINUX = 10;
 	private const XTEA_DELTA = 0x61C88647;
 
 	/** @var resource */
@@ -190,7 +194,8 @@ final class TibiaGameClient
 		}
 		$this->lastRsaPlain = $rsa;
 		$this->lastRsaCipher = $cipher;
-		$payload = self::u16(self::CLIENTOS_NEW_WINDOWS) . self::u16(self::CLIENT_VERSION) . self::u32(self::CLIENT_VERSION)
+		$os = getenv('TIBIAOT_BOT_OTCR') === '1' ? self::CLIENTOS_OTCLIENT_LINUX : self::CLIENTOS_NEW_WINDOWS;
+		$payload = self::u16($os) . self::u16(self::CLIENT_VERSION) . self::u32(self::CLIENT_VERSION)
 			. self::str16('15.11.c9d1cf') . self::str16('tibiaot-test') . "\x00" . $cipher;
 		// Server skips 2 bytes after the checksum (padding amount + protocol id).
 		$inner = "\x00\x0A" . $payload;

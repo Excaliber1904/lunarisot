@@ -73,7 +73,11 @@ $scripts = @(
 			"\[IOLoginData::savePlayer\] - Some of Bot Tester 1's keys were not saved") },
 	@{ Name = 'k05_status_record'; Verdict = $true },
 	@{ Name = 'x01_password_log'; Verdict = $true },
-	@{ Name = 'j02_crash'; Done = 3 }
+	@{ Name = 'j02_crash'; Done = 3 },
+	# (the livestream viewer chat, 2026-10-14: f05, no stream viewer gets a "known" creature its client never met; a Lunaris
+	# Client test build watches Bot Tester 1's stream on server 2 in a window of its own, with Bot Tester 2 in the scene:
+	# deploy\out\livestream2, built as the script's header says)
+	@{ Name = 'livestream-run'; Path = 'deploy\ltc\feasibility\livestream-run.ps1'; Always = $true; Verdict = $true; Args = @('-Server', '2') }
 )
 if ($wanted) {
 	$tests = @($tests | Where-Object { $wanted -contains $_.Name })
@@ -137,7 +141,9 @@ foreach ($test in $tests) {
 
 foreach ($script in $scripts) {
 	$out = "$outDir\$($script.Name).txt"
-	$scriptArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\$($script.Name).ps1") + @($script.Args | Where-Object { $_ })
+	# (a script elsewhere in the repository names its Path; the others are deploy\tests\<Name>.ps1)
+	$scriptFile = if ($script.Path) { "$R\$($script.Path)" } else { "$PSScriptRoot\$($script.Name).ps1" }
+	$scriptArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $scriptFile) + @($script.Args | Where-Object { $_ })
 	$proc = Start-Process powershell.exe -ArgumentList $scriptArgs -RedirectStandardOutput $out -RedirectStandardError "$out.err" -WindowStyle Hidden -PassThru
 	$null = $proc.Handle # (keeps its exit code readable)
 	$proc | Wait-Process

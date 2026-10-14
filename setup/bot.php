@@ -8,6 +8,8 @@
 // Exit code 0 = stayed connected the whole time and logged out cleanly.
 // TIBIAOT_BOT_STILL=1: stand still and stay quiet (for scripted tests that place the character).
 // TIBIAOT_BOT_SECURE=0: turn secure mode off after login (for PvP tests; the client default is on).
+// TIBIAOT_BOT_OTCR=1: log in as the Lunaris Client's kind of client (OTClient Redemption, operating system 10), so the
+// server builds this character's packets in that layout (a livestream whose viewer is the Lunaris Client).
 // TIBIAOT_BOT_WATCH="Name;Other Name": print every time the server sends this client the full description of
 // a creature with one of these names (what the client shows above it), e.g. to check a boss's form change.
 // TIBIAOT_BOT_SHOPS=<file>: write every NPC trade window received to <file> (JSON lines; see $shopSeen).

@@ -1,0 +1,292 @@
+diff --git a/src/creatures/players/livestream/livestream.cpp b/src/creatures/players/livestream/livestream.cpp
+index 22a03a7..8e779f9 100644
+--- a/src/creatures/players/livestream/livestream.cpp
++++ b/src/creatures/players/livestream/livestream.cpp
+@@ -328,6 +328,23 @@ bool LivestreamManager::canWatch(const std::shared_ptr<Player> &caster, const Pr
+ 		return false;
+ 	}
+ 
++	// LunarisOT (f05): the streamer's packets go to the viewers as they are, in the layout of the streamer's kind of client
++	// (an OTClient Redemption client, such as the Lunaris Client, gets extra outfit and item fields; a client of the old
++	// protocol, off on our server, other ones): a viewer of another kind reads them wrong. It is told which client to use,
++	// as the website's Livestreams page says ("Same Client"); the words in lines of 30 letters at most (the owner's style)
++	if (viewer) {
++		const auto &ownerClient = caster->getClient();
++		if (viewer->oldProtocol != ownerClient->oldProtocol) {
++			reason = "This stream comes from\nanother game version.\n\nPlease watch it with the\nsame client.";
++			return false;
++		}
++		if (viewer->isOTCR != ownerClient->isOTCR) {
++			const std::string_view kind = ownerClient->isOTCR ? "Lunaris Client" : "Standard Client";
++			reason = fmt::format("This stream comes from the\n{}.\n\nPlease watch it with the\n{} too.", kind, kind);
++			return false;
++		}
++	}
++
+ 	const auto viewerIP = viewer ? viewer->getIP() : 0;
+ 	const auto bannedByIP = std::ranges::any_of(session->bans, [viewerIP](const auto &ban) {
+ 		return viewerIP != 0 && ban.second == viewerIP;
+@@ -509,7 +526,11 @@ void LivestreamManager::broadcastPacket(const std::shared_ptr<Player> &caster, c
+ 			continue;
+ 		}
+ 
+-		viewer->sendMapDescription(caster->getPosition());
++		// LunarisOT (f05): the streamer's own full map goes to the viewer as it is, like every other packet: it calls known
++		// only creatures every viewer has met (ProtocolGame::syncLivestreamViewerKnownCreatures). One built with the viewer's
++		// own set, which the forwarded packets never update, called known creatures the streamer's packets had since made
++		// the viewer's client forget
++		viewer->writeToOutputBuffer(message);
+ 		if (!viewer->oldProtocol) {
+ 			const std::unordered_set<PlayerIcon> iconSet { PlayerIcon::Rooted };
+ 			viewer->sendIcons(iconSet, IconBakragore::None);
+@@ -546,7 +567,8 @@ bool LivestreamManager::isForwardablePacket(const ProtocolGame_ptr &owner, const
+ 	const auto opcode = message.getBuffer()[NetworkMessage::INITIAL_BUFFER_POSITION];
+ 	switch (opcode) {
+ 		case 0x1D:
+-		case 0x1E:
++		// LunarisOT (f05): 0x1E, the answer to the streamer's own ping, is not forwarded: a viewer gets the answer to its
++		// own ping from its own connection, and one it never asked for is an error in the Lunaris Client's log
+ 		case 0x65:
+ 		case 0x66:
+ 		case 0x67:
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index c252be3..97f7c22 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -1729,6 +1729,13 @@ void ProtocolGame::GetFloorDescription(NetworkMessage &msg, int32_t x, int32_t y
+ void ProtocolGame::checkCreatureAsKnown(uint32_t id, bool &known, uint32_t &removedKnown) {
+ 	if (auto [creatureKnown, creatureInserted] = knownCreatureSet.insert(id);
+ 	    !creatureInserted) {
++		// LunarisOT (f05): a creature a viewer of this stream has not met goes out in full once, as at a first meeting, so
++		// the viewers meet it; this client knows it already (reloadCreature describes known creatures in full the same way)
++		if (!m_livestreamUntaught.empty() && m_livestreamUntaught.erase(id) > 0) {
++			known = false;
++			removedKnown = 0;
++			return;
++		}
+ 		known = true;
+ 		return;
+ 	}
+@@ -1746,11 +1753,13 @@ void ProtocolGame::checkCreatureAsKnown(uint32_t id, bool &known, uint32_t &remo
+ 				if (player->getParty() != checkPlayer->getParty() && !canSee(creature)) {
+ 					removedKnown = *it;
+ 					[[maybe_unused]] auto it_erase = knownCreatureSet.erase(it);
++					m_livestreamUntaught.erase(removedKnown); // LunarisOT (f05)
+ 					return;
+ 				}
+ 			} else if (!canSee(creature)) {
+ 				removedKnown = *it;
+ 				[[maybe_unused]] auto it_erase = knownCreatureSet.erase(it);
++				m_livestreamUntaught.erase(removedKnown); // LunarisOT (f05)
+ 				return;
+ 			}
+ 		}
+@@ -1763,11 +1772,17 @@ void ProtocolGame::checkCreatureAsKnown(uint32_t id, bool &known, uint32_t &remo
+ 
+ 		removedKnown = *it;
+ 		[[maybe_unused]] auto it_erase = knownCreatureSet.erase(it);
++		m_livestreamUntaught.erase(removedKnown); // LunarisOT (f05)
+ 	} else {
+ 		removedKnown = 0;
+ 	}
+ }
+ 
++// LunarisOT (f05): known to this client and to every viewer of its stream (see m_livestreamUntaught)
++bool ProtocolGame::isCreatureKnownToAll(uint32_t id) const {
++	return knownCreatureSet.contains(id) && (m_livestreamUntaught.empty() || !m_livestreamUntaught.contains(id));
++}
++
+ bool ProtocolGame::canSee(const std::shared_ptr<Creature> &c) const {
+ 	if (!c || !player || c->isRemoved()) {
+ 		return false;
+@@ -7248,7 +7263,7 @@ void ProtocolGame::sendPartyCreatureUpdate(const std::shared_ptr<Creature> &targ
+ 
+ void ProtocolGame::sendPartyCreatureShield(const std::shared_ptr<Creature> &target) {
+ 	uint32_t cid = target->getID();
+-	if (!knownCreatureSet.contains(cid)) {
++	if (!isCreatureKnownToAll(cid)) { // LunarisOT (f05): a viewer of the stream that has not met it gets it in full first
+ 		sendPartyCreatureUpdate(target);
+ 		return;
+ 	}
+@@ -7266,7 +7281,7 @@ void ProtocolGame::sendPartyCreatureSkull(const std::shared_ptr<Creature> &targe
+ 	}
+ 
+ 	uint32_t cid = target->getID();
+-	if (!knownCreatureSet.contains(cid)) {
++	if (!isCreatureKnownToAll(cid)) { // LunarisOT (f05): a viewer of the stream that has not met it gets it in full first
+ 		sendPartyCreatureUpdate(target);
+ 		return;
+ 	}
+@@ -7280,7 +7295,7 @@ void ProtocolGame::sendPartyCreatureSkull(const std::shared_ptr<Creature> &targe
+ 
+ void ProtocolGame::sendPartyCreatureHealth(const std::shared_ptr<Creature> &target, uint8_t healthPercent) {
+ 	uint32_t cid = target->getID();
+-	if (!knownCreatureSet.contains(cid)) {
++	if (!isCreatureKnownToAll(cid)) { // LunarisOT (f05): a viewer of the stream that has not met it gets it in full first
+ 		sendPartyCreatureUpdate(target);
+ 		return;
+ 	}
+@@ -7294,7 +7309,7 @@ void ProtocolGame::sendPartyCreatureHealth(const std::shared_ptr<Creature> &targ
+ 
+ void ProtocolGame::sendPartyPlayerMana(const std::shared_ptr<Player> &target, uint8_t manaPercent) {
+ 	uint32_t cid = target->getID();
+-	if (!knownCreatureSet.contains(cid)) {
++	if (!isCreatureKnownToAll(cid)) { // LunarisOT (f05): a viewer of the stream that has not met it gets it in full first
+ 		sendPartyCreatureUpdate(target);
+ 	}
+ 
+@@ -7312,7 +7327,7 @@ void ProtocolGame::sendPartyPlayerMana(const std::shared_ptr<Player> &target, ui
+ 
+ void ProtocolGame::sendPartyCreatureShowStatus(const std::shared_ptr<Creature> &target, bool showStatus) {
+ 	uint32_t cid = target->getID();
+-	if (!knownCreatureSet.contains(cid)) {
++	if (!isCreatureKnownToAll(cid)) { // LunarisOT (f05): a viewer of the stream that has not met it gets it in full first
+ 		sendPartyCreatureUpdate(target);
+ 	}
+ 
+@@ -7334,7 +7349,7 @@ void ProtocolGame::sendPartyPlayerVocation(const std::shared_ptr<Player> &target
+ 	}
+ 
+ 	uint32_t cid = target->getID();
+-	if (!knownCreatureSet.contains(cid)) {
++	if (!isCreatureKnownToAll(cid)) { // LunarisOT (f05): a viewer of the stream that has not met it gets it in full first
+ 		sendPartyCreatureUpdate(target);
+ 		return;
+ 	}
+@@ -10950,6 +10965,11 @@ void ProtocolGame::sendLivestreamViewerAppear(const std::shared_ptr<Player> &fou
+ 	sendAddCreature(player, player->getPosition(), 0, true);
+ 	foundPlayer->client = ownerClient;
+ 
++	// LunarisOT (f05): the streamer's packets are built with the streamer's known-creature set and go to the viewers as
++	// they are: a "known creature" (0x62) this viewer's client never met must not reach it (the Lunaris Client died on
++	// that, report LR-QNC2D6, 2026-10-08)
++	syncLivestreamViewerKnownCreatures(ownerClient);
++
+ 	syncLivestreamViewerOpenContainers(player);
+ 	g_livestream().addViewer(player, getThis());
+ 
+@@ -10970,6 +10990,100 @@ void ProtocolGame::sendLivestreamViewerAppear(const std::shared_ptr<Player> &fou
+ 	sendTextMessage(TextMessage(MESSAGE_EVENT_ADVANCE, "Available commands: \n/name newname\n/show"));
+ }
+ 
++// LunarisOT (f05): the streamer's packets go to its viewers as they are, built with the streamer's known-creature set: a
++// creature the streamer's client met before this viewer came is sent as "known" (0x62), and this viewer's client, which
++// never met it, has nothing to show (the Lunaris Client died on it: report LR-QNC2D6, 2026-10-08). At the join, for each
++// creature the streamer's client knows and this viewer's does not:
++// - one the streamer sees now that the login's map left out (a square's description holds 10 things) is shown to this
++//   viewer once, on a square in view, and taken away again in the same message: the client keeps it by its id;
++// - any other (out of sight, unseen, or out of the game: a player who logged out or died keeps its id) is marked on the
++//   streamer's connection, and the streamer's next description of it goes out in full (checkCreatureAsKnown, the party
++//   packets), to every viewer. Nothing is sent now about a creature the streamer can't see.
++// Every packet that teaches the streamer's client a creature reaches the viewers too (map, tile, move and party packets:
++// LivestreamManager::isForwardablePacket), so no viewer meets a "known" creature it never met.
++void ProtocolGame::syncLivestreamViewerKnownCreatures(const ProtocolGame_ptr &ownerClient) {
++	if (!ownerClient || ownerClient.get() == this || !player) {
++		return;
++	}
++
++	Position pos;
++	int32_t stackpos = -2; // the square for a creature in sight: -2 not looked for yet, -1 none found
++	NetworkMessage msg;
++	for (const uint32_t id : ownerClient->knownCreatureSet) {
++		if (knownCreatureSet.contains(id)) {
++			continue;
++		}
++
++		const auto &creature = g_game().getCreatureByID(id);
++		if (!creature || !creature->isAlive() || !canSee(creature)) {
++			ownerClient->m_livestreamUntaught.insert(id);
++			continue;
++		}
++
++		if (stackpos == -2) {
++			// the streamer's own square, or one beside it: the place a creature that steps there gets in the client's stack
++			// (after the ground, the top items and the creatures the login's map described there), on a square whose
++			// description held at most 9 things, so the client's square has room for one more
++			stackpos = -1;
++			const Position &center = player->getPosition();
++			for (int32_t ring = 0; ring <= 1 && stackpos < 0; ++ring) {
++				for (int32_t dx = -ring; dx <= ring && stackpos < 0; ++dx) {
++					for (int32_t dy = -ring; dy <= ring && stackpos < 0; ++dy) {
++						if (std::max(std::abs(dx), std::abs(dy)) != ring) {
++							continue;
++						}
++						const Position square(static_cast<uint16_t>(center.x + dx), static_cast<uint16_t>(center.y + dy), center.z);
++						const auto &tile = g_game().map.getTile(square);
++						if (!tile || !canSee(square)) {
++							continue;
++						}
++						int32_t index = tile->getGround() ? 1 : 0;
++						int32_t below = 0;
++						if (const TileItemVector* items = tile->getItemList()) {
++							index += static_cast<int32_t>(items->getTopItemCount());
++							below = static_cast<int32_t>(items->getDownItemCount());
++						}
++						if (const CreatureVector* creatures = tile->getCreatures()) {
++							for (const auto &onTile : *creatures) {
++								// (as GetTileDescription describes them)
++								if (onTile && !onTile->isRemoved() && onTile->isAlive() && player->canSeeCreature(onTile)) {
++									++index;
++								}
++							}
++						}
++						if (index + below < 10) {
++							pos = square;
++							stackpos = index;
++						}
++					}
++				}
++			}
++			if (stackpos < 0) {
++				g_logger().warn("[ProtocolGame::syncLivestreamViewerKnownCreatures] - Every square around {} is full: a new viewer meets the creatures in sight it was not shown at their next description", player->getName());
++			}
++		}
++		if (stackpos < 0) {
++			ownerClient->m_livestreamUntaught.insert(id);
++			continue;
++		}
++
++		knownCreatureSet.insert(id);
++		msg.addByte(0x6A);
++		msg.addPosition(pos);
++		msg.addByte(static_cast<uint8_t>(stackpos));
++		AddCreature(msg, creature, false, 0);
++		RemoveTileThing(msg, pos, static_cast<uint32_t>(stackpos));
++		// (one message for many: a NetworkMessage is a 65,500-byte array)
++		if (msg.getLength() > NETWORKMESSAGE_MAXSIZE / 2) {
++			writeToOutputBuffer(msg);
++			msg.reset();
++		}
++	}
++	if (msg.getLength() > 0) {
++		writeToOutputBuffer(msg);
++	}
++}
++
+ void ProtocolGame::syncLivestreamViewerOpenContainers(const std::shared_ptr<Player> &foundPlayer) {
+ 	if (!foundPlayer) {
+ 		return;
+diff --git a/src/server/network/protocol/protocolgame.hpp b/src/server/network/protocol/protocolgame.hpp
+index eb16f3a..935b0db 100644
+--- a/src/server/network/protocol/protocolgame.hpp
++++ b/src/server/network/protocol/protocolgame.hpp
+@@ -547,6 +547,7 @@ private:
+ 	void sendClientLoginPreamble(OperatingSystem_t operatingSystem);
+ 	void castViewerLogin(const std::string &name, const std::string &password, OperatingSystem_t operatingSystem);
+ 	void sendLivestreamViewerAppear(const std::shared_ptr<Player> &foundPlayer);
++	void syncLivestreamViewerKnownCreatures(const ProtocolGame_ptr &ownerClient); // LunarisOT (f05)
+ 	void syncLivestreamViewerOpenContainers(const std::shared_ptr<Player> &foundPlayer);
+ 	void resendLivestreamViewerContainer(NetworkMessage &msg);
+ 	bool canWatchLivestream(const std::shared_ptr<Player> &foundPlayer, const std::string &password);
+@@ -576,6 +577,11 @@ private:
+ 	friend class LivestreamManager;
+ 
+ 	std::unordered_set<uint32_t> knownCreatureSet;
++	// LunarisOT (f05): on a streamer's connection, creatures its client knows that a viewer of the stream has not met (the
++	// viewer joined later): the streamer's next description of each goes out in full, so the viewers meet it too. Always a
++	// part of knownCreatureSet (an id leaves both together); empty on every other connection
++	std::unordered_set<uint32_t> m_livestreamUntaught;
++	bool isCreatureKnownToAll(uint32_t id) const;
+ 	std::shared_ptr<Player> player = nullptr;
+ 
+ 	uint32_t eventConnect = 0;
