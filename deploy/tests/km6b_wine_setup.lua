@@ -95,12 +95,13 @@ return function(t)
 	god:teleportTo(PLAIN)
 	t.check(god:getPosition() == PLAIN, "GOD on a plain square of Issavi, no listed statue near")
 	state.heard = KM.listen(god)
-	-- should the run stop before the check, GOD is put back after a minute
+	-- should the run stop before the check (about 6 s in), GOD is put back 20 s after this step, while his client is still
+	-- in (run.ps1 -Seconds 30 logs him out at 30 s; the minute this timer had found no GOD, lesson L62, K14's review).
+	-- When he is gone, the state stays for the next setup to put back (its first lines).
 	addEvent(function()
-		if KM6B == state then
-			putBack(state)
+		if KM6B == state and putBack(state) then
 			KM6B = nil
 		end
-	end, 60 * 1000)
+	end, 20 * 1000)
 	t.done()
 end

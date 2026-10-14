@@ -6,8 +6,8 @@
 | Tier, batch | P0 / P0-F |
 | Chat, date | quest lane 2 (P0-F), 2026-10-08 |
 | Static check | `tools/quest-audit`: the batch's 15 dead action and unique ids of the crypt gone with The Revenge of the Ogres; First.Access, First.JamesfrancisTask (only read) stay for the NPC missions |
-| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km3b_carried_setup.lua` (a player's own items on the peeler's crates' squares, through GOD's real client), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need), `km6_oracle.lua` (Aspiring Oracle), `km6b_wine_setup.lua` (the sacramental wine through GOD's real client), `km7_wanted.lua` (Wanted, the Citizen of Issavi addons), `km8_regalia.lua` (the Regalia of Suon, the gryphon, a gryphon rider's greetings, Sun and Sea); all in `quest-regression.ps1` as `km` |
-| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id 6509c364; The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73; Aspiring Oracle: b7d14d11; the quest audit's `pitfall-use-target` (L66): cf22a874; the cultists' kill credit by the damage map: 65d00ffc; Wanted and the Citizen of Issavi addons: 02fb029d; the outlaws' rooms (their timer and box, with three other quests' portals): 9df31582; the Regalia of Suon, the gryphon, a gryphon rider's greetings, Sun and Sea: this commit |
+| Walkthrough test | `deploy/tests/km1_ogres.lua` (The Revenge of the Ogres), `km2_fafnar.lua` (Fafnar's Wrath, Gifts for Moe), `km3_rituals.lua` (Midnight Rituals), `km3b_carried_setup.lua` (a player's own items on the peeler's crates' squares, through GOD's real client), `km4_boards.lua` (The Boards that Mean the World, the net), `km5_shark.lua` (A Shark in Need), `km6_oracle.lua` (Aspiring Oracle), `km6b_wine_setup.lua` (the sacramental wine through GOD's real client), `km7_wanted.lua` (Wanted, the Citizen of Issavi addons), `km8_regalia.lua` (the Regalia of Suon, the gryphon, a gryphon rider's greetings, Sun and Sea), `km9_shortcuts.lua` (the Nykri River shortcuts: the map at startup, the rule, the four boats), `km9b_boats_setup.lua` (the boats through GOD's real client); all in `quest-regression.ps1` as `km` |
+| Commit | The Revenge of the Ogres: 9c58a260; Fafnar's Wrath: 1e0a9866; Midnight Rituals: cf09f8af, the crates by unique id 6509c364; The Boards that Mean the World: a6283db6; A Shark in Need: 76f98b73; Aspiring Oracle: b7d14d11; the quest audit's `pitfall-use-target` (L66): cf22a874; the cultists' kill credit by the damage map: 65d00ffc; Wanted and the Citizen of Issavi addons: 02fb029d; the outlaws' rooms (their timer and box, with three other quests' portals): 9df31582; the Regalia of Suon, the gryphon, a gryphon rider's greetings, Sun and Sea: cd198650; the Nykri River shortcuts: this commit |
 
 ## The Quest in Short
 
@@ -210,6 +210,29 @@ Since 12.70; no other mission is needed first (no source names one).
    rider! What a rare honour!" (the spoiler's transcripts).
 5. The achievement Sun and Sea (grade 2, 5 points): "Obtainable by completing the first 5 missions of Kilmaresh Quest"
    (TibiaWiki "Sun and Sea"); TibiaWiki BR: after the four missions that give the Regalia's parts.
+
+### The Nykri River Shortcuts (TibiaWiki "Kilmaresh Quest/Spoiler", "Shortcuts"; TibiaWiki BR "Kilmaresh Quest", "Nykri River Shortcuts"; TibiaQA 25926)
+
+1. "After completing all missions of the quest you'll be allowed to use the two shortcuts near Issavi to the hunting
+   grounds" (the spoiler): from the Nykri Delta (its map link 33809,31506,7: the boat's bow) to the Ruins of Nuur (its
+   link 33777,31710,7, a stone jetty with no boat on CipSoft's satellite view: the area, not the square), and from south
+   of Issavi (33891,31568,7: the boat's bow) to the Salt Caves (33917,31656,7). TibiaWiki BR: start 33809,31504 and
+   33890,31566 (the banks by the bridges), arrival 33784,31684 (by the Ruins of Nuur's bridge) and 33917,31655 (the Salt
+   Caves' bridge); its list of missions has six, without A Shark in Need.
+2. TibiaQA 25926 (2021, edited 2021-08-01): "you can simply use the boat from one point to another"; "All of the boats
+   are protection zone and you can use them both ways"; its 2023 note: "you need to complete ALL mission from Kilmaresh
+   Quest". Ours: all seven missions (the spoiler and TibiaQA).
+3. The boats are small boats of four parts and a sail, each beside a rope bridge from the bank. CipSoft's 15.11 minimap
+   (`client/assets/minimap-*`) shows the bridges' colour (129) at 33809,31505, 33783,31683, 33891,31567 and 33917,31655,
+   water (51) under the boats; its satellite view (`client/assets/satellite-16-*`, 2 pixels a square) shows the four
+   boats: 33809-33812,31506 and 33782-33785,31682 and 33891-33894,31568 lying west-east, 33916,31653-31656 north-south
+   (bow 1755, a middle part with the sail 1757 and 1765, a middle part 1758, stern 1759: matched part by part on the
+   averages of the client's own sprites; the sail on the second square, whose top-left quarter falls on 33915,31653).
+4. Ours: a part or sail of one of the four boats used with all seven missions done puts the player on the bridge beside
+   the partner boat (33783,31683; 33809,31505; 33917,31655; 33891,31567), a teleport effect there; before that "You
+   cannot use this object." (the engine's; no source gives other words). Our map's boats are no protection zones (Lua
+   cannot make one): a player who attacked another, who could not step on to a real boat's bridge, is refused with the
+   engine's "You can not enter a protection zone after attacking another player."
 
 ### The Revenge of the Ogres (TibiaWiki "Kilmaresh Quest/Spoiler"; TibiaWiki BR "Quest:Kilmaresh Puzzle")
 
@@ -481,12 +504,14 @@ Issavi outfits (looktype 1386 for men, 1387 for women; both entries, as every ou
 outfits ("You need the outfit for this part."); both addons: the achievement Citizen of Issavi. The Regalia of Suon:
 from Yonan for the four parts; with it a gryphon tamed: the Gryphon mount and the achievement Gryphon Rider. The
 achievement Sun and Sea (489) when the first five missions are done (Fafnar's Wrath, Midnight Rituals, The Boards that
-Mean the World, The Revenge of the Ogres, A Shark in Need: each one's reward checks the others).
+Mean the World, The Revenge of the Ogres, A Shark in Need: each one's reward checks the others). With all seven missions
+done: the two Nykri River shortcuts, both ways.
 
 ## Gates and Timers
 
 Premium (the island). No level required. The crypt's shortcuts are kept per character for good. Wanted's outlaws:
-level 250 at their portals and ten hours between two fights with the same outlaw (OTServBR's).
+level 250 at their portals and ten hours between two fights with the same outlaw (OTServBR's). The Nykri River
+shortcuts: all seven missions; not for a player who attacked another (real Tibia's boats are protection zones).
 
 ## Sources
 
@@ -528,6 +553,9 @@ level 250 at their portals and ten hours between two fights with the same outlaw
 | TibiaWiki "The Regalia of Suon" | rev 1116009 (2025-07-26); saved as `en-regalia-of-suon.txt` | its weight (34.00 oz), its use on a gryphon with the gryphon mask worn, the gryphon's three answers |
 | TibiaWiki "Gryphon (Mount)" (rev 854296), "Gryphon" (rev 1192039), "Gryphon Mask" (rev 1148341), "Sun and Sea" (rev 1064491), "Gryphon Rider" (rev 1064495); TibiaWiki BR "The Regalia of Suon" (rev 382657), "Gryphon Mask" (rev 388130) | as fetched 2026-10-08 | the mount's ids and taming, the creature, the mask's id and slot, the achievements' ids and conditions (EN: the first five missions; BR's quest page: the four Regalia missions) |
 | CipSoft's transcripts (github.com/s2ward/tibia, commit cfa256e5) | 2024-06-26 | `Issavi/Yonan.txt` is empty: no source for his answer without the four parts |
+| TibiaWiki "Kilmaresh Quest/Spoiler" (above), "Shortcuts"; TibiaWiki BR "Kilmaresh Quest" (above), "Nykri River Shortcuts" | rev 1199254; rev 443994 | the shortcuts after all missions (EN) or six (BR), their places (both saved in `deploy/n3/src/kilmaresh/`) |
+| TibiaQA 25926 | 2021-07-20, edited 2021-08-01, a comment 2023-02-09 | the boats used, both ways, protection zones; all missions (2023) |
+| CipSoft's client map data (`client/assets/minimap-32-*`, `satellite-16-*`) | 15.11 | the bridges and boats as CipSoft's map has them (read with scratch tools: the minimap's colours, the satellite's pixels against the averages of the client's own sprites) |
 
 ## Our Code Compared
 
@@ -568,9 +596,10 @@ level 250 at their portals and ten hours between two fights with the same outlaw
 | Aspiring Oracle had no code: no Taya, no Enusat, nothing gave the frame, the gem, the wine or the mosaics, and the statues did nothing; Narsai knew nothing of it and had no farewell of her own (the library's "Good bye, <name>.") | nothing; `npc/narsai.lua` | the mission: Taya (new NPC), Narsai's three answers and the spoiler's farewell (as text, lesson L64), the cask by a unique id, the sarcophagus placed at startup, the Eye, the sacrifices, Enusat (new monster and spawn, a second sphinx), the mosaics, the Quest Log (b7d14d11) |
 | Wanted had no code: Eshaya and Kallimae knew nothing of it, no case held the mirror (items.xml named the case "unknown item"), nothing blackened or scratched the mirror, the outlaws' kills counted for nothing and nothing gave the outfit; Eshaya had no farewell of his own (the library's "Good bye, <name>.") | `npc/eshaya.lua`, `npc/kallimae.lua`; nothing else | the mission: their answers (BR's and the spoiler's), Eshaya's farewell and two topics (the spoiler's), the case named and placed at startup, the mirror, the fires, the knives' and the secret agent tools' own scripts handing the blackened mirror over, the ritual, the outlaws' kill credit, the outfit, the Quest Log (02fb029d) |
 | The Eye-Embroidered Veil and the Tagralt-Inlaid Scabbard did nothing when used | `data/scripts/actions/items/usable_outfit_items.lua` (Canary's) | the two addons and the achievement, the spoiler's messages (02fb029d) |
-| Yonan's Regalia (OTServBR's): "You have all parts of the famous Regalia of Suon! ..." to anyone, as one message; "Sorry, you dont have the necessary items."; the Regalia given with `addItem` (onto the floor with full bags) before the parts were taken; the Regalia weighed 8.50 oz | `npc/yonan.lua`, `data/items/items.xml` | the spoiler's two lines with the parts only, the Regalia into the bags first and only then the parts taken (nothing taken when it does not fit), 34.00 oz (this commit) |
-| The gryphon was tamed without the gryphon mask, with OTServBR's words ("Gryphon has run away.", "You have tamed the gryphon.") | `scripts/actions/mounts/mounts.lua` (OTServBR's) | the mask required, TibiaWiki's three answers (this commit) |
-| No greeting for a gryphon rider; nothing gave Sun and Sea | `npc/eshaya.lua`, `kallimae.lua`, `narsai.lua`, `taya.lua`; the five missions' rewards | the spoiler's greetings to a player with the Gryphon mount; Sun and Sea at the fifth of the first five missions (this commit) |
+| Yonan's Regalia (OTServBR's): "You have all parts of the famous Regalia of Suon! ..." to anyone, as one message; "Sorry, you dont have the necessary items."; the Regalia given with `addItem` (onto the floor with full bags) before the parts were taken; the Regalia weighed 8.50 oz | `npc/yonan.lua`, `data/items/items.xml` | the spoiler's two lines with the parts only, the Regalia into the bags first and only then the parts taken (nothing taken when it does not fit), 34.00 oz (cd198650) |
+| The gryphon was tamed without the gryphon mask, with OTServBR's words ("Gryphon has run away.", "You have tamed the gryphon.") | `scripts/actions/mounts/mounts.lua` (OTServBR's) | the mask required, TibiaWiki's three answers (cd198650) |
+| No greeting for a gryphon rider; nothing gave Sun and Sea | `npc/eshaya.lua`, `kallimae.lua`, `narsai.lua`, `taya.lua`; the five missions' rewards | the spoiler's greetings to a player with the Gryphon mount; Sun and Sea at the fifth of the first five missions (cd198650) |
+| No Nykri River shortcuts: the boats did nothing; our map lacked the rope bridge south of Issavi and the Salt Caves' boat and bridge, and ran the Ruins of Nuur's bridge on under its boat (a square to walk into the boat) | nothing; the map | the four boats by an action id put on their parts at startup, all seven missions, both ways; the bridges and the boat placed at startup as CipSoft's map has them, the Ruins of Nuur's boat square water again (this commit) |
 | The outlaws' rooms: a player who went in after an earlier visit ended early was sent out by that visit's ten-minute timer, and Sister Hetai's and Amenef's room boxes left out their last row or column (a player standing there let a newcomer in, whose entry removed the fight's outlaw, and was not sent out); "Neferi The Spy" in the portal's words | `scripts/quests/kilmaresh_quest/actions_portal_minis_kilmaresh.lua` (OTServBR's) | each visit's own timer, every square of the box, her name as the game writes it (9df31582; Grimvale's, An Ancient Feud's and Feaster of Souls' portals the same, lesson L54 seen again) |
 
 ## Open Questions
@@ -708,6 +737,13 @@ level 250 at their portals and ten hours between two fights with the same outlaw
   some or all of the parts for good. Now the Regalia goes into the bags first and nothing is taken when it does not fit
   (lesson L67; the engine's way is the tracker's finding (120)). The test now fills the main backpack for
   real instead of a stub; it stops when the bot owns the Gryphon or wears a gryphon mask (it could not put those back).
+- **The Nykri River shortcuts, ours, to confirm:** all seven missions (the spoiler and TibiaQA; TibiaWiki BR names six,
+  without A Shark in Need); where the player comes out (the bridge square beside the partner boat: no source names
+  one, BR's arrivals lie beside it or on it) and the teleport effect there; the Salt Caves boat's two middle parts and
+  the bridges' lips (the satellite view has 2 pixels a square: the parts matched on averages); the reed taken off the
+  Salt Caves boat's bow square (the satellite shows none there); "You cannot use this object." before the missions (no
+  source gives words). Our boats and bridges are no protection zones as real Tibia's are (TibiaQA 25926; a map edit
+  would make them so): a player who attacked another is refused instead.
 - **Urmahlullu (a boss chat's):** OTServBR's five forms share thresholds of a 512,000-health pool and a form turns back
   into the one before after 60 s without damage; TibiaWiki gives Urmahlullu the Immaculate 130,000 health and says nothing
   of a return. Fafnar's Wrath no longer depends on the fight's details: the ring comes from the reward hook.

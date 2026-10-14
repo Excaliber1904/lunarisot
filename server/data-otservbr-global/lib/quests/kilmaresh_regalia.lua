@@ -77,17 +77,21 @@ function G.greet(npcHandler, creature, plain, rider)
 	return true
 end
 
+-- the first five missions done (Fafnar's Wrath, Midnight Rituals, The Boards that Mean the World, The Revenge of the
+-- Ogres, A Shark in Need): the achievement Sun and Sea, and with the two of 12.70 the Nykri River shortcuts
+-- (lib/quests/kilmaresh_shortcuts.lua)
+function G.firstFive(player)
+	if not Kilmaresh.Fafnar.done(player) or Kilmaresh.Rituals.stepOf(player) < 3 or Kilmaresh.Boards.stepOf(player) < 3 then
+		return false
+	end
+	return player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Ogres.Mission) >= 3 and player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Shark.Mission) >= 2
+end
+
 -- the achievement Sun and Sea: the first five missions done (TibiaWiki "Sun and Sea": "completing the first 5 missions";
 -- TibiaWiki BR's walkthrough names the four that give the Regalia's parts: to confirm). Each of the five missions'
 -- rewards calls it; true when it was given now.
 function G.sunAndSea(player)
-	if player:hasAchievement("Sun and Sea") then
-		return false
-	end
-	if not Kilmaresh.Fafnar.done(player) or Kilmaresh.Rituals.stepOf(player) < 3 or Kilmaresh.Boards.stepOf(player) < 3 then
-		return false
-	end
-	if player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Ogres.Mission) < 3 or player:getStorageValue(Storage.Quest.U12_20.KilmareshQuest.Shark.Mission) < 2 then
+	if player:hasAchievement("Sun and Sea") or not G.firstFive(player) then
 		return false
 	end
 	player:addAchievement("Sun and Sea")

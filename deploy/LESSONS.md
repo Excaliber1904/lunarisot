@@ -104,13 +104,14 @@ Template:
 | L59 | 2026-10-08 | Lua, timing | A rest measured with os.time() ended up to a second before its own timer: a chamber in that second started a second raid | The state the timer clears is the wait (never os.time() against the same end); timers carry a token; a test stubs os.time to the end; QUALITY-STANDARDS 2.2; memory | Closed (f99c0fc4, before the commit; sweep: no other case) |
 | L60 | 2026-10-08 | Canary, items | Items a script makes start no decay: our horns and excretions never expired, and the map's 89 excretions came back at every start | `item:decay()` where a script makes a decaying item; its test checks the time left drops; QUALITY-STANDARDS 2.2; memory | Open (sweep: 15 calls in 11 files, finding (108)) |
 | L61 | 2026-10-08 | Lua, engine API | Four Canary Lua functions in one design did not do what their names say | Read a function's binding (`src/lua/functions`: what it pushes, its metatable, nil cases) before a design relies on it; tests compare whole texts; memory `canary-engine-pitfalls` | Closed (seen again 2026-10-08: onDeath's mostDamageKiller, findings (114), (115)) |
-| L62 | 2026-10-08 | Tests | A shared test helper's safety timer was shorter than a test that used it: km2's statue check lost its message 120 s in | A helper's fallback is computed from the test or outlasts any test; `tools_test_fallbacks.php` in `tools-suite.ps1` | Closed |
+| L62 | 2026-10-08 | Tests | A shared test helper's safety timer was shorter than a test that used it: km2's statue check lost its message 120 s in; seen again 2026-10-14: GOD-client put-back timers fired after GOD's client had left | A helper's fallback is computed from the test or outlasts any test, and a test's own fallback fires within its run's `-Seconds`; `tools_test_fallbacks.php` in `tools-suite.ps1` | Closed |
 | L63 | 2026-10-08 | Canary, datapack | An Action registered by square on a square players can stand on: the items a player carries there find no Action (potions, runes, food do nothing) | Register by the item's unique or action id; the quest audit's `pitfall-position-action`; memory `canary-engine-pitfalls` | Closed for ours; 5 others recorded (Quests finding (113)) |
 | L64 | 2026-10-08 | NPC lib, tests | An NPC farewell set as a table of lines is never said (the talk's end cancels it), and the tests passed: they record what the script hands to `NpcHandler:say`, not what the player gets | A farewell or walk-away line is one line of text; the quest audit's `pitfall-npc-table-end`; `tools_npc_end_lines.php` in `tools-suite.ps1`; memory `canary-engine-pitfalls` | Closed |
 | L65 | 2026-10-08 | Login server, races | A request read the time before it waited for the row it judged: a forget that committed during the wait was judged by the earlier time | A time compared with a locked row is read after the lock, on every try: the clock passed as a function, a test whose clock moves at the lookup, a live test that ends the row during the wait | Closed (sweep: the login server's and the website's time comparisons) |
 | L66 | 2026-10-08 | Tests, client data | A use handler waited for a target the client can never send: the sacramental wine has no "use with", so the Aspiring Oracle's sacrifices could never count in the game, while its test passed a statue as the target | Tests call handlers as the engine does (`KM.onUse`: a plain use gets the engine's stand-in table, "use with" only for items with the multiuse flag); a quest item a player uses gets one real-client use in a test; the quest audit's `pitfall-use-target` | Closed for ours; The Curse Spreads' symbol open (finding (117)); seen again 2026-10-08 (quest lane 2: a test's positions for a carried item, `KM.enginePos`) |
 | L67 | 2026-10-08 | Lua, items | An exchange took the old items first and gave them back when the new one did not fit; the give-back failed for the same reason (a full main backpack, a character over capacity), so parts were lost | An exchange gives the new item first and takes the old ones after; a failure test uses the engine's real refusal, not a stub for one item | Closed (sweep: no other take-then-give-back in data-otservbr-global; the engine's way: finding (120)) |
 | L68 | 2026-10-14 | Engine, Lunaris Client | A stream viewer got the streamer's packets as they were: a creature only the streamer's client had met crashed the viewer's client; only bots that never read creatures had watched in tests | Test a feature that sends one client's view to another with the real receiving client and a state only the sender's client has; `livestream-run.ps1` in the engine suite; QUALITY-STANDARDS 2.6; memory | Closed (sweep: no other forwarding of one connection's packets; the client's other 24 creature lookups guarded) |
+| L69 | 2026-10-14 | Tests | A test helper's square search took a house's square: the engine refuses a forced teleport there to a player who is not invited, with no log line above debug, and the bot stayed where it was | A square picked for a player skips `tile:getHouse()`; a test checks `teleportTo`'s answer; `km_lib_squares.php` in `tools-suite.ps1`; memory | Open (sweep: 11 searches in other chats' helpers; `rsu_lib` fixed in 2d37ca16, ten listed for their owners) |
 
 ## The lessons
 
@@ -1605,6 +1606,15 @@ Template:
   fixed. Tests with their own fallback (21 single tests, e.g. `af3_rhargu` 85 s, `ciq_full` 120 s) size it for
   themselves and were not checked one by one. One walkthrough fallback message stands in a server-1 log of 2026-10-07
   (`si_gates`, after its own DONE: a second walkthrough in the same test, not looked into).
+- **Seen again** (2026-10-14, quest lane 2 K14, found by its adversarial review): the other edge. The GOD-client steps
+  `km3b_carried_setup`, `km6b_wine_setup` (both 2026-10-08) and the new `km9b_boats_setup` put GOD back 60 s after the
+  setup, should the run stop half-way, but `run.ps1 -Seconds 30`/`40` logs GOD out before that: the timer found no GOD
+  and still threw the saved state away, so not even the next setup could put his keys and place back. Fixed (the commit
+  with this line): the three timers fire 20-25 s after the setup, and keep the state when GOD is gone. Stronger
+  prevention, a check that blocks: `tools_test_fallbacks.php` now reads every test's own literal `addEvent` delay against
+  its run line's `-Seconds` and fails a delay that outlasts the clients. Its first run found three more, recorded and
+  left to their owners: `ciq_full` (120 s for a 60 s run), `al3n_npcs` (200 s for 120 s) and `pr8b_suhayla` (50 s for
+  45 s); the last two belong to the custom content D102 scratched.
 
 ### L63: An Action registered by square stopped the items players carried on that square (2026-10-08, Canary, datapack)
 
@@ -1777,3 +1787,32 @@ Template:
   player's own client). Every packet that teaches a client a creature starts with an opcode the viewers get. In the
   client, the other 24 creature lookups in `protocolgameparse.cpp` already return or skip on a missing creature. The
   website's Livestreams page already told viewers to use the streamer's client.
+
+### L69: A test helper's square search took a house's square, where the engine silently refuses a forced teleport (2026-10-14, tests)
+
+- **What happened:** `KM.quietSpot` (`deploy/tests/km_lib.lua`, K1 9c58a260) looks for a free protection-zone square
+  near Thais' temple to park Bot Tester 1. Houses are protection zones too, and when the squares nearer the temple were
+  taken (an NPC walking within 8 squares, another creature), it took "Farm Lane, 1st floor (Shop)" (32377,32233,7).
+  `Creature:teleportTo` answered false: `Game::internalTeleport` asks the square with `FLAG_NOLIMIT`, but
+  `HouseTile::queryAdd` answers PLAYERISNOTINVITED (7) for a player who is not invited before `Tile::queryAdd` looks at
+  the flag, and the reason is logged at debug only. `km9_shortcuts` (K14) failed "the bot never left its quiet square"
+  twice on server 2 (12:56 and 13:00); a diagnostic test showed the house. `KM.freeNear` and `KM.stepOnto` searched
+  the same way.
+- **Why it got through:** the searches tested the flags that make a square walkable (ground, blocking, floor change,
+  teleport, creatures, protection zone); a house's rule is per player and is in no flag. The tests passed whenever the
+  nearer squares were free, and nothing checked `teleportTo`'s answer (the helpers compared positions later or not at
+  all).
+- **Fixed:** (the commit with this lesson) the three searches skip a house's square; `km9_shortcuts` checks the first
+  teleport's answer. Test `km_lib_squares.php` (LuaJIT, stand-ins) in `tools-suite.ps1` fails on the old helper (three
+  checks) and passes now.
+- **Prevention:** a check that blocks for these helpers (`km_lib_squares.php`); a square picked for a player also skips
+  `tile:getHouse()`, and a test that moves a character checks `teleportTo`'s answer; memory `canary-engine-pitfalls`.
+- **Sweep:** `deploy/tests/*_lib.lua`, every search that picks a square for a character by its flags: 11 more without
+  a house check, in other chats' helpers. `dj_lib.lua:101`, `es_lib.lua:216` and `rsu_lib.lua:115` look for a
+  protection-zone square as `KM.quietSpot` did, the likeliest to take a house (`rsu_lib`: fixed by quest lane 1 in
+  2d37ca16, the same day); `gm_lib.lua:142`, `cs_lib.lua:104`, `af_lib.lua:112`, `n3_lib.lua:20`, `rm_lib.lua:131`,
+  `qw_lib.lua:40` and `:69`, and `vdt_lib.lua:103` take any walkable square. `kt_death_lib.lua:88` checks the house
+  already, and `pr_lib.lua:125` takes no protection zone, so no house. The other ten are listed for their owners (told:
+  quest lane 1). Possibly, not verified: the
+  unexplained way back of K2's bot (L06 seen again, 2026-10-08: left in the Ambassador's Mind) was a teleport to
+  `KM.quietSpot`'s square that fell on a house.

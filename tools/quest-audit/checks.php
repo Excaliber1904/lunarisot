@@ -606,15 +606,28 @@ function qaCheckIds(array $D, array &$P): void {
     $GLOBALS['QA_REG'] = compact('regAid', 'regUid', 'rangeAid', 'rangeUid', 'regItem', 'regPos', 'stAid', 'stUid');
 }
 
+// The squares an item a quest's startup script puts there blocks (StartupItems; a ground counts: water put back where
+// our map had a bridge, K14).
+function qaStartupBlocked(array $D): array {
+    $blocked = [];
+    foreach ($D['startupItems'] as $r) {
+        if (!($D['app'][(int)$r['itemId']]['unpass'] ?? false)) continue;
+        foreach (array_filter(explode(';', $r['positions'])) as $p) $blocked[$p] = true;
+    }
+    return $blocked;
+}
+
 function qaCheckTeleports(array $D, array &$P): void {
     extract($GLOBALS['QA_REG']);
     $idsAt = [];
     foreach ($D['ids'] as $r) $idsAt[$r['pos'] . '|' . $r['item']] = $r;
     $stPos = [];
     foreach (array_merge($D['startup'], $D['startupTeleports']) as $r) foreach (array_filter(explode(';', $r['positions'])) as $p) $stPos[$p] = true;
+    $startupBlocked = qaStartupBlocked($D);
     foreach ($D['teleports'] as $t) {
         if ($t['live'] === 'off' || $t['live'] === 'replaced') continue;
-        if (in_array($t['src_status'] ?? 'ok', ['blocked', 'no-ground'], true)) continue; // nobody can step in (boats on water ...)
+        // nobody can step in (boats on water ...; a square a quest's startup script blocks)
+        if (in_array($t['src_status'] ?? 'ok', ['blocked', 'no-ground'], true) || isset($startupBlocked[$t['src']])) continue;
         $item = (int)$t['item'];
         $type = $D['itemType'][$item] ?? null;
         $name = $D['itemName'][$item] ?? '?';
@@ -887,11 +900,7 @@ function qaCheckPositionActions(array $D, array &$P): void {
         qaAdd($P, 'pitfall-position-action', '(no squares.tsv)', 'the map dumps have no squares.tsv (older dumps reused with --reuse?): run the audit without --reuse', QA_FINDING['posaction']);
         return;
     }
-    $startupBlocked = [];
-    foreach ($D['startupItems'] as $r) {
-        if (!($D['app'][(int)$r['itemId']]['unpass'] ?? false)) continue;
-        foreach (array_filter(explode(';', $r['positions'])) as $p) $startupBlocked[$p] = true;
-    }
+    $startupBlocked = qaStartupBlocked($D);
     foreach ($D['regs'] as $r) {
         if ($r['kind'] !== 'action') continue;
         foreach (array_filter(explode(';', $r['positions'])) as $pp) {

@@ -2,6 +2,8 @@
 --   local KM = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/km_lib.lua")
 -- KM.quietSpot(center): a free protection-zone square away from NPCs (for qw_lib's bring mode).
 -- KM.freeNear(center, radius): the nearest free square a player can stand on.
+-- (None of the three takes a house's square: the engine refuses a player who is not invited there even a forced
+-- teleport, answering false with no log line above debug; K14 2026-10-14, Thais' "Farm Lane, 1st floor (Shop)".)
 -- KM.stepOnto(bot, target): onto `target` by one step from a free square beside it, as a player walks (a teleport straight
 --   onto a square whose step-in teleports again is refused as recursive). Returns true when the step was taken.
 -- KM.listen(bot) / KM.stopListening(): the bot's server messages (sendTextMessage) in a list, put back on every path
@@ -24,7 +26,7 @@ function KM.quietSpot(center)
 				if math.max(math.abs(dx), math.abs(dy)) == radius then
 					local pos = Position(center.x + dx, center.y + dy, center.z)
 					local tile = Tile(pos)
-					if tile and tile:getGround() and tile:hasFlag(TILESTATE_PROTECTIONZONE) and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:getTopCreature() then
+					if tile and tile:getGround() and tile:hasFlag(TILESTATE_PROTECTIONZONE) and not tile:getHouse() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:getTopCreature() then
 						local npcNear = false
 						for _, c in ipairs(Game.getSpectators(pos, false, false, 9, 9, 9, 9)) do
 							if c:isNpc() and c:getPosition():getDistance(pos) <= 8 then
@@ -50,7 +52,7 @@ function KM.freeNear(center, radius)
 				if math.max(math.abs(dx), math.abs(dy)) == r then
 					local pos = Position(center.x + dx, center.y + dy, center.z)
 					local tile = Tile(pos)
-					if tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:hasFlag(TILESTATE_TELEPORT) and not tile:getTopCreature() then
+					if tile and tile:getGround() and not tile:getHouse() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:hasFlag(TILESTATE_TELEPORT) and not tile:getTopCreature() then
 						return pos
 					end
 				end
@@ -72,7 +74,7 @@ function KM.stepOnto(bot, target, only)
 		if not only or only == d[3] then
 			local from = Position(target.x + d[1], target.y + d[2], target.z)
 			local tile = Tile(from)
-			if tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:hasFlag(TILESTATE_TELEPORT) and not tile:getTopCreature() then
+			if tile and tile:getGround() and not tile:getHouse() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:hasFlag(TILESTATE_TELEPORT) and not tile:getTopCreature() then
 				bot:teleportTo(from)
 				if bot:getPosition() == from then
 					bot:move(d[3])

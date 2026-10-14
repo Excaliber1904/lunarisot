@@ -3,7 +3,7 @@
 // km_lib.lua's KM.listen stopped listening 120 s after it started, and km2_fafnar's statue check, about 120 s in, lost
 // its message when a run was a little slower; qw_lib.lua's walkthrough fallback counted the default gap for every step,
 // so longer gaps could end a walkthrough before its last steps. Loads both helpers in LuaJIT with stand-ins (no server)
-// and measures the delays they give addEvent.
+// and measures the delays they give addEvent. Then reads every test's own literal addEvent delay against its run line.
 //   tools\php\php.exe deploy\tests\tools_test_fallbacks.php
 declare(strict_types=1);
 
@@ -63,5 +63,60 @@ if (preg_match('/^QW (\d+) (\d+)$/m', $text, $m)) {
 } else {
 	$check(false, 'QW.run gave addEvent a fallback: ' . substr($text, 0, 300));
 }
+
+// A test's own fallback fires while its clients are still in (lesson L62 seen again, quest lane 2 K14, 2026-10-14): the
+// GOD-client steps km3b_carried_setup, km6b_wine_setup and km9b_boats_setup put GOD back 60 s after the setup while
+// run.ps1 -Seconds 30/40 logs him out before: the timer found no GOD and threw the saved state away. Every test whose
+// header names its run line (-Seconds N) gives addEvent a literal delay below N seconds. The tests listed in $known were
+// found by this check's first run and are recorded in L62 (other chats' tests, the last two of the custom content D102
+// scratched): they stay as they are until their owners fix them.
+$known = ['ciq_full.lua', 'al3n_npcs.lua', 'pr8b_suhayla.lua'];
+// the last argument of each addEvent(...) call (parentheses counted), as written
+$lastArgs = function (string $src): array {
+	$args = [];
+	for ($at = strpos($src, 'addEvent('); $at !== false; $at = strpos($src, 'addEvent(', $at + 1)) {
+		$depth = 0;
+		$lastComma = null;
+		for ($i = $at + 8, $n = strlen($src); $i < $n; $i++) {
+			$c = $src[$i];
+			if ($c === '(') {
+				$depth++;
+			} elseif ($c === ')') {
+				$depth--;
+				if ($depth === 0) {
+					if ($lastComma !== null) {
+						$args[] = trim(substr($src, $lastComma + 1, $i - $lastComma - 1));
+					}
+					break;
+				}
+			} elseif ($c === ',' && $depth === 1) {
+				$lastComma = $i;
+			}
+		}
+	}
+	return $args;
+};
+$scanned = $over = 0;
+foreach (glob("$dir/*.lua") as $file) {
+	$src = (string)file_get_contents($file);
+	$head = implode("\n", array_slice(explode("\n", $src), 0, 25));
+	if (!preg_match('/run\.ps1[^\n]*-Seconds\s+(\d+)/', $head, $sm)) {
+		continue;
+	}
+	$session = (int)$sm[1] * 1000;
+	foreach ($lastArgs($src) as $arg) {
+		if (!preg_match('/^\d+(\s*\*\s*\d+)*$/', $arg)) {
+			continue; // a delay computed at run time: not judged here
+		}
+		$ms = array_product(array_map('intval', preg_split('/\s*\*\s*/', $arg)));
+		$scanned++;
+		$name = basename($file);
+		if ($ms >= $session && !in_array($name, $known, true)) {
+			$over++;
+			$check(false, "$name: addEvent($arg) = {$ms} ms fires after its run's -Seconds " . ($session / 1000) . ': the clients are gone by then');
+		}
+	}
+}
+$check($scanned > 0 && $over === 0, "every test's own literal addEvent delay fires within its run's -Seconds ({$scanned} delays in tests with a run line; known: " . implode(', ', $known) . ')');
 
 exit($fail ? 1 : 0);

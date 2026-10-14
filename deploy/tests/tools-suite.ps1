@@ -18,7 +18,8 @@ $tests = @(
 	'deploy\tests\tools_n3_apply_flags.php'
 	# deploy/tests/quest-regression.ps1 -List reads every test's header through (quest lane 2, P0-F, 2026-10-08)
 	'deploy\tests\tools_quest_regression_list.php'
-	# the shared test helpers' fallback timers outlast their tests: km_lib's KM.listen, qw_lib's walkthrough (lesson L62)
+	# the shared test helpers' fallback timers outlast their tests: km_lib's KM.listen, qw_lib's walkthrough; a test's own
+	# fallback fires within its run's -Seconds (lesson L62, seen again in K14)
 	'deploy\tests\tools_test_fallbacks.php'
 	# Canary's npclib never says a farewell or walk-away line set as a table: the quest audit's pitfall-npc-table-end
 	# rests on it (quest lane 2, P0-F, 2026-10-08; lesson L64)
@@ -30,6 +31,9 @@ $tests = @(
 	# timer sends out only its own visit's player, every square of a room's box counts; LuaJIT, Canary's Spectators library
 	# and stand-ins (quest lane 2, P0-F, 2026-10-08; lesson L54 seen again)
 	'deploy\tests\boss_portal_rooms.php'
+	# km_lib's square searches never take a house's square: the engine refuses a forced teleport there to a player who is
+	# not invited, silently (quest lane 2, K14, 2026-10-14; LuaJIT and stand-ins)
+	'deploy\tests\km_lib_squares.php'
 )
 $failed = 0
 foreach ($t in $tests) {
