@@ -80,7 +80,11 @@ $scripts = @(
 	@{ Name = 'livestream-run'; Path = 'deploy\ltc\feasibility\livestream-run.ps1'; Always = $true; Verdict = $true; Args = @('-Server', '2') },
 	# (playtest chat C, 2026-10-14: l01 and player.lua's two-handed block, a failed equip moves nothing; a throwaway level-25
 	# knight on Bot Tester 3's account, played by a scripted real client, made and removed by the script)
-	@{ Name = 'eq_moves'; Always = $true; Done = 1; Args = @('-Server', '2') }
+	@{ Name = 'eq_moves'; Always = $true; Done = 1; Args = @('-Server', '2') },
+	# (playtest chat C, 2026-10-14: the GM's /i, a datapack script, here with the other server-2 tests of chat C's fixes:
+	# GOD's own client says each case; his bags are arranged and put back by the test; its edge cases run without a
+	# server in tools-suite.ps1, gi_create_item_logic.php)
+	@{ Name = 'gi_create_item'; Always = $true; Verdict = $true; Args = @('-Server', '2') }
 )
 if ($wanted) {
 	$tests = @($tests | Where-Object { $wanted -contains $_.Name })

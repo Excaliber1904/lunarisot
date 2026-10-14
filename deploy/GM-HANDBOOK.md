@@ -107,7 +107,7 @@ A named player must be online unless the row says otherwise.
 
 | Command | Rank | Usage | What it does |
 | --- | --- | --- | --- |
-| `/i` | God | `/i <item name or id>[, <count>[, <tier>]]` | Creates items in your backpack. Stackable: count = total amount, extra backpacks added as needed. With charges: count = charges. Others: count = number of items (1-100). Tier 1-10 makes classified items. |
+| `/i` | God | `/i <item name or id>[, <count>[, <tier>]]` | Creates items and tells you how many were made and where. Stackable: count = total amount (at most 500 stacks); whole stacks go into the free places of your bags (the main backpack, then the bags inside it; a new backpack when the stacks outnumber the free places; never into a quiver or the gold pouch), the rest at your feet (up to 1,000 items on the square). The count may also follow the name after a space: `/i great mana potion 500`. With charges: count = charges. Others: count = number of items (1-100), with you or at your feet. Tier 1-10 makes classified items. Nothing is made on a square that takes items away (a trash holder, a teleport, a mailbox). |
 | `/r` | God | `/r`, `/r <count>` or `/r all` | Removes the top thing on the tile you face: a creature (a player is kicked, a monster leaves no corpse), an item, or part of a stack. `all` clears every item but the ground, walls and doors included. |
 | `/attr` | God | `/attr <key>[, <value>]` | Edits the item, creature or player on the tile you face. Keys below the table (any capitals). |
 | `/addmoney` | God | `/addmoney <name>, <amount>` | Adds gold to a character's bank, online or offline. A name nobody has is answered without writing to the server log. |

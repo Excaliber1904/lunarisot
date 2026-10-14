@@ -34,6 +34,9 @@ $tests = @(
 	# km_lib's square searches never take a house's square: the engine refuses a forced teleport there to a player who is
 	# not invited, silently (quest lane 2, K14, 2026-10-14; LuaJIT and stand-ins)
 	'deploy\tests\km_lib_squares.php'
+	# the GM's /i: its edge cases (capacity, no backpack, a quiver, a full square, "nan") with LuaJIT and stand-ins
+	# (playtest chat C, part C2, 2026-10-14; the common cases run on server 2: engine-suite.ps1, gi_create_item)
+	'deploy\tests\gi_create_item_logic.php'
 )
 $failed = 0
 foreach ($t in $tests) {
