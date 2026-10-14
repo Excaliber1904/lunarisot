@@ -48,7 +48,7 @@ Template:
 | L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed; seen again 2026-10-07 (the login server's limiter, L34) |
 | L04 | 2026-10-05 | Engine, money | Coins written as an absolute value read earlier | Relative SQL rule; h01 | Closed |
 | L05 | 2026-10-05 | Lua, money | Rent paid in SQL, "paid until" in the hourly-saved store | Money and flags together (rule) | Open (house rent) |
-| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack; client chat 3: test problem reports left in the login server's folder, and session marks a forced stop left in test builds, now cleared by their runners, each with a check); seen again 2026-10-08 (quest lane 1: an older test leaked new counters; a test removed a bot's outfit entry it could not see; finding (109)) |
+| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack; client chat 3: test problem reports left in the login server's folder, and session marks a forced stop left in test builds, now cleared by their runners, each with a check); seen again 2026-10-08 (quest lane 1: an older test leaked new counters; a test removed a bot's outfit entry it could not see; finding (109); quest lane 2: a test's teleport left Bot Tester 1 in a monster area, where it died; a reward gave it the other sex's outfit, which no check could see) |
 | L07 | 2026-10-05 | Tests, tooling | `Select-Object -First` killed a test's cleanup: bot left Super Admin | Rule; cleanup in shutdown functions | Closed; seen again 2026-10-07 (a killed test is now put back at its next start) |
 | L08 | 2026-10-03 | Git | Commits swept in other chats' staged work and rows | `git-stage-rows.php`; index check before staging | Closed, seen 3 times |
 | L09 | 2026-10-01 | NPC lib | A shared-lib change broke every long NPC answer; only a wide test caught it | Shared hot paths run the area's regression | Closed |
@@ -61,7 +61,7 @@ Template:
 | L16 | 2026-10-04 | Lua | `a and b() or c()` ran `c()` when `b()` returned false | Rule (a luacheck rule proposed 2026-10-06) | Closed; seen again 2026-10-06 (a test's setup; sweep: finding (55)) |
 | L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open; seen again 2026-10-08 (the login server: a client that left wrote errors, X-06, fixed in 19342bfb) |
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open; seen again 2026-10-14 (quest lane 2: a quest key's meaning changed without a search for its other readers; caught by the adversarial review before the commit) |
-| L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1; engine chat K: double quotes stripped from native arguments); seen again 2026-10-08 (quest lane 1: the runner reads 25 header lines; Set-Location persists; variable names ignore case) |
+| L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1; engine chat K: double quotes stripped from native arguments); seen again 2026-10-08 (quest lane 1: the runner reads 25 header lines; Set-Location persists; variable names ignore case; quest lane 2: a test header the runner could not read stopped its list, now a check; `Start-Process -Wait` waited for the Canary a restart started) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
 | L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
@@ -282,6 +282,16 @@ Template:
   of a live boss room (The Time Guardian's holds four Time Keepers). Strengthened: a test that changes a schema says
   so in its header; the death tests put back the familiar look, the blessings and the familiar's keys and storages;
   the room tests use fixed rooms they check empty first (`zone:getMonsters()`).
+- **Seen again (2026-10-08, quest lane 2, P0-F):** two leftovers on Bot Tester 1. `km2_fafnar`'s first run (03:17)
+  teleported the bot into the Ambassador's Mind and straight back; the way back did not move it (nothing in the log: the
+  engine logs a refused teleport at debug only), and the earworms killed it (level 48 to 47, its skills, a death row,
+  the quest tracker's known-quests written at the relog). Put back exactly the same morning; the cause is not proven
+  (lesson L69's house square fits it). And `km7_wanted`'s first run (15:11) gave the bot the Citizen of Issavi outfit of
+  the other sex (1387) with both addons: Canary's `hasOutfit` sees only the player's own sex (quest lane 1's case of the
+  same day), so the test could not see what the reward added; the runner's snapshot caught it (storage 10001097), and
+  `removeOutfitAddon` put it back. Strengthened: a bot never goes into a monster area, even for one tick (such a
+  teleport is recorded by a stub, and "back at its square" is checked: `km2`, `km9`, `gd3`); a reward that gives both
+  sexes' looks is recorded by a stub for the other sex (`km7`, `gd2`, `hi1`); memory `quest-bot-testing`.
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
@@ -513,6 +523,16 @@ Template:
   handle); and the Grep tool on the folder `server` with a `*.lua` filter returned nothing, also for code that is
   there (two sweeps said "nothing calls it" wrongly): search `server\data` and `server\data-otservbr-global` apart
   (memory quest-bot-testing).
+- **Seen again (2026-10-08, quest lane 2, P0-F):** two runner traps. K1 (9c58a260) added the `km` row, whose tests'
+  headers say `run.ps1 -Server 2 ...`; `quest-regression.ps1`'s header reader did not know `-Server`, so `-List` and
+  every `-Only` run stopped at `km1_ogres` until 52ba5247 (the reward wall chat found it at 04:55): the runner itself was
+  never run after the row was added, only `run.ps1`. Fixed in 52ba5247: the reader skips `-Server N`, and
+  `tools_quest_regression_list.php` (in `tools-suite.ps1`) fails when `-List` stops or leaves out a row's test: a check
+  that blocks. And twice (10:33, 11:05) I started `quest-regression.ps1 -Restart` with `Start-Process -Wait`, which also
+  waits for the Canary that the restart starts: the first call ended only at the next stop; the second hung my tool past
+  600 s and went to the background, where a time-limit kill could have taken server 2's Canary with it (I stopped the
+  wrapper alone). Strengthened: the runner's header says it (`-PassThru | Wait-Process`, never `-Wait`; 864c153b,
+  2026-10-14). Rule: after adding a runner row, run the runner's `-List` once.
 
 ### L20: The research's "deprecated" left a live quest out of the register (2026-10-06, quest research)
 

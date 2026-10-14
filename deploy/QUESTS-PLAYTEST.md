@@ -927,3 +927,109 @@ Mate). The keys are in `lib/core/storages.lua` (`Storage.Quest.U10_30.RoshamuulQ
 2. All eleven ("Three stones bedded in green will show you where to dig."): a pick on the mossy ground between three
    stones, 33677,32511,7: down into the first mate's cave. Use Han's skeleton: Nevermending Story and his two pages
    (use them to read). The ladder leads back up.
+
+## 18. Kilmaresh: the Kilmaresh Quest, the Citizen of Issavi outfits and the Nykri River shortcuts (P0-F)
+
+Checked by quest lane 2 (2026-10-08 to 2026-10-14; truth sheet `deploy/quests/truth/kilmaresh-quest.md`, with every
+line, square and source). Premium; no level needed (250 recommended; Wanted's outlaw rooms need level 250). Play it in
+the Lunaris Client (D104). Issavi: the ship (`issavi`) from Captain Fearless in Venore or Petros in Darashia, or a
+magic carpet. The Quest Log shows the entry "Kilmaresh". Each mission stands on its own, except where noted.
+
+### The seven missions
+
+1. **Fafnar's Wrath** (Eshaya, north of the market one floor up, 33916,31498,6): `mission`, `yes`. Search the
+   Ambassador of Rathleton's house on the city wall (door 33959,31501,4): the scrolls on floors 4 and 3, then the roof.
+   Eshaya `mission`: kill Urmahlullu the Immaculate for a Ring of Secret Thoughts; with it, `mission`, and the
+   Ambassador (the palace, floor 3) `present`. Eshaya `mission`, `ring of secret thoughts back`, `theft`; Moe (two
+   floors up, south-west of the depot) `ring`: ten sphinx feathers, `feathers`, an hour later `ring`. Eshaya `ring`; the
+   Librarian (the palace, floor 5) `ring`; Faloriel (the market) `ring`, `yes` (1,000 gold): drink it in the Temple of
+   Bastesh with the ring worn. In the Ambassador's Mind the earworms drop three memory shards; use each on the Memory
+   Enlightener. Eshaya `mission`; the Empress (the palace, floor 3), greeted with the three shards: her sceptre and the
+   five statues of Fafnar in the catacombs (four masks open their doors). Greet her again: the Sun Medal.
+2. **Midnight Rituals** (Kallimae, 33935,31484,5; after Fafnar's Wrath): `mission`, `yes`. Yonan, Narsai, Shimun and
+   Tefrit: each `mission` (a list of ingredients), then `ritual`, `yes` with them. Kallimae `mission`, `yes`: walk up to
+   the owl (33817,31458,7) and the bleeding tree (33862,31616,7), bring the Sun-Marked Goanna's hide; `mission`, `yes`:
+   the Blue and Golden Cordon. (The basin's sign of sun and sea is not needed.)
+3. **The Boards that Mean the World** (Alyxo at the Seaside Theatre, 33941,31465,7; after Fafnar's Wrath): `mission`,
+   `yes`; kill Mozradek, Bragrumol and Xogixath; `mission`, `yes`: three favours, each told at its word: 300 Fafnar
+   cultists (`fafnar cultists`), her lyre (Moe `lyre` opens the sealed door; `lyre`), a small tortoise (`small
+   tortoise`). `mission`, `yes`: the Sunray Emblem. Five animals from the net (a small tortoise, a calamary, a scared
+   frog, a scorpion, a bat): Sculptor Apprentice.
+4. **The Revenge of the Ogres** (Saideh, behind the waterfall, 33844,31638,7): `mission`, `yes`. The cage key in the
+   ogres' cave, then the crypt's tests 1 to 4 and the Scorpion Grave's left side. `mission`: the Golden Bijou.
+5. **A Shark in Need** (Ninev, 33871,31528,7): `shark`, `yes`. The recipe (a book in the cemetery's tomb, 33853,31431,9),
+   the box with balm (the ashes north of the boat), greasy wool (the Ritual Scissors on a sheep); the wool on the box.
+   `mission`, `yes`: the Golden Sea Horse Figurine.
+6. **Aspiring Oracle** (Taya, 33815,31464,7): `oracle`, `yes`; Narsai `oracle`. The frame (the Salt Caves' floating
+   barrel) and the red gem (the Krailos Ruins' sarcophagus) joined: the Eye of Suon. Narsai `oracle`: the wine. Wear the
+   Eye and use the wine near the seven statues her parchment names. Taya `oracle` with the Eye; kill Enusat the Onyx
+   Wing (a tomb under the Central Steppe); Taya `oracle`: the Sun Mosaic.
+7. **Wanted** (Eshaya `wanted`, `yes`): Kallimae `wanted`. The golden hand mirror from the ornate case (Ruins of Nuur,
+   33862,31713,10), blackened over a fire; on the Nykri Delta's shrine (33811,31463,7), wearing the ivory mask, a
+   kitchen knife, obsidian knife or secret agent tool on it: "Petaris is innocent.". Eshaya `wanted`; the three
+   outlaws through their portals (level 250); Eshaya `wanted`: the Citizen of Issavi outfit. The veil and the scabbard
+   (the outlaws' loot) give the addons and, both, the achievement Citizen of Issavi.
+
+### After the missions
+
+- **The Regalia of Suon:** with the Sun Medal, the Cordon, the Sunray Emblem and the Golden Bijou, Yonan `the regalia
+  of suon`, `yes`. Wear the gryphon mask and use the Regalia on a gryphon in the Kilmaresh Mountains: the Gryphon mount
+  (not always: "The gryphon flew off.", try another). Eshaya, Narsai, Kallimae and Taya then greet a gryphon rider.
+- **Sun and Sea** (achievement): with the first five missions.
+- **The Nykri River shortcuts:** with all seven missions, use a part of a boat on the Nykri Delta (33809,31506,7), by the
+  Ruins of Nuur (33782,31682,7), south of Issavi (33891,31568,7) or at the Salt Caves (33916,31654,7): you land on the
+  bridge beside its partner boat. Before that: "You cannot use this object."; after attacking a player: "You can not
+  enter a protection zone after attacking another player."
+
+### Keys for `/setstorage` (`Storage.Quest.U12_20.KilmareshQuest.` ...)
+
+| Mission | Key | Done |
+|---|---|---|
+| Fafnar's Wrath | `First.Title` (46896) | 2 |
+| Midnight Rituals | `Rituals.Mission` (46940) | 3 |
+| The Boards that Mean the World | `Boards.Mission` (46943) | 3 |
+| The Revenge of the Ogres | `Ogres.Mission` (46930) | 3 |
+| A Shark in Need | `Shark.Mission` (46948) | 2 |
+| Aspiring Oracle | `Oracle.Mission` (46949) | 7 |
+| Wanted | `Wanted.Mission` (46951) | 5 |
+
+All seven at "done": the shortcuts open (they are checked at each use).
+
+### What to look at
+
+- Our choices to confirm (the truth sheet's "Open Questions"): the Quest Log's texts (ours: no source records
+  CipSoft's), where the shortcuts land, Sun and Sea after five missions, Kallimae not taking the sign of sun and sea.
+- The NPCs speak CipSoft's lines (TibiaWiki BR and CipSoft's transcripts); the few sentences of our own are marked
+  "ours" in the truth sheet.
+
+## 19. Grave Danger and the Hand of the Inquisition outfits (P0-F)
+
+Checked by quest lane 2 (2026-10-14; truth sheet `deploy/quests/truth/grave-danger-quest.md`). Level 250, premium. Play
+it in the Lunaris Client (D104). The Quest Log shows "Grave Danger".
+
+1. **Jack Springer** (under Thais, 32326,32261,9): `hi`, `discuss`, `mission`, his highlighted words, `late`: the quest
+   starts, the twelve graves show in the Quest Log. `trade`: the Vial of Potent Holy Water.
+2. **The twelve graves** (the first mission counts "Graves explored: n/12"):
+   - kill the five lich knights (a lever room each, up to 5 players, every 20 hours): Count Vlarkorth (Edron), Lord
+     Azaram (the Ghostlands), Earl Osam (Cormaya), Sir Baeloc and Sir Nictros (Darashia), Duke Krule (under Thais);
+   - use the holy water on the seven other graves: the Dark Cathedral (32644,32394,8), the Cobra Bastion's basement
+     (33376,32806,8), Kilmaresh's crypt (33813,31624,9, past The Revenge of the Ogres' tests), and the four defiled ones
+     (the Femor Hills 32542,31846,6; Vengoth 32959,31534,7; the Orclands 32776,31817,8; Folda 32012,31558,7).
+3. **The Cobra Bastion** (north-east of Ankrahmun): each of the Custodian's deaths lets you through the flames east of
+   his room once ("You pass the fire without taking any damage. It's now or never..."); back into his room always; to
+   pass east again, kill him again. Quaid's den stays open after a pass.
+4. Jack `report` with all twelve, `ultimate`, `threat`: King Zelos on the Isle of the Kings (up to 10 players, 24
+   minutes). After his death, Jack `report`: the Hand of the Inquisition outfit and Inquisition's Hand.
+5. **The addons:** use a Final Judgement (the first) and a Shadow Cowl (the second); both: Inquisition's Arm.
+
+GM shortcuts (`Storage.Quest.U12_20.GraveDanger.` ...): `Questline` (46851: 1 started, 2 King Zelos next, 3 done),
+`Graves.Progress` (46859: the count), each grave `Graves.Edron` ... `Graves.IceIslands` (46860-46871: 0 to find, 1
+done), `Bosses.KingZelos.Killed` (46888), `GaffirKilled` (46854), `CustodianKilled` (46855: his death, for Quaid's den),
+`CustodianPass` (46953: 1 = one pass through the flames). Items: `/i 31612` (the holy water), `/i 31738` (a Final
+Judgement), `/i 31737` (a Shadow Cowl).
+
+### What to look at
+
+- King Zelos's fight with a real team: no bot test plays it.
+- The defiled graves: ours take the holy water (TibiaWiki BR: a visit is enough); the other choices to confirm are in
+  the truth sheet's "Open Questions".
