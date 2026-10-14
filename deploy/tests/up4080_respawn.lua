@@ -6,6 +6,9 @@
 -- map's own wolves away (the spawn at 32312,32122,7, radius 2, 90 s) and waits for the spawn to bring one back: a removed
 -- monster's spawn notices it at its next check (90 s), counts the 90 s from then, then runs the countdown: about 185 s.
 -- Nothing is left behind (the map's spawn makes the wolf it lost). A failure here means monsters no longer respawn.
+-- (Correction, playtest chat C, 2026-10-14: since the respawn list, owner D106, only the types real Tibia lets respawn
+-- anyway still come back through the countdown, as this test's wolf does (update 10.70's list); 586 others wait while
+-- a player is near and appear without it: data-otservbr-global/scripts/globalevents/spawn/tibiaot_spawn_blocking.lua.)
 local CENTER = Position(32312, 32122, 7)
 local RANGE = 4
 

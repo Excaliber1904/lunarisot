@@ -1,0 +1,110 @@
+# TibiaWiki "Updates/10.70", section "Non-Blockable Creatures" (revision 1208893, read 2026-10-14 through the MediaWiki API): "The following monsters can no longer have their spawn blocked"
+Abyssal Calamary
+Badger
+Bat
+Bear
+Behemoth
+Blood Beast
+Blood Crab
+Bonebeast
+Brittle Skeleton
+Carrion Worm
+Cave Rat
+Cobra
+Control Tower
+Crazed Dwarf
+Crustacea Gigantica
+Crypt Shambler
+Crystal Spider
+Crystalcrusher
+Dark Torturer
+Dawn Scorpion
+Dawnfly
+Deer
+Demon
+Demon Skeleton
+Destroyer
+Devourer
+Drillworm
+Dwarf Miner
+Elder Wyrm
+Execowtioner
+Ghoul
+Giant Spider
+Glooth Anemone
+Glooth Battery
+Glooth Blob
+Glooth Golem
+Grim Reaper
+Hellfire Fighter
+Hellhound
+Hellspawn
+High Voltage Elemental
+Juggernaut
+Juvenile Cyclops
+Larva
+Lesser Fire Devil
+Massive Fire Elemental
+Meadow Strider
+Metal Gargoyle
+Minotaur
+Minotaur Amazon
+Minotaur Archer
+Minotaur Bruiser
+Minotaur Guard
+Minotaur Hunter
+Minotaur Invader
+Minotaur Occultist
+Minotaur Poacher
+Mooh'Tah Warrior
+Moohtant
+Mountain Troll
+Muglex Clan Assassin
+Muglex Clan Footman
+Muglex Clan Scavenger
+Mummy
+Orc
+Pirate Ghost
+Pirate Skeleton
+Poison Spider
+Quara Constrictor
+Quara Hydromancer
+Quara Mantassin
+Quara Pincher
+Quara Predator
+Rabbit
+Rat
+Renegade Quara Constrictor
+Renegade Quara Hydromancer
+Renegade Quara Mantassin
+Renegade Quara Pincher
+Renegade Quara Predator
+Rot Elemental
+Rotworm
+Rustheap Golem
+Scar Tribe Shaman
+Scar Tribe Warrior
+Scarab
+Scorpion
+Sea Serpent
+Seacrest Serpent
+Shark
+Sheep
+Skeleton
+Spider
+Squirrel
+Terramite
+Troll Marauder
+Troll-Trained Salamander
+Vulcongra
+Walker
+War Golem
+Wasp
+Wiggler
+Wolf
+Woodling
+Worker Golem
+Worm Priestess
+Wyrm
+Wyvern
+Young Sea Serpent

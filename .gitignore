@@ -89,3 +89,5 @@
 /tools/boss-sprites/*.exe
 # the Phase Regalia's animation script and GIF writer (S2, 2026-10-07; deploy/quest-chats/S2-PHASE-REGALIA-ART.md)
 !/tools/item-gleam/
+# the respawn list's generator (playtest chat C, 2026-10-14; owner D106; deploy/content-research/spawn-blocking/)
+!/tools/spawn-blocking/

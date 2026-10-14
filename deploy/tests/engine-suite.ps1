@@ -84,7 +84,11 @@ $scripts = @(
 	# (playtest chat C, 2026-10-14: the GM's /i, a datapack script, here with the other server-2 tests of chat C's fixes:
 	# GOD's own client says each case; his bags are arranged and put back by the test; its edge cases run without a
 	# server in tools-suite.ps1, gi_create_item_logic.php)
-	@{ Name = 'gi_create_item'; Always = $true; Verdict = $true; Args = @('-Server', '2') }
+	@{ Name = 'gi_create_item'; Always = $true; Verdict = $true; Args = @('-Server', '2') },
+	# (playtest chat C, 2026-10-14: l02 and the respawn list, a respawn waits while a player is near as in real Tibia; it
+	# restarts server 2 twice, rateSpawn = 2 in server2\config.lua between, its bytes put back; the list's own test needs
+	# no server: tools-suite.ps1, rsp_spawn_list.php)
+	@{ Name = 'rsp_respawn'; Verdict = $true }
 )
 if ($wanted) {
 	$tests = @($tests | Where-Object { $wanted -contains $_.Name })

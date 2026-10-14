@@ -1,0 +1,1713 @@
+title,revid,timestamp,spawntype,isboss
+"Black Knight",963732,2022-08-17T16:25:08Z,"Regular, Unique, Unblockable",yes
+Hero,1191788,2026-06-25T06:54:30Z,Regular,no
+Dog,1192056,2026-06-25T08:08:12Z,Regular,no
+Bonelord,1191995,2026-06-25T07:54:23Z,Regular,no
+Rat,1192053,2026-06-25T08:08:05Z,"Regular, Raid, Unblockable",no
+Rotworm,1192269,2026-06-25T08:33:37Z,"Regular, Unblockable",no
+Yeti,1190709,2026-06-20T16:29:41Z,Raid,no
+Vampire,1192181,2026-06-25T08:22:38Z,"Regular, Raid",no
+Troll,1192988,2026-06-28T20:10:53Z,Regular,no
+"Frost Troll",1191863,2026-06-25T07:16:56Z,Regular,no
+"Minotaur Mage",1191858,2026-06-25T07:16:45Z,"Regular, Triggered",no
+Demon,1191652,2026-06-25T06:34:47Z,"Regular, Raid, Unblockable",no
+Orc,1191855,2026-06-25T07:15:04Z,"Regular, Raid, Unblockable",no
+Sheep,1192051,2026-06-25T08:08:00Z,"Regular, Unblockable",no
+"Black Sheep",1192050,2026-06-25T08:07:58Z,Regular,no
+Deer,1192055,2026-06-25T08:08:10Z,"Regular, Unblockable",no
+Minotaur,1191860,2026-06-25T07:16:50Z,"Regular, Raid, Unblockable",no
+"Minotaur Archer",1197057,2026-07-19T20:16:57Z,"Regular, Raid, Unblockable",no
+"Minotaur Guard",1191861,2026-06-25T07:16:52Z,"Regular, Raid, Unblockable",no
+Amazon,1191789,2026-06-25T06:54:32Z,Regular,no
+Banshee,1192182,2026-06-25T08:22:41Z,"Regular, Raid",no
+Hunter,1191782,2026-06-25T06:54:15Z,Regular,no
+"Monk (Creature)",1192356,2026-06-25T08:47:29Z,"Regular, Raid",no
+Necromancer,1191780,2026-06-25T06:54:11Z,Regular,no
+Valkyrie,1191783,2026-06-25T06:54:17Z,Regular,no
+Witch,1191785,2026-06-25T06:54:22Z,Regular,no
+Warlock,1191781,2026-06-25T06:54:13Z,"Regular, Raid",no
+Behemoth,1191764,2026-06-25T06:52:49Z,"Regular, Unblockable",no
+Cyclops,1191763,2026-06-25T06:52:47Z,Regular,no
+Wolf,1192054,2026-06-25T08:08:07Z,"Regular, Unblockable",no
+Rabbit,1192062,2026-06-25T08:08:26Z,"Regular, Raid, Triggered, Unblockable",no
+Spider,1192270,2026-06-25T08:33:39Z,"Regular, Triggered, Unblockable",no
+"Stone Golem",1191618,2026-06-25T06:32:07Z,Regular,no
+Dragon,1191689,2026-06-25T06:40:57Z,Regular,no
+Dwarf,1191870,2026-06-25T07:17:11Z,Regular,no
+"Dwarf Geomancer",1191869,2026-06-25T07:17:09Z,Regular,no
+"Dwarf Guard",1191871,2026-06-25T07:17:14Z,Regular,no
+"Dwarf Soldier",1191872,2026-06-25T07:17:16Z,Regular,no
+"Elf Scout",1191868,2026-06-25T07:17:07Z,Regular,no
+"Swamp Troll",1191873,2026-06-25T07:17:18Z,Regular,no
+"Dragon Lord",1191690,2026-06-25T06:40:59Z,Regular,no
+Goblin,1191865,2026-06-25T07:17:00Z,Regular,no
+Ghoul,1200790,2026-08-16T08:07:19Z,"Regular, Raid, Unblockable",no
+"Ancient Scarab",1192276,2026-06-25T08:33:53Z,"Regular, Raid",no
+Bug,1192275,2026-06-25T08:33:51Z,Regular,no
+Cobra,1192132,2026-06-25T08:19:16Z,"Regular, Unblockable",no
+"Giant Spider",1192272,2026-06-25T08:33:44Z,"Regular, Raid, Triggered, Unblockable",no
+Larva,1192277,2026-06-25T08:33:56Z,"Regular, Raid, Unblockable",no
+"Poison Spider",1192271,2026-06-25T08:33:42Z,"Regular, Unblockable",no
+Scarab,1192278,2026-06-25T08:33:59Z,"Regular, Raid, Triggered, Unblockable",no
+Scorpion,1192273,2026-06-25T08:33:46Z,"Regular, Unblockable",no
+Snake,1202242,2026-08-18T15:37:21Z,Regular,no
+"Orc Leader",1191864,2026-06-25T07:16:58Z,Regular,no
+"Orc Spearman",1191862,2026-06-25T07:16:54Z,Regular,no
+"Demon Skeleton",1200791,2026-08-16T08:08:42Z,"Regular, Raid, Unblockable",no
+Skeleton,1192177,2026-06-25T08:22:29Z,"Regular, Raid, Unblockable",no
+Wasp,1192274,2026-06-25T08:33:49Z,"Regular, Raid, Unblockable",no
+Badger,1192064,2026-06-25T08:08:31Z,Regular,no
+Bear,1192052,2026-06-25T08:08:03Z,"Regular, Raid, Unblockable",no
+"Cave Rat",1192060,2026-06-25T08:08:21Z,"Regular, Raid, Unblockable",no
+Hyaena,1203419,2026-08-24T20:25:43Z,Regular,no
+Lion,1192057,2026-06-25T08:08:14Z,Regular,no
+"Polar Bear",1192058,2026-06-25T08:08:17Z,Regular,no
+Skunk,1192065,2026-06-25T08:08:33Z,Regular,no
+"War Wolf",1192049,2026-06-25T08:07:56Z,"Regular, Raid",no
+"Winter Wolf",1192059,2026-06-25T08:08:19Z,"Regular, Raid",no
+Bonebeast,1192184,2026-06-25T08:23:48Z,"Regular, Raid, Unblockable",no
+"Crypt Shambler",1200789,2026-08-16T08:05:48Z,"Regular, Unblockable",no
+Gargoyle,1191998,2026-06-25T07:54:31Z,Regular,no
+Lich,1194989,2026-07-08T19:07:22Z,Regular,no
+Mummy,1192180,2026-06-25T08:22:36Z,"Regular, Unblockable",no
+Dipthrah,1181597,2026-05-02T22:24:33Z,,yes
+Omruc,1181609,2026-05-02T22:26:48Z,Regular,yes
+Mahrdis,1181288,2026-05-02T17:36:28Z,Regular,yes
+Morguthis,1181619,2026-05-02T22:27:04Z,,yes
+Vashresamun,1181451,2026-05-02T20:50:30Z,"Regular, Unique, Unblockable",yes
+"Fire Devil",1191653,2026-06-25T06:34:49Z,Regular,no
+"Fire Elemental",1191708,2026-06-25T06:42:38Z,Regular,no
+"Green Djinn",1191996,2026-06-25T07:54:26Z,Regular,no
+"Blue Djinn",1191997,2026-06-25T07:54:28Z,"Regular, Raid",no
+Efreet,1191999,2026-06-25T07:54:33Z,Regular,no
+Marid,1192000,2026-06-25T07:54:36Z,Regular,no
+Thalas,1181599,2026-05-02T22:24:36Z,,yes
+Ashmunrah,1113861,2025-07-26T09:30:28Z,"Regular, Unique, Unblockable",yes
+Rahemos,1181600,2026-05-02T22:24:37Z,,yes
+"Elder Bonelord",1192001,2026-06-25T07:54:38Z,Regular,no
+Gazer,1192002,2026-06-25T07:54:41Z,Regular,no
+Assassin,1191792,2026-06-25T06:54:39Z,Regular,no
+Bandit,1191791,2026-06-25T06:54:37Z,Regular,no
+Smuggler,1191790,2026-06-25T06:54:35Z,Regular,no
+Panda,1192070,2026-06-25T08:12:35Z,Regular,no
+Tarantula,1192280,2026-06-25T08:34:05Z,Regular,no
+"Dark Monk",1191793,2026-06-25T06:54:41Z,Regular,no
+"Lizard Snakecharmer",1192135,2026-06-25T08:19:24Z,Regular,no
+"Spit Nettle",1192116,2026-06-25T08:18:15Z,Regular,no
+Grorlam,1175631,2026-04-19T11:44:16Z,Raid,yes
+Crab,1206674,2026-09-23T21:22:52Z,Regular,no
+"Butterfly (Purple)",1192358,2026-06-25T08:49:12Z,Regular,no
+"Dworc Voodoomaster",1191874,2026-06-25T07:17:20Z,Regular,no
+Orshabaal,1179205,2026-04-26T18:03:42Z,Raid,yes
+"The Evil Eye",1192420,2026-06-26T18:13:07Z,Raid,yes
+"The Old Widow",1181602,2026-05-02T22:24:40Z,"Raid, Unique, Triggered, Unblockable",yes
+Demodras,986288,2023-01-02T17:52:14Z,,yes
+Hydra,1191691,2026-06-25T06:41:01Z,Regular,no
+Tiger,1192071,2026-06-25T08:12:37Z,"Regular, Raid",no
+"Terror Bird",1191601,2026-06-25T06:29:39Z,Regular,no
+Carniphila,1192115,2026-06-25T08:18:13Z,Regular,no
+Centipede,1192279,2026-06-25T08:34:01Z,Regular,no
+Sibang,1192068,2026-06-25T08:12:30Z,Regular,no
+Kongra,1192066,2026-06-25T08:12:25Z,Regular,no
+Crocodile,1192136,2026-06-25T08:19:26Z,Regular,no
+Ferumbras,1181227,2026-05-02T16:28:56Z,Raid,yes
+"The Horned Fox",1181228,2026-05-02T16:28:57Z,"Raid, Unique, Triggered, Unblockable",yes
+Dharalion,1179207,2026-04-26T18:03:45Z,Raid,yes
+Fernfang,1191009,2026-06-22T20:04:54Z,,yes
+Necropharus,1083819,2024-11-25T12:54:06Z,,yes
+Merlkin,1192067,2026-06-25T08:12:28Z,Regular,no
+Parrot,1191600,2026-06-25T06:29:37Z,Regular,no
+"Gingerbread Man",1191651,2026-06-25T06:34:44Z,Regular,no
+Flamingo,1191599,2026-06-25T06:29:36Z,Regular,no
+Chicken,1205307,2026-09-07T01:13:41Z,Regular,no
+Bat,1192069,2026-06-25T08:12:32Z,"Regular, Raid, Unblockable",no
+Infernatil,1181663,2026-05-02T22:31:45Z,,yes
+Apocalypse,1181357,2026-05-02T20:01:45Z,,yes
+Bazir,1181359,2026-05-02T20:02:30Z,,yes
+"Lizard Sentinel",1192134,2026-06-25T08:19:21Z,Regular,no
+"Lizard Templar",1192133,2026-06-25T08:19:19Z,Regular,no
+Elephant,1204856,2026-09-03T22:04:51Z,Regular,no
+"Dworc Venomsniper",1191876,2026-06-25T07:17:25Z,Regular,no
+"Dworc Fleshhunter",1191875,2026-06-25T07:17:23Z,Regular,no
+Deathslicer,896599,2022-01-02T19:53:00Z,"Regular, Unblockable",no
+"The Halloween Hare",976670,2022-10-31T21:55:56Z,"Event, Unique, Unblockable",no
+"Serpent Spawn",1192137,2026-06-25T08:19:28Z,Regular,no
+Morgaroth,1181607,2026-05-02T22:24:47Z,,yes
+Verminor,1181449,2026-05-02T20:50:27Z,,yes
+"Acolyte of the Cult",1192290,2026-06-25T08:36:36Z,Regular,no
+"Adept of the Cult",1192291,2026-06-25T08:36:39Z,Regular,no
+"Azure Frog",1195379,2026-07-11T23:49:10Z,Regular,no
+"Blood Crab",1191571,2026-06-25T06:25:30Z,"Regular, Unblockable",no
+"Carrion Worm",1192281,2026-06-25T08:34:07Z,"Regular, Unblockable",no
+"Enlightened of the Cult",1192288,2026-06-25T08:35:13Z,Regular,no
+"Novice of the Cult",1192292,2026-06-25T08:36:41Z,Regular,no
+"Pirate Buccaneer",1191795,2026-06-25T06:57:04Z,Regular,no
+"Pirate Corsair",1191796,2026-06-25T06:57:06Z,Regular,no
+"Pirate Cutthroat",1192289,2026-06-25T08:36:32Z,Regular,no
+"Pirate Ghost",1192186,2026-06-25T08:23:53Z,"Regular, Unblockable",no
+"Pirate Marauder",1191794,2026-06-25T06:54:43Z,Regular,no
+"Pirate Skeleton",1192185,2026-06-25T08:23:51Z,"Regular, Unblockable",no
+"Quara Constrictor",1191563,2026-06-25T06:23:45Z,"Regular, Unblockable",no
+"Quara Hydromancer",1191567,2026-06-25T06:23:50Z,"Regular, Unblockable",no
+"Quara Mantassin",1191565,2026-06-25T06:23:48Z,"Regular, Unblockable",no
+"Quara Pincher",1191569,2026-06-25T06:23:53Z,"Regular, Unblockable",no
+"Quara Predator",1191561,2026-06-25T06:23:42Z,"Regular, Unblockable",no
+Seagull,1191604,2026-06-25T06:31:44Z,Regular,no
+"Thornback Tortoise",1192139,2026-06-25T08:19:33Z,Regular,no
+Toad,1195380,2026-07-11T23:49:29Z,Regular,no
+Tortoise,1192138,2026-06-25T08:19:31Z,Regular,no
+"Water Elemental",1191709,2026-06-25T06:42:40Z,Regular,no
+"Massive Water Elemental",1191710,2026-06-25T06:42:42Z,Regular,no
+"Island Troll",1191990,2026-06-25T07:54:07Z,Regular,no
+"Orchid Frog",1191554,2026-06-25T06:23:32Z,Regular,No
+Mammoth,1192073,2026-06-25T08:12:42Z,Regular,no
+"Deadeye Devious",1200441,2026-08-13T11:24:48Z,"Raid, Triggered",yes
+"Coral Frog",1191552,2026-06-25T06:23:29Z,Regular,no
+"Crimson Frog",1191553,2026-06-25T06:23:31Z,Regular,no
+"Green Frog",1191550,2026-06-25T06:22:59Z,Regular,no
+Thul,1114246,2025-07-26T09:52:43Z,"Raid, Unique, Triggered, Unblockable",yes
+"Son of Verminor",1192206,2026-06-25T08:26:11Z,Regular,no
+"Quara Predator Scout",1191562,2026-06-25T06:23:43Z,Regular,no
+"Quara Mantassin Scout",1191566,2026-06-25T06:23:49Z,Regular,no
+"Quara Pincher Scout",1191570,2026-06-25T06:25:26Z,Regular,no
+"Quara Hydromancer Scout",1191568,2026-06-25T06:23:52Z,Regular,no
+"Quara Constrictor Scout",1191564,2026-06-25T06:23:46Z,Regular,no
+"Brutus Bloodbeard",1181310,2026-05-02T17:45:10Z,"Raid, Triggered",yes
+"Ron the Ripper",1114305,2025-07-26T09:54:34Z,"Raid, Triggered",yes
+"Tiquandas Revenge",1181684,2026-05-02T22:35:59Z,"Raid, Unique, Triggered, Unblockable",yes
+"Lethal Lissy",1114306,2025-07-26T09:54:35Z,"Raid, Triggered",yes
+"General Murius",1194032,2026-07-03T19:31:58Z,Raid,yes
+Ghazbaran,1106290,2025-06-23T16:05:59Z,,yes
+Zoralurk,927006,2022-05-21T12:30:15Z,,yes
+Nightmare,1192004,2026-06-25T07:54:46Z,Regular,no
+"Betrayed Wraith",1204870,2026-09-04T04:42:20Z,Regular,no
+Destroyer,1189748,2026-06-16T18:27:29Z,"Regular, Unblockable",no
+"Dark Torturer",1189747,2026-06-16T18:26:51Z,"Regular, Unblockable",no
+Hellhound,1191656,2026-06-25T06:35:00Z,"Regular, Unblockable",no
+"Lost Soul",1192189,2026-06-25T08:24:01Z,Regular,no
+Blightwalker,1192192,2026-06-25T08:24:08Z,Regular,no
+"Hand of Cursed Fate",1192204,2026-06-25T08:25:31Z,Regular,no
+"Undead Dragon",1192188,2026-06-25T08:23:58Z,Regular,no
+Spectre,1192191,2026-06-25T08:24:06Z,Regular,no
+"Diabolic Imp",1191654,2026-06-25T06:34:56Z,Regular,no
+Defiler,1192166,2026-06-25T08:22:02Z,Regular,no
+Wyvern,1192140,2026-06-25T08:19:35Z,"Regular, Raid, Unblockable",no
+Fury,1191655,2026-06-25T06:34:58Z,Regular,no
+Phantasm,1192003,2026-06-25T07:54:43Z,Regular,no
+"Hellfire Fighter",1191657,2026-06-25T06:35:03Z,"Regular, Unblockable",no
+Juggernaut,1206820,2026-09-25T21:39:26Z,"Regular, Unblockable",no
+"Nomad (Basic)",1191799,2026-06-25T06:57:16Z,Regular,no
+Plaguesmith,1191659,2026-06-25T06:35:07Z,Regular,no
+"Grynch Clan Goblin",1191885,2026-06-25T07:23:50Z,"Raid Event",no
+"Apprentice Sheng",1070472,2024-07-18T10:56:27Z,Raid,yes
+Munster,855117,2021-06-13T12:58:15Z,Raid,yes
+"Mr. Punish",968100,2022-08-27T19:02:39Z,,yes
+Freegoiz,937783,2022-07-16T18:44:43Z,,yes
+Bones,1172356,2026-04-05T16:53:30Z,Raid,yes
+Fluffy,970974,2022-09-11T13:34:28Z,,yes
+Minishabaal,1181453,2026-05-02T20:50:32Z,,yes
+Lavahole,1166723,2026-03-10T17:15:01Z,Regular,no
+Dracola,1206116,2026-09-13T00:59:08Z,"Raid, Unique, Unblockable",yes
+"The Imperor",1179522,2026-04-26T20:19:35Z,"Raid, Unique, Unblockable",yes
+"The Plasmother",1181611,2026-05-02T22:26:51Z,"Raid, Unique, Unblockable",yes
+"The Handmaiden",1181315,2026-05-02T17:45:17Z,"Raid, Unique, Unblockable",yes
+"Arkhothep (Creature)",1181454,2026-05-02T20:50:33Z,,yes
+"Countess Sorrow",1181316,2026-05-02T17:45:18Z,,yes
+Penguin,1191605,2026-06-25T06:31:45Z,Regular,no
+"Barbarian Skullhunter",1191800,2026-06-25T06:57:18Z,"Regular, Raid, Triggered",no
+"Barbarian Headsplitter",1191804,2026-06-25T06:57:28Z,"Regular, Raid",no
+"Barbarian Bloodwalker",1191801,2026-06-25T06:57:21Z,"Regular, Raid",no
+"Chakoya Tribewarden",1191879,2026-06-25T07:23:37Z,Regular,no
+"Chakoya Toolshaper",1191880,2026-06-25T07:23:39Z,Regular,no
+"Crystal Spider",1192005,2026-06-25T07:54:48Z,"Regular, Triggered, Unblockable",no
+"Ice Golem",1191619,2026-06-25T06:32:09Z,Regular,no
+"Chakoya Windcaller",1191881,2026-06-25T07:23:41Z,Regular,no
+"Frost Dragon",1191692,2026-06-25T06:41:04Z,Regular,no
+Braindeath,1192193,2026-06-25T08:24:11Z,Regular,no
+"Frost Giant",1191765,2026-06-25T06:52:52Z,Regular,no
+"Barbarian Brutetamer",1191803,2026-06-25T06:57:26Z,"Regular, Raid",no
+"Silver Rabbit",1192075,2026-06-25T08:12:47Z,Regular,no
+"Frost Giantess",1191766,2026-06-25T06:52:54Z,Regular,no
+"Dire Penguin",1191606,2026-06-25T06:31:47Z,Raid,no
+"Ice Witch",1191802,2026-06-25T06:57:23Z,Regular,no
+Husky,1192074,2026-06-25T08:12:44Z,Regular,no
+Bloodpaw,985628,2022-12-30T21:15:35Z,"Unique, Triggered, Unblockable",no
+Achad,1054913,2024-03-01T20:34:35Z,Triggered,no
+"The Hairy One",985680,2022-12-30T21:51:52Z,"Unique, Triggered, Unblockable",no
+"Axeitus Headbanger",938049,2022-07-18T11:55:41Z,"Unique, Triggered, Unblockable",no
+"Avalanche (Creature)",1181466,2026-05-02T20:50:51Z,"Unique, Triggered, Unblockable",no
+"Cursed Gladiator",1083840,2024-11-25T13:38:38Z,,yes
+Yakchal,1181477,2026-05-02T20:51:06Z,Triggered,yes
+"The Pit Lord",1050155,2024-01-06T17:36:29Z,"Unique, Triggered, Unblockable",no
+"The Obliverator",1084198,2024-11-26T09:03:00Z,"Unique, Triggered, Unblockable",no
+"The Masked Marauder",1179223,2026-04-26T18:04:01Z,"Unique, Triggered, Unblockable",no
+Webster,1181455,2026-05-02T20:50:35Z,"Unique, Triggered",no
+"Fallen Mooh'Tah Master Ghar",1083839,2024-11-25T13:38:34Z,"Unique, Triggered",yes
+"Norgle Glacierbeard",1181456,2026-05-02T20:50:36Z,"Unique, Triggered",yes
+"Spirit of Earth",1181457,2026-05-02T20:50:37Z,,yes
+Slim,1181240,2026-05-02T16:29:12Z,,yes
+"The Hag",1181317,2026-05-02T17:45:20Z,"Unique, Triggered, Unblockable",no
+"Svoren the Mad",1181459,2026-05-02T20:50:41Z,"Unique, Triggered",yes
+"Gnorre Chyllson",1181577,2026-05-02T21:48:35Z,"Unique, Triggered",yes
+Deathbringer,1179496,2026-04-26T20:16:24Z,"Unique, Triggered",yes
+"Man in the Cave",1171643,2026-03-30T19:01:23Z,,yes
+"Dragon Hatchling",1195798,2026-07-13T16:46:15Z,Regular,no
+"Dragon Lord Hatchling",1191694,2026-06-25T06:41:09Z,Regular,no
+Cat,1192077,2026-06-25T08:12:51Z,Regular,no
+Squirrel,1192076,2026-06-25T08:12:49Z,"Regular, Unblockable",no
+Poacher,1191807,2026-06-25T06:57:34Z,Regular,no
+"Troll Champion",1191884,2026-06-25T07:23:48Z,Regular,no
+"Cyclops Drone",1191768,2026-06-25T06:52:59Z,Regular,no
+"Cyclops Smith",1191767,2026-06-25T06:52:56Z,Regular,no
+"Dark Magician",1191805,2026-06-25T06:57:30Z,Regular,no
+"Mechanical Fighter",1070501,2024-07-18T14:45:26Z,Regular,no
+Massacre,1193090,2026-06-29T17:59:24Z,,yes
+"Frost Dragon Hatchling",1191695,2026-06-25T06:41:11Z,Regular,no
+"Undead Jester",1192194,2026-06-25T08:24:13Z,Event,no
+"Thief (Creature)",889769,2021-10-24T21:05:07Z,"Triggered, Unblockable",no
+"Goblin Leader",1191882,2026-06-25T07:23:43Z,"Regular, Raid",no
+"Mad Technomancer",1083401,2024-11-24T23:22:47Z,,yes
+"Koshei the Deathless",1181298,2026-05-02T17:39:40Z,,yes
+"The Abomination",1181299,2026-05-02T17:39:42Z,Raid,yes
+"Mad Sheep",1037891,2023-09-08T15:28:44Z,Triggered,no
+"Sea Serpent",1192141,2026-06-25T08:19:38Z,"Regular, Unblockable",no
+Ushuriel,1181300,2026-05-02T17:39:43Z,"Regular, Unique, Unblockable",Yes
+Annihilon,1181514,2026-05-02T20:53:16Z,"Regular, Unique, Unblockable",Yes
+Zugurosh,1181669,2026-05-02T22:31:48Z,"Regular, Unique, Unblockable",yes
+Cockroach,1024659,2023-08-04T06:01:29Z,"Regular, Unblockable",no
+"Grim Reaper",1189751,2026-06-16T18:29:18Z,"Regular, Unblockable",no
+"Massive Fire Elemental",1191711,2026-06-25T06:42:44Z,"Regular, Unblockable",no
+"Goblin Assassin",1191886,2026-06-25T07:23:52Z,Regular,no
+"Rotworm Queen",1177626,2026-04-23T02:14:24Z,Raid,yes
+"Massive Energy Elemental",1203214,2026-08-22T20:32:54Z,Regular,no
+"Bog Raider",1192298,2026-06-25T08:37:14Z,Regular,no
+"Energy Elemental",1203213,2026-08-22T20:31:49Z,Regular,no
+"Goblin Scavenger",1191887,2026-06-25T07:23:54Z,Regular,no
+"The Count",1114585,2025-07-26T10:03:24Z,Triggered,yes
+Ungreez,851470,2021-06-04T06:01:16Z,"Regular, Unique",yes
+Wyrm,1191696,2026-06-25T06:41:13Z,"Regular, Unblockable",no
+Wisp,1191745,2026-06-25T06:50:29Z,Regular,no
+"Overcharged Energy Element",1181284,2026-05-02T17:31:23Z,Regular,no
+"Massive Earth Elemental",1191712,2026-06-25T06:42:47Z,Regular,no
+Golgordan,1202237,2026-08-18T15:26:19Z,Regular,yes
+Latrivan,1202238,2026-08-18T15:27:28Z,Regular,yes
+"Young Sea Serpent",1192142,2026-06-25T08:19:40Z,"Regular, Unblockable",no
+"Slick Water Elemental",1181250,2026-05-02T16:29:23Z,Regular,no
+"Roaring Water Elemental",1181281,2026-05-02T17:20:30Z,Regular,no
+"Muddy Earth Elemental",1181531,2026-05-02T20:53:40Z,Regular,no
+"Jagged Earth Elemental",1181460,2026-05-02T20:50:42Z,Regular,no
+"Dwarf Miner",1180499,2026-04-30T15:23:06Z,"Regular, Unblockable",no
+"Charged Energy Elemental",1181285,2026-05-02T17:32:06Z,Regular,no
+"Blistering Fire Elemental",1181292,2026-05-02T17:36:33Z,Regular,no
+"Blazing Fire Elemental",1124170,2025-08-27T02:15:14Z,Regular,no
+"Sir Valorcrest",1181321,2026-05-02T17:45:25Z,Raid,yes
+"Lord of the Elements",1103853,2025-06-01T22:59:36Z,,yes
+"The Weakened Count",1194034,2026-07-03T20:08:02Z,"Unique, Triggered, Unblockable",yes
+"Energy Overlord",1181462,2026-05-02T20:50:45Z,Triggered,yes
+"Yaga the Crone",1181256,2026-05-02T16:29:29Z,"Raid, Unique",yes
+"Smuggler Baron Silvertoe",1071024,2024-07-20T13:17:35Z,Raid,yes
+"Earth Overlord",1181463,2026-05-02T20:50:46Z,Triggered,yes
+"Fire Overlord",1181464,2026-05-02T20:50:48Z,Triggered,yes
+"Arachir the Ancient One",1154865,2026-01-07T19:19:37Z,Raid,yes
+"Big Boss Trolliver",1171903,2026-04-02T15:36:57Z,"Raid, Unique, Unblockable",yes
+"Captain Jones",1129710,2025-09-23T06:58:28Z,Raid,yes
+"Foreman Kneebiter",1165513,2026-03-03T00:09:39Z,--,yes
+"Grandfather Tridian",1181322,2026-05-02T17:45:27Z,,yes
+"Ice Overlord",1181306,2026-05-02T17:41:47Z,Triggered,yes
+"High Templar Cobrass",1168146,2026-03-18T21:38:45Z,Raid,yes
+"Rukor Zad",1181259,2026-05-02T16:29:33Z,Raid,yes
+"The Big Bad One",995587,2023-03-10T18:31:12Z,,yes
+"The Old Whopper",1181323,2026-05-02T17:45:28Z,"Raid, Unique, Unblockable",yes
+Xenia,1181324,2026-05-02T17:45:30Z,"Raid, Unique",yes
+"Zevelon Duskbringer",1185007,2026-05-14T13:03:58Z,"Raid, Unique, Unblockable",yes
+Barbaria,991453,2023-02-05T07:46:17Z,"Raid, Unique, Unblockable",yes
+"Diblis the Fair",1154866,2026-01-07T19:19:44Z,Raid,yes
+"Gravelord Oshuran",1181475,2026-05-02T20:51:03Z,,yes
+"Hairman the Huge",1082409,2024-11-17T01:51:24Z,Raid,yes
+"The Frog Prince",1160734,2026-02-05T14:17:37Z,Raid,yes
+"Warlord Ruzad",1083283,2024-11-24T16:34:38Z,"Raid, Unique",yes
+Zarabustor,1181465,2026-05-02T20:50:49Z,,yes
+Stonecracker,1171714,2026-03-31T14:47:34Z,"Triggered, Raid",yes
+"Deepsea Blood Crab",1191572,2026-06-25T06:25:32Z,"Regular, Unblockable",no
+"The Mutated Pumpkin",1139122,2025-11-02T11:00:15Z,"Unique, Unblockable",yes
+"Mutated Bat",1193971,2026-07-03T08:55:57Z,Regular,no
+"Mutated Human",1191808,2026-06-25T06:57:36Z,Regular,no
+"Mad Scientist",1191812,2026-06-25T06:57:45Z,Regular,no
+Hellspawn,1189753,2026-06-16T18:29:57Z,"Regular, Unblockable",no
+Gozzler,1191660,2026-06-25T06:38:46Z,Regular,no
+"Haunted Treeling",1192117,2026-06-25T08:18:17Z,Regular,no
+"Gang Member",1191810,2026-06-25T06:57:41Z,Regular,no
+"Acid Blob",1192167,2026-06-25T08:22:05Z,Regular,no
+"Mutated Rat",1192079,2026-06-25T08:12:56Z,Regular,no
+"Mutated Tiger",1192080,2026-06-25T08:12:59Z,Regular,no
+Nightstalker,1192007,2026-06-25T07:57:36Z,Regular,no
+"Nightmare Scion",1192006,2026-06-25T07:57:34Z,Regular,no
+"Undead Gladiator",1192197,2026-06-25T08:24:23Z,Regular,no
+"Vampire Bride",1192196,2026-06-25T08:24:20Z,Regular,no
+"War Golem",1191622,2026-06-25T06:33:04Z,"Regular, Unblockable",no
+Werewolf,1191964,2026-06-25T07:50:55Z,Regular,no
+"Worker Golem",1191620,2026-06-25T06:32:11Z,"Regular, Unblockable",no
+Zombie,1192198,2026-06-25T08:24:25Z,Regular,no
+Infernalist,1191813,2026-06-25T06:57:47Z,Regular,no
+Azerus,1114670,2025-07-26T10:06:00Z,"Unique, Triggered, Unblockable",Yes
+"Death Blob",1192168,2026-06-25T08:22:07Z,Regular,no
+"Rift Worm",1108553,2025-07-05T05:11:11Z,Triggered,no
+"Armenius (Creature)",1114705,2025-07-26T10:07:04Z,,yes
+Arthei,1204273,2026-08-31T21:44:45Z,"Unique, Triggered, Unblockable",yes
+Boreth,938774,2022-07-20T05:12:03Z,"Unique, Triggered, Unblockable",yes
+Marziel,1084068,2024-11-26T06:56:31Z,"Unique, Triggered, Unblockable",yes
+Lersatio,1084069,2024-11-26T06:56:45Z,"Unique, Triggered, Unblockable",yes
+"Morik the Gladiator",1181326,2026-05-02T17:45:32Z,Triggered,yes
+Sharptooth,1056394,2024-03-26T09:17:32Z,,yes
+Inky,1181680,2026-05-02T22:33:35Z,,yes
+Splasher,1181470,2026-05-02T20:50:56Z,,yes
+"Yalahari (Creature)",907377,2022-02-25T23:54:53Z,Regular,No
+"Diseased Bill",1181471,2026-05-02T20:50:58Z,"Regular, Unique",yes
+"Diseased Dan",1181472,2026-05-02T20:50:59Z,"Regular, Unique",yes
+"Diseased Fred",1181473,2026-05-02T20:51:00Z,"Regular, Unique",yes
+"Tormented Ghost",1084074,2024-11-26T06:57:58Z,"Triggered, Unblockable",no
+"Pythius the Rotten (Creature)",1181301,2026-05-02T17:39:45Z,,yes
+"Shadow of Marziel",1100970,2025-04-28T15:00:37Z,,yes
+"Shadow of Lersatio",1100968,2025-04-28T14:59:42Z,,yes
+"Shadow of Boreth",1100969,2025-04-28T15:00:31Z,,yes
+Medusa,1194490,2026-07-06T09:00:38Z,Regular,no
+"The Snapper",1116310,2025-07-26T12:45:27Z,Triggered,yes
+"Merikh the Slaughterer",1116311,2025-07-26T12:45:29Z,Triggered,yes
+"Fahim the Wise",1181287,2026-05-02T17:32:23Z,,yes
+"Bride of Night",1192294,2026-06-25T08:36:46Z,"Event, Triggered",no
+"Killer Rabbit",1192085,2026-06-25T08:13:11Z,Regular,no
+"Hot Dog",1192083,2026-06-25T08:13:06Z,Regular,no
+"Berserker Chicken",1191607,2026-06-25T06:31:49Z,Regular,no
+"Demon Parrot",1191608,2026-06-25T06:31:50Z,Regular,no
+"Evil Sheep Lord",1192082,2026-06-25T08:13:04Z,Regular,no
+"Evil Sheep",1192081,2026-06-25T08:13:01Z,Regular,no
+"Doom Deer",1192084,2026-06-25T08:13:09Z,Regular,no
+"Doctor Perhaps",1181282,2026-05-02T17:20:55Z,Regular,yes
+Dirtbeard,1179252,2026-04-26T18:04:20Z,Regular,yes
+Mephiles,1068594,2024-07-07T04:11:49Z,Regular,yes
+Boogey,1068595,2024-07-07T04:13:52Z,Regular,yes
+Monstor,1084167,2024-11-26T08:39:57Z,Regular,yes
+"Evil Mastermind",1181480,2026-05-02T20:51:10Z,Regular,yes
+"Rottie the Rotworm",901899,2022-01-23T15:40:50Z,,yes
+Hide,1174190,2026-04-11T18:24:22Z,Triggered,yes
+"The Bloodtusk",1174189,2026-04-11T18:22:12Z,Triggered,yes
+Esmeralda,1181267,2026-05-02T16:29:42Z,,yes
+Shardhead,1181481,2026-05-02T20:51:12Z,Triggered,yes
+"Vampire Pig",1192199,2026-06-25T08:24:28Z,Regular,no
+"The Many",1181510,2026-05-02T20:53:10Z,"Unique, Triggered, Unblockable",yes
+"The Noxious Spawn",1181506,2026-05-02T20:53:04Z,"Unique, Triggered, Unblockable",yes
+Leviathan,1116319,2025-07-26T12:45:42Z,,yes
+"Furious Troll",1191888,2026-06-25T07:23:57Z,Regular,no
+"Troll Legionnaire",1191889,2026-06-25T07:23:59Z,Regular,no
+"Butterfly (Red)",1192359,2026-06-25T08:49:18Z,Regular,no
+"Butterfly (Blue)",1192357,2026-06-25T08:49:08Z,Regular,no
+"Infernal Frog",1191555,2026-06-25T06:23:33Z,Regular,no
+Duskbringer,1191661,2026-06-25T06:38:48Z,"Event, Triggered",no
+"Shadow Hound",1191662,2026-06-25T06:38:50Z,"Event, Triggered",no
+Nightslayer,1191814,2026-06-25T06:57:51Z,"Event, Triggered",no
+"Doomsday Cultist",1191986,2026-06-25T07:53:54Z,"Event, Triggered",no
+"Bane of Light",1192309,2026-06-25T08:37:54Z,"Event, Triggered",no
+"Midnight Spawn",1192170,2026-06-25T08:22:11Z,"Event, Triggered",no
+"Acolyte of Darkness",1192293,2026-06-25T08:36:44Z,"Event, Triggered",no
+"Midnight Warrior",1191815,2026-06-25T07:12:19Z,"Event, Triggered",no
+"Herald of Gloom",1191985,2026-06-25T07:53:07Z,"Event, Triggered",no
+"Orc Marauder",1191890,2026-06-25T07:24:01Z,Regular,no
+"Lizard Zaogun",1192143,2026-06-25T08:19:42Z,Regular,no
+"Lizard High Guard",1192306,2026-06-25T08:37:39Z,Regular,no
+"Draken Spellweaver",1191698,2026-06-25T06:41:18Z,Regular,no
+Gnarlhound,1192302,2026-06-25T08:37:26Z,Regular,no
+"Insect Swarm",1192282,2026-06-25T08:34:10Z,Regular,no
+Terramite,1192283,2026-06-25T08:34:12Z,"Regular, Raid, Unblockable",no
+Sandcrawler,1192286,2026-06-25T08:34:20Z,Regular,no
+"Ghastly Dragon",1191699,2026-06-25T06:41:20Z,Regular,no
+"Killer Caiman",1192307,2026-06-25T08:37:42Z,Regular,no
+"Lancer Beetle",1192285,2026-06-25T08:34:17Z,Regular,no
+"Wailing Widow",1192284,2026-06-25T08:34:14Z,Regular,no
+"Thieving Squirrel",999079,2023-04-13T02:27:27Z,"Triggered, Unblockable",no
+"The Voice of Ruin",1181273,2026-05-02T16:29:51Z,"Raid, Unique, Unblockable",yes
+"The Collector",1120343,2025-08-08T05:07:09Z,Triggered,yes
+"Undead Mine Worker",1192200,2026-06-25T08:24:32Z,Regular,no
+"Undead Prospector",1192201,2026-06-25T08:24:34Z,Regular,no
+"Chizzoron the Distorter",1150566,2025-12-17T18:33:22Z,Raid,yes
+"Renegade Orc",1116331,2025-07-26T12:46:03Z,,yes
+"Eternal Guardian",1191623,2026-06-25T06:33:06Z,Regular,no
+"Zulazza the Corruptor",1181500,2026-05-02T20:52:55Z,"Raid, Unblockable",yes
+"Battlemaster Zunzu",1083586,2024-11-25T08:56:50Z,"Raid, Unique, Unblockable",yes
+"Shard of Corruption",1181276,2026-05-02T16:29:54Z,,yes
+"Mooh'Tah Master",1181483,2026-05-02T20:51:14Z,Triggered,yes
+"Baron Brute",1116332,2025-07-26T12:46:05Z,"Unique, Triggered, Unblockable",no
+Tremorak,1181413,2026-05-02T20:44:39Z,"Unique, Triggered, Unblockable",no
+Tirecz,1116344,2025-07-26T12:46:26Z,"Unique, Triggered, Unblockable",no
+"Lizard Gate Guardian",992139,2023-02-12T19:52:47Z,,yes
+"Flamecaller Zazrak",1181415,2026-05-02T20:44:42Z,Raid,yes
+"The Blightfather",1181440,2026-05-02T20:46:25Z,,yes
+"Grand Mother Foulscale",999103,2023-04-13T23:07:15Z,,yes
+"Cublarc the Plunderer",1181414,2026-05-02T20:44:40Z,Raid,yes
+Dreadmaw,1065864,2024-07-01T07:56:02Z,,yes
+Fleabringer,1003093,2023-05-26T11:42:57Z,,yes
+"Brimstone Bug",1192287,2026-06-25T08:34:22Z,Regular,no
+Heoni,1181373,2026-05-02T20:26:46Z,"Regular, Unique",yes
+Glitterscale,1051283,2024-01-16T10:04:05Z,"Regular, Unique",yes
+"The Keeper",1181485,2026-05-02T20:51:17Z,"Unique, Triggered, Unblockable",yes
+"Fury of the Emperor",1116350,2025-07-26T12:46:36Z,,yes
+"Snake God Essence",1116351,2025-07-26T12:46:38Z,,yes
+"Lizard Abomination",1181486,2026-05-02T20:51:18Z,Triggered,yes
+"Lizard Noble",1192148,2026-06-25T08:20:16Z,Regular,no
+"Wrath of the Emperor",1179412,2026-04-26T18:59:36Z,"Unique, Triggered",yes
+"Scorn of the Emperor",1116354,2025-07-26T12:46:43Z,,yes
+"Spite of the Emperor",1116355,2025-07-26T12:46:45Z,,yes
+"Lizard Magistratus",1192147,2026-06-25T08:20:14Z,Regular,no
+"Snake Thing",1181416,2026-05-02T20:44:43Z,,yes
+"Mutated Zalamon",1116357,2025-07-26T12:46:49Z,,yes
+Hatebreeder,1181423,2026-05-02T20:44:52Z,Raid,yes
+Devovorga,1116358,2025-07-26T12:46:51Z,"Event, Unique, Triggered, Unblockable",yes
+Teneshpar,1181374,2026-05-02T20:39:05Z,,yes
+Anmothra,1133416,2025-10-11T10:11:55Z,Event,yes
+Phrodomo,1126271,2025-09-02T19:17:42Z,"Event, Unblockable",yes
+Chikhaton,1126270,2025-09-02T19:16:30Z,"Event, Unblockable",yes
+Irahsae,1181508,2026-05-02T20:53:07Z,,yes
+"Bloom of Doom",1116364,2025-07-26T12:47:02Z,"Event, Triggered, Unblockable",yes
+"Vulnerable Cocoon",969549,2022-09-02T13:54:44Z,"Event, Unique",yes
+Cocoon,853207,2021-06-07T19:57:29Z,,yes
+Stampor,1192149,2026-06-25T08:20:18Z,Regular,no
+"Undead Cavebear",1192208,2026-06-25T08:26:48Z,"Raid, Unique, Unblockable",no
+Boar,1192086,2026-06-25T08:15:36Z,Regular,no
+"Midnight Panther",1192009,2026-06-25T07:57:41Z,"Raid, Unique, Unblockable",no
+"Crustacea Gigantica",1191573,2026-06-25T06:25:33Z,"Raid, Unique, Unblockable",no
+"Cake Golem",1191624,2026-06-25T06:33:08Z,Raid,no
+"Bane Bringer",1192118,2026-06-25T08:18:20Z,"Raid, Event, Triggered",no
+"Deepling Scout",1191574,2026-06-25T06:25:35Z,Regular,no
+"Sandstone Scorpion",1191628,2026-06-25T06:33:17Z,Event,no
+"Crystal Wolf",1192011,2026-06-25T07:57:46Z,Triggered,no
+Yielothax,1191733,2026-06-25T06:45:15Z,"Regular, Event",no
+"Askarak Demon",1191666,2026-06-25T06:39:01Z,Regular,no
+"Askarak Lord",1191667,2026-06-25T06:39:03Z,Triggered,no
+"Askarak Prince",1191668,2026-06-25T06:39:05Z,Triggered,no
+"Bog Frog",1191557,2026-06-25T06:23:36Z,Regular,no
+"Clay Guardian",1191629,2026-06-25T06:33:19Z,Regular,no
+"Death Priest",1192212,2026-06-25T08:26:57Z,Event,no
+"Desperate White Deer",1070447,2024-07-18T04:31:27Z,Triggered,No
+"Diamond Servant",1191627,2026-06-25T06:33:15Z,Triggered,no
+Dromedary,1205373,2026-09-07T16:02:56Z,Regular,No
+"Elder Mummy",1192213,2026-06-25T08:27:00Z,Event,no
+"Enraged White Deer",1187281,2026-05-25T19:13:22Z,Triggered,No
+"Filth Toad",1191556,2026-06-25T06:23:35Z,Regular,no
+Firestarter,1191891,2026-06-25T07:24:03Z,Event,no
+"Ghoulish Hyaena",1192209,2026-06-25T08:26:50Z,"Regular, Event",no
+"Golden Servant",1191626,2026-06-25T06:33:12Z,Triggered,no
+"Grave Guard",1192210,2026-06-25T08:26:52Z,Event,no
+"Horse (Taupe)",1192355,2026-06-25T08:47:15Z,Event,no
+"Insectoid Scout",1192316,2026-06-25T08:38:37Z,Event,no
+"Iron Servant",1191625,2026-06-25T06:33:11Z,Triggered,no
+"Mad Mage",1176226,2026-04-21T15:11:44Z,Triggered,yes
+"Raging Mage",1176227,2026-04-21T15:12:14Z,Triggered,yes
+"Sacred Spider",1192314,2026-06-25T08:38:32Z,Event,no
+"Shaburak Demon",1191663,2026-06-25T06:38:54Z,Regular,no
+"Shaburak Lord",1191664,2026-06-25T06:38:56Z,Triggered,no
+"Shaburak Prince",1191665,2026-06-25T06:38:58Z,Triggered,no
+Slug,1192315,2026-06-25T08:38:34Z,Regular,No
+"Starving Wolf",1195145,2026-07-09T23:28:42Z,Regular,No
+"Thornfire Wolf",1192010,2026-06-25T07:57:43Z,"Event, Triggered, Unblockable",no
+"Tomb Servant",1192211,2026-06-25T08:26:55Z,"Regular, Event",no
+"White Deer",1192087,2026-06-25T08:15:38Z,"Regular, Event",No
+"Elf Overseer",1191892,2026-06-25T07:24:05Z,Event,no
+Groam,1116377,2025-07-26T12:47:25Z,Triggered,yes
+Horestis,1181381,2026-05-02T20:39:15Z,,yes
+"Wild Dog",907354,2022-02-25T23:54:27Z,Regular,no
+Kraknaknork,1181523,2026-05-02T20:53:28Z,,yes
+"Kraknaknork's Demon",923665,2022-04-16T16:37:13Z,,yes
+"Incredibly Old Witch",1126702,2025-09-05T03:26:52Z,Regular,no
+"Energized Raging Mage",1189093,2026-06-13T13:01:51Z,,yes
+"Butterfly (Yellow)",1192360,2026-06-25T08:49:22Z,Regular,no
+"Devovorga (Invincible)",1166716,2026-03-10T17:12:59Z,,yes
+Fleshcrawler,1181496,2026-05-02T20:51:33Z,,yes
+Ethershreck,1181421,2026-05-02T20:44:50Z,,yes
+"The Bloodweb",1181497,2026-05-02T20:51:34Z,Triggered,yes
+Deathbine,1181498,2026-05-02T20:51:35Z,Triggered,yes
+Ribstride,1181422,2026-05-02T20:44:51Z,,yes
+Flameborn,1181671,2026-05-02T22:31:49Z,Triggered,yes
+Gorgo,1181499,2026-05-02T20:52:54Z,Triggered,yes
+Kerberos,1171718,2026-03-31T14:52:49Z,Triggered,yes
+"Sulphur Scuttler",1116387,2025-07-26T12:47:43Z,,yes
+"Wild Horse",1192089,2026-06-25T08:15:43Z,Event,no
+"Deepling Worker",1191582,2026-06-25T06:25:50Z,Regular,no
+"Deepling Warrior",1191575,2026-06-25T06:25:37Z,Regular,no
+"Deepling Guard",1191576,2026-06-25T06:25:38Z,Regular,no
+"Deepling Spellsinger",1191577,2026-06-25T06:25:40Z,Regular,no
+"Manta Ray",1191578,2026-06-25T06:25:41Z,Regular,no
+Shark,1191581,2026-06-25T06:25:46Z,"Regular, Event, Unblockable",no
+Jellyfish,1191580,2026-06-25T06:25:45Z,Regular,no
+Calamary,1191579,2026-06-25T06:25:43Z,Regular,no
+"Fish (Creature)",1191603,2026-06-25T06:31:42Z,Regular,no
+"Northern Pike (Creature)",1191602,2026-06-25T06:31:41Z,Regular,no
+Obujos,1206327,2026-09-16T19:31:47Z,,yes
+Tanjis,1181442,2026-05-02T20:46:28Z,Triggered,yes
+Jaul,1181534,2026-05-02T20:53:45Z,"Event / Triggered",yes
+"Insectoid Worker",1192324,2026-06-25T08:38:57Z,Regular,no
+Waspoid,1192323,2026-06-25T08:38:54Z,Regular,no
+Swarmer,1192321,2026-06-25T08:38:49Z,Regular,no
+Crawler,1192318,2026-06-25T08:38:42Z,Regular,no
+"Floor Blob",1166720,2026-03-10T17:14:12Z,Regular,no
+Spitter,1192322,2026-06-25T08:38:52Z,Regular,no
+Kollos,1192320,2026-06-25T08:38:47Z,Regular,no
+Spidris,1192319,2026-06-25T08:38:44Z,Regular,no
+"Lesser Swarmer",1084100,2024-11-26T07:08:39Z,Regular,no
+"Hive Overseer",1192326,2026-06-25T08:39:01Z,Regular,no
+"Spidris Elite",1192325,2026-06-25T08:38:59Z,Regular,no
+"Terrified Elephant",1192091,2026-06-25T08:15:49Z,"Regular, Event",no
+"Elvira Hammerthrust",995810,2023-03-14T12:46:55Z,,yes
+Poodle,1071298,2024-07-22T15:02:52Z,Unique,no
+"Slippery Northern Pike",1106101,2025-06-20T06:34:48Z,Triggered,no
+Mornenion,968558,2022-08-28T18:16:34Z,,yes
+"Bane Lord",1124159,2025-08-27T01:32:43Z,"Raid, Event, Triggered",yes
+"Mirade (Creature)",969529,2022-09-02T13:42:43Z,,yes
+"Tjured (Creature)",1166732,2026-03-10T17:17:32Z,,yes
+"Rejana (Creature)",934019,2022-06-27T14:04:49Z,,yes
+"Craban (Creature)",934005,2022-06-27T13:56:29Z,,yes
+"Denson Larika (Creature)",934007,2022-06-27T13:57:26Z,,yes
+"Robby the Reckless",1054661,2024-02-23T18:53:36Z,,yes
+"Delany (Creature)",1181411,2026-05-02T20:42:16Z,,yes
+"Siramal (Creature)",1083369,2024-11-24T23:09:00Z,,yes
+"Bolfrim (Creature)",1181412,2026-05-02T20:42:22Z,Event,yes
+"Jesse the Wicked",1098639,2025-04-11T10:34:13Z,,yes
+"Chayenne (Creature)",1181504,2026-05-02T20:53:01Z,,yes
+"Count Tofifti (Creature)",1181424,2026-05-02T20:44:54Z,,yes
+"Penciljack (Creature)",968562,2022-08-28T18:19:28Z,,yes
+"Lionet (Creature)",1083372,2024-11-24T23:09:40Z,,yes
+"Lyxoph (Creature)",1084102,2024-11-26T07:09:08Z,,yes
+Lagatos,934011,2022-06-27T14:00:37Z,,yes
+"Skyrr (Creature)",1181505,2026-05-02T20:53:03Z,,yes
+Grimrat,1181382,2026-05-02T20:39:18Z,,yes
+Fazzrah,1083587,2024-11-25T08:58:29Z,Triggered,yes
+"Bruise Payne",967867,2022-08-27T18:41:08Z,,yes
+Bretzecutioner,1171712,2026-03-31T14:46:10Z,Triggered,yes
+Tromphonyte,1179270,2026-04-26T18:04:32Z,"Unique, Triggered, Unblockable",yes
+"Paiz the Pauperizer",1181425,2026-05-02T20:44:55Z,Triggered,yes
+Tormentor,969659,2022-09-03T12:26:19Z,"Unique, Triggered, Unblockable",yes
+"Deepling Elite",1191586,2026-06-25T06:25:57Z,Regular,no
+"Deepling Tyrant",1191585,2026-06-25T06:25:55Z,Regular,no
+Hemming,1096322,2025-03-24T10:42:45Z,,yes
+Zanakeph,1116397,2025-07-26T12:48:01Z,,yes
+Maw,1170829,2026-03-26T07:40:28Z,,yes
+Fleshslicer,1116399,2025-07-26T12:48:04Z,,yes
+Chopper,1123374,2025-08-23T07:11:40Z,,yes
+Mindmasher,1181383,2026-05-02T20:39:19Z,,yes
+Shadowstalker,1116402,2025-07-26T12:48:09Z,,yes
+Rotspit,1116403,2025-07-26T12:48:11Z,,yes
+"Deepling Brawler",1191583,2026-06-25T06:25:52Z,Regular,no
+"Deepling Master Librarian",1191584,2026-06-25T06:25:53Z,Regular,no
+Armadile,1192013,2026-06-25T07:57:51Z,Regular,no
+"Cliff Strider",1191716,2026-06-25T06:42:55Z,Regular,no
+Crystalcrusher,1192012,2026-06-25T07:57:48Z,"Regular, Unblockable",no
+"Enraged Crystal Golem",1191630,2026-06-25T06:33:21Z,Regular,no
+"Enslaved Dwarf",1191894,2026-06-25T07:24:10Z,Regular,no
+"Hideous Fungus",1192120,2026-06-25T08:18:24Z,Regular,no
+"Humongous Fungus",1192119,2026-06-25T08:18:22Z,Regular,no
+Ironblight,1191717,2026-06-25T06:42:58Z,Regular,no
+"Lava Golem",1191635,2026-06-25T06:33:31Z,Regular,no
+"Lost Berserker",1191895,2026-06-25T07:24:12Z,Regular,no
+"Magma Crawler",1191636,2026-06-25T06:33:33Z,Regular,no
+Orewalker,1191634,2026-06-25T06:33:29Z,Regular,no
+"Stone Devourer",1191632,2026-06-25T06:33:25Z,Regular,no
+Vulcongra,1192095,2026-06-25T08:15:58Z,"Regular, Unblockable",no
+Weeper,1191633,2026-06-25T06:33:27Z,Regular,no
+Wiggler,1192328,2026-06-25T08:39:06Z,"Regular, Unblockable",no
+Gnomevil,1179417,2026-04-26T19:04:19Z,,yes
+Deathstrike,1181511,2026-05-02T20:53:11Z,,yes
+Abyssador,1181356,2026-05-02T19:59:57Z,"Unique, Triggered, Unblockable",yes
+"Mushroom Sniffer",1192092,2026-06-25T08:15:51Z,Regular,no
+Dragonling,1192014,2026-06-25T07:57:53Z,Regular,no
+"Mamma Longlegs",1181428,2026-05-02T20:45:00Z,,yes
+"Modified Gnarlhound",1192094,2026-06-25T08:15:56Z,"Regular, Unblockable",no
+"Damaged Crystal Golem",1191631,2026-06-25T06:33:23Z,Regular,no
+Versperoth,1080895,2024-11-02T16:59:28Z,"Unique, Triggered, Unblockable",yes
+"Bibby Bloodbath",1181515,2026-05-02T20:53:17Z,"Event, Unique, Triggered, Unblockable",yes
+"Nomad (Female)",1204868,2026-09-04T03:56:50Z,Event,no
+"Nomad (Blue)",1204867,2026-09-04T03:55:34Z,Event,no
+"Young Troll",1070470,2024-07-18T10:28:54Z,Regular,no
+Berrypest,1192313,2026-06-25T08:38:30Z,"Event, Triggered, Unblockable",no
+Salamander,1191558,2026-06-25T06:23:38Z,Regular,no
+Swampling,1192121,2026-06-25T08:18:27Z,Regular,no
+"Corym Charlatan",1191896,2026-06-25T07:24:14Z,Regular,no
+"Corym Skirmisher",1191897,2026-06-25T07:24:16Z,Regular,no
+"Lost Basher",1191900,2026-06-25T07:25:27Z,Regular,no
+"Lost Husher",1191899,2026-06-25T07:25:25Z,Regular,no
+"Water Buffalo",1192093,2026-06-25T08:15:54Z,Raid,no
+"Corym Vanguard",1191898,2026-06-25T07:24:19Z,Regular,no
+Drillworm,1192327,2026-06-25T08:39:04Z,"Regular, Unblockable",no
+"Lost Thrower",1191901,2026-06-25T07:25:29Z,Regular,no
+Adventurer,1191819,2026-06-25T07:12:29Z,Regular,no
+"Little Corym Charlatan",1191991,2026-06-25T07:54:10Z,Regular,no
+"Angry Adventurer",1194285,2026-07-04T18:47:35Z,Triggered,no
+"Elder Wyrm",1191701,2026-06-25T06:42:22Z,"Regular, Unblockable",no
+"Vampire Viscount",1192215,2026-06-25T08:27:05Z,Regular,no
+"Vicious Manbat",1192216,2026-06-25T08:27:07Z,"Regular, Event, Unblockable",no
+"White Shade",1192217,2026-06-25T08:27:09Z,Regular,no
+"Tarnished Spirit",1192219,2026-06-25T08:27:14Z,Regular,no
+"Shadow Pupil",1191820,2026-06-25T07:12:32Z,Regular,no
+"Blood Hand",1191822,2026-06-25T07:12:36Z,Regular,no
+"Blood Priest",1191821,2026-06-25T07:12:34Z,Regular,no
+"Forest Fury",1192016,2026-06-25T07:57:58Z,Regular,no
+"Leaf Golem",1192122,2026-06-25T08:18:29Z,Regular,no
+"Wilting Leaf Golem",1206015,2026-09-12T14:51:29Z,Regular,no
+Rorc,1192015,2026-06-25T07:57:55Z,Regular,no
+Gravedigger,1192218,2026-06-25T08:27:12Z,Regular,no
+Tyrn,1181391,2026-05-02T20:39:30Z,"Raid, Unique",yes
+"The Welter",1206118,2026-09-13T01:07:54Z,"Raid, Unique, Unblockable",yes
+"White Pale",1181431,2026-05-02T20:45:04Z,"Raid, Unique",yes
+Shlorg,1166740,2026-03-10T17:19:31Z,,yes
+"The Pale Count",1084173,2024-11-26T08:46:02Z,"Raid, Unique, Unblockable",yes
+"Willi Wasp",971419,2022-09-16T16:58:09Z,"Raid, Unique",yes
+"Roaring Lion",1192096,2026-06-25T08:16:01Z,Regular,no
+"Wild Fury Magic",1166729,2026-03-10T17:16:47Z,Regular,no
+"Wild Nature Magic",1166730,2026-03-10T17:17:09Z,Regular,no
+"Wild Water Magic",1166727,2026-03-10T17:16:22Z,Regular,no
+"Wild Fire Magic",1166728,2026-03-10T17:16:38Z,Regular,no
+Zomba,1007150,2023-06-24T22:33:21Z,"Raid, Unique, Unblockable",yes
+Ocyakao,1150697,2025-12-18T08:46:16Z,Raid,yes
+Hirintror,1181524,2026-05-02T20:53:30Z,Raid,yes
+Zushuka,1093167,2025-03-01T12:04:03Z,"Raid, Unique, Unblockable",yes
+Furyosa,1181674,2026-05-02T22:31:51Z,,yes
+"Weakened Shlorg",1106360,2025-06-24T09:11:52Z,"Raid, Unique, Triggered",yes
+"Spawn of the Welter",1131212,2025-10-01T19:56:34Z,"Triggered, Raid",no
+Frazzlemaw,1192024,2026-06-25T07:58:19Z,Regular,no
+Guzzlemaw,1192018,2026-06-25T07:58:04Z,Regular,no
+"Retching Horror",1204869,2026-09-04T04:16:11Z,Regular,no
+"Demon Outcast",1194035,2026-07-03T20:09:56Z,Regular,no
+"Shock Head",1192017,2026-06-25T07:58:00Z,Regular,no
+"Sight of Surrender",1192299,2026-06-25T08:37:16Z,"Regular, Triggered, Unblockable",no
+Silencer,1192019,2026-06-25T07:58:07Z,Regular,no
+Terrorsleep,1192021,2026-06-25T07:58:11Z,Regular,no
+Feversleep,1192023,2026-06-25T07:58:17Z,Regular,no
+"Minion of Gaz'haragoth",1089282,2025-01-28T01:53:59Z,Raid,no
+Gaz'haragoth,1181615,2026-05-02T22:26:57Z,Raid,yes
+Zavarash,1181525,2026-05-02T20:53:31Z,"Unique, Triggered",yes
+Horadron,852549,2021-06-04T18:41:02Z,,yes
+Terofar,1181443,2026-05-02T20:46:29Z,Triggered,yes
+"Prince Drazzak",1188869,2026-06-11T19:38:36Z,,yes
+Mawhawk,1036064,2023-08-18T15:17:51Z,,yes
+"Shimmying Butterfly",907073,2022-02-25T23:44:29Z,Triggered,no
+"Bad Dream",981235,2022-11-26T18:32:57Z,Regular,no
+"Wounded Cave Draptor",1116419,2025-07-26T12:48:39Z,Triggered,no
+Omrafir,1077955,2024-09-19T23:18:11Z,Raid,yes
+"Mooh'Tah Warrior",1191905,2026-06-25T07:25:38Z,"Regular, Unblockable",no
+"Metal Gargoyle",1191639,2026-06-25T06:33:39Z,"Regular, Unblockable",no
+"Minotaur Amazon",1191903,2026-06-25T07:25:34Z,"Regular, Unblockable",no
+Execowtioner,1191904,2026-06-25T07:25:36Z,"Regular, Unblockable",no
+"Minotaur Hunter",1191906,2026-06-25T07:25:40Z,"Regular, Unblockable",no
+Moohtant,1191902,2026-06-25T07:25:31Z,"Regular, Unblockable",no
+"Worm Priestess",1191907,2026-06-25T07:25:42Z,"Regular, Unblockable",no
+Walker,1191641,2026-06-25T06:33:43Z,"Raid, Unblockable",no
+"Blood Beast",1192220,2026-06-25T08:27:16Z,"Regular, Unblockable",no
+Devourer,1192172,2026-06-25T08:22:16Z,"Regular, Triggered, Unblockable",no
+"Glooth Blob",1192171,2026-06-25T08:22:14Z,"Regular, Triggered, Unblockable",no
+"Rustheap Golem",1191640,2026-06-25T06:33:41Z,"Regular, Unblockable",no
+"Rot Elemental",1192221,2026-06-25T08:27:19Z,"Regular, Triggered, Unblockable",no
+Bullwark,1106244,2025-06-23T05:21:31Z,Triggered,yes
+"Glooth Golem",1191638,2026-06-25T06:33:37Z,"Regular, Triggered, Unblockable",no
+"Glooth Anemone",1192124,2026-06-25T08:18:34Z,"Regular, Triggered, Unblockable",no
+"The Ravager",1186617,2026-05-21T17:22:43Z,"Unique, Triggered, Unblockable",yes
+"Death Priest Shargon",1186615,2026-05-21T17:16:12Z,Triggered,yes
+"Football (Creature)",1046249,2023-11-27T18:42:13Z,,yes
+"Glooth Fairy",1181529,2026-05-02T20:53:38Z,Triggered,yes
+Lisa,1107900,2025-07-02T18:13:26Z,Triggered,yes
+"Mountain Troll",1074709,2024-08-08T15:28:24Z,"Regular, Unblockable",no
+"Troll-Trained Salamander",1181696,2026-05-02T22:36:16Z,"Regular, Unblockable",no
+Dawnfly,1100427,2025-04-23T01:40:11Z,"Regular, Unblockable",no
+"Brittle Skeleton",1094815,2025-03-11T14:47:22Z,"Regular, Unblockable",no
+"Muglex Clan Footman",1203216,2026-08-22T20:54:02Z,Regular,no
+"Muglex Clan Scavenger",927307,2022-05-23T22:32:20Z,"Regular, Unblockable",no
+"Salamander Trainer",1074717,2024-08-08T17:42:50Z,Regular,no
+Woodling,854426,2021-06-12T02:56:42Z,"Regular, Unblockable",no
+"Juvenile Cyclops",1094930,2025-03-11T15:50:58Z,"Regular, Unblockable",no
+"Minotaur Bruiser",1133259,2025-10-09T20:23:44Z,"Regular, Unblockable",no
+"Muglex Clan Assassin",1203217,2026-08-22T20:55:18Z,Regular,no
+"Crazed Dwarf",1095231,2025-03-14T20:23:01Z,"Regular, Unblockable",no
+"Dawn Scorpion",1094932,2025-03-11T15:53:47Z,"Regular, Unblockable",no
+"Lesser Fire Devil",1094934,2025-03-11T15:58:26Z,"Regular, Unblockable",no
+"Meadow Strider",891409,2021-11-14T23:01:26Z,"Regular, Unblockable",no
+"Minotaur Occultist",968090,2022-08-27T19:01:47Z,"Regular, Unblockable",no
+"Minotaur Poacher",906872,2022-02-25T23:38:42Z,"Regular, Unblockable",no
+"Scar Tribe Shaman",907694,2022-03-01T13:32:54Z,"Regular, Unblockable",no
+"Scar Tribe Warrior",907047,2022-02-25T23:43:59Z,"Regular, Unblockable",no
+"Seacrest Serpent",1192151,2026-06-25T08:20:23Z,"Regular, Event, Unblockable",no
+"Professor Maxxen",1152342,2025-12-25T17:32:59Z,Triggered,yes
+"Noble Lion",1192097,2026-06-25T08:16:03Z,Regular,no
+"Renegade Quara Constrictor",1191587,2026-06-25T06:25:59Z,"Tiggered, Event",no
+"Renegade Quara Hydromancer",1191588,2026-06-25T06:26:00Z,Event,no
+"Renegade Quara Mantassin",1191589,2026-06-25T06:26:02Z,Event,no
+"Renegade Quara Predator",1191591,2026-06-25T06:29:22Z,Event,no
+"Renegade Quara Pincher",1191590,2026-06-25T06:29:20Z,Event,no
+"Abyssal Calamary",1191592,2026-06-25T06:29:24Z,Regular,no
+"High Voltage Elemental",1191719,2026-06-25T06:43:02Z,"Regular, Raid, Unblockable",no
+"Control Tower",1104974,2025-06-12T20:52:59Z,"Raid, Unblockable",no
+"Glooth Battery",1104973,2025-06-12T20:52:35Z,"Raid, Unblockable",no
+"Weakened Glooth Horror",907336,2022-02-25T23:54:05Z,"Triggered, Unblockable",no
+"Deep Terror",1101123,2025-04-30T18:25:40Z,Triggered,yes
+"Glooth Bomb",1197730,2026-07-25T21:13:53Z,"Raid, Unique",yes
+"Tremor Worm",1206527,2026-09-19T17:46:10Z,"Raid, Unique, Unblockable",no
+"Glooth Powered Minotaur",1104958,2025-06-12T20:05:42Z,"Raid, Unique",no
+"Minotaur Totem",1107717,2025-06-30T09:17:12Z,Raid,no
+"Minotaur Invader",1191910,2026-06-25T07:25:49Z,"Raid, Unblockable",no
+"Moohtant Wallbreaker",1104959,2025-06-12T20:06:27Z,"Raid, Unique",yes
+"Glooth Brigand",1191824,2026-06-25T07:12:40Z,"Regular, Blockable",no
+"Glooth Bandit",1191823,2026-06-25T07:12:38Z,"Regular, Blockable",no
+"Troll Marauder",1074716,2024-08-08T17:42:38Z,"Regular, Unblockable",no
+"Raging Fire",1191981,2026-06-25T07:52:05Z,Triggered,no
+Werebear,1191965,2026-06-25T07:50:57Z,Regular,no
+Werebadger,1191967,2026-06-25T07:51:03Z,Regular,no
+Wereboar,1191966,2026-06-25T07:50:59Z,Regular,no
+"Gloom Wolf",1192098,2026-06-25T08:16:05Z,Regular,no
+Feroxa,988016,2023-01-07T20:17:58Z,,yes
+"Tainted Soul",1192025,2026-06-25T07:58:22Z,Regular,no
+"Redeemed Soul",1192300,2026-06-25T08:37:19Z,Triggered,no
+"Vicious Squire",1191825,2026-06-25T07:12:43Z,Regular,no
+"Renegade Knight",1191826,2026-06-25T07:12:45Z,Regular,no
+"Vile Grandmaster",1191827,2026-06-25T07:12:47Z,Regular,no
+"Dawnfire Asura",1191671,2026-06-25T06:39:12Z,"Regular, Unblockable",no
+"Midnight Asura",1191672,2026-06-25T06:39:15Z,"Regular, Unblockable",no
+Ekatrix,1187610,2026-05-30T00:51:32Z,"Unique, Triggered",yes
+"The Flaming Orchid",1181532,2026-05-02T20:53:42Z,Triggered,yes
+Mahatheb,1181533,2026-05-02T20:53:43Z,Unblockable,yes
+"Feroxa (Werewolf)",930181,2022-06-11T22:40:11Z,,yes
+"Feroxa (Killable Werewolf)",967962,2022-08-27T18:50:05Z,,yes
+"Feroxa (Gloom Wolf)",944339,2022-08-01T21:55:13Z,,yes
+"Oodok Witchmaster",1181393,2026-05-02T20:39:33Z,Raid,yes
+"Owin (Creature)",1179332,2026-04-26T18:05:14Z,"Regular, Event",yes
+"Elder Forest Fury",1192026,2026-06-25T07:58:38Z,Regular,no
+"Greater Canopic Jar",852563,2021-06-04T20:27:06Z,Triggered,no
+"Tzumrah the Dazzler",1181394,2026-05-02T20:39:34Z,,yes
+"Arthom the Hunter",1124158,2025-08-27T01:25:41Z,Raid,yes
+"The Mean Masher",1124186,2025-08-27T03:43:49Z,Raid,yes
+"Ogre Brute",1191769,2026-06-25T06:53:01Z,Regular,no
+"Ogre Savage",1191770,2026-06-25T06:53:03Z,Regular,no
+"Ogre Shaman",1191771,2026-06-25T06:53:05Z,Regular,no
+Plagirath,1140913,2025-11-08T17:55:51Z,,yes
+Shulgrax,1140923,2025-11-08T17:56:05Z,,yes
+Tarbaz,1140929,2025-11-08T17:56:14Z,,yes
+Mazoran,1198033,2026-07-28T14:27:37Z,Triggered,yes
+Zamulosh,1181434,2026-05-02T20:45:08Z,Triggered,yes
+Ragiaz,1178432,2026-04-24T22:59:29Z,Triggered,yes
+Razzagorn,1140917,2025-11-08T17:55:57Z,,yes
+"Ferumbras Mortal Shell",1136462,2025-10-22T13:02:08Z,,yes
+"Rage of Mazoran",1078205,2024-09-29T22:44:38Z,Triggered,no
+"Ascending Ferumbras",1108777,2025-07-07T06:23:21Z,,yes
+"Ferumbras Soul Splinter",1116427,2025-07-26T12:48:52Z,,yes
+Sparkion,1191735,2026-06-25T06:45:20Z,Regular,no
+"Dread Intruder",1191737,2026-06-25T06:45:24Z,Regular,no
+"Reality Reaver",1191734,2026-06-25T06:45:17Z,Regular,no
+"Breach Brood",1191736,2026-06-25T06:45:22Z,Regular,no
+"Enthralled Demon",906505,2022-02-25T23:29:04Z,Triggered,no
+"Rift Invader",907022,2022-02-25T23:43:30Z,Triggered,no
+"Ferumbras Essence",1116428,2025-07-26T12:48:54Z,,yes
+"Destabilized Ferumbras",1108776,2025-07-07T06:22:36Z,,yes
+"Rift Fragment",907021,2022-02-25T23:43:29Z,Triggered,no
+"Disgusting Ooze",989432,2023-01-15T14:42:07Z,Triggered,no
+"Death Dragon",1091070,2025-02-18T01:50:00Z,Triggered,no
+"Eruption of Destruction",1003673,2023-05-31T01:13:17Z,Triggered,no
+"Sin Devourer",1179339,2026-04-26T18:05:18Z,Triggered,no
+Despair,999953,2023-04-27T10:46:57Z,Triggered,no
+"Instable Breach Brood",1191739,2026-06-25T06:45:28Z,Regular,no
+"Instable Sparkion",1191738,2026-06-25T06:45:26Z,Regular,no
+"Charged Anomaly",986260,2023-01-02T17:21:51Z,,yes
+Anomaly,1140863,2025-11-08T17:54:34Z,Triggered,yes
+Outburst,1140912,2025-11-08T17:55:49Z,Triggered,yes
+"Charging Outburst",906352,2022-02-25T23:26:18Z,,yes
+Eradicator,1140882,2025-11-08T17:54:59Z,Triggered,yes
+Realityquake,1140918,2025-11-08T17:55:58Z,Triggered,yes
+Aftershock,1129095,2025-09-19T22:30:35Z,Triggered,yes
+Foreshock,1129098,2025-09-19T22:32:07Z,Triggered,yes
+Rupture,1140919,2025-11-08T17:56:00Z,,yes
+"The Destruction",968395,2022-08-27T20:31:37Z,,yes
+"The Hunger",968396,2022-08-27T20:31:58Z,,yes
+"The Rage",968248,2022-08-27T19:16:22Z,,yes
+"World Devourer",1086448,2024-12-18T14:26:26Z,,yes
+Burster,1143406,2025-11-22T23:08:03Z,"Raid, Unique, Unblockable",yes
+"Damage Resonance",1025771,2023-08-07T21:23:17Z,,yes
+Crackler,1120361,2025-08-08T16:16:49Z,Triggered,no
+"Twisted Shaper",1191912,2026-06-25T07:25:53Z,Regular,no
+"Shaper Matriarch",1191913,2026-06-25T07:25:55Z,Regular,no
+"Orclops Ravager",1191773,2026-06-25T06:53:10Z,Regular,no
+"Stone Rhino",1192100,2026-06-25T08:16:10Z,Regular,no
+"Lost Time",1083574,2024-11-25T08:03:33Z,"Triggered, Unblockable",no
+"Time Waster",1083573,2024-11-25T07:59:37Z,"Triggered, Unblockable",no
+"Dragonking Zyrtarch",1083569,2024-11-25T07:53:52Z,Triggered,yes
+"Broken Shaper",1191911,2026-06-25T07:25:51Z,Regular,no
+"Corrupted Soul",1116430,2025-07-26T12:48:58Z,Triggered,no
+"Soul of Dragonking Zyrtarch",1140927,2025-11-08T17:56:11Z,Triggered,yes
+"The Time Guardian",1140952,2025-11-08T17:59:31Z,Triggered,yes
+"Lady Tenebris",1208280,2026-10-10T12:11:06Z,Triggered,yes
+"Shadow Tentacle",1116431,2025-07-26T12:49:00Z,Triggered,no
+"Orclops Doomhauler",1191772,2026-06-25T06:53:07Z,Regular,no
+"Frozen Man",1116434,2025-07-26T12:49:05Z,Regular,no
+"Solid Frozen Horror",1116435,2025-07-26T12:49:07Z,Triggered,yes
+"Frozen Minion",1116436,2025-07-26T12:49:09Z,Triggered,no
+"Icicle (Creature)",1116437,2025-07-26T12:49:10Z,Triggered,no
+"Dragon Egg",1116438,2025-07-26T12:49:12Z,Triggered,no
+Soulcatcher,1116439,2025-07-26T12:49:14Z,Triggered,no
+"Golden Servant Replica",1191644,2026-06-25T06:34:29Z,Regular,no
+"Diamond Servant Replica",1191643,2026-06-25T06:34:27Z,Regular,no
+"Animated Sword",1116442,2025-07-26T12:49:19Z,Triggered,no
+"A Shielded Astral Glyph",1116443,2025-07-26T12:49:20Z,Triggered,yes
+"The Astral Source",1116444,2025-07-26T12:49:22Z,Triggered,yes
+"Bound Astral Power",1116445,2025-07-26T12:49:24Z,Triggered,no
+"Mounted Thorn Knight",1200326,2026-08-11T20:10:06Z,Triggered,yes
+"Possessed Tree",854186,2021-06-11T14:50:57Z,Triggered,no
+"Thorn Minion",1071797,2024-07-24T03:18:49Z,Triggered,no
+"Unbound Blightwalker",968272,2022-08-27T19:18:33Z,Triggered,no
+"Time Keeper",1083582,2024-11-25T08:45:20Z,"Triggered, Unblockable",no
+Lloyd,1186449,2026-05-20T09:59:22Z,Triggered,yes
+"Cosmic Energy Prism A",1205807,2026-09-10T23:03:10Z,Triggered,no
+"Cosmic Energy Prism B",1205808,2026-09-10T23:03:19Z,Triggered,no
+"Cosmic Energy Prism C",1205809,2026-09-10T23:03:31Z,Triggered,no
+"Cosmic Energy Prism D",1205806,2026-09-10T23:02:57Z,Triggered,no
+"The Freezing Time Guardian",1106205,2025-06-22T13:35:29Z,Triggered,yes
+"The Blazing Time Guardian",1106204,2025-06-22T13:35:16Z,Triggered,yes
+"Iron Servant Replica",1191642,2026-06-25T06:34:24Z,"Regular, Triggered",no
+"Baby Dragon (Creature)",1116446,2025-07-26T12:49:26Z,Triggered,no
+"Shadow Fiend",1116447,2025-07-26T12:49:27Z,Triggered,no
+"Unbound Defiler",1116448,2025-07-26T12:49:29Z,Triggered,no
+"Unbound Demon",1116449,2025-07-26T12:49:31Z,Triggered,no
+"Unbound Demon Outcast",1116450,2025-07-26T12:49:33Z,Triggered,no
+"Melting Frozen Horror",1140908,2025-11-08T17:55:43Z,Triggered,yes
+"The Enraged Thorn Knight",1140936,2025-11-08T17:59:07Z,Triggered,yes
+"The Shielded Thorn Knight",1082432,2024-11-17T05:22:14Z,Triggered,yes
+"Angry Demon",1181537,2026-05-02T20:53:49Z,"Triggered, Unblockable",no
+"The Last Lore Keeper",1135993,2025-10-20T13:55:05Z,Triggered,yes
+"An Astral Glyph",1116452,2025-07-26T12:49:36Z,Triggered,yes
+"The Distorted Astral Source",1116453,2025-07-26T12:49:38Z,Triggered,yes
+"Piñata Dragon",1084454,2024-11-27T20:56:13Z,Event,no
+"Gelidrazah the Frozen",1181540,2026-05-02T20:53:53Z,triggered,yes
+Tazhadur,1088706,2025-01-19T10:29:16Z,triggered,yes
+"Ice Dragon",1191703,2026-06-25T06:42:27Z,"Regular, Event",no
+Zorvorax,1088633,2025-01-18T22:02:16Z,triggered,yes
+Kalyassa,1090227,2025-02-06T07:25:23Z,triggered,yes
+"Dragon Servant",927262,2022-05-23T22:20:01Z,Triggered,no
+"Dragon Wrath",1084451,2024-11-27T20:50:51Z,Triggered,no
+"Haunted Dragon",1191702,2026-06-25T06:42:24Z,Event,no
+"Spirit of Fertility",1181539,2026-05-02T20:53:52Z,Triggered,no
+"Angry Plant",1085625,2024-12-08T20:55:41Z,Triggered,no
+"Dragon Warden",1085626,2024-12-08T23:06:42Z,Triggered,no
+"The First Dragon",1054200,2024-02-17T16:53:33Z,Triggered,yes
+"An Observer Eye",925269,2022-05-02T15:31:37Z,Triggered,yes
+"Knight Familiar",1077966,2024-09-20T09:52:56Z,Triggered,no
+"Paladin Familiar",1077962,2024-09-20T09:51:06Z,Triggered,no
+"Druid Familiar",1077968,2024-09-20T09:53:30Z,Triggered,no
+"Sorcerer Familiar",1084125,2024-11-26T07:17:16Z,Triggered,no
+Pooka,1191747,2026-06-25T06:50:34Z,Regular,no
+"Swan Maiden",1191749,2026-06-25T06:50:38Z,Regular,no
+Pixie,1191750,2026-06-25T06:50:41Z,Regular,no
+Boogy,1191751,2026-06-25T06:50:43Z,Regular,no
+"Barkless Devotee",1191916,2026-06-25T07:26:02Z,Regular,no
+"Barkless Fanatic",1191917,2026-06-25T07:26:04Z,Regular,no
+"The Manhunter",1163296,2026-02-17T10:04:21Z,,yes
+"Dark Faun",1191753,2026-06-25T06:50:47Z,Regular,no
+"Weakened Frazzlemaw",1192027,2026-06-25T07:58:40Z,Regular,no
+"Enfeebled Silencer",1192028,2026-06-25T07:58:43Z,Regular,no
+"Twisted Pooka",1191748,2026-06-25T06:50:36Z,Regular,no
+"Animated Clomp",1129068,2025-09-19T22:01:01Z,Regular,no
+"Animated Guzzlemaw",1084128,2024-11-26T07:17:57Z,"Regular, Unblockable",no
+"Animated Mummy",1129061,2025-09-19T21:53:18Z,Regular,no
+"Animated Ogre Brute",1181401,2026-05-02T20:39:44Z,Regular,?
+"Animated Ogre Savage",1129070,2025-09-19T22:02:36Z,Regular,?
+"Animated Rotworm",1129067,2025-09-19T21:59:46Z,Regular,no
+"Animated Cyclops",1129066,2025-09-19T21:59:01Z,Regular,
+"Putrid Mummy",1192223,2026-06-25T08:27:23Z,Regular,no
+"Minotaur Cult Prophet",1191923,2026-06-25T07:40:03Z,Regular,no
+"Orc Cult Minion",1191921,2026-06-25T07:39:59Z,Regular,
+"Orc Cultist",1191918,2026-06-25T07:26:06Z,Regular,
+"Orc Cult Inquisitor",1191919,2026-06-25T07:39:55Z,Regular,
+"Orc Cult Priest",1191992,2026-06-25T07:54:12Z,Regular,no
+"Orc Cult Fanatic",1191920,2026-06-25T07:39:57Z,Regular,
+Kroazur,1116456,2025-07-26T12:49:43Z,Triggered,yes
+"Goldhanded Cultist",1191828,2026-06-25T07:12:50Z,Regular,no
+"Goldhanded Cultist Bride",1191829,2026-06-25T07:12:52Z,Regular,no
+"The Armored Voidborn",1116457,2025-07-26T12:49:45Z,Triggered,yes
+"The Sandking",1140948,2025-11-08T17:59:25Z,Triggered,yes
+"The False God",1140937,2025-11-08T17:59:08Z,Triggered,yes
+Leiden,1135307,2025-10-18T16:32:40Z,Triggered,yes
+"Cult Believer",1191830,2026-06-25T07:12:54Z,Regular,no
+"Cult Enforcer",1191831,2026-06-25T07:12:56Z,Regular,no
+"Cult Scholar",1191832,2026-06-25T07:12:58Z,Regular,no
+"Minotaur Cult Follower",1191922,2026-06-25T07:40:01Z,Regular,no
+"Minotaur Cult Zealot",1191924,2026-06-25T07:40:05Z,Regular,no
+"Sphere of Wrath",1166735,2026-03-10T17:18:29Z,Triggered,no
+"Minotaur Idol",1206679,2026-09-24T00:37:50Z,Triggered,no
+"Misguided Bully",1191914,2026-06-25T07:25:58Z,Regular,no
+"Misguided Thief",1191915,2026-06-25T07:26:00Z,Regular,no
+"The Souldespoiler",1140950,2025-11-08T17:59:28Z,Triggered,yes
+"The Sinister Hermit (Yellow)",1116463,2025-07-26T12:49:56Z,,yes
+"The Sinister Hermit (Blue)",1116464,2025-07-26T12:49:58Z,,yes
+"Essence of Malice",1205818,2026-09-11T12:49:39Z,Triggered,yes
+"Security Golem",1084587,2024-11-30T21:37:12Z,Triggered,no
+Fox,1192101,2026-06-25T08:16:12Z,Regular,no
+Werefox,1191968,2026-06-25T07:51:05Z,Regular,no
+"Cave Devourer",1192332,2026-06-25T08:39:16Z,Regular,no
+Deepworm,1192330,2026-06-25T08:39:11Z,"Regular, Unblockable",no
+Diremaw,1192331,2026-06-25T08:39:13Z,"Regular, Unblockable",no
+"Chasm Spawn",1192333,2026-06-25T08:39:52Z,Regular,no
+"Tunnel Tyrant",1192352,2026-06-25T08:41:05Z,"Regular, Unblockable",no
+"Lava Lurker",1191720,2026-06-25T06:44:46Z,"Regular, Unblockable",no
+Mole,1192102,2026-06-25T08:16:15Z,Regular,no
+"Lost Exile",1191925,2026-06-25T07:40:08Z,Regular,no
+Stonerefiner,1192152,2026-06-25T08:20:25Z,Regular,no
+"Makeshift Home",1116472,2025-07-26T12:50:13Z,Regular,no
+Bloodback,1140867,2025-11-08T17:54:39Z,Triggered,yes
+Darkfang,1140874,2025-11-08T17:54:48Z,Triggered,yes
+Sharpclaw,1179345,2026-04-26T18:05:22Z,Triggered,yes
+"Black Vixen",1181544,2026-05-02T20:53:59Z,Triggered,yes
+Shadowpelt,1140921,2025-11-08T17:56:02Z,Triggered,yes
+"The Baron from Below",1179618,2026-04-26T22:08:27Z,,yes
+"Cave Spider",1181437,2026-05-02T20:45:13Z,Triggered,yes
+"The Count of the Core",1103760,2025-05-31T00:45:17Z,,yes
+"The Duke of the Depths",1116480,2025-07-26T12:50:27Z,,yes
+"Ancient Spawn of Morgathla",1116481,2025-07-26T12:50:29Z,"Unique, Triggered",yes
+"Captured Dwarf",1129852,2025-09-24T18:28:55Z,Triggered,no
+"Aggressive Lava",1107100,2025-06-28T22:28:37Z,Triggered,no
+"The Fire Empowered Duke",1116485,2025-07-26T12:50:35Z,,yes
+"The Source of Corruption",1141626,2025-11-11T23:19:28Z,Triggered,yes
+"The Remorseless Corruptor",1071790,2024-07-24T01:15:27Z,Triggered,yes
+"Zarcorix of Yalahar",1116487,2025-07-26T12:50:39Z,,yes
+"The Corruptor of Souls",1116491,2025-07-26T12:50:45Z,,yes
+"The Unarmored Voidborn",1140953,2025-11-08T17:59:33Z,Triggered,yes
+"Dawn Bat",891789,2021-11-21T16:08:26Z,Regular,no
+"Last Planegazer",1176225,2026-04-21T15:09:55Z,Triggered,yes
+"Reflection of a Mage",1176228,2026-04-21T15:14:06Z,Triggered,no
+"Reflection of Mawhawk",1176230,2026-04-21T15:17:12Z,Triggered,no
+"Reflection of Obujos",1179348,2026-04-26T18:05:24Z,"Unique, Triggered",yes
+"Aggressive Matter",1107101,2025-06-28T22:29:06Z,Triggered,no
+"The Hungry Baron from Below",1089177,2025-01-25T15:07:48Z,,yes
+"Unbeatable Dragon",1085621,2024-12-08T20:48:22Z,Event,no
+"Somewhat Beatable Dragon",1085620,2024-12-08T20:46:49Z,Triggered,no
+"Dragon Essence",1085622,2024-12-08T20:51:42Z,Triggered,no
+"Ravenous Lava Lurker",1191721,2026-06-25T06:44:48Z,"Regular, Unblockable",no
+"Sword of Vengeance",1116495,2025-07-26T12:50:53Z,Triggered,no
+"Ravenous Hunger",1140916,2025-11-08T17:55:55Z,Triggered,yes
+"Museum Stone Golem",1129065,2025-09-19T21:56:19Z,Regular,no
+"Museum Stone Rhino",1129060,2025-09-19T21:52:49Z,Regular,no
+"Animated Ogre Shaman",1181355,2026-05-02T19:59:36Z,Regular,?
+"Knowledge Elemental",1191722,2026-06-25T06:44:50Z,Regular,no
+Raxias,1181404,2026-05-02T20:39:48Z,"Unique, Triggered",Yes
+"Arctic Faun",1191754,2026-06-25T06:50:50Z,Unblockable,no
+"Deathling Scout",1191593,2026-06-25T06:29:25Z,Regular,no
+"Falcon Knight",1192224,2026-06-25T08:27:26Z,Unblockable,no
+"Falcon Paladin",1192225,2026-06-25T08:27:28Z,"Regular, Unblockable",no
+"Skeleton Elite Warrior",1192226,2026-06-25T08:27:31Z,Regular,no
+Brokul,1208471,2026-10-11T00:19:42Z,"Unique, Triggered",yes
+"Energetic Book",1194747,2026-07-07T01:09:07Z,Regular,no
+"Cursed Book",1194742,2026-07-07T00:57:47Z,Regular,no
+"Burning Book",1191950,2026-06-25T07:47:44Z,Regular,no
+"Icecold Book",1191951,2026-06-25T07:47:47Z,Regular,no
+"Guardian of Tales",1194743,2026-07-07T00:59:57Z,Regular,no
+"Energuardian of Tales",1194744,2026-07-07T01:04:35Z,Regular,no
+"Rage Squid",1194740,2026-07-07T00:43:20Z,Regular,no
+"Squid Warden",1191954,2026-06-25T07:47:55Z,Regular,no
+"Animated Feather",1191955,2026-06-25T07:47:57Z,Regular,no
+"Frost Flower Asura",1191676,2026-06-25T06:39:24Z,Regular,no
+"True Dawnfire Asura",1191677,2026-06-25T06:39:26Z,"Regular, Unblockable",no
+"True Midnight Asura",1198021,2026-07-28T08:56:45Z,"Regular, Unblockable",no
+"True Frost Flower Asura",1198020,2026-07-28T08:55:32Z,"Regular, Unblockable",no
+"Floating Savant",1191979,2026-06-25T07:52:01Z,Regular,no
+"Brain Squid",1194746,2026-07-07T01:08:57Z,Regular,no
+"Flying Book",1191946,2026-06-25T07:47:34Z,Regular,no
+"Ink Blob",1194741,2026-07-07T00:44:25Z,Regular,no
+"Biting Book",1191948,2026-06-25T07:47:38Z,Regular,no
+"Grand Master Oberon",1154644,2026-01-06T11:04:53Z,Triggered,yes
+"Grand Canon Dominus",1191547,2026-06-24T23:01:47Z,Regular,yes
+"Grand Commander Soeren",1181546,2026-05-02T20:54:02Z,Regular,yes
+"Grand Chaplain Gaunder",1181547,2026-05-02T20:54:03Z,Regular,yes
+"Preceptor Lazare",1129064,2025-09-19T21:55:02Z,Regular,yes
+"Thawing Dragon Lord",1082707,2024-11-20T17:59:52Z,Triggered,no
+"Ghulosh' Deathgaze",1116503,2025-07-26T12:51:07Z,,yes
+Ghulosh,1140884,2025-11-08T17:55:03Z,,yes
+Lokathmor,1140901,2025-11-08T17:55:32Z,,yes
+Gorzindel,1175294,2026-04-17T20:30:29Z,,yes
+Mazzinor,1140906,2025-11-08T17:55:40Z,Triggered,yes
+"Supercharged Mazzinor",1116511,2025-07-26T12:51:21Z,,yes
+Librarian,1194749,2026-07-07T01:10:57Z,Regular,no
+"Stolen Tome of Portals",1077701,2024-09-16T04:24:47Z,Triggered,no
+Jailer,935331,2022-07-06T19:05:35Z,,yes
+"Dazed Leaf Golem",1181438,2026-05-02T20:45:14Z,"Unique, Unblockable",no
+"Amarie (Creature)",1116522,2025-07-26T12:51:39Z,Triggered,no
+"Grodrik (Creature)",1116523,2025-07-26T12:51:40Z,Triggered,no
+"Deathling Spellsinger",1191594,2026-06-25T06:29:27Z,Regular,no
+"Horse (Brown)",1192353,2026-06-25T08:47:01Z,Event,no
+"Horse (Grey)",1192354,2026-06-25T08:47:06Z,Event,no
+"Furious Scorpion",1116524,2025-07-26T12:51:42Z,"Triggered, Unique",no
+"The Spellstealer",1106175,2025-06-21T21:01:43Z,,yes
+"The Blazing Rose",1140932,2025-11-08T17:59:01Z,,yes
+"The Diamond Blossom",1140934,2025-11-08T17:59:04Z,,yes
+"The Lily of Night",1140941,2025-11-08T17:59:14Z,,yes
+"The Scion of Havoc",1106180,2025-06-21T22:13:32Z,,yes
+"The Scourge of Oblivion",1140949,2025-11-08T17:59:26Z,Triggered,yes
+"Brother Chill",1106181,2025-06-21T22:14:05Z,,yes
+"Brother Freeze",1106182,2025-06-21T22:14:16Z,,yes
+"The Devourer of Secrets",1106173,2025-06-21T20:57:40Z,,yes
+Arachnophobica,1192033,2026-06-25T07:58:55Z,Regular,no
+"Burster Spectre",1192229,2026-06-25T08:27:59Z,Regular,no
+"Gazer Spectre",1192228,2026-06-25T08:27:57Z,Regular,no
+"Insane Siren",1191931,2026-06-25T07:40:21Z,Regular,no
+"Menacing Carnivor",1192031,2026-06-25T07:58:50Z,"Regular, Unblockable",no
+"Ripper Spectre",1192311,2026-06-25T08:38:00Z,Regular,no
+"Soul-Broken Harbinger",1191930,2026-06-25T07:40:18Z,Regular,no
+"Spiky Carnivor",1203498,2026-08-25T18:25:44Z,"Regular, Unblockable",no
+Thanatursus,1192032,2026-06-25T07:58:53Z,Regular,no
+"Lumbering Carnivor",1199533,2026-08-06T22:13:20Z,"Regular, Unblockable",no
+"Crazed Summer Rearguard",1191929,2026-06-25T07:40:16Z,Regular,no
+"Crazed Summer Vanguard",1191928,2026-06-25T07:40:14Z,Regular,no
+"Crazed Winter Rearguard",1191927,2026-06-25T07:40:12Z,Regular,no
+"Crazed Winter Vanguard",1191926,2026-06-25T07:40:10Z,Regular,no
+"Hibernal Moth",1192335,2026-06-25T08:39:56Z,Regular,no
+"Lacewing Moth",1192334,2026-06-25T08:39:54Z,"Regular, Unblockable",no
+"Faceless Bane",1140986,2025-11-08T18:44:20Z,Triggered,yes
+"Lucifuga Aranea",1128517,2025-09-14T16:26:36Z,Triggered,?
+"The Nightmare Beast",1140945,2025-11-08T17:59:20Z,Triggered,yes
+Maxxenius,1116545,2025-07-26T12:52:17Z,Triggered,yes
+Plagueroot,1158766,2026-01-27T21:16:34Z,,yes
+Alptramun,1116547,2025-07-26T12:52:21Z,Triggered,yes
+"Izcandar the Banished",1116548,2025-07-26T12:52:22Z,Triggered,yes
+"Izcandar Champion of Winter",1116549,2025-07-26T12:52:24Z,Triggered,yes
+"Izcandar Champion of Summer",1116550,2025-07-26T12:52:26Z,Triggered,yes
+"Malofur Mangrinder",1129099,2025-09-19T22:33:51Z,Triggered,yes
+"Desperate Soul",1116551,2025-07-26T12:52:28Z,Regular,no
+"The Shatterer",1071789,2024-07-24T00:50:09Z,,yes
+"Animated Snowman",1191645,2026-06-25T06:34:31Z,Triggered,no
+"Baleful Bunny",1192103,2026-06-25T08:16:17Z,Event,no
+Percht,1191755,2026-06-25T06:50:52Z,Event,no
+Schiach,1191756,2026-06-25T06:50:54Z,Event,no
+"Bonny Bunny",1152228,2025-12-25T06:01:53Z,Event,
+"Warm Fire",1154497,2026-01-04T19:59:27Z,Triggered,?
+"The Percht Queen",1116552,2025-07-26T12:52:29Z,Triggered,yes
+"The Fettered Shatterer",1116553,2025-07-26T12:52:31Z,,yes
+"Dreadful Disruptor",1055702,2024-03-20T15:32:08Z,"Raid, Unique, Unblockable",yes
+Gryphon,1192039,2026-06-25T07:59:10Z,Regular,no
+Lamassu,1192035,2026-06-25T07:59:00Z,Regular,no
+Manticore,1192038,2026-06-25T07:59:07Z,Regular,no
+Sphinx,1192037,2026-06-25T07:59:05Z,Regular,no
+"Urmahlullu the Immaculate",1208972,2026-10-13T21:36:05Z,Triggered,yes
+"Cobra Assassin",1191833,2026-06-25T07:13:00Z,Regular,no
+"Cobra Scout",1191834,2026-06-25T07:13:03Z,Regular,no
+"Cobra Vizier",1191838,2026-06-25T07:14:26Z,Regular,no
+"Priestess of the Wild Sun",1192295,2026-06-25T08:36:48Z,Regular,no
+"Black Sphinx Acolyte",1191837,2026-06-25T07:14:24Z,Regular,no
+"Burning Gladiator",1191987,2026-06-25T07:53:58Z,Regular,no
+"Feral Sphinx",1192036,2026-06-25T07:59:02Z,Regular,no
+"Crypt Warden",1192034,2026-06-25T07:58:58Z,Regular,no
+"Young Goanna",1192153,2026-06-25T08:20:28Z,Regular,no
+"Adult Goanna",1192154,2026-06-25T08:20:30Z,Regular,no
+Bragrumol,1119930,2025-08-07T07:16:53Z,Regular,yes
+Xogixath,1116555,2025-07-26T12:52:34Z,Regular,yes
+"Ogre Ruffian",1191775,2026-06-25T06:53:14Z,Regular,no
+"Ogre Rowdy",1191776,2026-06-25T06:53:16Z,Regular,no
+"Ogre Sage",1191774,2026-06-25T06:53:12Z,Regular,no
+Mozradek,1116556,2025-07-26T12:52:36Z,Regular,yes
+"Count Vlarkorth",1140872,2025-11-08T17:54:45Z,Triggered,yes
+Custodian,1107956,2025-07-03T13:16:33Z,,yes
+"Guard Captain Quaid",1206560,2026-09-21T09:39:06Z,,yes
+Gaffir,1116558,2025-07-26T12:52:39Z,,yes
+"Duke Krule",1140878,2025-11-08T17:54:53Z,Triggered,yes
+"Sir Nictros",1181369,2026-05-02T20:24:16Z,Triggered,yes
+"Sir Baeloc",1181368,2026-05-02T20:24:07Z,Triggered,yes
+"Earl Osam",1140879,2025-11-08T17:54:55Z,Triggered,yes
+"Lord Azaram",1181365,2026-05-02T20:15:24Z,Triggered,yes
+"Scarlett Etzel",1154642,2026-01-06T10:54:45Z,Triggered,yes
+Earworm,971265,2022-09-12T19:06:48Z,Regular,no
+"King Zelos",1181364,2026-05-02T20:14:59Z,Triggered,yes
+"Wildness of Urmahlullu",1197297,2026-07-22T09:16:43Z,,yes
+"Wisdom of Urmahlullu",1197299,2026-07-22T09:18:52Z,,yes
+"Urmahlullu the Tamed",1197300,2026-07-22T09:19:58Z,Triggered,yes
+"Urmahlullu the Weakened",1197302,2026-07-22T09:22:49Z,Triggered,yes
+"Cart Packed with Gold",1107957,2025-07-03T13:17:26Z,Unique,No
+"Soulless Minion",1116563,2025-07-26T12:52:48Z,Triggered,no
+"Ugly Monster",1163006,2026-02-15T18:13:07Z,Triggered,no
+"Dark Paladin",1116564,2025-07-26T12:52:50Z,Triggered,no
+"Dark Knight",1116565,2025-07-26T12:52:51Z,Triggered,no
+"Dark Sorcerer",1116566,2025-07-26T12:52:54Z,Triggered,no
+"Dark Druid",1116567,2025-07-26T12:52:56Z,Triggered,no
+Cow,1192105,2026-06-25T08:16:21Z,"Regular, Unblockable",no
+Orger,1191777,2026-06-25T06:53:19Z,"Regular, Event",no
+"Bellicose Orger",1191779,2026-06-25T06:53:23Z,"Regular, Event",no
+"Loricate Orger",1191778,2026-06-25T06:53:21Z,"Regular, Event",no
+"Roast Pork",1192104,2026-06-25T08:16:19Z,"Regular, Unblockable",no
+"Flimsy Lost Soul",1192230,2026-06-25T08:28:02Z,Regular,no
+"Mean Lost Soul",1192231,2026-06-25T08:28:04Z,Regular,no
+"Freakish Lost Soul",1192232,2026-06-25T08:28:07Z,Regular,no
+"Brain Head",1140869,2025-11-08T17:54:41Z,Triggered,yes
+"Evil Prospector",1192234,2026-06-25T08:28:12Z,Regular,no
+"Cursed Prospector",1192233,2026-06-25T08:28:09Z,Regular,no
+Cerebellum,1093120,2025-03-01T01:57:57Z,Triggered,no
+"Unaz the Mean",1140958,2025-11-08T17:59:41Z,Triggered,yes
+"Irgix the Flimsy",1140895,2025-11-08T17:55:21Z,Triggered,yes
+"Vok the Freakish",1140963,2025-11-08T17:59:49Z,Triggered,yes
+Thaian,1206528,2026-09-19T18:11:52Z,Triggered,yes
+"Thaian's Ghost",1118626,2025-08-01T01:53:34Z,Triggered,no
+"The Unwelcome",1140954,2025-11-08T17:59:34Z,Triggered,yes
+Wormling,927374,2022-05-23T22:45:23Z,Regular,no
+"Brother Worm",1138918,2025-11-01T06:13:11Z,Triggered,no
+"The Dread Maiden",1140935,2025-11-08T17:59:05Z,Triggered,yes
+"The Fear Feaster",1140938,2025-11-08T17:59:10Z,Triggered,yes
+"Greed Worm",1108554,2025-07-05T05:13:56Z,Triggered,no
+"The Pale Worm",1140946,2025-11-08T17:59:21Z,Triggered,yes
+"A Weak Spot",1092794,2025-02-27T21:55:51Z,Triggered,no
+"Wandering Prospector",1127627,2025-09-11T14:16:30Z,Regular,no
+"Bad Thought",1089060,2025-01-22T13:47:51Z,Triggered,no
+"Rewar the Bloody",1083414,2024-11-24T23:58:33Z,Triggered,no
+"Risen Soldier",1083418,2024-11-25T00:00:18Z,Triggered,no
+Fetter,1083419,2024-11-25T00:05:26Z,Triggered,no
+"The Red Knight",1083415,2024-11-24T23:58:55Z,Triggered,no
+"Magnor Mournbringer",1083416,2024-11-24T23:59:09Z,Triggered,no
+"Shard of Magnor",1083420,2024-11-25T00:06:45Z,Triggered,no
+"Vampiric Blood",1083413,2024-11-24T23:58:05Z,Triggered,no
+"Regenerating Mass",1116570,2025-07-26T12:53:01Z,Triggered,no
+"Unleashed Hex",1116571,2025-07-26T12:53:03Z,Unblockable,no
+"Condensed Sin",1181370,2026-05-02T20:24:27Z,Triggered,no
+"Azaram's Soul",1116572,2025-07-26T12:53:05Z,Triggered,no
+"Tainted Soul Splinter",927341,2022-05-23T22:40:04Z,Triggered,no
+"Frozen Soul",989422,2023-01-14T22:12:26Z,Triggered,no
+"Magical Sphere",1129086,2025-09-19T22:23:02Z,Triggered,no
+"Squire of Nictros",927334,2022-05-23T22:39:15Z,Triggered,no
+"Retainer of Baeloc",927322,2022-05-23T22:36:11Z,Triggered,no
+"Soul Scourge",1083560,2024-11-25T06:55:16Z,Triggered,no
+"Nargol the Impaler",1083417,2024-11-24T23:59:42Z,Triggered,no
+"The Lord of the Lice",1055678,2024-03-19T12:05:26Z,,yes
+"King Chuck",1116573,2025-07-26T12:53:07Z,"Triggered, Unblockable",yes
+"The Great Schnitzel",1055370,2024-03-11T19:19:36Z,,yes
+"Fat Porker",1116574,2025-07-26T12:53:08Z,"Triggered, Unblockable",yes
+"Orger Treasure",1079244,2024-10-14T02:33:54Z,Triggered,yes
+Planestrider,1116576,2025-07-26T12:53:11Z,,yes
+Planedweller,1193964,2026-07-03T05:01:41Z,"Regular, Unblockable",no
+"Aggressive Chicken",1056915,2024-04-03T04:38:47Z,Triggered,no
+"Bony Sea Devil",1192235,2026-06-25T08:28:14Z,Regular,no
+Brachiodemon,1191681,2026-06-25T06:40:39Z,Unblockable,no
+"Branchy Crawler",1192126,2026-06-25T08:18:40Z,"Regular, Unblockable",no
+"Cloak of Terror",1192304,2026-06-25T08:37:34Z,"Regular, Unblockable",no
+"Courage Leech",1204855,2026-09-03T21:39:40Z,"Regular, Unblockable",no
+"Infernal Demon",1191682,2026-06-25T06:40:41Z,Regular,no
+"Many Faces",1191680,2026-06-25T06:40:37Z,Unblockable,no
+"Rotten Golem",1191646,2026-06-25T06:34:33Z,"Regular, Unblockable",no
+"Turbulent Elemental",1191723,2026-06-25T06:44:53Z,Unblockable,no
+"White Lion",1192303,2026-06-25T08:37:30Z,Regular,no
+Werehyaena,1191969,2026-06-25T07:51:07Z,Regular,no
+"Werehyaena Shaman",1191970,2026-06-25T07:51:09Z,Regular,no
+Werelion,1191971,2026-06-25T07:51:11Z,Regular,no
+Werelioness,1191972,2026-06-25T07:51:13Z,Regular,no
+"Vibrant Phantom",1192236,2026-06-25T08:28:17Z,Regular,no
+"Capricious Phantom",1192237,2026-06-25T08:28:19Z,Regular,no
+"Infernal Phantom",1192238,2026-06-25T08:28:22Z,Regular,no
+"Mould Phantom",1192239,2026-06-25T08:28:24Z,Regular,no
+"Distorted Phantom",1192244,2026-06-25T08:28:37Z,Regular,no
+"Ancient Lion Archer",906239,2022-02-25T23:24:13Z,Regular,no
+"Ancient Lion Knight",1137086,2025-10-25T16:41:56Z,Regular,no
+"Ancient Lion Warlock",1193743,2026-07-01T20:26:49Z,Regular,no
+"Lion Archer",1024738,2023-08-04T07:02:46Z,Regular,no
+"Lion Knight",1206551,2026-09-20T23:06:08Z,Regular,no
+"Lion Warlock",906758,2022-02-25T23:33:42Z,Regular,no
+"Usurper Archer",1191840,2026-06-25T07:14:30Z,Regular,no
+"Usurper Knight",1191839,2026-06-25T07:14:28Z,Regular,no
+"Usurper Warlock",1191841,2026-06-25T07:14:33Z,Regular,no
+"Druid's Apparition",1200906,2026-08-16T16:38:47Z,Regular,no
+"Knight's Apparition",1200907,2026-08-16T16:39:09Z,Regular,no
+"Paladin's Apparition",1200908,2026-08-16T16:39:21Z,Regular,no
+"Sorcerer's Apparition",1200909,2026-08-16T16:40:14Z,Regular,no
+"Goshnar's Cruelty",1140887,2025-11-08T17:55:09Z,Triggered,yes
+"Goshnar's Greed",1140888,2025-11-08T17:55:10Z,Triggered,yes
+"Goshnar's Hatred",1140889,2025-11-08T17:55:12Z,Triggered,yes
+"Goshnar's Malice",1207458,2026-09-29T20:58:53Z,Triggered,yes
+"Goshnar's Megalomania",1106201,2025-06-22T13:33:36Z,Triggered,yes
+"Goshnar's Spite",1208632,2026-10-11T23:18:13Z,Triggered,yes
+"Hazardous Phantom",1181337,2026-05-02T18:50:27Z,Regular,no
+"Mirror Image",1092108,2025-02-25T09:49:57Z,Regular,no
+Fugue,1116577,2025-07-26T12:53:13Z,Triggered,yes
+"Usurper Commander",1116578,2025-07-26T12:53:15Z,Triggered,no
+Drume,1152307,2025-12-25T15:56:23Z,Triggered,yes
+"Katex Blood Tongue",1140896,2025-11-08T17:55:23Z,Triggered,yes
+"Srezz Yellow Eyes",1140928,2025-11-08T17:56:12Z,Triggered,yes
+"Utua Stone Sting",1140960,2025-11-08T17:59:45Z,Triggered,yes
+"Yirkas Blue Scales",1140965,2025-11-08T17:59:54Z,Triggered,yes
+"Crypt Warrior",1192245,2026-06-25T08:28:39Z,Regular,no
+Kesar,1162502,2026-02-13T14:27:13Z,Triggered,yes
+"Hardened Usurper Archer",906658,2022-02-25T23:31:52Z,Triggered,no
+"Hardened Usurper Knight",906659,2022-02-25T23:31:53Z,Triggered,no
+"Hardened Usurper Warlock",906660,2022-02-25T23:31:54Z,Triggered,no
+"Lion Commander",1116581,2025-07-26T12:53:20Z,Triggered,no
+"Strange Rat",927336,2022-05-23T22:39:38Z,Unblockable,no
+"Angry King Chuck",1116582,2025-07-26T12:53:22Z,"Triggered, Unblockable",yes
+"Food Wagon",944323,2022-08-01T21:37:51Z,"Event, Triggered",
+"Celebrating Orger",967875,2022-08-27T18:42:07Z,Event,no
+"Used Food Wagon",969860,2022-09-04T18:43:05Z,"Event, Triggered",
+"Damned Soul",1040235,2023-10-04T09:10:59Z,Triggered,no
+"Bone Capsule",906301,2022-02-25T23:25:22Z,Triggered,no
+"Channeling Earl Osam",1135958,2025-10-20T12:11:20Z,Triggered,yes
+"Exotic Cave Spider",1192336,2026-06-25T08:39:59Z,Regular,no
+"Exotic Bat",1192106,2026-06-25T08:17:49Z,Regular,no
+"Pirat Cutthroat",1191932,2026-06-25T07:40:23Z,Regular,no
+"Pirat Scoundrel",1191933,2026-06-25T07:40:25Z,Regular,no
+"Pirat Bombardier",1191934,2026-06-25T07:40:27Z,Regular,no
+"Pirat Mate",1191935,2026-06-25T07:40:29Z,Regular,no
+"Spyrat (Facing South)",1164152,2026-02-21T19:46:29Z,Raid,no
+"Spyrat (Facing North)",1164151,2026-02-21T19:46:13Z,Raid,no
+"Spyrat (Facing East)",1164149,2026-02-21T19:45:42Z,Raid,no
+"Spyrat (Facing West)",1164150,2026-02-21T19:45:47Z,Raid,no
+"Tentugly's Head",1140930,2025-11-08T17:58:59Z,Triggered,yes
+"The Hungerer",1163295,2026-02-17T10:03:50Z,"Unique, Triggered",yes
+"Ratmiral Blackwhiskers",1140915,2025-11-08T17:55:54Z,Triggered,yes
+"Holy Bog Frog",906676,2022-02-25T23:32:12Z,Triggered,no
+Tentacle,1116606,2025-07-26T12:53:44Z,Triggered,no
+Samael,999111,2023-04-14T08:18:05Z,,yes
+"Community Handler 2.0 CipHard",1181406,2026-05-02T20:39:51Z,Event,no
+"Community Handler 2.0 CipSoft",1179350,2026-04-26T18:05:25Z,Event,no
+"Dreadful Harvester",1036113,2023-08-19T14:31:05Z,Unblockable,no
+"Malicious Soul",1047598,2023-12-10T08:17:15Z,Unblockable,no
+"Weak Soul",944099,2022-07-31T16:05:54Z,Unblockable,no
+Soulsnatcher,1165262,2026-02-28T23:43:41Z,Unblockable,no
+"Strong Soul",927337,2022-05-23T22:39:43Z,Unblockable,no
+"Powerful Soul",927314,2022-05-23T22:35:07Z,Unblockable,no
+"Weeping Soul",927368,2022-05-23T22:44:37Z,Unblockable,no
+"Spiteful Spitter",927333,2022-05-23T22:39:04Z,Unblockable,no
+"Poor Soul",973164,2022-10-05T22:07:11Z,Unblockable,no
+"Mean Maw",1036115,2023-08-19T14:46:18Z,Unblockable,no
+"A Greedy Eye",973165,2022-10-05T22:09:07Z,Unblockable,no
+"Hateful Soul",1111545,2025-07-19T21:45:42Z,Unblockable,no
+"Symbol of Hatred",927340,2022-05-23T22:40:00Z,Unblockable,no
+"Soul Sphere",1208091,2026-10-07T05:12:08Z,Unblockable,no
+Lavaworm,1192337,2026-06-25T08:40:01Z,Regular,
+"Tremendous Tyrant",1192338,2026-06-25T08:40:04Z,Regular,
+"Varnished Diremaw",1192339,2026-06-25T08:40:06Z,Regular,
+"Streaked Devourer",1192340,2026-06-25T08:40:08Z,Regular,
+"Eyeless Devourer",1192341,2026-06-25T08:40:11Z,Regular,
+"Blemished Spawn",1192342,2026-06-25T08:40:14Z,Regular,
+"Afflicted Strider",1192343,2026-06-25T08:40:16Z,Regular,no
+Lavafungus,1192305,2026-06-25T08:37:37Z,Regular,
+"Cave Chimera",1192344,2026-06-25T08:40:19Z,Regular,
+"Girtablilu Warrior",1192041,2026-06-25T07:59:14Z,Regular,
+"Venerable Girtablilu",1200672,2026-08-15T18:39:10Z,Regular,no
+Bashmu,1192042,2026-06-25T07:59:17Z,Regular,
+"Juvenile Bashmu",1192043,2026-06-25T07:59:19Z,Regular,
+"Hulking Carnisylvan",1191842,2026-06-25T07:14:35Z,Regular,
+"Poisonous Carnisylvan",1191843,2026-06-25T07:14:37Z,Regular,
+"Dark Carnisylvan",1191844,2026-06-25T07:14:39Z,Regular,
+"The Brainstealer",1140933,2025-11-08T17:59:02Z,Triggered,yes
+"The Mega Magmaoid",1140942,2025-11-08T17:59:15Z,Triggered,yes
+"Megasylvan Yselda",1176233,2026-04-21T15:21:37Z,Triggered,yes
+"Abominable Spawn",1181353,2026-05-02T19:58:58Z,Raid,
+"Neferi the Spy",1174587,2026-04-13T03:31:50Z,Triggered,yes
+"Amenef the Burning",1140862,2025-11-08T17:54:33Z,Triggered,yes
+"Sister Hetai",1140926,2025-11-08T17:56:09Z,Triggered,yes
+"Magma Fiend",1107071,2025-06-28T20:08:53Z,Triggered,no
+"Enusat the Onyx Wing",1119107,2025-08-02T17:35:16Z,Regular,yes
+"Captured Versperoth",930177,2022-06-11T22:32:55Z,,yes
+"Fleeting Thought",1116627,2025-07-26T12:54:20Z,Triggered,
+"Brain Parasite",1116628,2025-07-26T12:54:21Z,Triggered,
+Mental-Nexus,1116629,2025-07-26T12:54:23Z,Triggered,
+Morshabaal,1151861,2025-12-23T22:21:47Z,Raid,yes
+"Lord Retro",1175891,2026-04-19T17:45:19Z,Triggered,yes
+Unsolicited,1084456,2024-11-27T20:58:14Z,"Event, Raid",no
+"Retros Treasure",1175889,2026-04-19T17:43:59Z,,yes
+"Memory of a Carnisylvan",1072125,2024-07-26T02:35:31Z,Regular,no
+"Memory of a Werelion",1057441,2024-04-11T11:32:54Z,Regular,no
+"Memory of a Manticore",1057443,2024-04-11T11:35:55Z,Regular,no
+"Memory of a Book",1057444,2024-04-11T11:39:01Z,Unblockable,no
+"Memory of a Faun",1057324,2024-04-09T01:54:50Z,Unblockable,no
+"Memory of a Shaper",1057332,2024-04-09T02:15:26Z,Unblockable,no
+"Memory of an Ogre",1057331,2024-04-09T02:11:23Z,Unblockable,no
+"Memory of a Golem",1057334,2024-04-09T02:21:06Z,Unblockable,no
+"Memory of a Frazzlemaw",1057337,2024-04-09T02:34:56Z,Unblockable,no
+"Memory of a Fungus",1057340,2024-04-09T02:42:17Z,Unblockable,no
+"Memory of an Insectoid",1057343,2024-04-09T02:50:07Z,Unblockable,no
+"Memory of a Lizard",1057345,2024-04-09T02:55:42Z,Unblockable,no
+"Memory of a Vampire",1057450,2024-04-11T11:59:06Z,Unblockable,no
+"Memory of a Yalahari",1057448,2024-04-11T11:58:31Z,Unblockable,no
+"Memory of a Mammoth",1057354,2024-04-09T03:26:56Z,Unblockable,no
+"Memory of a Pirate",1057357,2024-04-09T03:34:17Z,Unblockable,no
+"Memory of a Hydra",1093852,2025-03-04T14:06:12Z,Unblockable,no
+"Memory of a Scarab",1057361,2024-04-09T03:59:21Z,Unblockable,no
+"Memory of an Amazon",1057364,2024-04-09T04:12:47Z,Unblockable,no
+"Memory of a Banshee",1057451,2024-04-11T12:03:31Z,Unblockable,no
+"Memory of a Hero",1057367,2024-04-09T04:26:16Z,Unblockable,no
+"Memory of an Elf",1057453,2024-04-11T12:05:30Z,Unblockable,no
+"Memory of a Dwarf",1057455,2024-04-11T12:09:09Z,Unblockable,no
+"Memory of a Wolf",1057454,2024-04-11T12:07:33Z,Unblockable,no
+"Minor Timedisplaced Anomaly (Rookgaard)",966201,2022-08-24T21:01:06Z,Triggered,yes
+"Enraged Morshabaal",1135963,2025-10-20T12:18:35Z,Raid,yes
+"Furious Morshabaal",1135962,2025-10-20T12:16:43Z,Raid,yes
+"Minor Timedisplaced Anomaly (Greenshore)",966202,2022-08-24T21:01:14Z,Triggered,yes
+"Minor Timedisplaced Anomaly (Ankrahmun)",966203,2022-08-24T21:01:25Z,Triggered,yes
+"Timedisplaced Anomaly (Banuta)",966204,2022-08-24T21:02:39Z,Triggered,yes
+"Timedisplaced Anomaly (Chazorai)",966205,2022-08-24T21:02:47Z,Triggered,yes
+"Timedisplaced Anomaly (Warzone)",966206,2022-08-24T21:02:57Z,Triggered,yes
+"Major Timedisplaced Anomaly (Rascacoon)",966198,2022-08-24T21:00:00Z,Triggered,yes
+"Major Timedisplaced Anomaly (Issavi)",966199,2022-08-24T21:00:08Z,Triggered,yes
+"Major Timedisplaced Anomaly (Fiehonja)",966200,2022-08-24T21:00:14Z,Triggered,yes
+"Great Timedisplaced Anomaly",925914,2022-05-10T14:59:02Z,Triggered,yes
+"Symbol of Pain",1166733,2026-03-10T17:18:10Z,Raid,no
+"Naga Archer",1192156,2026-06-25T08:20:35Z,Regular,no
+"Naga Warrior",1192157,2026-06-25T08:20:38Z,"Regular, Unblockable",no
+Parder,1194753,2026-07-07T02:20:53Z,Regular,no
+Makara,1191559,2026-06-25T06:23:39Z,"Regular, Unblockable",no
+"Foam Stalker",1191724,2026-06-25T06:44:55Z,Unblockable,no
+"Jungle Moa",1191613,2026-06-25T06:31:59Z,Regular,no
+"Thorn Steed",929262,2022-06-02T20:36:27Z,Triggered,yes
+"Tunnel Devourer",1108517,2025-07-05T02:25:24Z,Triggered,
+"Two-Headed Turtle",1192155,2026-06-25T08:20:33Z,Unblockable,no
+Mantosaurus,1192160,2026-06-25T08:20:44Z,Regular,no
+"Stalking Stalk",1192127,2026-06-25T08:19:05Z,Regular,no
+Undertaker,1192346,2026-06-25T08:40:24Z,Regular,no
+Sulphider,1192345,2026-06-25T08:40:21Z,Regular,no
+"Hulking Prehemoth",1197350,2026-07-22T17:59:22Z,Regular,no
+Nighthunter,1204866,2026-09-04T03:48:56Z,Regular,no
+"Gore Horn",1197342,2026-07-22T17:47:33Z,Regular,no
+"Emerald Tortoise",1197344,2026-07-22T17:55:09Z,Regular,no
+Gorerilla,1197349,2026-07-22T17:59:12Z,Regular,no
+"Shrieking Cry-Stal",1191647,2026-06-25T06:34:36Z,Regular,no
+"Sulphur Spouter",1191725,2026-06-25T06:44:58Z,Regular,no
+Headpecker,1191614,2026-06-25T06:32:00Z,Regular,no
+Fungosaurus,1091199,2025-02-18T21:00:40Z,Triggered,no
+"Timira the Many-Headed",1206529,2026-09-19T18:45:41Z,Triggered,yes
+Kusuma,1205522,2026-09-08T13:49:07Z,Triggered,yes
+"The Primal Menace",1135998,2025-10-20T14:23:52Z,Triggered,yes
+"Magma Bubble",1140904,2025-11-08T17:55:36Z,Triggered,yes
+"The Winter Bloom",1181618,2026-05-02T22:27:03Z,Triggered,yes
+"The Moonlight Aster",1181447,2026-05-02T20:46:35Z,Triggered,yes
+"Rogue Naga",1175886,2026-04-19T17:43:03Z,Triggered,no
+"Corrupt Naga",1175887,2026-04-19T17:43:12Z,Triggered,no
+"Cave Hydra",1071294,2024-07-22T14:59:41Z,"Regular, Unblockable",no
+"Vicious Lich",1082424,2024-11-17T05:07:50Z,Regular,no
+"Sabretooth (Creature)",1197348,2026-07-22T17:58:52Z,Regular,no
+"Lava Creature",1116637,2025-07-26T12:54:36Z,Triggered,no
+"Venerable Foam Stalker",1165746,2026-03-05T15:22:17Z,Unblockable,no
+"Greater Energy Elemental",1071293,2024-07-22T14:59:29Z,Regular,no
+"Greater Fire Elemental",1181678,2026-05-02T22:31:54Z,"Regular, Unblockable",no
+"Vile Destroyer",1071296,2024-07-22T15:00:07Z,"Regular, Unblockable",no
+"Toxic Swarm",1108518,2025-07-05T02:27:28Z,Triggered,no
+"Unchained Fire",1116638,2025-07-26T12:54:38Z,Triggered,no
+"Primal Pack Beast (Sulphider)",1116639,2025-07-26T12:54:40Z,Triggered,no
+"Primal Pack Beast (Nighthunter)",1116640,2025-07-26T12:54:41Z,Triggered,no
+"Primal Pack Beast (Mantosaurus)",1116641,2025-07-26T12:54:43Z,Triggered,no
+"Primal Pack Beast (Noxious Ripptor)",1116642,2025-07-26T12:54:44Z,Triggered,no
+"Primal Pack Beast (Emerald Tortoise)",1116643,2025-07-26T12:54:46Z,Triggered,no
+"Primal Pack Beast (Gore Horn)",1116644,2025-07-26T12:54:47Z,Triggered,no
+"Primal Pack Beast (Gorerilla)",1116645,2025-07-26T12:54:49Z,Triggered,no
+"Primal Pack Beast (Headpecker)",1116646,2025-07-26T12:54:51Z,Triggered,no
+"Primal Pack Beast (Hulking Prehemoth)",1116647,2025-07-26T12:54:52Z,Triggered,no
+"Primal Pack Beast (Sabretooth)",1116648,2025-07-26T12:54:54Z,Triggered,no
+"Primal Pack Beast (Stalking Stalk)",1116649,2025-07-26T12:54:56Z,Triggered,no
+"Eliz the Unyielding",1206117,2026-09-13T01:01:26Z,Triggered,no
+"Hard Times",1116654,2025-07-26T12:55:05Z,Unblockable,no
+"Blissful Times",1116655,2025-07-26T12:55:06Z,Unblockable,no
+"Necromantic Focus",1003683,2023-05-31T02:04:51Z,Unblockable,no
+"Sulphur Geysir",1166734,2026-03-10T17:18:18Z,Triggered,no
+"Rampaging Beer Elemental",1116656,2025-07-26T12:55:08Z,Triggered,no
+"Rateye Ric",1104489,2025-06-05T16:54:22Z,Triggered,no
+"Mister Catkiller",1085066,2024-12-06T08:32:33Z,Triggered,no
+"1st Mate Ratticus",1152668,2025-12-27T21:25:22Z,Triggered,no
+Harpy,1191615,2026-06-25T06:32:02Z,Regular,no
+"Iks Chuka",1192312,2026-06-25T08:38:02Z,Unblockable,no
+"Iks Pututu",1192246,2026-06-25T08:28:41Z,Unblockable,no
+"Iks Ahpututu",1192249,2026-06-25T08:32:31Z,Triggered,no
+"Boar Man",1194822,2026-07-07T15:43:31Z,Regular,no
+Carnivostrich,1191616,2026-06-25T06:32:04Z,Regular,no
+Liodile,1191937,2026-06-25T07:40:34Z,Regular,no
+"Crape Man",1194823,2026-07-07T15:46:01Z,Regular,no
+Rhindeer,1191993,2026-06-25T07:54:14Z,Regular,no
+"Iks Aucar",1192247,2026-06-25T08:28:44Z,"Regular, Unblockable",no
+"The Monster",1183496,2026-05-08T18:23:29Z,,yes
+Ahau,1205501,2026-09-07T22:05:18Z,Triggered,yes
+"Cursed Ape",1192248,2026-06-25T08:32:29Z,"Regular, Unblockable",no
+"Doctor Marrow",1193701,2026-07-01T17:39:04Z,,yes
+"Negative Spark",988674,2023-01-08T18:31:03Z,Triggered,no
+"Positive Spark",988698,2023-01-08T19:15:45Z,Triggered,no
+"Dangerous Apparatus",988391,2023-01-08T14:26:38Z,Triggered,no
+"Strange Machine (Creature)",988743,2023-01-08T23:25:08Z,Triggered,no
+"Black Mutagen",1116658,2025-07-26T12:55:11Z,Triggered,
+"Yellow Mutagen",1116659,2025-07-26T12:55:13Z,Triggered,
+"Blue Mutagen",1116660,2025-07-26T12:55:14Z,Triggered,
+"Purple Mutagen",1116661,2025-07-26T12:55:16Z,Triggered,
+"Green Mutagen",1116662,2025-07-26T12:55:18Z,Triggered,
+"Red Mutagen",1116663,2025-07-26T12:55:19Z,Triggered,
+"Blue Collector Unit",1116664,2025-07-26T12:55:21Z,Triggered,
+"Green Collector Unit",1116665,2025-07-26T12:55:23Z,Triggered,
+"Red Collector Unit",1116666,2025-07-26T12:55:24Z,Triggered,
+"Blue Tube",1116667,2025-07-26T12:55:26Z,Triggered,
+"Green Tube",1116668,2025-07-26T12:55:28Z,Triggered,
+"Red Tube",1116669,2025-07-26T12:55:29Z,Triggered,
+"The Collection Container",1116670,2025-07-26T12:55:31Z,Triggered,
+"Blue Container",1116671,2025-07-26T12:55:32Z,Triggered,
+"Green Container",1116672,2025-07-26T12:55:34Z,Triggered,
+"Red Container",1116673,2025-07-26T12:55:36Z,Triggered,
+"Lab Assistant",1116674,2025-07-26T12:55:37Z,Triggered,
+"Benevolent Iks Spirit",1094935,2025-03-11T16:17:11Z,Triggered,
+"Instable Lavaling",1107072,2025-06-28T20:11:00Z,Triggered,no
+Magmaoid,1107070,2025-06-28T20:05:55Z,Triggered,no
+"Massive Magmaoid",1107069,2025-06-28T20:03:53Z,Triggered,no
+"Abominable Servant",1181407,2026-05-02T20:39:52Z,Raid,no
+"Abomination Cultist",1138708,2025-10-31T21:04:42Z,Raid,no
+"Ice Barricade",1116679,2025-07-26T12:55:46Z,Triggered,
+"Hazard Golem",1116680,2025-07-26T12:55:47Z,Triggered,
+"Guardian Golem",1116681,2025-07-26T12:55:49Z,Regular,
+Clutter,1000645,2023-04-30T10:13:21Z,Unique,No
+"Darklight Striker",1203535,2026-08-25T20:44:03Z,Regular,no
+Bakragore,1119058,2025-08-02T15:52:29Z,,yes
+Chagorz,1204942,2026-09-04T18:37:57Z,,yes
+Vemiath,1200655,2026-08-15T12:42:48Z,Triggered,yes
+Ichgahal,1208394,2026-10-10T20:38:13Z,,yes
+Murcion,1202397,2026-08-19T19:19:24Z,,yes
+"Ayana the Crimson Curse",1156381,2026-01-13T17:13:56Z,Regular,yes
+"Tamru the Black",1135992,2025-10-20T13:52:52Z,Regular,yes
+Converter,1191726,2026-06-25T06:45:00Z,Regular,no
+"Darklight Construct",1192044,2026-06-25T07:59:22Z,Regular,no
+"Darklight Emitter",1192045,2026-06-25T07:59:24Z,Regular,no
+"Darklight Matter",1206557,2026-09-21T07:36:32Z,Regular,no
+"Darklight Source",1192301,2026-06-25T08:37:21Z,Regular,no
+"Meandering Mushroom",1192173,2026-06-25T08:22:19Z,Regular,no
+"Mycobiontic Beetle",1192347,2026-06-25T08:40:26Z,Regular,no
+"Oozing Carcass",1192251,2026-06-25T08:32:36Z,Regular,no
+"Oozing Corpus",1192252,2026-06-25T08:32:38Z,Regular,no
+"Rotten Man-Maggot",1192349,2026-06-25T08:40:31Z,Regular,no
+"Sopping Carcass",1192253,2026-06-25T08:32:41Z,Regular,no
+"Sopping Corpus",1192254,2026-06-25T08:32:44Z,Regular,no
+"Walking Pillar",1191648,2026-06-25T06:34:38Z,Regular,no
+"Wandering Pillar",1191649,2026-06-25T06:34:40Z,Regular,no
+Werepanther,1200627,2026-08-15T05:15:56Z,Regular,no
+"Feral Werecrocodile",1200628,2026-08-15T05:17:11Z,Regular,no
+Werecrocodile,1191975,2026-06-25T07:51:20Z,Regular,no
+"White Weretiger",1191974,2026-06-25T07:51:18Z,Regular,no
+Weretiger,1198944,2026-08-02T17:59:22Z,Regular,no
+"White Tiger",1192110,2026-06-25T08:18:01Z,Regular,no
+Foxmouse,1040430,2023-10-05T09:58:28Z,Regular,no
+"The Scourge of Oblivion (Charging)",1106179,2025-06-21T21:02:33Z,Triggered,yes
+"The Scourge of Oblivion (Reflective)",1106183,2025-06-21T22:14:56Z,Triggered,yes
+"Soul Cage",1034692,2023-08-09T22:50:26Z,Unblockable,no
+"Captured Beer",1116687,2025-07-26T12:55:59Z,Triggered,no
+"Strong Orger Beer",1116688,2025-07-26T12:56:00Z,Triggered,no
+"Orc Cook",1116689,2025-07-26T12:56:02Z,Triggered,no
+"Megasylvan Sapling (Creature)",1091335,2025-02-20T03:56:54Z,Triggered,
+"Mindmasher (Weak)",1035332,2023-08-13T15:22:26Z,,yes
+"Minion of Skyrr",1036272,2023-08-20T20:04:34Z,,yes
+"The Spellstealer (Creator)",1136002,2025-10-20T14:28:24Z,Triggered,yes
+"The Spellstealer (Destructor)",1136003,2025-10-20T14:29:27Z,Triggered,yes
+"Albino Dragon",1191704,2026-06-25T06:42:29Z,Raid,no
+"Iks Yapunac",1199308,2026-08-04T22:49:33Z,Regular,no
+"Bulltaur Brute",1191939,2026-06-25T07:47:19Z,Regular,no
+Atab,1153599,2025-12-31T17:10:41Z,Regular,yes
+"Mitmah Vanguard",1197459,2026-07-23T05:12:52Z,Triggered,yes
+Despor,1054221,2024-02-17T17:13:23Z,Triggered,yes
+"Bulltaur Alchemist",1201503,2026-08-17T07:05:47Z,Regular,no
+"Bulltaur Forgepriest",1191941,2026-06-25T07:47:24Z,Regular,no
+Dragolisk,1191705,2026-06-25T06:42:31Z,Regular,no
+Wardragon,1191706,2026-06-25T06:42:33Z,Regular,no
+"Mitmah Scout",1199256,2026-08-04T18:44:24Z,Regular,no
+"Mitmah Seer",1201502,2026-08-17T07:03:35Z,Regular,no
+"Mega Dragon",1191707,2026-06-25T06:42:35Z,Regular,no
+"Titano Dragon",1187287,2026-05-25T20:07:23Z,Triggered,no
+"Pirate Ship",1187286,2026-05-25T20:06:30Z,Triggered,no
+Greedok,1059419,2024-05-12T20:30:05Z,Triggered,yes
+Vengar,1054222,2024-02-17T17:13:42Z,Triggered,yes
+Crultor,1054220,2024-02-17T17:12:40Z,Triggered,yes
+Maliz,1054203,2024-02-17T17:03:44Z,Triggered,yes
+Vilear,1080520,2024-10-31T17:55:58Z,Triggered,yes
+Bruton,1054201,2024-02-17T16:57:39Z,Triggered,yes
+"Mystic Jaguar",1100459,2025-04-23T17:22:41Z,Raid-Unique,no
+Ritualwater,1046760,2023-12-04T09:28:42Z,Triggered,
+"Ancient Ugly Monster",1063875,2024-06-13T23:08:16Z,Triggered,no
+"Dragon Hoard",1181010,2026-05-02T14:16:47Z,,yes
+"Rabid Wolf",1192111,2026-06-25T08:18:03Z,Regular,No
+"Ragged Rabid Wolf",1192112,2026-06-25T08:18:06Z,Regular,No
+Trollwut,1159008,2026-01-28T22:52:41Z,Regular,yes
+Gorga,1197193,2026-07-21T03:18:23Z,Regular,yes
+Antenna,1058579,2024-04-20T22:13:08Z,Unblockable,no
+"Alchemistical Container",1058598,2024-04-21T09:47:16Z,Unblockable,no
+"Angry Sugar Fairy",1191759,2026-06-25T06:51:00Z,Regular,no
+"Honey Elemental",1191728,2026-06-25T06:45:04Z,Regular,no
+"Candy Horror",1192048,2026-06-25T08:07:53Z,Regular,no
+"Candy Floss Elemental",1191727,2026-06-25T06:45:02Z,Regular,no
+"Goggle Cake",1191650,2026-06-25T06:34:42Z,Regular,no
+"Quara Looter",1191597,2026-06-25T06:29:32Z,Regular,no
+"Rootthing Amber Shaper",1192129,2026-06-25T08:19:09Z,Regular,no
+"Rootthing Bug Tracker",1192128,2026-06-25T08:19:07Z,Regular,no
+"Rootthing Nutshell",1203718,2026-08-27T14:42:10Z,Regular,no
+"Cream Blob",1191762,2026-06-25T06:52:45Z,Regular,no
+"Sugar Cube Worker",1191761,2026-06-25T06:52:43Z,Regular,no
+"Fruit Drop",1191760,2026-06-25T06:52:41Z,Regular,no
+"Truffle Cook",1191983,2026-06-25T07:52:25Z,Regular,no
+"Chocolate Blob",1192175,2026-06-25T08:22:24Z,Regular,no
+"Sugar Cube",1191758,2026-06-25T06:50:58Z,Regular,no
+Truffle,1191757,2026-06-25T06:50:56Z,Regular,no
+"Quara Plunderer",1191596,2026-06-25T06:29:31Z,Regular,no
+"Quara Raider",1191595,2026-06-25T06:29:29Z,Regular,no
+Nibblemaw,1192047,2026-06-25T08:07:51Z,Regular,no
+"The Rootkraken",1140947,2025-11-08T17:59:23Z,Triggered,yes
+"Sugar Daddy",1205123,2026-09-06T09:49:07Z,"Triggered, Unblockable",yes
+"Sugar Mommy",1208265,2026-10-10T00:25:40Z,Unique,yes
+"Wafer Paper Butterfly",1192350,2026-06-25T08:40:33Z,Regular,no
+"Carnivorous Butterfly",1198135,2026-07-29T17:20:45Z,Triggered,no
+"Herd Weevil",1183162,2026-05-07T12:01:13Z,Regular,no
+"Blight Bug",1089110,2025-01-23T01:11:21Z,Regular,no
+"Common Beetle",1089112,2025-01-23T01:12:06Z,Regular,no
+"Grove Guardian",1205866,2026-09-11T21:19:19Z,Regular,no
+"Truffle Worker",1108549,2025-07-05T04:52:26Z,Triggered,no
+"Mint Drop",1108546,2025-07-05T04:51:39Z,Triggered,no
+"Cheeky Sugar Cube",1174399,2026-04-12T16:54:26Z,Triggered,no
+"Spellreaper Inferniarch",1198647,2026-08-02T02:13:26Z,Regular,no
+"Gorger Inferniarch",1191688,2026-06-25T06:40:55Z,Regular,no
+"Brinebrute Inferniarch",1198648,2026-08-02T02:15:15Z,Regular,no
+"Broodrider Inferniarch",1191687,2026-06-25T06:40:52Z,Regular,no
+"Sineater Inferniarch",1191686,2026-06-25T06:40:50Z,Regular,no
+"Hellhunter Inferniarch",1191684,2026-06-25T06:40:46Z,Regular,no
+Arbaziloth,1181346,2026-05-02T19:04:36Z,Regular,yes
+Twisterror,1177423,2026-04-22T05:14:18Z,Triggered,yes
+Gralvalon,1178767,2026-04-25T16:31:54Z,Triggered,yes
+Malvaroth,1179409,2026-04-26T18:54:47Z,Triggered,yes
+"Doctor Marrow (Podzilla)",1193703,2026-07-01T17:40:49Z,,yes
+Rotrender,1181332,2026-05-02T18:48:36Z,Raid,yes
+"Rotrender Hexed Horror",1181334,2026-05-02T18:49:43Z,Raid,yes
+"Rotrender Scourge of Azzilon",1181333,2026-05-02T18:49:13Z,Raid,yes
+"Rotrender Hexed Scourge",1181335,2026-05-02T18:49:51Z,Raid,yes
+"Monk's Apparition",1200910,2026-08-16T16:43:06Z,Regular,no
+"Dark Merudri",1098116,2025-04-08T09:46:45Z,Regular,no
+"Spirit Overlord",1124177,2025-08-27T02:36:58Z,Triggered,yes
+"Goshnar's Megalomania (Annihilation)",1172402,2026-04-05T22:12:25Z,Triggered,yes
+"Goshnar's Megalomania (Vulnerable)",1172403,2026-04-05T22:12:36Z,Triggered,yes
+"Monk Familiar",1105898,2025-06-17T05:17:30Z,Triggered,no
+"Sir Leopold",1204042,2026-08-29T19:59:01Z,Regular,yes
+"Tropical Desolator",1205503,2026-09-07T22:32:48Z,Triggered,yes
+"Blight Mariner",1206296,2026-09-15T20:19:35Z,Triggered,yes
+"Wrathful Archivist",1140964,2025-11-08T17:59:51Z,Triggered,yes
+"Sir Leonard",1206545,2026-09-20T13:50:19Z,Triggered,yes
+Inkwing,1205615,2026-09-09T13:23:34Z,Triggered,yes
+Vladrukh,1140962,2025-11-08T17:59:48Z,Triggered,yes
+"Cinder Wyrmling",1199508,2026-08-06T18:36:57Z,Regular,no
+"Shell Drake",1199517,2026-08-06T19:02:37Z,Regular,no
+Varg,1191943,2026-06-25T07:47:28Z,Regular,no
+"Norcferatu Nightweaver",1191944,2026-06-25T07:47:30Z,Regular,no
+"Norcferatu Heartless",1191942,2026-06-25T07:47:26Z,Regular,no
+Bluebeak,1191959,2026-06-25T07:50:44Z,Regular,no
+"Lion Hydra",1191963,2026-06-25T07:50:52Z,Regular,no
+Crusader,1204242,2026-08-31T20:44:34Z,Regular,no
+"Hawk Hopper",1191960,2026-06-25T07:50:46Z,Regular,no
+Headwalker,1204035,2026-08-29T19:50:01Z,Regular,no
+"Bramble Wyrmling",1191958,2026-06-25T07:48:04Z,Regular,no
+"Gloom Maw",1192259,2026-06-25T08:32:56Z,Regular,no
+"Orclops Bloodbreaker",1192258,2026-06-25T08:32:54Z,Regular,no
+"Dworc Shadowstalker",1192257,2026-06-25T08:32:51Z,Regular,no
+"Ink Splash",1191956,2026-06-25T07:47:59Z,Regular,no
+"Vicious Ink Splash",1118389,2025-07-30T19:47:37Z,Triggered,no
+"Overcharged Demon",1107991,2025-07-03T19:07:40Z,Triggered,no
+"Imp Minion",1143119,2025-11-20T10:06:25Z,Triggered,no
+"Vampiric Flesh",1112310,2025-07-21T19:40:21Z,Triggered,no
+"Digestive Ooze",1112311,2025-07-21T19:40:51Z,Triggered,no
+"Vampiric Heart",1112312,2025-07-21T19:41:08Z,Triggered,no
+"Norcferatu Minion",1112314,2025-07-21T19:47:32Z,Triggered,no
+"Norcferatu Abomination",1112315,2025-07-21T19:48:02Z,Triggered,no
+"Norcferatu Monstrosity",1112316,2025-07-21T19:48:19Z,Triggered,no
+"Blood Guardian",1112317,2025-07-21T19:49:02Z,?,no
+"Bound Cave Spider",1113490,2025-07-24T20:49:00Z,Triggered,no
+"Bound Iks Aucar",1204032,2026-08-29T17:48:56Z,Triggered,no
+"Bound Ape",1204033,2026-08-29T19:43:18Z,Triggered,no
+"Drowned Deck Hand",1117241,2025-07-27T08:29:20Z,Triggered,no
+"Blight Spitter",1117243,2025-07-27T08:29:47Z,Triggered,no
+"Enpa Yolo",1143173,2025-11-20T22:30:39Z,Regular,no
+"Tame Terror Bird",1122481,2025-08-17T23:03:11Z,Regular,no
+"Vampire Bat",1181341,2026-05-02T18:53:47Z,Triggered,no
+"Vampiric Essence",1131210,2025-10-01T19:50:27Z,Triggered,no
+"Blood Pool",1125674,2025-09-02T08:31:52Z,Triggered,no
+"Crusader Guardian",1204040,2026-08-29T19:58:49Z,Triggered,no
+"Corrupted Skeleton",1200695,2026-08-15T19:19:17Z,Regular,no
+"Corrupted Ghost",1200694,2026-08-15T19:18:41Z,Regular,no
+"Muglex Clan Chief",1203218,2026-08-22T20:56:15Z,Regular,yes
+"The Corruptor",1200696,2026-08-15T19:19:55Z,Regular,yes
+"Creepy Crawler",1194896,2026-07-08T00:12:36Z,Regular,no
+"Crypt Construct",1195839,2026-07-13T17:58:08Z,Regular,no
+"Crypt Fiend",1194901,2026-07-08T00:30:45Z,Regular,no
+"Crypt Mage",1195838,2026-07-13T17:56:52Z,Regular,no
+Cyclursus,1195840,2026-07-13T17:59:48Z,Regular,no
+"Haunted Hunter",1194915,2026-07-08T00:43:05Z,Regular,no
+Imperial,1195192,2026-07-10T23:14:44Z,Regular,no
+"Night Harpy",1194921,2026-07-08T02:06:50Z,"Regular, Unblockable",no
+"Raubritter Chastener",1195804,2026-07-13T16:58:00Z,"Regular, Unblockable",no
+"Raubritter Marksman",1195803,2026-07-13T16:53:51Z,"Regular, Unblockable",no
+"Raubritter Skirmisher",1195802,2026-07-13T16:53:39Z,"Regular, Unblockable",no
+Stag,1192113,2026-06-25T08:18:08Z,"Regular, Unblockable",no
+"Walking Dread",1195795,2026-07-13T16:23:14Z,regular,no
+"Yorik Youngbook",1175878,2026-04-19T17:32:50Z,,yes
+"Percy Peacetinker",1177964,2026-04-23T17:56:51Z,,yes
+"Grendel Greenlunch",1177956,2026-04-23T17:56:40Z,,yes
+"Fiona Firstdream",1177954,2026-04-23T17:56:38Z,,yes
+"Nigel Neverguess",1195818,2026-07-13T17:26:38Z,Regular,yes
+"The Gravedigger",1188547,2026-06-06T21:45:38Z,Triggered,yes
+"Ice Horror",1197567,2026-07-24T08:10:32Z,Triggered,yes
+"Eldritch Dragon Lord",1188545,2026-06-06T21:42:31Z,Triggered,yes
+"Court Warlock",1195816,2026-07-13T17:21:29Z,Triggered,yes
+"Michael the Stalwart",1195817,2026-07-13T17:22:26Z,"Regular, Unique",yes
+Adlerauge,1195821,2026-07-13T17:29:58Z,Regular,yes
+Clavius,1195820,2026-07-13T17:29:38Z,"Regular, Unique",yes
+"Overseer Osverger",1195819,2026-07-13T17:28:56Z,Regular,yes
+"Bone Overlord",1195313,2026-07-11T20:22:48Z,Triggered,yes
+"Adventurer Group",1188550,2026-06-06T21:49:15Z,Triggered,yes
+"Bone Bear",1195831,2026-07-13T17:44:37Z,Triggered,no
+"Bright Crystal",1195837,2026-07-13T17:55:09Z,Triggered,no
+"Fatal Bug",1188551,2026-06-06T21:49:37Z,Triggered,yes
+"Bonelord Totem",1195833,2026-07-13T17:46:07Z,Triggered,no
+"An Eye",1195829,2026-07-13T17:41:14Z,Triggered,no
+"Bone Barrier",1195830,2026-07-13T17:43:25Z,Triggered,no
+"Elyrax's Soulcage",1195841,2026-07-13T18:02:05Z,Triggered,no
+"Elyrax's Spirit",1195845,2026-07-13T18:05:35Z,Triggered,no
+"Bonelords's Phylactery",1195834,2026-07-13T17:48:36Z,Triggered,no
+"Enthralled Dragon",1195846,2026-07-13T18:14:32Z,Triggered,no
+"Lizard Commander",1189492,2026-06-16T09:34:07Z,Regular,no
+"Herald of Fire",1205609,2026-09-09T12:48:50Z,Regular,yes
+"Infernoid Hound",1191730,2026-06-25T06:45:08Z,"Regular, Unblockable",no
+"Infernoid Blob",1191729,2026-06-25T06:45:06Z,Regular,no
+"Infernoid Spiritual",1191732,2026-06-25T06:45:13Z,"Unblockable, Regular",no
+"Infernoid Soul",1191731,2026-06-25T06:45:11Z,Regular,no
+"Lizard Executioner",1189491,2026-06-16T09:33:22Z,Regular,no
+"Lizard Swordmaster",1189490,2026-06-16T09:32:53Z,Regular,no
+"Lizard Magician",1189489,2026-06-16T09:31:35Z,Regular,no
+"Lizard Henchman",1189488,2026-06-16T09:29:39Z,Regular,no
+"Sea Captain",1191852,2026-06-25T07:14:57Z,Regular,no
+"Pirate Quartermaster",1191851,2026-06-25T07:14:55Z,Regular,no
+"Pirate Cook",1191850,2026-06-25T07:14:52Z,Regular,no
+"Pirate Gunner",1191849,2026-06-25T07:14:50Z,Regular,no
+"Pirate Navigator",1191848,2026-06-25T07:14:48Z,Regular,no
+"Poisoned Raubritter",1195814,2026-07-13T17:18:19Z,Triggered,no
+"Energised Raubritter",1195812,2026-07-13T17:17:58Z,Triggered,no
+"Frozen Raubritter",1195813,2026-07-13T17:18:08Z,Triggered,no
+"Raging Raubritter",1195815,2026-07-13T17:18:25Z,Triggered,no
+"Flickering Spirit Elemental",1178385,2026-04-24T13:53:25Z,Regular,no
+"Psychic Spirit Elemental",1178387,2026-04-24T13:53:58Z,Regular,no
+"Devoted Radiant Acolyte",1203683,2026-08-26T19:49:26Z,Regular,no
+"Devoted Radiant Inquisitor",1203543,2026-08-25T20:51:47Z,Regular,no
+"Devoted Radiant Paragon",1203681,2026-08-26T19:49:13Z,Regular,no
+"Devoted Radiant Templar",1203544,2026-08-25T20:51:49Z,Regular,no
+"Devoted Radiant Warden",1203682,2026-08-26T19:49:21Z,Regular,no
+"Devoted Radiant Zealot",1203545,2026-08-25T20:54:06Z,Regular,no
+"Iceplume Strider",1198019,2026-07-28T08:54:23Z,Regular,no
+Jaracal,1204051,2026-08-29T20:54:46Z,Regular,no
+"Moonspawn Blightspitter",1200619,2026-08-15T03:18:54Z,Regular,no
+"Moonspawn Oozecrown",1200620,2026-08-15T03:19:19Z,Regular,no
+"Moonstone Excavator",1195792,2026-07-13T16:17:33Z,Regular,no
+"Moonstone Overseer",1195791,2026-07-13T16:17:24Z,Regular,no
+"Radiant Acolyte",1203537,2026-08-25T20:46:58Z,Regular,no
+"Radiant Inquisitor",1203540,2026-08-25T20:49:31Z,Regular,no
+"Radiant Paragon",1203538,2026-08-25T20:47:00Z,Regular,no
+"Radiant Templar",1203541,2026-08-25T20:49:34Z,Regular,no
+"Radiant Warden",1203536,2026-08-25T20:46:57Z,Regular,no
+"Radiant Zealot",1203539,2026-08-25T20:49:29Z,Regular,no
+"Silverfrost Sentinel",1195702,2026-07-13T14:41:49Z,Regular,no
+"True Feverbloom Asura",1205690,2026-09-09T23:22:05Z,Regular,no
+"Winged Jaracal",1204049,2026-08-29T20:52:05Z,Regular,no
+"The Moonsnow Magnolia",1203380,2026-08-24T08:17:32Z,,yes
+"Mimar Haffar",1203381,2026-08-24T16:55:02Z,Triggered,yes
+"Maior Domus",1206176,2026-09-14T03:26:59Z,,yes
+Phosphorus,1196973,2026-07-19T08:11:31Z,,yes
+"Moonspawn Juggernaut",1206526,2026-09-19T12:29:55Z,Raid,yes
+"Rakesh Moonfang",1197716,2026-07-25T17:46:42Z,Regular,yes
+"Phosphorus (Final)",1197584,2026-07-24T17:43:37Z,,yes
+"Maior Domus (Final)",1195748,2026-07-13T14:47:03Z,,yes
+"Mimar Haffar (Final)",1195646,2026-07-13T14:40:17Z,,yes
+"Elite Fanatic",1198637,2026-08-02T01:48:20Z,Triggered,no
+"Moonsilver Protector",1198634,2026-08-02T01:44:25Z,Triggered,no
+"Moonsilver Sentinel",1198635,2026-08-02T01:44:45Z,Triggered,no
+"Moonsilver Custodian",1198631,2026-08-02T01:43:53Z,Triggered,no
+"Moonstone Miner",1198626,2026-08-02T01:35:46Z,Triggered,no
+"Moonsilver Guardian",1198633,2026-08-02T01:44:17Z,Triggered,no
+"Cult Initiate",1195864,2026-07-13T18:56:51Z,Regular,no

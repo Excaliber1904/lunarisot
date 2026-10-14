@@ -40,6 +40,10 @@ $tests = @(
 	# tools/mapaudit/reach.php: a walk over a dumped box of the map, doors open or closed; is a scripted gate's area
 	# really closed? (quest lane 2, P0-F GD3, 2026-10-14; findings (143), (145))
 	'deploy\tests\tools_mapaudit_reach.php'
+	# the respawn list (tools/spawn-blocking/make.php): which creatures wait while a player is near, against TibiaWiki's own
+	# examples, no creature the release holds in it, and both datapack copies the generator's output (playtest chat C,
+	# part C3, 2026-10-14; owner D106)
+	'deploy\tests\rsp_spawn_list.php'
 	# the test harness's own safety: /test fails a test that took an engine method off and puts it back, and puts back a
 	# stub left in place after 10 minutes unless a later test of the run does; bb_lib's stubs are put back once, safely
 	# (quest lane 1, P0-H1, 2026-10-14; LuaJIT and stand-ins; lesson L06 seen again: a test took Player.getLevel off server 1)

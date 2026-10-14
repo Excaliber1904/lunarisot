@@ -1,0 +1,55 @@
+diff --git a/src/creatures/monsters/spawns/spawn_monster.cpp b/src/creatures/monsters/spawns/spawn_monster.cpp
+index 6625912..78e8459 100644
+--- a/src/creatures/monsters/spawns/spawn_monster.cpp
++++ b/src/creatures/monsters/spawns/spawn_monster.cpp
+@@ -181,10 +181,23 @@ SpawnMonster::~SpawnMonster() {
+ 	stopEvent();
+ }
+ 
++// LunarisOT (l02, owner D106: respawn as in real Tibia): a respawn waits while a player is within 8 squares east-west
++// and 6 north-south on the spawn's floor, so a creature appears at least 2 squares off a player's 15 x 11 screen
++// (TibiaWiki "Spawn"); Canary waited within 11 squares each way (MAP_MAX_VIEW_PORT_X/Y). The players are read from the
++// map, not the spectator cache (a cache entry another caller widened can hold an older, smaller list, and a spawn's
++// square would add an entry per check); the exact box is checked here as well.
++static constexpr int32_t SPAWN_BLOCK_RANGE_X = 8;
++static constexpr int32_t SPAWN_BLOCK_RANGE_Y = 6;
++
+ bool SpawnMonster::findPlayer(const Position &pos) {
+-	auto spectators = Spectators().find<Player>(pos);
+-	return std::ranges::any_of(spectators, [](const auto &spectator) {
+-		return !spectator->getPlayer()->hasFlag(PlayerFlags_t::IgnoredByMonsters);
++	auto spectators = Spectators().find<Player>(pos, false, SPAWN_BLOCK_RANGE_X, SPAWN_BLOCK_RANGE_X, SPAWN_BLOCK_RANGE_Y, SPAWN_BLOCK_RANGE_Y, false);
++	return std::ranges::any_of(spectators, [&pos](const auto &spectator) {
++		const auto &player = spectator->getPlayer();
++		if (!player || player->hasFlag(PlayerFlags_t::IgnoredByMonsters)) {
++			return false;
++		}
++		const Position &playerPos = player->getPosition();
++		return playerPos.z == pos.z && Position::getDistanceX(playerPos, pos) <= SPAWN_BLOCK_RANGE_X && Position::getDistanceY(playerPos, pos) <= SPAWN_BLOCK_RANGE_Y;
+ 	});
+ }
+ 
+diff --git a/src/lua/functions/creatures/monster/monster_functions.cpp b/src/lua/functions/creatures/monster/monster_functions.cpp
+index bba3c32..de37b31 100644
+--- a/src/lua/functions/creatures/monster/monster_functions.cpp
++++ b/src/lua/functions/creatures/monster/monster_functions.cpp
+@@ -438,14 +438,15 @@ int MonsterFunctions::luaMonsterSetSpawnPosition(lua_State* L) {
+ 		return 1;
+ 	}
+ 
+-	const uint32_t eventschedule = g_eventsScheduler().getSpawnMonsterSchedule();
+-
+ 	const Position &pos = monster->getPosition();
+ 	monster->setMasterPos(pos);
+ 
+ 	const auto &spawnMonster = g_game().map.spawnsMonster.getspawnMonsterList().emplace_back(std::make_shared<SpawnMonster>(pos, 5));
+-	uint32_t interval = Lua::getNumber<uint32_t>(L, 2, 90) * 1000 * 100 / std::max((uint32_t)1, (g_configManager().getNumber(RATE_SPAWN) * eventschedule));
+-	spawnMonster->addMonster(monster->m_monsterType->typeName, pos, DIRECTION_NORTH, static_cast<uint32_t>(interval));
++	// LunarisOT (l02): the interval as given; SpawnMonster::addMonster divides it by the respawn rates itself (rateSpawn,
++	// the boosted creature, the event's rate). Divided here as well, rateSpawn and an event's rate counted twice: at a
++	// Rapid Respawn event (5x) Grimvale's spawns came back 25 times as fast.
++	const uint32_t interval = Lua::getNumber<uint32_t>(L, 2, 90) * 1000;
++	spawnMonster->addMonster(monster->m_monsterType->typeName, pos, DIRECTION_NORTH, interval);
+ 	spawnMonster->startSpawnMonsterCheck();
+ 
+ 	Lua::pushBoolean(L, true);
