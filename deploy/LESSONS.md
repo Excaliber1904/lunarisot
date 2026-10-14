@@ -48,7 +48,7 @@ Template:
 | L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed; seen again 2026-10-07 (the login server's limiter, L34) |
 | L04 | 2026-10-05 | Engine, money | Coins written as an absolute value read earlier | Relative SQL rule; h01 | Closed |
 | L05 | 2026-10-05 | Lua, money | Rent paid in SQL, "paid until" in the hourly-saved store | Money and flags together (rule) | Open (house rent) |
-| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack; client chat 3: test problem reports left in the login server's folder, and session marks a forced stop left in test builds, now cleared by their runners, each with a check); seen again 2026-10-08 (quest lane 1: an older test leaked new counters; a test removed a bot's outfit entry it could not see; finding (109); quest lane 2: a test's teleport left Bot Tester 1 in a monster area, where it died; a reward gave it the other sex's outfit, which no check could see); seen again 2026-10-14 (quest lane 1: a test's second put-back took `Player.getLevel` off server 1 and every login failed for 19 minutes; now a check that blocks it: `/test`'s class guard) |
+| L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack; client chat 3: test problem reports left in the login server's folder, and session marks a forced stop left in test builds, now cleared by their runners, each with a check); seen again 2026-10-08 (quest lane 1: an older test leaked new counters; a test removed a bot's outfit entry it could not see; finding (109); quest lane 2: a test's teleport left Bot Tester 1 in a monster area, where it died; a reward gave it the other sex's outfit, which no check could see); seen again 2026-10-14 (quest lane 1: a test's second put-back took `Player.getLevel` off server 1 and every login failed for 19 minutes; now a check that blocks it: `/test`'s class guard); seen again 2026-10-14 (playtest chat C: a cleanup that missed GOD's slots, a scripted client's old request file, and throwaway characters' keys written back by the server's cache: finding (158)) |
 | L07 | 2026-10-05 | Tests, tooling | `Select-Object -First` killed a test's cleanup: bot left Super Admin | Rule; cleanup in shutdown functions | Closed; seen again 2026-10-07 (a killed test is now put back at its next start) |
 | L08 | 2026-10-03 | Git | Commits swept in other chats' staged work and rows | `git-stage-rows.php`; index check before staging | Closed, seen 3 times |
 | L09 | 2026-10-01 | NPC lib | A shared-lib change broke every long NPC answer; only a wide test caught it | Shared hot paths run the area's regression | Closed |
@@ -109,12 +109,13 @@ Template:
 | L64 | 2026-10-08 | NPC lib, tests | An NPC farewell set as a table of lines is never said (the talk's end cancels it), and the tests passed: they record what the script hands to `NpcHandler:say`, not what the player gets | A farewell or walk-away line is one line of text; the quest audit's `pitfall-npc-table-end`; `tools_npc_end_lines.php` in `tools-suite.ps1`; memory `canary-engine-pitfalls` | Closed |
 | L65 | 2026-10-08 | Login server, races | A request read the time before it waited for the row it judged: a forget that committed during the wait was judged by the earlier time | A time compared with a locked row is read after the lock, on every try: the clock passed as a function, a test whose clock moves at the lookup, a live test that ends the row during the wait | Closed (sweep: the login server's and the website's time comparisons) |
 | L66 | 2026-10-08 | Tests, client data | A use handler waited for a target the client can never send: the sacramental wine has no "use with", so the Aspiring Oracle's sacrifices could never count in the game, while its test passed a statue as the target | Tests call handlers as the engine does (`KM.onUse`: a plain use gets the engine's stand-in table, "use with" only for items with the multiuse flag); a quest item a player uses gets one real-client use in a test; the quest audit's `pitfall-use-target` | Closed for ours; The Curse Spreads' symbol open (finding (117)); seen again 2026-10-08 (quest lane 2: a test's positions for a carried item, `KM.enginePos`) |
-| L67 | 2026-10-08 | Lua, items | An exchange took the old items first and gave them back when the new one did not fit; the give-back failed for the same reason (a full main backpack, a character over capacity), so parts were lost | An exchange gives the new item first and takes the old ones after; a failure test uses the engine's real refusal, not a stub for one item | Closed (sweep: no other take-then-give-back in data-otservbr-global; the engine's way: finding (120)) |
+| L67 | 2026-10-08 | Lua, items | An exchange took the old items first and gave them back when the new one did not fit; the give-back failed for the same reason (a full main backpack, a character over capacity), so parts were lost | An exchange gives the new item first and takes the old ones after; a failure test uses the engine's real refusal, not a stub for one item | Closed (sweep: no other take-then-give-back in data-otservbr-global; the engine's way: finding (120)); seen again 2026-10-14 (the engine's own equip exchange: L73; Canary's `/i`) |
 | L68 | 2026-10-14 | Engine, Lunaris Client | A stream viewer got the streamer's packets as they were: a creature only the streamer's client had met crashed the viewer's client; only bots that never read creatures had watched in tests | Test a feature that sends one client's view to another with the real receiving client and a state only the sender's client has; `livestream-run.ps1` in the engine suite; QUALITY-STANDARDS 2.6; memory | Closed (sweep: no other forwarding of one connection's packets; the client's other 24 creature lookups guarded) |
 | L69 | 2026-10-14 | Tests | A test helper's square search took a house's square: the engine refuses a forced teleport there to a player who is not invited, with no log line above debug, and the bot stayed where it was | A square picked for a player skips `tile:getHouse()`; a test checks `teleportTo`'s answer; `km_lib_squares.php` in `tools-suite.ps1`; memory | Open (sweep: 11 searches in other chats' helpers; `rsu_lib` fixed in 2d37ca16, ten listed for their owners) |
 | L70 | 2026-10-08 | Canary, login | A login event called its quest library directly: a Lua error there (a library that failed to load, a nil) would refuse every login on the server; caught by part C's review before the commit | A login event looks its library up when it runs and calls it under `pcall` with a nil guard; a test per login event without its library; QUALITY-STANDARDS 2.2 "Login events" | Open (sweep: three unguarded login events, finding (121)) |
 | L71 | 2026-10-14 | Engine, tests | A fix was judged by three clean runs of a symptom that came once in five: the livestream viewers' "invalid ping" had a second cause, upstream's viewer branch reading the ping bytes the wrong way round | A symptom that depends on a timer's phase is proven by a test that drives the mechanism (the exact bytes in, the exact answers out); read both ends of a protocol before naming a cause; QUALITY-STANDARDS 3.1; memory | Closed (645aa8d2; sweep: the three places in `protocolgame.cpp` that read the ping bytes; two tool traps found: a tracker finding, a memory note) |
 | L72 | 2026-10-14 | NPC Lua | An NPC callback's parameter named `type` hid Lua's `type()`: every token and renown trade of Gnomally failed with a Lua error | A check that blocks: `tools_lua_shadowed_type.php` in `tools-suite.ps1` (a function with a `type` parameter that calls `type(`); the trade's own test (`bb2_tasks`) | Closed (sweep: 8,024 Lua files of both datapacks and the overrides, no other case) |
+| L73 | 2026-10-14 | Engine, items, tests | An upstream move took the worn item off for an equip it then refused, and never put it back: gear above the character's level, dragged onto a worn slot, left the worn item on the floor; no test had moved gear a character may not wear, and the staff's tests ran as GOD, who wears anything | A move or exchange that takes something out first puts it back when a later step fails, in the engine too (L67's rule); a test of a refusal uses a normal character; the item-move cases run with every engine build (`eq_moves`, `engine-suite.ps1`) | Closed (6ac04447; sweep: the engine's other two-step moves, findings (146), (147), (149)) |
 
 ## The lessons
 
@@ -309,6 +310,17 @@ Template:
   `deploy/tests/tools_test_guard.php` (in `tools-suite.ps1`): on the old harness 6 of its 14 checks fail; `bb_lib_stubs`
   (11 checks, a second put-back among them). Tracker finding (109) is partly settled by it (the `math.random` case too;
   other plain globals stay open).
+- **Seen again (2026-10-14, playtest chat C):** three leftovers of its own tests. `gi_create_item`'s first run left a
+  steel helmet on GOD: `/i` put it into his empty head slot, and the cleanup looked only in his bags (removed with GOD
+  offline, one `player_items` row; his snapshot the same after). An old "quit" request file of `eq_moves` logged
+  `rsp_respawn`'s scripted client out the moment it logged in. And the throwaway "Equip Tester", deleted with its
+  `kv_store` rows while the server ran, came back as orphan rows at the next save, 10 keys a run (11 sets on the two
+  servers): the server keeps a logged-out player's keys in its cache and writes the whole cache. Strengthened: a
+  cleanup covers every place the action can put an item (the slots, the bags, the square), and a test whose action
+  runs between two steps arms its cleanup first (`gi_precheck`); a runner deletes `pr_client.php`'s request and answer
+  files before it starts the client; a throwaway character's keys are removed through the engine (`kv.remove`:
+  `eq_tester_keys.lua`, fcc13335) or the character with the server stopped (`rsp_respawn.ps1`); the 11 sets are
+  deleted, and none came back after a stop. Sweep: five other tools delete characters (finding (158)).
 
 ### L07: A pipe killed a test's cleanup (2026-10-05, tests and tooling)
 
@@ -1804,6 +1816,11 @@ Template:
   little capacity), not a stub for one item. Memory `canary-engine-pitfalls` (a full main backpack hides its bags).
 - **Sweep:** data-otservbr-global searched for other take-then-give-back code by the review: none. The engine's
   behaviour is finding (120) (rewards given "anywhere" fail or drop while inner bags have room).
+- **Seen again (2026-10-14, playtest chat C):** the class in the engine itself: its equip exchange took the worn item
+  off and gave nothing back when the equip was refused (L73, fixed in 6ac04447). And finding (120)'s full main
+  backpack made Canary's `/i` put every stack into a backpack it never placed, with `addItemEx`'s answer unchecked
+  (8e6caccb: `/i` places the stacks itself). Strengthened: L73's rule covers the engine; the datapack's other
+  unchecked adds are finding (152).
 
 ### L68: A stream viewer got the streamer's packets as they were, built for what the streamer's client knew (2026-10-14, engine, Lunaris Client)
 
@@ -1936,3 +1953,27 @@ Template:
   `type` parameter that calls `type(` in its body; it fails on the buggy callback and passes the fix.
 - **Sweep:** 8,024 Lua files: no other case. 491 NPC files name the parameter `type`; outside Gnomally, the two calls
   of `type()` in NPC files (`blind_orc.lua:52`, `walter_jaeger.lua:166`) sit outside those callbacks.
+
+### L73: An upstream move took the worn item off for an equip it then refused, and never put it back (2026-10-14, engine, items)
+
+- **What happened:** in the owner's playtest of 2026-10-14, gear above the character's level, dragged onto a worn slot,
+  left the worn item on the ground where the new one had lain, and nothing was equipped. Canary's `Player::queryAdd`
+  answered "needs an exchange" for an occupied slot before it checked whether the player may wear the new item;
+  `Game::internalMoveItem` moved the worn item to the new one's place, asked again, got "You cannot dress this object
+  there." and never moved it back. The same for another vocation's armor, for an item too heavy once the worn one was
+  off, for the equip hotkey (it took the worn item off before its own check), and for `player.lua`'s two-handed block
+  (it moved the other hand's item into the bag first).
+- **Why it got through:** upstream code that no test walked: no test moved gear a character may not wear onto an
+  occupied slot, and the staff's tests ran as GOD, whose group wears anything (`ignoreweaponcheck`). A refusal is an
+  ordinary message, so only the result showed (the item on the floor), and only a player saw it.
+- **Fixed:** engine l01 and `player.lua`'s block in 6ac04447 (playtest chat C, part C1): the equip check before the
+  exchange, the undo of a failed exchange (its decay started again), the hotkey's check before it takes anything off
+  and its put-back, `player:canWearItem` for scripts. Test `eq_moves`: 17 cases by a scripted real client with a
+  normal level-25 knight (from the floor, the backpack, a bag on the floor, the hotkey), in `engine-suite.ps1`: the 14
+  bug cases failed on the exe before, 3 more on l01's first build (its review), 52 of 52 now.
+- **Prevention:** a move or exchange that takes something out first puts it back when a later step fails, in the
+  engine too (L67's rule, written for scripts); a test of something a player may not do uses a normal character
+  (group 1), never only GOD; the item-move cases run with every engine build (`engine-suite.ps1`).
+- **Sweep:** the engine's other moves of an item in two steps, read in C1 and its review: the onItemMoved event fires
+  after a move that failed (finding (146)), a trade's second move is not checked (147), and an exchange can put the
+  worn item onto a square that passes it on (149). None was run; all three are for engine chat M.
