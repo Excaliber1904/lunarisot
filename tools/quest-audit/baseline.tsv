@@ -48,7 +48,6 @@ dead-aid	24836	register: Ferumbras' Ascension Quest (P0-K); Rift Warrior Outfits
 dead-aid	26667	register: Forgotten Knowledge Quest (P0-H2)	aid 26667 is registered in data-otservbr-global/scripts/quests/forgotten_knowledge/movements_ice_teleport.lua but no item on a map has it
 dead-aid	30492	LAUNCH-PLAN Quests finding (4)	aid 30492 is registered in data-otservbr-global/scripts/actions/rookgaard/chest.lua but no item on a map has it
 dead-aid	34301	register: Ferumbras' Ascension Quest (P0-K); Rift Warrior Outfits Quest (P0-K)	aid 34301 is registered in data-otservbr-global/scripts/quests/ferumbras_ascension/movements_shulgrax_lever.lua but no item on a map has it
-dead-aid	36568	register: Grave Danger Quest (P0-F)	aid 36568 is registered in data-otservbr-global/scripts/quests/grave_danger_quest/movements_cobra_mini_bosses.lua but no item on a map has it
 dead-aid	36569	register: Grave Danger Quest (P0-F)	aid 36569 is registered in data-otservbr-global/scripts/quests/grave_danger_quest/actions_custodian_door.lua but no item on a map has it
 dead-aid	40015	LAUNCH-PLAN Quests finding (4)	aid 40015 is registered in data-otservbr-global/scripts/custom/movement_trainer_exit.lua but no item on a map has it (only on a custom map the server does not load)
 dead-aid	47710	register: Their Master's Voice World Change (P3-A)	aid 47710 is registered in data-otservbr-global/scripts/quests/their_masters_voice/movements_entrance.lua but no item on a map has it

@@ -2917,6 +2917,9 @@ Storage = {
 				QuaidKilled = 46856,
 				ScarlettKilled = 46857,
 				FireWall = 46858,
+				-- LunarisOT (P0-F, 2026-10-14): one pass through the flames east of the Custodian's room, set by each of his deaths
+				-- and used up by the pass (movements_cobra_mini_bosses.lua); CustodianKilled stays set for good
+				CustodianPass = 46953,
 				Graves = {
 					Progress = 46859,
 					Edron = 46860,

@@ -5,8 +5,11 @@ local config = {
 		stor = Storage.Quest.U12_20.GraveDanger.GaffirKilled,
 		cobra = 1,
 	},
+	-- (pass: LunarisOT, P0-F 2026-10-14: each of his deaths gives one pass through the flames east of his room, which the
+	-- flames use up; CustodianKilled stays set for good)
 	["custodian"] = {
 		stor = Storage.Quest.U12_20.GraveDanger.CustodianKilled,
+		pass = Storage.Quest.U12_20.GraveDanger.CustodianPass,
 	},
 	["guard captain quaid"] = {
 		stor = Storage.Quest.U12_20.GraveDanger.QuaidKilled,
@@ -73,6 +76,10 @@ function grave_danger_death.onDeath(creature, corpse, killer, mostDamageKiller)
 			if creature:getName():lower() == "scarlett etzel" then
 				player:addAchievement("A Study in Scarlett")
 			end
+		end
+
+		if player and bossConfig.pass then
+			player:setStorageValue(bossConfig.pass, 1)
 		end
 
 		if player and bossConfig.cobra and player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Cobra) < bossConfig.cobra then

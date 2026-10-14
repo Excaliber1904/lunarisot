@@ -230,8 +230,10 @@ return function(t)
 					m:remove()
 				end
 			end
-			if not hadOutfit and b:hasOutfit(own(b)) then
-				b:removeOutfit(own(b))
+			-- (removeOutfitsForever: should a save have run during the test, the engine's saved outfit keys would bring a
+			-- plain removeOutfit's outfit back at the next login; the GD3 review, 2026-10-14)
+			if not hadOutfit then
+				b:removeOutfitsForever({ own(b) })
 			end
 			if not hadAchievement and b:hasAchievement("Inquisition's Hand") then
 				b:removeAchievement("Inquisition's Hand")

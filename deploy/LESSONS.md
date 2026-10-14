@@ -60,7 +60,7 @@ Template:
 | L15 | 2026-09-30 | Tests, data | A test's made-up day pruned today's real rows | Prune from the real day (rule) | Closed |
 | L16 | 2026-10-04 | Lua | `a and b() or c()` ran `c()` when `b()` returned false | Rule (a luacheck rule proposed 2026-10-06) | Closed; seen again 2026-10-06 (a test's setup; sweep: finding (55)) |
 | L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open; seen again 2026-10-08 (the login server: a client that left wrote errors, X-06, fixed in 19342bfb) |
-| L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open |
+| L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open; seen again 2026-10-14 (quest lane 2: a quest key's meaning changed without a search for its other readers; caught by the adversarial review before the commit) |
 | L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1; engine chat K: double quotes stripped from native arguments); seen again 2026-10-08 (quest lane 1: the runner reads 25 header lines; Set-Location persists; variable names ignore case) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
 | L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
@@ -445,6 +445,15 @@ Template:
   found three more old bugs in the same NPC's dialogue (the level gate skipped for a seeker never invited, the
   Dawnport shrines set back to 0 by the invitation, a "yes" with nothing to do leaving the talk stuck), each fixed with
   a check in `wotm_full`: reading the whole callback, not only the lines we changed, would have found them first.
+- **Seen again (2026-10-14, quest lane 2, Grave Danger GD3; caught before the commit):** a quest key's meaning changed
+  without a search for its other readers. To let the Cobra Bastion's flames pass "only once" per Custodian kill (TibiaWiki),
+  the first version set `GraveDanger.CustodianKilled` back to 0 at each pass; Quaid's den (`movements_quaidDen.lua`)
+  and Scarlett's room (`cobra_bastion/actions_scarlett.lua`) read that key as "the Custodian is dead", so after a pass
+  the den would have sent the player out. The adversarial review found it (its brief named section 3's "callers").
+  Fixed: the kill stays set for good, and a new key (`GraveDanger.CustodianPass`) holds the one pass: each of his
+  deaths sets it, the flames use it up; `gd3_cobra_ids` checks the den after a pass. Strengthened: before you change
+  what a storage or KV key holds, search every reader of it (`server\data` and `server\data-otservbr-global` apart,
+  the Quest Log catalogs, the tests); memory `canary-engine-pitfalls`.
 
 ### L19: The same tool traps cost time in chat after chat (2026-10-06, process)
 
