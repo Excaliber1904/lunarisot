@@ -98,6 +98,10 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 - Every lookup is null-checked.
 - The work at logout and at the save is bounded.
 - Saves stay compatible with the database and the 15.11 clients. Every fix has a test and a rollback.
+- A feature that sends one client's packets or view to another client (the livestream) is tested with the real
+  receiving client, with a state only the sender's client has (a creature it met before) in front of the receiver: the
+  packets carry what the sender's client knows and its kind of client's layout. Bots that don't read what they get
+  prove only that the connection stays up (L68).
 
 ## 3. Test methods
 
@@ -218,7 +222,8 @@ A test that no runner calls stops protecting us: register it in the same commit.
   area.
 - **Website suites:** `deploy/tests/*.php`. There is no single runner yet: the quality review night's
   `scripts/quality-gate.ps1` will list them.
-- **Client suites:** `deploy/ltc/` (the client chats).
+- **Client suites:** `deploy/ltc/` (the client chats). A client test of an engine fix goes into
+  `deploy/tests/engine-suite.ps1` as a script with its `Path` (the livestream viewer test, `livestream-run.ps1`, L68).
 - **Static checks:**
   - `tools\php\php.exe tools\storage-check.php ...` and `tools\quest-audit\quest-audit.php` (memory
     `tibiaot-project-basics`);

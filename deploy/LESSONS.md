@@ -110,6 +110,7 @@ Template:
 | L65 | 2026-10-08 | Login server, races | A request read the time before it waited for the row it judged: a forget that committed during the wait was judged by the earlier time | A time compared with a locked row is read after the lock, on every try: the clock passed as a function, a test whose clock moves at the lookup, a live test that ends the row during the wait | Closed (sweep: the login server's and the website's time comparisons) |
 | L66 | 2026-10-08 | Tests, client data | A use handler waited for a target the client can never send: the sacramental wine has no "use with", so the Aspiring Oracle's sacrifices could never count in the game, while its test passed a statue as the target | Tests call handlers as the engine does (`KM.onUse`: a plain use gets the engine's stand-in table, "use with" only for items with the multiuse flag); a quest item a player uses gets one real-client use in a test; the quest audit's `pitfall-use-target` | Closed for ours; The Curse Spreads' symbol open (finding (117)); seen again 2026-10-08 (quest lane 2: a test's positions for a carried item, `KM.enginePos`) |
 | L67 | 2026-10-08 | Lua, items | An exchange took the old items first and gave them back when the new one did not fit; the give-back failed for the same reason (a full main backpack, a character over capacity), so parts were lost | An exchange gives the new item first and takes the old ones after; a failure test uses the engine's real refusal, not a stub for one item | Closed (sweep: no other take-then-give-back in data-otservbr-global; the engine's way: finding (120)) |
+| L68 | 2026-10-14 | Engine, Lunaris Client | A stream viewer got the streamer's packets as they were: a creature only the streamer's client had met crashed the viewer's client; only bots that never read creatures had watched in tests | Test a feature that sends one client's view to another with the real receiving client and a state only the sender's client has; `livestream-run.ps1` in the engine suite; QUALITY-STANDARDS 2.6; memory | Closed (sweep: no other forwarding of one connection's packets; the client's other 24 creature lookups guarded) |
 
 ## The lessons
 
@@ -1744,3 +1745,35 @@ Template:
   little capacity), not a stub for one item. Memory `canary-engine-pitfalls` (a full main backpack hides its bags).
 - **Sweep:** data-otservbr-global searched for other take-then-give-back code by the review: none. The engine's
   behaviour is finding (120) (rewards given "anywhere" fail or drop while inner bags have room).
+
+### L68: A stream viewer got the streamer's packets as they were, built for what the streamer's client knew (2026-10-14, engine, Lunaris Client)
+
+- **What happened:** the owner streamed with one Lunaris Client and watched with another; the viewer crashed
+  (2026-10-08 16:47, report LR-QNC2D6: an access violation in OTClient's `ProtocolGame::getCreature`,
+  `LunarisClient.exe+0x28133c`). Canary's livestream sends the streamer's own packets to its viewers as they are
+  (`LivestreamManager::broadcastPacket`), and the server builds them with the streamer's known-creature set: a creature
+  the streamer's client had met before the viewer came arrived as "known" (0x62), and the viewer's client had none. The
+  same forwarding sent the answers to the streamer's pings to the viewers, and the packets carry the layout of the
+  streamer's kind of client, so a Standard Client could not read a Lunaris Client's stream, nor the reverse.
+- **Why it got through:** Part D (chat 5, 2026-10-01, fdbdd3a0) tested the stream only with `setup/bot.php` viewers,
+  which never read a creature description, and its scene never let the streamer meet a creature before a viewer came;
+  no real client watched a stream in any test. "Watching works on 15.11 without engine changes" was concluded from those
+  bots. Canary's own contract for the feature (`docs/systems/livestream/system-contract.md` upstream) covers the
+  viewer's login and the packet filters, not what each client knows. The same family as L26 and L36: a stand-in for the
+  real client hid what the real client does.
+- **Fixed:** engine f05 and client c13 in 8fabf1f7. Test `deploy/ltc/feasibility/livestream-run.ps1` with
+  `deploy/tests/ls1_viewer_scene.lua`: a real Lunaris Client watches while a Rabbit the streamer met before comes back
+  and Bot Tester 2, logged out at the join, logs in again with its old id. On the engine before, the client before c13
+  crashed at the owner's address and the one with c13 missed both creatures; now both pass. f05's first version taught
+  the viewer every creature the streamer knew at the join; its adversarial review found that a player who had logged out
+  was never taught and came back "known", so the final version marks such creatures for a full description instead.
+- **Prevention:** a feature that sends one client's view or data to another client (the livestream, anything like it)
+  is tested with the real receiving client, with a state only the sender's client has (a creature it met before) put
+  in front of the receiver; bots that don't read what they get prove only that the connection stays up
+  (QUALITY-STANDARDS 2.6). A check that blocks: the test runs in `deploy/tests/engine-suite.ps1`. Memory
+  `canary-engine-pitfalls` (the livestream section) and `otclient-ltc` (c13).
+- **Sweep:** the livestream is the only place where one connection's packets are written to another
+  (`writeToOutputBuffer` on another protocol: `livestream.cpp` only; `player.cpp` and `player_wheel.cpp` write to the
+  player's own client). Every packet that teaches a client a creature starts with an opcode the viewers get. In the
+  client, the other 24 creature lookups in `protocolgameparse.cpp` already return or skip on a missing creature. The
+  website's Livestreams page already told viewers to use the streamer's client.
