@@ -1033,3 +1033,53 @@ Judgement), `/i 31737` (a Shadow Cowl).
 - King Zelos's fight with a real team: no bot test plays it.
 - The defiled graves: ours take the holy water (TibiaWiki BR: a visit is enough); the other choices to confirm are in
   the truth sheet's "Open Questions".
+
+## 20. Bigfoot's Burden: the recruitment, the tasks and ranks, the warzones 1-3 (P0-H1)
+
+Checked by quest lane 1 (2026-10-14; truth sheet `deploy/quests/truth/bigfoots-burden.md`). Level 80 for the join,
+120 recommended; the warzones need rank IV (1440 renown). Play it in the Lunaris Client (D104). The Quest Log shows
+"Bigfoot's Burden". Every gnome speaks CipSoft's lines; the highlighted words are the ones to say.
+
+1. **Xelvar** (Kazordoon, 32621,31860,11): `hi`, `adventures`, `recruiting`, `partners`, `gnomes`, `help`, `join`
+   (below level 80 he refuses): four teleport crystals. The Kazordoon teleporter (32628,31863,11) takes one crystal
+   each way to Gnomegate.
+2. **Gnomerik**: `hi` (the Quest Log moves on), `recruitment`, `yes`, then `test` before each of the 16 questions (the
+   answers: A C B D D D B D A A C C D A A D), `result`. Below 100 of 112: a fresh mushroom beer from **Gnominus**
+   (`beer`, `yes`, 10 gold; drink it), then the test again.
+3. **Gnomespector**: `recruit`; walk through the g-ray south of him (a moment as a skeleton).
+4. **Doctor Gnomedix**: step on his platform (32767,31771,10) and stand still: eight messages, a Strange Slime.
+5. **Gnomaticus**: `shooting`; from a cannon platform hit five target dummies in a row (an innocent one resets);
+   "You have hit enough targets. Report back!"; `report`.
+6. **Gnomewart**: `endurance`; the hallway pushes you back exactly 20 times ("<gasp>" at the 10th), the last squares
+   are slow; the teleporter at its end; `endurance` again.
+7. **Gnomelvis**: `looking`, `musical`; play the four crystals (blue N, red E, green S, cyan W) to find your seven
+   notes (a red note starts over); `musical`: Becoming a Bigfoot, Commander Stone marked on your map.
+8. **The tasks** (Commander Stone in Gnomegate; Gnomeral in Gnomebase Alpha from rank II): `mission`, the task word,
+   `report`. Take a task at any time; turn each in once every 20 hours. With full bags a report is refused and nothing
+   moves. Keeper and spark at every rank; extermination and digging from rank I (30); matchmaker and repair from rank II
+   (120); spore and grindstone from rank III (480). **Gnomally**: `relations` (5 renown a minor token), `equipment`,
+   `minor`, `major` and the item's name, `items` (the shop), `statues` (three pieces of a boss's statue make it).
+9. **The warzones** (rank IV; Gnomission in Gnomebase Alpha, 33007,31891,9): `mission` grants them; each entry takes a
+   red teleport crystal (Gnomally, 10 minor tokens) unless you traded the boss's spoil (`hero`, then `snippet`, `hat`
+   or `lash`); warzone 2 only after Deathstrike, 3 only after Gnomevil. Entering a boss room starts your 20 hours.
+   Warzone 1: use the statue for the fungus raid, the teleporter opens for about a minute, Deathstrike comes. Warzone 2:
+   kill an infected weeper's parasites one square west of the bars three times quickly; the wall regrows a stage at a
+   time. Warzone 3: step on Versperoth's mound; up 20 s, down 10 s with his minions; at his death a teleporter to
+   Abyssador. Each boss's chest (north of its teleporter) gives five of its nine items; after all three, Dungeon
+   Cleaner and the golden fruits (the chest by Gnomegate's bank).
+
+GM shortcuts (`Storage.Quest.U9_60.BigfootsBurden.` ...): `QuestLine` (43851: 1 joined, 3 at Gnomerik, 5 the test,
+6 to Gnomespector, 8 the g-ray, 10 the ear, 11 shooting, 13-15 the cannon, 17-19 the hallway, 21-22 the melody, 25 a
+recruit, 26-30 the ranks), `QuestLineComplete` (43854: 2 = a recruit), `Rank` (43863: the renown), `WarzoneStatus`
+(43889: 1 permitted, 2-4 after each boss, 5 the fruits taken), `Warzone1Access`-`Warzone3Access` (43890-43892: 1 =
+free entry), `BossKills` (43896). Items: `/i 16167` (teleport crystals), `/i 16128` (minor tokens), `/i 16242` (a red
+teleport crystal), `/i 16136`, `/i 16205`, `/i 16206` (the three spoils).
+
+### What to look at
+
+- The warzone bosses with a real team: the tests call the kill, the wall and Versperoth's handlers with stand-ins and
+  never fight them.
+- Warzone 1's raid restarts after 30 minutes, not TibiaWiki's 10 (tracker finding: a second raid would send a second
+  Deathstrike into a room in use).
+- The lines that are ours (the Quest Log's completed texts, a few refusals and the waiting line): the truth sheet lists
+  them for you to confirm.

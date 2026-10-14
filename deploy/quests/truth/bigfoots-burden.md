@@ -7,7 +7,7 @@
 | Chat, date | quest lane 1, 2026-10-14 |
 | Static check | `tools/quest-audit`: 0 new problems before the batch; this quest's known lines: the Quest Log gaps 7/12/20/23 (gone: the batch gave the completed missions their texts), aid 35443 on three crystal squares around the warzone 3 teleporter (decoration beside a scripted teleporter: kept) |
 | Walkthrough test | `deploy/tests/bb1_recruitment.lua` (the recruitment), `bb2_tasks.lua` (tasks, ranks, Gnomally), `bb3_warzones.lua` (Gnomission and warzones 1-3), `n3_bigfoots_burden.lua` (the gnomes' topics), regression row `bb` |
-| Commit | (filled in by each commit) |
+| Commit | 0172bbb7 (the quest), 50e13910 (the test harness it needed) |
 
 ## The Quest in Short
 
