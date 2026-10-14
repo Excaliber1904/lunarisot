@@ -1,0 +1,196 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 9929f46..203286e 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -4718,6 +4718,12 @@ ReturnValue Player::queryAdd(int32_t index, const std::shared_ptr<Thing> &thing,
+ 		// need an exchange with source?
+ 		const auto &inventoryItem = getInventoryItem(static_cast<Slots_t>(index));
+ 		if (inventoryItem && (!inventoryItem->isStackable() || inventoryItem->getID() != item->getID())) {
++			// LunarisOT (l01, the owner's playtest of 2026-10-14): an item this player may not wear here (level, magic
++			// level, vocation, premium) is refused before an exchange takes the worn item off; the check below the
++			// exchange came too late (Game::internalMoveItem moved the worn item out first, to the floor too)
++			if (!g_moveEvents().onPlayerEquip(getPlayer(), item, static_cast<Slots_t>(index), true)) {
++				return RETURNVALUE_CANNOTBEDRESSED;
++			}
+ 			return RETURNVALUE_NEEDEXCHANGE;
+ 		}
+ 
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index cecbb5b..b6e9f45 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -46,6 +46,7 @@
+ #include "lua/creature/actions.hpp"
+ #include "lua/creature/creatureevent.hpp"
+ #include "lua/creature/events.hpp"
++#include "lua/creature/movement.hpp"
+ #include "lua/creature/talkaction.hpp"
+ #include "lua/global/globalevent.hpp"
+ #include "lua/scripts/lua_environment.hpp"
+@@ -2372,6 +2373,35 @@ ReturnValue Game::internalMoveItem(std::shared_ptr<Cylinder> fromCylinder, std::
+ 				}
+ 
+ 				ret = toCylinder->queryAdd(index, item, count, flags);
++				if (ret != RETURNVALUE_NOERROR) {
++					// LunarisOT (l01, the owner's playtest of 2026-10-14): the new item still cannot go in (too heavy once the
++					// worn one is off, or a script's own check), so the worn item goes back to its place: a failed exchange
++					// moves nothing. Canary left it where the new item came from, the floor too. (What the player may not
++					// wear is refused before the exchange: Player::queryAdd.)
++					const auto &slotPlayer = toCylinder->getPlayer();
++					const bool placeFree = !slotPlayer || (oldToItemIndex >= CONST_SLOT_FIRST && oldToItemIndex <= CONST_SLOT_LAST && !slotPlayer->getInventoryItem(static_cast<Slots_t>(oldToItemIndex)));
++					if (oldToItemIndex != -1 && placeFree && !toItem->isRemoved() && toItem->getParent() == fromCylinder) {
++						const int32_t backIndex = fromCylinder->getThingIndex(toItem);
++						fromCylinder->removeThing(toItem, toItem->getItemCount());
++						toCylinder->addThing(oldToItemIndex, toItem);
++
++						if (backIndex != -1) {
++							fromCylinder->postRemoveNotification(toItem, toCylinder, backIndex);
++						}
++
++						const int32_t restoredIndex = toCylinder->getThingIndex(toItem);
++						if (restoredIndex != -1) {
++							toCylinder->postAddNotification(toItem, fromCylinder, restoredIndex);
++						}
++						// a container stops the decay of what leaves it (Container::removeItemByIndex): a worn item that runs
++						// out keeps running, as after any move (the review of 2026-10-14)
++						if (!toItem->isRemoved()) {
++							toItem->startDecaying();
++						}
++					} else {
++						g_logger().warn("[{}] - item {} could not go back to its place after a failed exchange", __FUNCTION__, toItem->getID());
++					}
++				}
+ 				toItem = nullptr;
+ 			}
+ 		}
+@@ -4076,8 +4106,23 @@ void Game::playerEquipItem(uint32_t playerId, uint16_t itemId, bool hasTier /* =
+ 				ret = internalMoveItem(equipItem->getParent(), rightItem->getContainer(), 0, equipItem, equipItem->getItemCount(), nullptr);
+ 			}
+ 		} else {
++			// LunarisOT (l01): an item this player may not wear (level, magic level, vocation, premium) is refused before
++			// anything is taken off for it; Canary took the worn item off first and left it in the bag
++			if (!g_moveEvents().onPlayerEquip(player, equipItem, slot, true)) {
++				player->sendCancelMessage(RETURNVALUE_CANNOTBEDRESSED);
++				return;
++			}
++
+ 			const auto &leftItem = player->getInventoryItem(CONST_SLOT_LEFT);
+ 
++			// LunarisOT (l01): what is taken off for the new item, to put back if it still cannot go in
++			std::vector<std::pair<std::shared_ptr<Item>, Slots_t>> takenOff;
++			const auto noteTakenOff = [&player, &takenOff](const std::shared_ptr<Item> &taken, Slots_t from) {
++				if (taken && player->getInventoryItem(from) != taken && std::ranges::none_of(takenOff, [&taken](const auto &entry) { return entry.first == taken; })) {
++					takenOff.emplace_back(taken, from);
++				}
++			};
++
+ 			const int32_t &slotPosition = equipItem->getSlotPosition();
+ 			// Checks if a two-handed item is being equipped in the left slot when the right slot is already occupied and move to backpack
+ 			if (
+@@ -4089,6 +4134,7 @@ void Game::playerEquipItem(uint32_t playerId, uint16_t itemId, bool hasTier /* =
+ 				&& (!leftItem || leftItem->getWeaponType() != WEAPON_DISTANCE)
+ 			) {
+ 				ret = internalCollectManagedItems(player, rightItem, getObjectCategory(rightItem), false);
++				noteTakenOff(rightItem, CONST_SLOT_RIGHT);
+ 			}
+ 
+ 			// Check if trying to equip a quiver while another quiver is already equipped in the right slot
+@@ -4099,6 +4145,7 @@ void Game::playerEquipItem(uint32_t playerId, uint16_t itemId, bool hasTier /* =
+ 					player->sendCancelMessage(ret);
+ 					return;
+ 				}
++				noteTakenOff(rightItem, CONST_SLOT_RIGHT);
+ 			} else {
+ 				// Check if trying to equip a shield while a two-handed weapon is equipped in the left slot
+ 				if (slot == CONST_SLOT_RIGHT && leftItem && leftItem->getSlotPosition() & SLOTP_TWO_HAND) {
+@@ -4108,6 +4155,7 @@ void Game::playerEquipItem(uint32_t playerId, uint16_t itemId, bool hasTier /* =
+ 						player->sendCancelMessage(ret);
+ 						return;
+ 					}
++					noteTakenOff(leftItem, CONST_SLOT_LEFT);
+ 				}
+ 			}
+ 
+@@ -4117,9 +4165,21 @@ void Game::playerEquipItem(uint32_t playerId, uint16_t itemId, bool hasTier /* =
+ 				if (ret != RETURNVALUE_NOERROR) {
+ 					ret = internalMoveItem(slotItem->getParent(), player, INDEX_WHEREEVER, slotItem, slotItem->getItemCount(), nullptr);
+ 				}
++				noteTakenOff(slotItem, slot);
+ 			}
+ 
+ 			ret = internalMoveItem(equipItem->getParent(), player, slot, equipItem, equipItem->getItemCount(), nullptr);
++			if (ret != RETURNVALUE_NOERROR) {
++				// LunarisOT (l01): the new item still cannot go in (both hands' rules, an item no hand takes): what was taken off
++				// for it goes back to its place, the last first (the review of 2026-10-14; Canary left it in the bag)
++				for (auto entry = takenOff.rbegin(); entry != takenOff.rend(); ++entry) {
++					const auto &[taken, from] = *entry;
++					const auto takenParent = taken->getParent();
++					if (!taken->isRemoved() && takenParent && !player->getInventoryItem(from)) {
++						internalMoveItem(takenParent, player, from, taken, taken->getItemCount(), nullptr);
++					}
++				}
++			}
+ 		}
+ 	}
+ 
+diff --git a/src/lua/functions/creatures/player/player_functions.cpp b/src/lua/functions/creatures/player/player_functions.cpp
+index 9c8f7ce..225807f 100644
+--- a/src/lua/functions/creatures/player/player_functions.cpp
++++ b/src/lua/functions/creatures/player/player_functions.cpp
+@@ -30,6 +30,7 @@
+ #include "items/item.hpp"
+ #include "map/spectators.hpp"
+ #include "kv/kv.hpp"
++#include "lua/creature/movement.hpp"
+ #include "creatures/players/components/wheel/wheel_definitions.hpp"
+ 
+ #include "enums/account_coins.hpp"
+@@ -296,6 +297,7 @@ void PlayerFunctions::init(lua_State* L) {
+ 	Lua::registerMethod(L, "Player", "openChannel", PlayerFunctions::luaPlayerOpenChannel);
+ 
+ 	Lua::registerMethod(L, "Player", "getSlotItem", PlayerFunctions::luaPlayerGetSlotItem);
++	Lua::registerMethod(L, "Player", "canWearItem", PlayerFunctions::luaPlayerCanWearItem); // LunarisOT (l01)
+ 	Lua::registerMethod(L, "Player", "getBackpack", PlayerFunctions::luaPlayerGetBackpack);
+ 	Lua::registerMethod(L, "Player", "getLootPouch", PlayerFunctions::luaPlayerGetLootPouch);
+ 
+@@ -2863,6 +2865,28 @@ int PlayerFunctions::luaPlayerGetSlotItem(lua_State* L) {
+ 	return 1;
+ }
+ 
++// LunarisOT (l01, the owner's playtest of 2026-10-14): the engine's own check whether this player may wear the item in
++// that slot (its level, magic level, vocation and premium requirements), the one Player::queryAdd makes; it moves
++// nothing (Player:onMoveItem asks it before it takes the other hand's item off for a two-hander or a shield)
++int PlayerFunctions::luaPlayerCanWearItem(lua_State* L) {
++	// player:canWearItem(item, slot)
++	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
++	const auto &item = Lua::getUserdataShared<Item>(L, 2, "Item");
++	if (!player || !item) {
++		lua_pushnil(L);
++		return 1;
++	}
++
++	const auto slot = Lua::getNumber<int32_t>(L, 3);
++	if (slot < CONST_SLOT_FIRST || slot > CONST_SLOT_LAST) {
++		lua_pushnil(L);
++		return 1;
++	}
++
++	Lua::pushBoolean(L, g_moveEvents().onPlayerEquip(player, item, static_cast<Slots_t>(slot), true) != 0);
++	return 1;
++}
++
+ int PlayerFunctions::luaPlayerGetBackpack(lua_State* L) {
+ 	// player:getBackpack()
+ 	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+diff --git a/src/lua/functions/creatures/player/player_functions.hpp b/src/lua/functions/creatures/player/player_functions.hpp
+index 05bba2a..28192d4 100644
+--- a/src/lua/functions/creatures/player/player_functions.hpp
++++ b/src/lua/functions/creatures/player/player_functions.hpp
+@@ -203,6 +203,7 @@ class PlayerFunctions {
+ 	static int luaPlayerOpenChannel(lua_State* L);
+ 
+ 	static int luaPlayerGetSlotItem(lua_State* L);
++	static int luaPlayerCanWearItem(lua_State* L); // LunarisOT (l01)
+ 	static int luaPlayerGetBackpack(lua_State* L);
+ 	static int luaPlayerGetLootPouch(lua_State* L);
+ 

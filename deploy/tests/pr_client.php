@@ -10,7 +10,8 @@
 //
 // The accounts are the bot accounts (setup/bot-accounts.local.sql: one password, read here and never printed). Server 2
 // takes its sessions from its own login server: the caller sets TIBIAOT_LOGIN_URL (deploy/tests/run.ps1 does).
-// Ops: use (x, y, z, id, stack, index), move (from x/y/z/id/stack, to x/y/z, count), trade (x, y, z, id, stack,
+// Ops: use (x, y, z, id, stack, index), move (from x/y/z/id/stack, to x/y/z, count), equip (id[, tier]: the equip
+// hotkey; deploy/tests/eq_moves.lua), trade (x, y, z, id, stack,
 // partner), accept, closetrade, sell / buy (id, tier, amount, price), acceptoffer (timestamp, counter, amount),
 // canceloffer (timestamp, counter), leavemarket, stow (x, y, z, id, stack, count), withdraw (id, count, stack), fuse
 // (first, tier, second, core, reduce), attack (creature), modes (fight, chase, secure), close (cid), noop, say (text),
@@ -70,6 +71,9 @@ function packet(array $r): ?string
 	switch ($r['op'] ?? '') {
 		case 'use': return "\x82" . place($r) . u16((int)$r['id']) . u8((int)$r['stack']) . u8((int)($r['index'] ?? 0));
 		case 'move': return "\x78" . place($r, 'from') . u16((int)$r['id']) . u8((int)$r['stack']) . place($r, 'to') . u8((int)($r['count'] ?? 1));
+		// (playtest chat C, 2026-10-14) the equip hotkey; the tier byte only for an item with a forge classification
+		// (protocolgame.cpp parseHotkeyEquip)
+		case 'equip': return "\x77" . u16((int)$r['id']) . (isset($r['tier']) ? u8((int)$r['tier']) : '');
 		case 'trade': return "\x7D" . place($r) . u16((int)$r['id']) . u8((int)$r['stack']) . u32((int)$r['partner']);
 		case 'accept': return "\x7F";
 		case 'closetrade': return "\x80";

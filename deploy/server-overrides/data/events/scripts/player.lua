@@ -309,8 +309,17 @@ function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, 
 		end
 
 		if moveItem then
+			-- LunarisOT (playtest chat C, 2026-10-14): the other hand's item goes into the bag only when the move can then
+			-- finish: the player may wear the dragged item there (the engine's own check, l01; an older exe has none) and
+			-- the bag has room for all it takes in (that item, and the one a swap takes off the slot). Before, a refused
+			-- two-hander or shield left the other hand's item in the bag.
+			if self.canWearItem and not self:canWearItem(item, toPosition.y) then
+				self:sendCancelMessage(RETURNVALUE_CANNOTBEDRESSED)
+				return false
+			end
 			local parent = item:getParent()
-			if parent:getSize() == parent:getCapacity() then
+			local needed = self:getSlotItem(toPosition.y) and 2 or 1
+			if parent:getCapacity() - parent:getSize() < needed then
 				self:sendTextMessage(MESSAGE_FAILURE, Game.getReturnMessage(RETURNVALUE_CONTAINERNOTENOUGHROOM))
 				return false
 			end

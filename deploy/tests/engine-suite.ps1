@@ -77,7 +77,10 @@ $scripts = @(
 	# (the livestream viewer chat, 2026-10-14: f05, no stream viewer gets a "known" creature its client never met; a Lunaris
 	# Client test build watches Bot Tester 1's stream on server 2 in a window of its own, with Bot Tester 2 in the scene:
 	# deploy\out\livestream2, built as the script's header says)
-	@{ Name = 'livestream-run'; Path = 'deploy\ltc\feasibility\livestream-run.ps1'; Always = $true; Verdict = $true; Args = @('-Server', '2') }
+	@{ Name = 'livestream-run'; Path = 'deploy\ltc\feasibility\livestream-run.ps1'; Always = $true; Verdict = $true; Args = @('-Server', '2') },
+	# (playtest chat C, 2026-10-14: l01 and player.lua's two-handed block, a failed equip moves nothing; a throwaway level-25
+	# knight on Bot Tester 3's account, played by a scripted real client, made and removed by the script)
+	@{ Name = 'eq_moves'; Always = $true; Done = 1; Args = @('-Server', '2') }
 )
 if ($wanted) {
 	$tests = @($tests | Where-Object { $wanted -contains $_.Name })
