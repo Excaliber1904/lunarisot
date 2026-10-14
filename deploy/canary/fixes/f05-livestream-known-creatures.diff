@@ -1,5 +1,5 @@
 diff --git a/src/creatures/players/livestream/livestream.cpp b/src/creatures/players/livestream/livestream.cpp
-index 22a03a7..c6b63ae 100644
+index 22a03a7..e8fed17 100644
 --- a/src/creatures/players/livestream/livestream.cpp
 +++ b/src/creatures/players/livestream/livestream.cpp
 @@ -328,6 +328,23 @@ bool LivestreamManager::canWatch(const std::shared_ptr<Player> &caster, const Pr
@@ -10,7 +10,7 @@ index 22a03a7..c6b63ae 100644
 +	// (an OTClient Redemption client, such as the Lunaris Client, gets extra outfit and item fields; another client, or the
 +	// old protocol, off on our server, other ones): a viewer of another kind reads them wrong, so it is refused. The words,
 +	// in lines of 30 letters at most: the owner's for a stream from the Lunaris Client (2026-10-14; D104: our one client),
-+	// ours for the rare stream from another client (to confirm)
++	// ours for the rare stream from another client (approved by the owner, 2026-10-14)
 +	if (viewer) {
 +		const auto &ownerClient = caster->getClient();
 +		if (viewer->oldProtocol != ownerClient->oldProtocol || viewer->isOTCR != ownerClient->isOTCR) {
