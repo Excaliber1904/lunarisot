@@ -1083,3 +1083,52 @@ teleport crystal), `/i 16136`, `/i 16205`, `/i 16206` (the three spoils).
   Deathstrike into a room in use).
 - The lines that are ours (the Quest Log's completed texts, a few refusals and the waiting line): the truth sheet lists
   them for you to confirm.
+
+## 21. Dangerous Depths: the tasks, the warzones' access, the boss rooms; the Makeshift Warrior outfits (P0-H1)
+
+Checked by quest lane 1 (2026-10-14; truth sheets `deploy/quests/truth/dangerous-depths.md`,
+`makeshift-warrior-outfits.md`). Level 100, 200 recommended. Play it in the Lunaris Client (D104). The Quest Log shows
+"Dangerous Depths" from the first task. The three leaders speak CipSoft's lines; the highlighted words are the ones to
+say. Each task pays a point with its faction and a surprise jar (a bonus objective: one more of each) and can be taken
+again 20 hours after its report; with full bags a report is refused and nothing moves.
+
+1. **Gnomus** (the Gnome Deep Hub, 33753,32165,14): `hi`, `help`, then `measurements`, `charting` or `ordnance`, `yes`.
+   Measurements: a trignometre from the stack behind him, used beside five lava places. Charting: charts from the
+   crate beside him, used at the ancient structures (three, or all six for the bonus). Ordnance: the hole east of the
+   hub, the lost gnome to the safe cave exit (pack crawlers for the bonus). Report with the task's word. A lost tool is
+   replaced from its stack while the task is open.
+2. **Klom Stonecutter** (33773,32200,14): `help`, `home` (20 Lost Exiles away from intact makeshift homes; 3 prisoners
+   for the bonus) or `subterraneans` (50 diremaws and deepworms), `yes`; report with the word.
+3. **Lardoc Bashsmite** (33836,32125,14): `work`, `growth` (explosive barrels on 3 sponge places, all 5 for the bonus)
+   or `diremaws` (pesticides from his container, used on 20 diremaw corpses once they are 10 seconds old; a fresh
+   corpse is refused, half the time an angry Diremaw appears), `yes`; report with the word.
+4. **Any leader:** `suspicious devices`, a number, then `gnomes`, `dwarves` or `scouts`: a point each for that faction.
+   `status`, then a faction: your points and the access cost (15, or 10 after Bigfoot's Burden's three warzone
+   bosses).
+5. **The access:** the faction's energy portal (gnomes 33829,32187; dwarves 33784,32205; scouts 33831,32138; z 14)
+   lets you through at the cost; in its area use a fragile lava funnel (below a crude lava pump): your points are
+   spent and the zone opens for you ("Zone IV is accessible now!"); the funnel is whole again after two minutes. Then
+   the warzone entrance (IV 33827,32172;
+   V 33777,32192; VI 33829,32128): the first entry starts 8 hours of free entries; after them, another funnel.
+6. **The bosses:** mine 30 heavy crystal fragments (the bosses' own fragments count too) and use them on the hollow
+   geode; the stalagmites beside it become a teleport for 8 seconds. Entering the room starts your 4 hours; a kill
+   starts them again for everyone in the room; a team still in the room when the time runs out (30 minutes) with the
+   boss alive has no cooldown. After the kill, the way out leads to the boss's lava pump: use it (Buried the Baron,
+   His Days are Counted, Duked It Out; all three: Death in the Depths).
+7. **The Makeshift Warrior outfits:** use the plan for a makeshift armour (the Baron), then the crude wood planks (the
+   Duke) and the tinged pot (the Count); both addons: Cobbled and Patched.
+
+GM shortcuts (`Storage.Quest.U11_50.DangerousDepths.` ...): `Questline` (45851), `Gnomes.Points` (45875),
+`Dwarves.Points` (45852), `Scouts.Points` (45860), the tasks' `TimeTask...` keys (the 20 hours), `Access.LavaPumpWarzoneIV`
+/ `TimerWarzoneIV` (45903 / 45904; V 45901 / 45902; VI 45899 / 45900); Bigfoot's Burden's `WarzoneStatus` (43889) 4 or
+more for the cost of 10. Items: `/i 27653` (suspicious devices), `/i 27713` (heavy crystal fragments), `/i 27655`,
+`/i 27657`, `/i 27656` (the Makeshift items).
+
+### What to look at
+
+- The boss fights themselves: their mechanics still differ from TibiaWiki (fire does not heal the bosses, the Count's
+  pipes never fire, the organic matter, the slimes, the time-out after 30 minutes instead of about 17): batch P0-H3,
+  with the Ancient Spawn of Morgathla (not built yet).
+- The escorts, the prisoners and the explosive barrels are OTServBR's (credit within 5 squares, the barrels explode on
+  their own): P0-H3.
+- The lines that are ours: two Quest Log texts (the truth sheet lists them) and the leaders' silence after "no".

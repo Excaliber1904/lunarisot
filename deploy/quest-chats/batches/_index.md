@@ -11,6 +11,7 @@
 | [P0-G](P0-G.md) | P0 | Roshamuul repair (MAP-003) | 2 | 5 | max |
 | [P0-H1](P0-H1.md) | P0 | Gnome chain verify (Bigfoot's Burden + Dangerous Depths) | 3 | 9 | extra |
 | [P0-H2](P0-H2.md) | P0 | Forgotten Knowledge + Heart of Destruction verify | 2 | 14 | extra |
+| [P0-H3](P0-H3.md) | P0 | Dangerous Depths' boss fights and the Ancient Spawn of Morgathla (written by quest lane 1, 2026-10-14) | 1 | 10 | max |
 | [P0-J1](P0-J1.md) | P0 | Soul War | 2 | 11 | extra |
 | [P0-J2](P0-J2.md) | P0 | Feaster of Souls | 2 | 11 | extra |
 | [P0-K](P0-K.md) | P0 | Ferumbras' Ascension | 2 | 11 | extra |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Register row | `deploy/quests/QUEST-REGISTER.md`: LIKELY OK -> (this batch) |
+| Register row | `deploy/quests/QUEST-REGISTER.md`: LIKELY OK -> VERIFIED (2026-10-14) |
 | Tier, batch | P0 / P0-H1 |
 | Chat, date | quest lane 1, 2026-10-14 |
 | Static check | `tools/quest-audit`: 0 new problems before the batch; this quest's known lines: the Quest Log gaps 7/12/20/23 (gone: the batch gave the completed missions their texts), aid 35443 on three crystal squares around the warzone 3 teleporter (decoration beside a scripted teleporter: kept) |

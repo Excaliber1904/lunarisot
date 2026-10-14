@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| Register row | `deploy/quests/QUEST-REGISTER.md`: LIKELY OK -> (this batch) |
+| Register row | `deploy/quests/QUEST-REGISTER.md`: LIKELY OK -> VERIFIED (2026-10-14) |
 | Tier, batch | P0 / P0-H1 |
 | Chat, date | quest lane 1, 2026-10-14 |
 | Static check | `tools/quest-audit`: 0 new problems; no known lines for this quest |
 | Walkthrough test | `deploy/tests/mw1_makeshift.lua` (regression row `dd`) |
-| Commit | none needed: the code matches the sources (the test is in this batch's Dangerous Depths commit) |
+| Commit | none needed: the code matches the sources (the test: 15766a28) |
 
 ## The Quest in Short
 

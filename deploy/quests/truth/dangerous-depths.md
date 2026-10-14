@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| Register row | `deploy/quests/QUEST-REGISTER.md`: LIKELY OK -> (this batch) |
+| Register row | `deploy/quests/QUEST-REGISTER.md`: LIKELY OK -> PARTIAL (2026-10-14: the tasks, the access and the boss rooms verified; the boss fights and the Ancient Spawn of Morgathla: batch P0-H3) |
 | Tier, batch | P0 / P0-H1 |
 | Chat, date | quest lane 1, 2026-10-14 |
 | Static check | `tools/quest-audit`: 0 new problems before and after; the batch removed this quest's known line "aid 57303 on no map item" (the lava pumps behind the bosses are bound by square now) |
 | Walkthrough test | `deploy/tests/dd1_tasks.lua` (the three task leaders, every task), `dd2_access.lua` (the portals, the pumps, the warzone entrances, the pumps behind the bosses), `dd3_bosses.lua` (the boss rooms' cooldowns, the time-out, the bosses' fragments), `n3_dangerous_depths.lua` (the leaders' topics), regression row `dd` |
-| Commit | (this batch's Dangerous Depths commit) |
+| Commit | 15766a28 |
 
 ## The Quest in Short
 
