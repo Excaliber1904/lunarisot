@@ -77,7 +77,8 @@ function count_vlarkorth_transform.onHealthChange(creature, attacker, primaryDam
 		return primaryDamage, primaryType, secondaryDamage, secondaryType
 	end
 
-	creature:setStorageValue(1, damageStorage + primaryDamage + secondaryDamage)
+	-- LunarisOT (P0-F, 2026-10-14; lesson L32): Canary hands the damage over negative; the count of damage taken is positive
+	creature:setStorageValue(1, damageStorage + math.abs(primaryDamage) + math.abs(secondaryDamage))
 
 	if creature:getStorageValue(1) >= health then
 		creature:setStorageValue(1, 0)

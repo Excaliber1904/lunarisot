@@ -127,6 +127,10 @@ function scarlettHealth.onHealthChange(creature, attacker, primaryDamage, primar
 		return primaryDamage * 0.01, primaryType, secondaryDamage * 0.01, secondaryType
 	end
 
+	-- LunarisOT (P0-F, 2026-10-14): a hit by nobody (a field without an owner) has no attacker
+	if not attacker then
+		return primaryDamage, primaryType, secondaryDamage, secondaryType
+	end
 	addEvent(eventDoDamage, 200, creature:getId(), attacker:getId(), primaryType)
 	SCARLETT_MAY_DIE = 0
 	return primaryDamage, primaryType, secondaryDamage, secondaryType

@@ -24,8 +24,11 @@ function uglyMonsterSpawn.onHealthChange(creature, attacker, primaryDamage, prim
 	if creatureToSpawn[creature:getId()] then
 		return primaryDamage, primaryType, secondaryDamage, secondaryType
 	end
+	-- LunarisOT (P0-F, 2026-10-14; lesson L32): Canary hands the damage over negative and a heal positive; the chance grows
+	-- with the damage taken, a heal gives none
+	local damage = primaryType == COMBAT_HEALING and 0 or (math.abs(primaryDamage) + math.abs(secondaryDamage))
 	local chance = math.random(1, 1000000)
-	if chance < (primaryDamage + secondaryDamage) and Game.getStorageValue(GlobalStorage.UglyMonster) ~= 1 then
+	if chance < damage and Game.getStorageValue(GlobalStorage.UglyMonster) ~= 1 then
 		uglyMonster = Game.createMonster("Ugly Monster", creature:getPosition())
 		creatureToSpawn[creature:getId()] = true
 		removeEvent = addEvent(function()

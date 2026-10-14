@@ -20,7 +20,9 @@ function sir_baeloc_health.onHealthChange(creature, attacker, primaryDamage, pri
 		end
 	end
 
-	creature:setStorageValue(1, creature:getStorageValue(1) + primaryDamage + secondaryDamage)
+	-- LunarisOT (P0-F, 2026-10-14; lesson L32): Canary hands the damage over negative (this event is registered on no
+	-- monster: the brothers use actions_baeloc_nictros.lua's BossHealthCheck)
+	creature:setStorageValue(1, math.max(0, creature:getStorageValue(1)) + math.abs(primaryDamage) + math.abs(secondaryDamage))
 
 	if creature:getStorageValue(2) < 1 and creature:getStorageValue(1) >= health then
 		creature:setStorageValue(2, 1)

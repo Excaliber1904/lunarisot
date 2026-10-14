@@ -52,7 +52,11 @@ function azaram_health.onHealthChange(creature, attacker, primaryDamage, primary
 		creature:setStorageValue(1, 0)
 	end
 
-	creature:setStorageValue(1, damageStorage + primaryDamage)
+	-- LunarisOT (P0-F, 2026-10-14; lesson L32): Canary hands the damage over negative and a heal positive; only damage
+	-- taken counts
+	if primaryType ~= COMBAT_HEALING then
+		creature:setStorageValue(1, math.max(0, damageStorage) + math.abs(primaryDamage) + math.abs(secondaryDamage))
+	end
 	local stor = creature:getStorageValue(1)
 	if stor >= health then
 		local bossTile = Tile(config.bossPos)

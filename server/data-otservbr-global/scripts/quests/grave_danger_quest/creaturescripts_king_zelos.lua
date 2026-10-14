@@ -245,7 +245,8 @@ function rewar_the_bloody.onHealthChange(creature, attacker, primaryDamage, prim
 
 	local health = creature:getMaxHealth() * 0.05
 
-	creature:setStorageValue(1, creature:getStorageValue(1) + primaryDamage + secondaryDamage)
+	-- LunarisOT (P0-F, 2026-10-14; lesson L32): Canary hands the damage over negative; the count of damage taken is positive
+	creature:setStorageValue(1, math.max(0, creature:getStorageValue(1)) + math.abs(primaryDamage) + math.abs(secondaryDamage))
 
 	if creature:getStorageValue(1) >= health then
 		creature:setStorageValue(1, 0)

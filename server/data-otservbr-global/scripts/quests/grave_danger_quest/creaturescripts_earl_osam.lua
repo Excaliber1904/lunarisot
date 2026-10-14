@@ -133,7 +133,8 @@ function earl_osam_transform.onHealthChange(creature, attacker, primaryDamage, p
 		return primaryDamage, primaryType, secondaryDamage, secondaryType
 	end
 
-	creature:setStorageValue(1, currentDamage + primaryDamage + secondaryDamage)
+	-- LunarisOT (P0-F, 2026-10-14; lesson L32): Canary hands the damage over negative; the count of damage taken is positive
+	creature:setStorageValue(1, math.max(0, currentDamage) + math.abs(primaryDamage) + math.abs(secondaryDamage))
 
 	if creature:getStorageValue(1) >= healthThreshold then
 		creature:setStorageValue(1, 0)
