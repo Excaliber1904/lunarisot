@@ -95,9 +95,9 @@ function s2ward(string $file, string $speaker, array $aliases = []): array
 	$names = array_merge([$speaker], $aliases);
 	$raw = [];
 	foreach (file($file, FILE_IGNORE_NEW_LINES) as $line) {
-		// a line with the next exchange glued on ("... from Gnomally.07:21 Player: missions", Gnomission's file): two lines,
-		// the time stamp dropped
-		foreach (preg_split('/(?<=\S)(?=\d\d:\d\d Player:)/', rtrim($line)) as $part) {
+		// a line with the next exchange glued on ("... from Gnomally.07:21 Player: missions", Gnomission's file; "... into
+		// that again? Player: Yes", Klom Stonecutter's): two lines, the time stamp dropped
+		foreach (preg_split('/(?<=\S)(?=\d\d:\d\d Player:)|(?<=[?.!])\s+(?=Player:\s)/', rtrim($line)) as $part) {
 			$raw[] = preg_replace('/^\d\d:\d\d\s+(?=Player:)/', '', $part);
 		}
 	}
@@ -195,12 +195,41 @@ foreach (['Gnomerik', 'Gnominus', 'Gnomespector', 'Gnomaticus', 'Gnomelvis', 'Co
 $S2['Gnomewart'] = s2ward("$src/s2ward/Gnomegate__Gnomewart.txt", 'Gnomewart', ['Gnomeward']);
 $S2['Doctor Gnomedix'] = s2ward("$src/s2ward/Gnomegate__Doctor_Gnomedix.txt", 'Doctor Gnomedix');
 
-// every line TibiaWiki gives a speaker, marks and all (the spoiler's blocks and the transcript pages)
+// Dangerous Depths: CipSoft's transcripts of the Gnome Deep Hub (s2ward), TibiaWiki's spoiler (its Transcripts section)
+$DDEN = enBlocks("$src/Dangerous_Depths_Quest_Spoiler_EN.wiki");
+foreach (['Gnomus', 'Klom Stonecutter', 'Lardoc Bashsmite'] as $name) {
+	$S2[$name] = s2ward("$src/s2ward/Gnome_Deep_Hub__" . str_replace(' ', '_', $name) . '.txt', $name);
+}
+
+// TibiaWiki BR's NPC pages keep a transcript in the infobox ("falas"): "''Jogador:'' '''word'''</br>" (or "''Jogador'':")
+// and "'''Name:''' text</br>" (or "[[Name]]: text <br />"); the first-time lines a recording of a veteran lacks
+function brNpcPage(string $file, string $speaker): array
+{
+	$t = (string)file_get_contents($file);
+	$at = strpos($t, 'falas');
+	$lines = [];
+	foreach (preg_split('#</br>|<br\s*/?>|\n#', $at === false ? $t : substr($t, $at)) as $line) {
+		$line = trim($line);
+		if (preg_match("/^''Jogador:?'':?\s*(.*)$/u", $line, $p)) {
+			$lines[] = 'Player: ' . trim(str_replace("'''", '', $p[1]));
+		} elseif (preg_match("/^(?:'''" . preg_quote($speaker, '/') . ":'''|\[\[" . preg_quote($speaker, '/') . "\]\]:)\s*(.*)$/u", $line, $p) && trim($p[1]) !== '') {
+			$lines[] = $speaker . ': ' . npcText($p[1]);
+		}
+	}
+	return exchangesOf($lines, $speaker);
+}
+$BRNPC = [
+	'Gnomus' => brNpcPage("$src/Gnomus_BR.wiki", 'Gnomus'),
+	'Klom Stonecutter' => brNpcPage("$src/Klom_Stonecutter_BR.wiki", 'Klom Stonecutter'),
+	'Lardoc Bashsmite' => brNpcPage("$src/Lardoc_Bashsmite_BR.wiki", 'Lardoc Bashsmite'),
+];
+
+// every line TibiaWiki gives a speaker, marks and all (the spoilers' blocks and the transcript pages)
 function twLines(string $speaker): array
 {
-	global $EN, $XELVAR_EN;
+	global $EN, $XELVAR_EN, $DDEN;
 	$out = [];
-	foreach (array_merge($EN, [$XELVAR_EN]) as $block) {
+	foreach (array_merge($EN, [$XELVAR_EN], $DDEN) as $block) {
 		foreach ($block as $line) {
 			if (str_starts_with($line, $speaker . ': ')) {
 				$out[] = substr($line, strlen($speaker) + 2);
@@ -251,6 +280,24 @@ function enAny(string $speaker, string $keyword, int $nth = 1): array
 		$all = array_merge($all, exchangesOf($block, $speaker));
 	}
 	return pickEx($all, $keyword, $nth, "TibiaWiki's spoiler ($speaker)");
+}
+
+// ddEn(<speaker>, <keyword>, [nth]): the nth answer to <keyword> in Dangerous Depths' spoiler, in page order
+function ddEn(string $speaker, string $keyword, int $nth = 1): array
+{
+	global $DDEN;
+	$all = [];
+	foreach ($DDEN as $block) {
+		$all = array_merge($all, exchangesOf($block, $speaker));
+	}
+	return pickEx($all, $keyword, $nth, "Dangerous Depths' spoiler ($speaker)");
+}
+
+// brp(<speaker>, <keyword>, [nth]): TibiaWiki BR's NPC page, with TibiaWiki's marks where it records the same words
+function brp(string $speaker, string $keyword, int $nth = 1): array
+{
+	global $BRNPC;
+	return withMarks($speaker, pickEx($BRNPC[$speaker], $keyword, $nth, "TibiaWiki BR $speaker"));
 }
 
 // the lines of a server-message block (no "Player:")
@@ -538,6 +585,96 @@ $lines['gnomeral']['repair'] = $mark($lines['gnomeral']['repair'], ['Report'], '
 $lines['gnomally']['statues'] = $mark($lines['gnomally']['statues'], ['Deathstrike', 'Gnomevil', 'Abyssador'], 'Gnomally statues');
 $lines['gnomally']['major'] = $mark($lines['gnomally']['major'], ['gill gugel', 'gill coat', 'gill legs', 'spellbook', 'prismatic helmet', 'prismatic armor', 'prismatic legs', 'prismatic boots', 'prismatic shield', 'basic soil guardian outfit', 'basic crystal warlord outfit', 'iron loadstone', 'glow wine'], 'Gnomally major');
 
+// ---------------------------------------------------------------- Dangerous Depths' lines
+// Each task has a first offer (TibiaWiki BR's NPC pages: a newcomer's recording), a later one (CipSoft's transcript of a
+// veteran, s2ward), CipSoft's "yes" and reports (TibiaWiki's spoiler) and, for Gnomus, his line while a task is open
+// (s2ward). Lines no source has stay OTServBR's, in lib/quests/dangerous_depths.lua.
+$ddLines = [
+	'gnomus' => [
+		'greet' => s2('Gnomus', 'hi'),
+		'help' => s2('Gnomus', 'help'),
+		'worthy' => s2('Gnomus', 'worthy'),
+		'devices' => s2('Gnomus', 'suspicious devices'),
+		'devicesCount' => brp('Gnomus', '1'),
+		'status' => s2('Gnomus', 'status'),
+		'statusGnomes' => brp('Gnomus', 'gnomes'),
+		'statusDwarves' => brp('Gnomus', 'dwarves'),
+		'statusScouts' => brp('Gnomus', 'scouts'),
+		'ordnanceFirst' => brp('Gnomus', 'ordnance'),
+		'ordnance' => s2('Gnomus', 'ordnance', 1),
+		'ordnanceYes' => ddEn('Gnomus', 'yes', 1),
+		'ordnanceTaken' => s2('Gnomus', 'ordnance', 2),
+		'ordnanceDoneBonus' => ddEn('Gnomus', 'ordnance', 2),
+		'ordnanceDone' => ddEn('Gnomus', 'ordnance', 3),
+		'measurementsFirst' => brp('Gnomus', 'measurements'),
+		'measurements' => s2('Gnomus', 'measurements', 1),
+		'measurementsYes' => ddEn('Gnomus', 'yes', 2),
+		'measurementsTaken' => s2('Gnomus', 'measurements', 2),
+		'measurementsDone' => ddEn('Gnomus', 'measurements', 2),
+		'chartingFirst' => brp('Gnomus', 'charting'),
+		'charting' => s2('Gnomus', 'charting', 1),
+		'chartingYes' => ddEn('Gnomus', 'yes', 3),
+		'chartingTaken' => s2('Gnomus', 'charting', 2),
+		'chartingDoneBonus' => ddEn('Gnomus', 'charting', 2),
+	],
+	'klom' => [
+		'greet' => s2('Klom Stonecutter', 'hi'),
+		'help' => s2('Klom Stonecutter', 'help'),
+		'worth' => s2('Klom Stonecutter', 'worth'),
+		'devices' => s2('Klom Stonecutter', 'suspicious devices'),
+		'status' => s2('Klom Stonecutter', 'status'),
+		'statusGnomes' => brp('Klom Stonecutter', 'gnomes'),
+		'statusDwarves' => brp('Klom Stonecutter', 'dwarves'),
+		'statusScouts' => brp('Klom Stonecutter', 'scouts'),
+		'homeFirst' => brp('Klom Stonecutter', 'home'),
+		'home' => s2('Klom Stonecutter', 'home'),
+		'homeYes' => ddEn('Klom Stonecutter', 'yes', 1),
+		'homeDoneBonus' => ddEn('Klom Stonecutter', 'home', 2),
+		'subterraneansFirst' => brp('Klom Stonecutter', 'subterraneans'),
+		'subterraneans' => s2('Klom Stonecutter', 'subterraneans'),
+		'subterraneansYes' => s2('Klom Stonecutter', 'yes'),
+		'subterraneansDone' => ddEn('Klom Stonecutter', 'subterraneans', 2),
+	],
+	'lardoc' => [
+		'greet' => s2('Lardoc Bashsmite', 'hi'),
+		'work' => s2('Lardoc Bashsmite', 'work'),
+		'worth' => s2('Lardoc Bashsmite', 'worth'),
+		'devices' => s2('Lardoc Bashsmite', 'suspicious devices'),
+		'status' => s2('Lardoc Bashsmite', 'status'),
+		'statusGnomes' => brp('Lardoc Bashsmite', 'gnomes'),
+		'statusDwarves' => brp('Lardoc Bashsmite', 'dwarves'),
+		'statusScouts' => brp('Lardoc Bashsmite', 'scouts'),
+		'growthFirst' => brp('Lardoc Bashsmite', 'growth'),
+		'growth' => s2('Lardoc Bashsmite', 'growth'),
+		'growthYes' => ddEn('Lardoc Bashsmite', 'yes', 1),
+		'growthDone' => ddEn('Lardoc Bashsmite', 'growth', 2),
+		'diremawsFirst' => brp('Lardoc Bashsmite', 'diremaws'),
+		'diremaws' => s2('Lardoc Bashsmite', 'diremaws'),
+		'diremawsYes' => brp('Lardoc Bashsmite', 'yes', 1),
+	],
+];
+// (the marks below are Dangerous Depths' own: its file lists them, Bigfoot's Burden's does not)
+$ddMarksFrom = count($oursMarks);
+// the numbers the recordings hold: the device count, the points against the access's points
+$ddLines['gnomus']['devicesCount'] = $fill($ddLines['gnomus']['devicesCount'], ['offer 1 suspicious devices' => 'offer %d suspicious devices'], 'Gnomus devices count');
+foreach (['gnomus', 'klom', 'lardoc'] as $npc) {
+	foreach (['statusGnomes', 'statusDwarves', 'statusScouts'] as $key) {
+		$ddLines[$npc][$key] = $fill($ddLines[$npc][$key], ['(0/10)' => '(%d/%d)'], "$npc $key");
+	}
+	// the owner's marks: the faction words the status and device answers wait for
+	$ddLines[$npc]['status'] = $mark($ddLines[$npc]['status'], ['gnomes', 'dwarves', 'scouts'], "$npc status");
+	$ddLines[$npc][$npc === 'gnomus' ? 'worthy' : 'worth'] = $mark($ddLines[$npc][$npc === 'gnomus' ? 'worthy' : 'worth'], ['suspicious devices', 'status'], "$npc worth");
+}
+$ddLines['gnomus']['devicesCount'] = $mark($ddLines['gnomus']['devicesCount'], ['gnomes', 'dwarves', 'scouts'], 'Gnomus devices count');
+$ddLines['klom']['help'] = $mark($ddLines['klom']['help'], ['subterraneans', 'home'], 'Klom help');
+$ddLines['lardoc']['work'] = $mark($ddLines['lardoc']['work'], ['diremaws', 'growth'], 'Lardoc work');
+$ddLines['gnomus']['help'] = $mark($ddLines['gnomus']['help'], ['ordnance', 'charting', 'measurements'], 'Gnomus help');
+$ddLines['gnomus']['greet'] = $mark($ddLines['gnomus']['greet'], ['help', 'worthy'], 'Gnomus greet');
+$ddLines['klom']['greet'] = $mark($ddLines['klom']['greet'], ['help', 'worth'], 'Klom greet');
+$ddLines['lardoc']['greet'] = $mark($ddLines['lardoc']['greet'], ['work', 'worth'], 'Lardoc greet');
+$ddMarks = array_slice($oursMarks, $ddMarksFrom);
+array_splice($oursMarks, $ddMarksFrom);
+
 // ---------------------------------------------------------------- the plain topics (N3)
 
 $s2src = 'CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/%s; copy in deploy/n3/src/gnomes)';
@@ -576,56 +713,74 @@ function ownWords(string $file): array
 	return array_unique(array_map('strtolower', $m[1]));
 }
 
-$spec = ['city' => 'Bigfoots Burden', 'note' => 'Built by deploy/n3/p0h1_build.php from the sources in deploy/n3/src/gnomes (P0-H1, quest lane 1, 2026-10-14): the plain topics only; the quest steps are in the NPCs\' quest code (their lines in lib/quests/bigfoots_burden_lines.lua), tested by the batch\'s tests. Edit the build script, not this file.', 'npcs' => []];
 $skipped = [];
-foreach ($plain as $name => $cfg) {
-	$own = ownWords($cfg['file']);
-	$s2name = $name;
-	$entry = ['name' => $name, 'file' => $cfg['file'], 'source' => sprintf($s2src, $cfg['src']) . ': the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)'];
-	$farewell = null;
-	foreach ($S2[$s2name] as [$keys, $text]) {
-		if (in_array('bye', $keys, true)) {
-			$farewell = $text;
-		}
-	}
-	if ($farewell) {
-		$entry['farewell'] = implode("\n", withMarks($name, $farewell));
-	}
-	$entry['keywords'] = [];
-	$seen = [];
-	foreach ($S2[$s2name] as [$keys, $text]) {
-		$words = array_values(array_filter($keys, fn($k) => !in_array($k, $cfg['skip'], true) && $k !== ''));
-		foreach ($words as $w) {
-			if (isset($cfg['extraWords'][$w])) {
-				$words[] = $cfg['extraWords'][$w];
+// the plain topics of a group of NPCs: every s2ward topic but the skipped words and those the NPC's own code answers
+$plainSpec = function (array $plain, string $libNote) use (&$skipped, $S2, $mark, $s2src): array {
+	$npcs = [];
+	foreach ($plain as $name => $cfg) {
+		$own = ownWords($cfg['file']);
+		$entry = ['name' => $name, 'file' => $cfg['file'], 'source' => sprintf($s2src, $cfg['src']) . ': the plain topics (P0-H1); its quest words are its quest code (' . $libNote . ')'];
+		$farewell = null;
+		$walkaway = null;
+		foreach ($S2[$name] as [$keys, $text]) {
+			if (in_array('bye', $keys, true)) {
+				$farewell = $text;
+			}
+			if (in_array('(vanish)', $keys, true)) {
+				$walkaway = $text;
 			}
 		}
-		$words = array_values(array_unique(array_filter($words, fn($w) => !isset($seen[$w]))));
-		if (!$words) {
-			continue;
+		if ($farewell) {
+			$entry['farewell'] = implode("\n", withMarks($name, $farewell));
 		}
-		$keep = array_values(array_filter($words, fn($w) => !in_array(strtolower($w), $own, true)));
-		foreach (array_diff($words, $keep) as $w) {
-			$skipped[] = "$name: \"$w\" (its own code answers it)";
+		if ($walkaway) {
+			$entry['walkaway'] = implode("\n", withMarks($name, $walkaway));
 		}
-		if (!$keep) {
-			continue;
+		$entry['keywords'] = [];
+		$seen = [];
+		foreach ($S2[$name] as [$keys, $text]) {
+			$words = array_values(array_filter($keys, fn($k) => !in_array($k, $cfg['skip'], true) && $k !== ''));
+			foreach ($words as $w) {
+				if (isset($cfg['extraWords'][$w])) {
+					$words[] = $cfg['extraWords'][$w];
+				}
+			}
+			$words = array_values(array_unique(array_filter($words, fn($w) => !isset($seen[$w]))));
+			if (!$words) {
+				continue;
+			}
+			$keep = array_values(array_filter($words, fn($w) => !in_array(strtolower($w), $own, true)));
+			foreach (array_diff($words, $keep) as $w) {
+				$skipped[] = "$name: \"$w\" (its own code answers it)";
+			}
+			if (!$keep) {
+				continue;
+			}
+			foreach ($keep as $w) {
+				$seen[$w] = true;
+			}
+			$answer = withMarks($name, $text);
+			if (isset($cfg['tw'][$keep[0]])) {
+				$answer = xelvarEn($cfg['tw'][$keep[0]]);
+			}
+			if (isset($cfg['marks'][$keep[0]])) {
+				$answer = $mark($answer, $cfg['marks'][$keep[0]], "$name {$keep[0]}");
+			}
+			$entry['keywords'][] = ['words' => $keep, 'text' => str_replace('Player', '|PLAYERNAME|', implode("\n", $answer))];
 		}
-		foreach ($keep as $w) {
-			$seen[$w] = true;
-		}
-		$answer = withMarks($name, $text);
-		if (isset($cfg['tw'][$keep[0]])) {
-			$answer = xelvarEn($cfg['tw'][$keep[0]]);
-		}
-		if (isset($cfg['marks'][$keep[0]])) {
-			$answer = $mark($answer, $cfg['marks'][$keep[0]], "$name {$keep[0]}");
-		}
-		$entry['keywords'][] = ['words' => $keep, 'text' => str_replace('Player', '|PLAYERNAME|', implode("\n", $answer))];
+		$npcs[] = $entry;
 	}
-	$spec['npcs'][] = $entry;
-}
+	return $npcs;
+};
+$spec = ['city' => 'Bigfoots Burden', 'note' => 'Built by deploy/n3/p0h1_build.php from the sources in deploy/n3/src/gnomes (P0-H1, quest lane 1, 2026-10-14): the plain topics only; the quest steps are in the NPCs\' quest code (their lines in lib/quests/bigfoots_burden_lines.lua), tested by the batch\'s tests. Edit the build script, not this file.', 'npcs' => $plainSpec($plain, 'lib/quests/bigfoots_burden.lua, BigfootsBurdenLines')];
 
+// the Gnome Deep Hub's task leaders (Dangerous Depths)
+$plainDD = [
+	'Gnomus' => ['file' => 'gnomus.lua', 'src' => 'Gnome_Deep_Hub/Gnomus.txt', 'skip' => ['hi', 'bye', 'help', 'missions', 'ordnance', 'measurements', 'charting', 'worthy', 'suspicious devices', 'status', 'yes', 'no']],
+	'Klom Stonecutter' => ['file' => 'klom_stonecutter.lua', 'src' => 'Gnome_Deep_Hub/Klom_Stonecutter.txt', 'skip' => ['hi', 'bye', 'help', 'mission', 'home', 'subterraneans', 'worth', 'suspicious devices', 'status', 'yes', 'no', '(vanish)']],
+	'Lardoc Bashsmite' => ['file' => 'lardoc_bashsmite.lua', 'src' => 'Gnome_Deep_Hub/Lardoc_Bashsmite.txt', 'skip' => ['hi', 'bye', 'work', 'mission', 'growth', 'diremaws', 'worth', 'suspicious devices', 'status', 'yes', 'no']],
+];
+$specDD = ['city' => 'Dangerous Depths', 'note' => 'Built by deploy/n3/p0h1_build.php from the sources in deploy/n3/src/gnomes (P0-H1, quest lane 1, 2026-10-14): the plain topics of the Gnome Deep Hub\'s three task leaders; the tasks are in their quest code (lines in lib/quests/dangerous_depths_lines.lua), tested by the batch\'s tests. Edit the build script, not this file.', 'npcs' => $plainSpec($plainDD, 'lib/quests/dangerous_depths.lua, DangerousDepthsLines')];
 // ---------------------------------------------------------------- writing
 
 function luaString(string $s): string
@@ -650,10 +805,31 @@ foreach ($lines as $npc => $keys) {
 $lua .= "}\n";
 $json = json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
 
+$luaDD = "-- GENERATED by deploy/n3/p0h1_build.php from deploy/n3/src/gnomes/ (the sources' hashes: SOURCES.txt there).\n"
+	. "-- Do not edit by hand: change the build script or its sources and run it again (--check proves the file is current).\n"
+	. "-- LunarisOT (P0-H1): Dangerous Depths' task leaders as CipSoft wrote them: the first offers from TibiaWiki BR's NPC pages,\n"
+	. "-- the later ones and Gnomus' open-task lines from CipSoft's transcripts (s2ward), the yes and the reports from\n"
+	. "-- TibiaWiki's spoiler. |PLAYERNAME| stands for the player's name; %d for a number the code fills in.\n"
+	. ($ddMarks ? "-- Highlights that are ours (the owner's rule: every word that continues the talk; the sources show it plain):\n--   " . implode("\n--   ", $ddMarks) . "\n" : '')
+	. "DangerousDepthsLines = {\n";
+foreach ($ddLines as $npc => $keys) {
+	$luaDD .= "\t$npc = {\n";
+	foreach ($keys as $key => $text) {
+		$parts = array_map(fn($l) => luaString(str_replace('Player', '|PLAYERNAME|', $l)), $text);
+		$luaDD .= "\t\t$key = { " . implode(', ', $parts) . " },\n";
+	}
+	$luaDD .= "\t},\n";
+}
+$luaDD .= "}\n";
+$jsonDD = json_encode($specDD, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+
 $targets = [
 	"$repo/server/data-otservbr-global/lib/quests/bigfoots_burden_lines.lua" => $lua,
 	"$repo/deploy/server-overrides/data-otservbr-global/lib/quests/bigfoots_burden_lines.lua" => $lua,
 	__DIR__ . '/bigfoots_burden.json' => $json,
+	"$repo/server/data-otservbr-global/lib/quests/dangerous_depths_lines.lua" => $luaDD,
+	"$repo/deploy/server-overrides/data-otservbr-global/lib/quests/dangerous_depths_lines.lua" => $luaDD,
+	__DIR__ . '/dangerous_depths.json' => $jsonDD,
 ];
 $stale = 0;
 foreach ($targets as $path => $content) {

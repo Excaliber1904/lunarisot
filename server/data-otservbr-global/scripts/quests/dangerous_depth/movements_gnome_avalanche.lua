@@ -3,7 +3,9 @@ combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_EARTHDAMAGE)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_STONES)
 combat:setArea(createCombatArea(AREA_CIRCLE6X6))
 
-function spellCallback(param)
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): local: four files defined a global spellCallback, and each file's onTargetTile
+-- called whichever loaded last (the gnomes' rockfall hit like Soul War's waves; lesson L74)
+local function spellCallback(param)
 	local tile = Tile(Position(param.pos))
 	if tile then
 		if tile:getTopCreature() then

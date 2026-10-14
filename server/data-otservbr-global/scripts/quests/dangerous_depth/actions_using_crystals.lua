@@ -81,8 +81,12 @@ local function lavaHoles(i)
 			addEvent(function()
 				local ativado = Tile(position):getItemById(391)
 				if ativado then
-					local c = Game.getPlayers()[1]
-					c:say("BOOOOM!", TALKTYPE_MONSTER_SAY, false, false, position)
+					-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): a creature by the hole says it; it was the first player online
+					-- anywhere (a Lua error every 15 s of a fight with nobody online)
+					local sayer = Game.getSpectators(position, false, false, 9, 9, 9, 9)[1]
+					if sayer then
+						sayer:say("BOOOOM!", TALKTYPE_MONSTER_SAY, false, nil, position)
+					end
 					for x = position.x - 4, position.x + 4 do
 						for y = position.y - 4, position.y + 4 do
 							for z = position.z, position.z do
@@ -445,7 +449,7 @@ function dangerousDepthCrystals.onUse(player, item, fromPosition, target, toPosi
 							Game.createItem(388, 1, Position(33460, 32267, 15))
 						end
 					end, 8 * 1000)
-					addEvent(clearForgotten, 30 * 60 * 1000, Position(33638, 32291, 15), Position(33675, 32313, 15), Position(33462, 32267, 15), Storage.Quest.U11_50.DangerousDepths.Geodes.WarzoneIV)
+					addEvent(DangerousDepths.timeOut, 30 * 60 * 1000, Position(33638, 32291, 15), Position(33675, 32313, 15), Position(33462, 32267, 15), Storage.Quest.U11_50.DangerousDepths.Geodes.WarzoneIV, "The Baron from Below")
 					startWarzoneIV()
 				end
 			end
@@ -480,7 +484,7 @@ function dangerousDepthCrystals.onUse(player, item, fromPosition, target, toPosi
 							Game.createItem(388, 1, Position(33324, 32109, 15))
 						end
 					end, 8 * 1000)
-					addEvent(clearForgotten, 30 * 60 * 1000, Position(33668, 32310, 15), Position(33695, 32343, 15), Position(33323, 32111, 15), Storage.Quest.U11_50.DangerousDepths.Geodes.WarzoneV)
+					addEvent(DangerousDepths.timeOut, 30 * 60 * 1000, Position(33668, 32310, 15), Position(33695, 32343, 15), Position(33323, 32111, 15), Storage.Quest.U11_50.DangerousDepths.Geodes.WarzoneV, "The Count of the Core")
 					startWarzoneV()
 				end
 			end
@@ -515,7 +519,8 @@ function dangerousDepthCrystals.onUse(player, item, fromPosition, target, toPosi
 							Game.createItem(388, 1, Position(33275, 32316, 15))
 						end
 					end, 8 * 1000)
-					addEvent(clearForgotten, 30 * 60 * 1000, Position(33684, 32293, 15), Position(33724, 32314, 15), Position(33275, 32318, 15), Storage.Quest.U11_50.DangerousDepths.Geodes.WarzoneVI)
+					-- LunarisOT (P0-H1): the box ends at y 32311 (it reached six squares into the Count's pump room)
+					addEvent(DangerousDepths.timeOut, 30 * 60 * 1000, Position(33684, 32293, 15), Position(33724, 32311, 15), Position(33275, 32318, 15), Storage.Quest.U11_50.DangerousDepths.Geodes.WarzoneVI, "The Duke of the Depths")
 					startWarzoneVI()
 				end
 			end
@@ -527,5 +532,7 @@ function dangerousDepthCrystals.onUse(player, item, fromPosition, target, toPosi
 	return true
 end
 
-dangerousDepthCrystals:id(27509)
+-- LunarisOT (P0-H1): both heavy crystal fragments: the mined one (27509) and the bosses' (27713, the loot audit's id);
+-- the geodes took only the first, so a boss's fragments were of no use
+dangerousDepthCrystals:id(27509, 27713)
 dangerousDepthCrystals:register()

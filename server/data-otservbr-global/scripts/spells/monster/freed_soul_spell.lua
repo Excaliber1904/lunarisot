@@ -12,7 +12,9 @@ combat:setArea(createCombatArea({
 	{ 0, 0, 1, 1, 1, 0, 0 },
 }))
 
-function spellCallback(param)
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): local: four files defined a global spellCallback, and each file's onTargetTile
+-- called whichever loaded last (the gnomes' rockfall hit like Soul War's waves; lesson L74)
+local function spellCallback(param)
 	local tile = Tile(Position(param.pos))
 	if tile then
 		if tile:getTopCreature() and tile:getTopCreature():isMonster() then

@@ -51,6 +51,10 @@ $tests = @(
 	# no datapack function calls type() while a parameter of its own is named `type` (an NPC callback's talk type: quest
 	# lane 1, P0-H1, 2026-10-14; lesson L72: Gnomally's trades all failed)
 	'deploy\tests\tools_lua_shadowed_type.php'
+	# no two datapack files define the same global helper that a handler calls at run time (combat:setCallback binds its
+	# function when the file loads, a global called inside is whichever file loaded last: quest lane 1, P0-H1, 2026-10-14;
+	# lesson L74: the gnomes' rockfall hit like Soul War's waves)
+	'deploy\tests\tools_lua_global_helpers.php'
 )
 $failed = 0
 foreach ($t in $tests) {

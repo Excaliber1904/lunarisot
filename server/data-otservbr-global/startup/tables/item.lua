@@ -2191,28 +2191,31 @@ ItemAction = {
 			{ x = 33863, y = 32176, z = 14 },
 		},
 	},
+	-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): Dangerous Depths' warzone access is the fragile lava funnel (27501)
+	-- one square south of each crude lava pump (TibiaWiki: the pump is not usable, the funnel breaks); these ids were on
+	-- whatever stood on the pumps' squares (actions_crude_lava_pump.lua)
 	[57300] = {
-		itemId = false,
+		itemId = 27501,
 		itemPos = {
-			{ x = 34033, y = 32000, z = 14 },
-			{ x = 33982, y = 31982, z = 14 },
-			{ x = 34002, y = 31986, z = 14 },
+			{ x = 34033, y = 32001, z = 14 },
+			{ x = 33982, y = 31983, z = 14 },
+			{ x = 34002, y = 31987, z = 14 },
 		},
 	},
 	[57301] = {
-		itemId = false,
+		itemId = 27501,
 		itemPos = {
-			{ x = 33993, y = 32264, z = 14 },
-			{ x = 33947, y = 32258, z = 14 },
-			{ x = 34027, y = 32245, z = 14 },
+			{ x = 33993, y = 32265, z = 14 },
+			{ x = 33947, y = 32259, z = 14 },
+			{ x = 34027, y = 32246, z = 14 },
 		},
 	},
 	[57302] = {
-		itemId = false,
+		itemId = 27501,
 		itemPos = {
-			{ x = 33927, y = 32338, z = 14 },
-			{ x = 33898, y = 32338, z = 14 },
-			{ x = 33958, y = 32338, z = 14 },
+			{ x = 33927, y = 32339, z = 14 },
+			{ x = 33898, y = 32339, z = 14 },
+			{ x = 33958, y = 32339, z = 14 },
 		},
 	},
 	[57350] = {

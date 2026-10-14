@@ -1,0 +1,26 @@
+{{Infobox Object|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Crude Lava Pump
+| article       = a
+| actualname    = crude lava pump
+| itemid        =  
+| objectclass   = Functional Objects
+| primarytype   = Machines (Objects)
+| secondarytype =  
+| implemented   = 11.50.6055
+| lightradius   =  
+| lightcolor    =  
+| destructible  =  
+| immobile      =  
+| walkable      = no
+| unshootable   =  
+| blockspath    =  
+| pickupable    = no
+| usable        = no
+| attrib        =  
+| mapcolor      =  
+| location      = [[Gnome Deep Hub]].
+| notes         = It pumps lava into a [[Fragile Lava Funnel]]. 
+| notes2        =  
+| history       =  
+| status        =  
+}}

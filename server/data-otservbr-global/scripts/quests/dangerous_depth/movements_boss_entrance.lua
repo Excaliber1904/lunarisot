@@ -1,5 +1,6 @@
 local bossEntrance = MoveEvent()
-local timeToFightAgain = 10 -- hours
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): 4 hours from the entry (it was 10): the rule is DangerousDepths.BOSS_COOLDOWN's
+local timeToFightAgain = 4 -- hours
 
 function bossEntrance.onStepIn(creature, item, position, fromPosition, toPosition)
 	local player = creature:getPlayer()

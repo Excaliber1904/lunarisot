@@ -13,6 +13,12 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): Monster:setType takes the old form's events off and puts this form's on:
+-- with none here, the boss dying in this form opened no way out and set no cooldown
+monster.events = {
+	"DepthWarzoneBossDeath",
+}
+
 monster.health = 350000
 monster.maxHealth = 350000
 monster.race = "blood"

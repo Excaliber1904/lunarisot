@@ -57,3 +57,6 @@ f15394a2ade1013c2e7b1d9ed54a4a16811e0f4b4623d32f6c11cf693f3c8e42   3277  s2ward/
 b074d388bec4c1e92f9ea2ad2369a8b48991082cf07ed0d7d87009b3f766d636   2460  s2ward/Gnomegate__Gnominus.txt                CipSoft's transcript, github.com/s2ward/tibia data/npcs/text/Kazordoon/Gnomegate/Gnominus.txt (main, fetched 2026-10-14)
 58bc05a2e9071d677c44ed858ad57dedc1e74ab8e980a08835e5e44d57994571   3127  s2ward/Gnomegate__Gnomission.txt              CipSoft's transcript, github.com/s2ward/tibia data/npcs/text/Kazordoon/Gnomegate/Gnomission.txt (main, fetched 2026-10-14)
 7a20c64d6daa8deba1a416a6505f13316528c11148bac6a97b2bb2859c70439f   3136  s2ward/Gnomegate__Gnomole.txt                 CipSoft's transcript, github.com/s2ward/tibia data/npcs/text/Kazordoon/Gnomegate/Gnomole.txt (main, fetched 2026-10-14)
+6c96ab62089e6f14476fdd22ed60721fc851d984c8d09121b95224d4b93851bc    675  Crude_Lava_Pump_EN.wiki                       TibiaWiki "Crude Lava Pump", rev 1009766, 2023-07-07
+5d226df3b734d1ad0f86c619eeaa423fad6dd9f1b605cc58b62c46ed69079e14    821  Fragile_Lava_Funnel_EN.wiki                   TibiaWiki "Fragile Lava Funnel", rev 1115799, 2025-07-26
+3ea03336ec37a9063a80ca7595d020b7388aa1b068db3bacdfaa250f4803116a    834  Fragile_Lava_Funnel_Broken_EN.wiki            TibiaWiki "Fragile Lava Funnel (Broken)", rev 1115800, 2025-07-26

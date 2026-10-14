@@ -116,6 +116,7 @@ Template:
 | L71 | 2026-10-14 | Engine, tests | A fix was judged by three clean runs of a symptom that came once in five: the livestream viewers' "invalid ping" had a second cause, upstream's viewer branch reading the ping bytes the wrong way round | A symptom that depends on a timer's phase is proven by a test that drives the mechanism (the exact bytes in, the exact answers out); read both ends of a protocol before naming a cause; QUALITY-STANDARDS 3.1; memory | Closed (645aa8d2; sweep: the three places in `protocolgame.cpp` that read the ping bytes; two tool traps found: a tracker finding, a memory note) |
 | L72 | 2026-10-14 | NPC Lua | An NPC callback's parameter named `type` hid Lua's `type()`: every token and renown trade of Gnomally failed with a Lua error | A check that blocks: `tools_lua_shadowed_type.php` in `tools-suite.ps1` (a function with a `type` parameter that calls `type(`); the trade's own test (`bb2_tasks`) | Closed (sweep: 8,024 Lua files of both datapacks and the overrides, no other case) |
 | L73 | 2026-10-14 | Engine, items, tests | An upstream move took the worn item off for an equip it then refused, and never put it back: gear above the character's level, dragged onto a worn slot, left the worn item on the floor; no test had moved gear a character may not wear, and the staff's tests ran as GOD, who wears anything | A move or exchange that takes something out first puts it back when a later step fails, in the engine too (L67's rule); a test of a refusal uses a normal character; the item-move cases run with every engine build (`eq_moves`, `engine-suite.ps1`) | Closed (6ac04447; sweep: the engine's other two-step moves, findings (146), (147), (149)) |
+| L74 | 2026-10-14 | Datapack Lua | Four files defined a global `spellCallback` and each file's combat callback called it by name: the definition loaded last decided the damage of Dangerous Depths' rockfall and three Soul War spells | A check that blocks: `tools_lua_global_helpers.php` in `tools-suite.ps1` (one global helper defined differently in two files and called by name); a script's helper is `local` (L18) | Closed (sweep: 5,440 Lua files, the four `spellCallback` and Rottin Wood's `removeItems`) |
 
 ## The lessons
 
@@ -1977,3 +1978,24 @@ Template:
 - **Sweep:** the engine's other moves of an item in two steps, read in C1 and its review: the onItemMoved event fires
   after a move that failed (finding (146)), a trade's second move is not checked (147), and an exchange can put the
   worn item onto a square that passes it on (149). None was run; all three are for engine chat M.
+
+### L74: Four files defined the same global helper, and each combat callback called whichever loaded last (2026-10-14, datapack Lua)
+
+- **What happened:** P0-H1's review of Dangerous Depths' rockfall (`movements_gnome_avalanche.lua`) found that it and
+  three Soul War monster spells (`freed_soul_spell.lua`, `remorseless_wave.lua`, `source_of_corruption_wave.lua`) each
+  defined a global `function spellCallback(param)` and called it from their own `onTargetTile`.
+  `combat:setCallback(CALLBACK_PARAM_TARGETTILE, "onTargetTile")` binds the file's `onTargetTile` when the file loads,
+  but the `spellCallback` it calls is looked up when it runs: the definition of the file loaded last. One of the four
+  decided the damage of all four, and the load order differs between Windows and the VPS.
+- **Why it got through:** each file is right on its own. LuaJIT's syntax check, our load check and the quest audit read
+  one file at a time; the spell template that upstream copied names its helper the same in every file; nothing compared
+  the rockfall's damage with TibiaWiki's.
+- **Fixed:** the helper is `local` in each file (both copies), in P0-H1's Dangerous Depths commit; the same sweep gave
+  Rottin Wood's trap its own `rottinWoodRemoveItems` (Grimvale's library defines a global `removeItems` too).
+- **Prevention:** a check that blocks: `deploy/tests/tools_lua_global_helpers.php` (in `tools-suite.ps1`) reads every
+  Lua file of both datapacks and fails when two files define a top-level function of one name differently while code
+  calls it by name (a name only bound by `combat:setCallback(..., "name")` is allowed, as the runes'
+  `onGetFormulaValues`); it fails on the old copies and passes now. The rule: a script's helper is `local`, declared
+  above its first use (L18).
+- **Sweep:** 5,440 Lua files: the four `spellCallback` and Rottin Wood's `removeItems`; `setFlag` (two definitions with
+  the same result, `bit.lua` and `bitwise_flags.lua`) is listed as equivalent.

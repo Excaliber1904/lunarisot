@@ -1,29 +1,29 @@
-local bosses = {
-	["the count of the core"] = { teleportPosition = Position(33681, 32340, 15), toPosition = Position(33682, 32315, 15), toPositionBack = Position(33324, 32111, 15) },
-	["the duke of the depths"] = { teleportPosition = Position(33719, 32302, 15), toPosition = Position(33691, 32301, 15), toPositionBack = Position(33275, 32318, 15) },
-	["the baron from below"] = { teleportPosition = Position(33650, 32312, 15), toPosition = Position(33668, 32301, 15), toPositionBack = Position(33462, 32267, 15) },
-}
-
-local function revert(position, toPosition)
-	local teleport = Tile(position):getItemById(22761)
-	if teleport then
-		teleport:transform(1949)
-		teleport:setDestination(toPosition)
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): the warzone bosses' rooms are DangerousDepths.BOSS_ROOMS
+-- (lib/quests/dangerous_depths.lua), by every form's name: the bosses change during the fight, and one that died
+-- changed opened no way out. (Each form's monster file lists this event: Monster:setType swaps the events.)
+local function closeWay(bossName)
+	local room = DangerousDepths.roomOf(bossName)
+	if room then
+		DangerousDepths.closeWay(room)
 	end
 end
 
 local bossesMissionDepth = CreatureEvent("DepthWarzoneBossDeath")
 function bossesMissionDepth.onDeath(creature)
-	local boss = bosses[creature:getName():lower()]
-	if not boss then
+	local room = DangerousDepths.BOSS_ROOMS[creature:getName():lower()]
+	if not room then
 		return true
 	end
 
-	local teleport = Tile(boss.teleportPosition):getItemById(1949)
-	if teleport then
-		teleport:transform(22761)
-		teleport:setDestination(boss.toPosition)
-		addEvent(revert, 20 * 60 * 1000, boss.teleportPosition, boss.toPositionBack)
+	-- "If the boss is defeated successfully, the cooldown starts when the boss dies" (TibiaWiki's spoiler): 4 hours from
+	-- now for whoever is in the room
+	for _, player in ipairs(DangerousDepths.playersInRoom(room)) do
+		player:setBossCooldown(room.name, os.time() + DangerousDepths.BOSS_COOLDOWN)
+	end
+
+	-- the way out to the boss's lava pump, for 20 minutes (the time-out closes it sooner)
+	if DangerousDepths.openWay(room) then
+		addEvent(closeWay, DangerousDepths.WAY_OPEN * 1000, room.name)
 	end
 	return true
 end

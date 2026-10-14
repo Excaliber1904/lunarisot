@@ -1,0 +1,27 @@
+{{Infobox Object|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Fragile Lava Funnel
+| article       = a
+| actualname    = fragile lava funnel
+| itemid        = 27501
+| objectclass   = Functional Objects
+| primarytype   = Machines (Objects)
+| secondarytype =  
+| implemented   = 11.50.6055
+| lightradius   =  
+| lightcolor    =  
+| destructible  =  
+| immobile      = yes
+| walkable      = no
+| unshootable   =  
+| blockspath    =  
+| pickupable    = no
+| usable        = yes
+| attrib        =  
+| mapcolor      =  
+| location      = [[Gnome Deep Hub]].
+| notes         = It funnels lava pumped by a [[Crude Lava Pump]] and it's so fragile that it might [[Fragile Lava Funnel (Broken)|break]]. 
+Breaking it is part of the [[Dangerous Depths Quest]].
+| notes2        =  
+| history       =  
+| status        =  
+}}

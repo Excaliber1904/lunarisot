@@ -44,11 +44,13 @@ function removeTrap()
 	end
 
 	-- Schedule the removal of items 12189 after a set time (e.g., 5 minutes)
-	addEvent(removeItems, 5 * 60 * 1000)
+	addEvent(rottinWoodRemoveItems, 5 * 60 * 1000)
 	return true
 end
 
-function removeItems()
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14; lesson L74): its own name: Grimvale's library defines a global removeItems too,
+-- and this file's (loaded later) replaced it, so Feroxa's clean-up cleared this trap area instead
+function rottinWoodRemoveItems()
 	local TOP_LEFT_CORNER = { x = 32651, y = 32178, z = 7 }
 	local BOTTOM_RIGHT_CORNER = { x = 32668, y = 32190, z = 7 }
 

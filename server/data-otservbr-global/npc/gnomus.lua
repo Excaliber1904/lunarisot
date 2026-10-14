@@ -53,295 +53,54 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
-local amount = {}
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): Gnomus's tasks, the suspicious devices and the status are
+-- DangerousDepths.taskTalk (lib/quests/dangerous_depths.lua) with CipSoft's lines (DangerousDepthsLines.gnomus): a task
+-- repeats 20 hours after its report (it was once per character), points count from 0, the devices are a whole number
+-- and their removal is checked. His plain topics are the N3 block below.
+local talkState = {}
 
-local function creatureSayCallback(npc, creature, type, message)
+local function creatureSayCallback(npc, creature, talkType, message)
 	local player = Player(creature)
-	local playerId = player:getId()
+	if not player then
+		return false
+	end
 
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
 	end
 
-	local time = 20 * 60 * 60 -- 20 hours
-
-	if MsgContains(message, "measurements") then
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Measurements) == 2 and player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.TimeTaskMeasurements) > 0 then
-			npcHandler:say("I don't need your help for now. Come back later.", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		end
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Measurements) == 2 and player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.TimeTaskMeasurements) <= 0 then
-			npcHandler:say({
-				"The heat down here is not the only problem we have but one of our greatest concerns. Not only is it almost unbearable for us, it also seems to be rising. ...",
-				"We need to find out if this is true and what that means for this place - and for us gnomes. You can help us do this by grabbing one of our trignometres and collecting as much as data from the heat in this area as possible. ...",
-				"We'd need at least 5 measurements. Are you willing to do this?",
-			}, npc, creature)
-			npcHandler:setTopic(playerId, 2)
-		end
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Measurements) < 1 then
-			npcHandler:say({
-				"The heat down here is not the only problem we have but one of our greatest concerns. Not only is it almost unbearable for us, it also seems to be rising. ...",
-				"We need to find out if this is true and what that means for this place - and for us gnomes. You can help us do this by grabbing one of our trignometres and collecting as much as data from the heat in this area as possible. ...",
-				"We'd need at least 5 measurements. Are you willing to do this?",
-			}, npc, creature)
-			npcHandler:setTopic(playerId, 2)
-		elseif (player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Measurements) == 1) and (player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.LocationCount) < 5) then
-			npcHandler:say("Come back when you have finished your job.", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		elseif player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Measurements) == 1 and player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.LocationCount) == 5 then
-			npcHandler:say({
-				"Excellent, you returned with more data! Let me see... hmm. ...",
-				"Well, we need more data on this but first I will have to show this to our grand horticulturist. Thank you for getting this for us!",
-			}, npc, creature)
-			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.TimeTaskMeasurements, os.time() + time)
-			player:addItem(27654, 1)
-			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points, player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points) + 1)
-			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Measurements, 2)
-			npcHandler:setTopic(playerId, 1)
-		end
-	elseif npcHandler:getTopic(playerId) == 2 and MsgContains(message, "yes") then
-		npcHandler:say({
-			"How fortunate! There are some trignometres lying around next to that device behind me. Take one and hold it next to high temperature heat sources. ...",
-			"If you gathered enough data, you will actually smell it from the device. ...",
-			"Return to me with the results afterwards. Best of luck, we count on you!",
-		}, npc, creature)
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Questline) < 1 then
-			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Questline, 1)
-		end
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Measurements, 1)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.GnomeChartChest, 1)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.LocationCount, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.LocationA, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.LocationB, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.LocationC, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.LocationD, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.LocationE, 0)
-		npcHandler:setTopic(playerId, 1)
-	end
-
-	if MsgContains(message, "ordnance") then
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Ordnance) == 3 and player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.TimeTaskOrdnance) > 0 then
-			npcHandler:say("I don't need your help for now. Come back later.", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		end
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Ordnance) == 3 and player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.TimeTaskOrdnance) <= 0 then
-			npcHandler:say({
-				"I am constantly waiting for ordnance to arrive. A lot of gnomes intend to travel out here to help us but the main access path to our base is not safe anymore. ...",
-				"Tragically we lost several gnomes after an outbreak of what I can only describe as a force from below. We were completely surprised by their onslaught and retreated to this outpost. ...",
-				"All our reinforcements arrive at the crystal teleporter to the east of the cave system. We need someone to navigate the new arrivals through the hazards of the dangerous caves. ...",
-				"Hideous creatures and hot lava makes travelling extremely dangerous. And on top of that there is also the constant danger from falling rocks in the area. ...",
-				"Are you willing to help?",
-			}, npc, creature)
-			npcHandler:setTopic(playerId, 22)
-		end
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Ordnance) < 1 then
-			npcHandler:say({
-				"I am constantly waiting for ordnance to arrive. A lot of gnomes intend to travel out here to help us but the main access path to our base is not safe anymore. ...",
-				"Tragically we lost several gnomes after an outbreak of what I can only describe as a force from below. We were completely surprised by their onslaught and retreated to this outpost. ...",
-				"All our reinforcements arrive at the crystal teleporter to the east of the cave system. We need someone to navigate the new arrivals through the hazards of the dangerous caves. ...",
-				"Hideous creatures and hot lava makes travelling extremely dangerous. And on top of that there is also the constant danger from falling rocks in the area. ...",
-				"Are you willing to help?",
-			}, npc, creature)
-			npcHandler:setTopic(playerId, 22)
-		elseif (player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Ordnance) == 1) or (player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Ordnance) == 2 and player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.GnomesCount) < 5) then
-			npcHandler:say("Come back when you have finished your job.", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		elseif player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Ordnance) == 2 and player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.GnomesCount) >= 5 then
-			if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.CrawlersCount) >= 3 then
-				npcHandler:say({
-					"AMAZING! Not only did you salve all our friends - you also rescued the animals! Here is your reward and bonus! ...",
-					"The other are already telling stories about you. Please return to me later if you want to help out some more!",
-				}, npc, creature)
-				player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.TimeTaskOrdnance, os.time() + time)
-				player:addItem(27654, 2)
-				player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points, player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points) + 2)
-				player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Ordnance, 3)
-			else
-				npcHandler:say("The other are already telling stories about you. Please return to me later if you want to help out some more!", npc, creature)
-				player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.TimeTaskOrdnance, os.time() + time)
-				player:addItem(27654, 1)
-				player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points, player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points) + 1)
-				player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Ordnance, 3)
-			end
-			npcHandler:setTopic(playerId, 1)
-		end
-	elseif npcHandler:getTopic(playerId) == 22 and MsgContains(message, "yes") then
-		npcHandler:say({
-			"Excellent, just follow the path to east until you reach a dead end, there is a hole that leads to a small cave underneath which will bring you right to the old trail. ...",
-			"Help whoever you can and return them to the save cave exit - oh, and while you're at it... some of them will have pack animals. If you can rescue those as well, I'll hand you a bonus. Good luck!",
-		}, npc, creature)
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Questline) < 1 then
-			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Questline, 1)
-		end
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Ordnance, 1)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.GnomesCount, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.CrawlersCount, 0)
-		npcHandler:setTopic(playerId, 1)
-	end
-
-	if MsgContains(message, "charting") then
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Charting) == 2 and player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.TimeTaskCharting) > 0 then
-			npcHandler:say("I don't need your help for now. Come back later.", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		end
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Charting) == 2 and player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.TimeTaskCharting) <= 0 then
-			npcHandler:say({
-				"While exploring these caves to find places to collect spores and grow mushrooms, we found several strange structures. I am convinced that this system was once home to intelligent beings. ...",
-				"However, the creatures from below are now disturbing our research as well as some particularly pesky dwarves who just would not leave us alone. ...",
-				"As we have our hands full with a lot of things right now, we could need someone to chart the unknown parts of this underground labyrinth ...",
-				"I am especially interested in the scattered dark structures around these parts. Would you do that?",
-			}, npc, creature)
-			npcHandler:setTopic(playerId, 33)
-		end
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Charting) < 1 then
-			npcHandler:say({
-				"While exploring these caves to find places to collect spores and grow mushrooms, we found several strange structures. I am convinced that this system was once home to intelligent beings. ...",
-				"However, the creatures from below are now disturbing our research as well as some particularly pesky dwarves who just would not leave us alone. ...",
-				"As we have our hands full with a lot of things right now, we could need someone to chart the unknown parts of this underground labyrinth ...",
-				"I am especially interested in the scattered dark structures around these parts. Would you do that?",
-			}, npc, creature)
-			npcHandler:setTopic(playerId, 33)
-		elseif (player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Charting) == 1) and (player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.ChartingCount) < 3) then
-			npcHandler:say("Come back when you have finished your job.", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		end
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Charting) == 1 and player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.ChartingCount) >= 3 then
-			npcHandler:say("Thank you very much! With those structures mapped out we will be able to complete the puzzle in no time!", npc, creature)
-			if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.ChartingCount) == 6 then
-				player:addItem(27654, 2)
-				player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points, player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points) + 2)
-			else
-				player:addItem(27654, 1)
-				player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points, player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points) + 1)
-			end
-			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Charting, 2)
-			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.TimeTaskCharting, os.time() + time)
-			npcHandler:setTopic(playerId, 1)
-		end
-	elseif npcHandler:getTopic(playerId) == 33 and MsgContains(message, "yes") then
-		npcHandler:say({
-			"Very good. We prepared a lot of maps as the complete mapping of this system will probably take a lot of research. ...",
-			"Take one from the stack here next to me and map as many structures as possible. However, we need at least three locations to make any sense of this ancient layout at all. ...",
-			"If you manage to map one of each structure around these parts - I assume there must be at least two times as many around here - I will hand you a bonus!",
-		}, npc, creature)
-		if player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Questline) < 1 then
-			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Questline, 1)
-		end
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Charting, 1)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.ChartingCount, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.GnomeChartPaper, 1)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.OldGate, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.TheGaze, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.LostRuin, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Outpost, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Bastion, 0)
-		player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.BrokenTower, 0)
-		npcHandler:setTopic(playerId, 1)
-	end
-
-	local plural = ""
-
-	if MsgContains(message, "suspicious devices") or MsgContains(message, "suspicious device") then
-		npcHandler:say("If you bring me any suspicious devices on creatures you slay down here, I'll make it worth your while by telling the others of your generosity. How many do you want to offer? ", npc, creature)
-		npcHandler:setTopic(playerId, 55)
-	elseif npcHandler:getTopic(playerId) == 55 then
-		amount[playerId] = tonumber(message)
-		if amount[playerId] then
-			if amount[playerId] > 1 then
-				plural = plural .. "s"
-			end
-			npcHandler:say("You want to offer " .. amount[playerId] .. " suspicious device" .. plural .. ". Which leader shall have it, (Gnomus) of the {gnomes}, (Klom Stonecutter) of the {dwarves} or the {scouts} (Lardoc Bashsmite)?", npc, creature)
-			npcHandler:setTopic(playerId, 56)
-		else
-			npcHandler:say("Don't waste my time.", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		end
-	elseif MsgContains(message, "gnomes") and npcHandler:getTopic(playerId) == 56 then
-		if player:getItemCount(27653) >= amount[playerId] then
-			npcHandler:say("Done.", npc, creature)
-			if amount[playerId] > 1 then
-				plural = plural .. "s"
-			end
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You earned " .. amount[playerId] .. " point" .. plural .. " on the gnomes mission.")
-			player:removeItem(27653, amount[playerId])
-			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points, player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points) + amount[playerId])
-		else
-			npcHandler:say("You don't have enough suspicious devices.", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		end
-	elseif MsgContains(message, "dwarves") and npcHandler:getTopic(playerId) == 56 then
-		if player:getItemCount(27653) >= amount[playerId] then
-			npcHandler:say("Done.", npc, creature)
-			if amount[playerId] > 1 then
-				plural = plural .. "s"
-			end
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You earned " .. amount[playerId] .. " point" .. plural .. " on the dwarves mission.")
-			player:removeItem(27653, amount[playerId])
-			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.Points, player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.Points) + amount[playerId])
-		else
-			npcHandler:say("You don't have enough suspicious devices.", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		end
-	elseif MsgContains(message, "scouts") and npcHandler:getTopic(playerId) == 56 then
-		if player:getItemCount(27653) >= amount[playerId] then
-			npcHandler:say("Done.", npc, creature)
-			if amount[playerId] > 1 then
-				plural = plural .. "s"
-			end
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You earned " .. amount[playerId] .. " point" .. plural .. " on the scouts mission.")
-			player:removeItem(27653, amount[playerId])
-			player:setStorageValue(Storage.Quest.U11_50.DangerousDepths.Scouts.Points, player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Scouts.Points) + amount[playerId])
-		else
-			npcHandler:say("You don't have enough suspicious devices.", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		end
-	end
-
-	if MsgContains(message, "status") then
-		npcHandler:say("So you want to know what we all think about your deeds? What leader's opinion are you interested in, the {gnomes} (Gnomus), the {dwarves} (Klom Stonecutter) or the {scouts} (Lardoc Bashsmite)?", npc, creature)
-		npcHandler:setTopic(playerId, 5)
-	elseif MsgContains(message, "gnomes") and npcHandler:getTopic(playerId) == 5 then
-		npcHandler:say("The gnomes are still in need of your help, member of Bigfoot's Brigade. Prove your worth by answering their calls! (" .. math.max(player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points), 0) .. "/10)", npc, creature)
-	elseif MsgContains(message, "dwarves") and npcHandler:getTopic(playerId) == 5 then
-		npcHandler:say("The dwarves are still in need of your help, member of Bigfoot's Brigade. Prove your worth by answering their calls! (" .. math.max(player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.Points), 0) .. "/10)", npc, creature)
-	elseif MsgContains(message, "scouts") and npcHandler:getTopic(playerId) == 5 then
-		npcHandler:say("The scouts are still in need of your help, member of Bigfoot's Brigade. Prove your worth by answering their calls! (" .. math.max(player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Scouts.Points), 0) .. "/10)", npc, creature)
-	end
-
+	DangerousDepths.taskTalk(npcHandler, npc, player, message, "gnomus", talkState)
 	return true
 end
 
-keywordHandler:addKeyword({ "help" }, StdModule.say, { npcHandler = npcHandler, text = "If you're willing to help us, we could need an escort for arriving {ordnance}, help with {charting} the cave system and someone needs to get some heat {measurements} fast." })
-keywordHandler:addKeyword({ "worthy" }, StdModule.say, {
-	npcHandler = npcHandler,
-	text = {
-		"You're already known amongst the gnomes, member of the Bigfoot Brigade. I will make sure that the alliance learns of your deeds but you'll still need to help the dwarves and gnomes of this outpost to show your worth. ...",
-		"We also found {suspicious devices} carried by all kinds of creatures down here. Down here, they are of extreme worth to us since they could contain the key to what's happening all around us. ...",
-		"If you can aquire any, return them to me and I make sure to tell the others of your generosity. Return to me afterwards to check on your current {status}.",
-	},
-})
-keywordHandler:addKeyword({ "base" }, StdModule.say, { npcHandler = npcHandler, text = {
-	"Gnomish supplies and ingenuity have helped to establish and fortify this outpost. ...",
-	"Our knowledge of the enemy and it's tactics would be of more use if the dwarves would listen to us somewhat more. But gnomes have learned to live with the imperfection of the other races.",
-} })
-keywordHandler:addKeyword({ "efforts" }, StdModule.say, {
-	npcHandler = npcHandler,
-	text = {
-		"Our surveys of the area showed us some spikes in heat and seismic activity at very specific places. ...",
-		"We conclude this is no coincidence and the enemy is using devices to pump up the lava to flood the area. We have seen it before and had to retreat each time. ...",
-		"This time though we might have a counter prepared - given me manage to pierce their defences.",
-	},
-})
-keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, text = "My name is Gnomus." })
-keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "I'm the main gnomish contact for this base. I coordinate our efforts with those of the dwarves to ensure everything is running smoothly." })
+local function onReleaseFocus(npc, creature)
+	talkState[creature:getId()] = nil
+end
 
-npcHandler:setMessage(MESSAGE_GREET, "Greetings, member of the Bigfoot Brigade. We could really use some {help} from you right now. You should prove {worthy} to our alliance.")
+if DangerousDepthsLines then
+	npcHandler:setMessage(MESSAGE_GREET, DangerousDepthsLines.gnomus.greet)
+end
+-- (his walk-away line is OTServBR's: no source records one)
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Well, bye then.")
-
-npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
 npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
-
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+-- N3 BEGIN (generated by tools/npc-audit/n3-apply.php from deploy/n3/dangerous_depths.json: edit the JSON, not this block)
+-- CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnome_Deep_Hub/Gnomus.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/dangerous_depths.lua, DangerousDepthsLines)
+keywordHandler:addKeyword({ "those below", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Those below are up to no good. But what might be their current plan is up to speculation. ...", "Our best guess is they want to overtake this area. Given the severity of attacks has lessened a bit may hint at them planning something else - and by something else I mean something huge and nasty." } })
+keywordHandler:addKeyword({ "puppeteers", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "They bound several beasts and lesser races to their service. We don't know if or how they communicate with them. ...", "Now and then we encounter some of their most powerful minions. We assume they're higher ranks, probably some kind of generals." } })
+keywordHandler:addKeyword({ "planning", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Those below are still an enigma to us. They are the puppeteers that orchestrated numerous attacks on our hold from the deepest depths of the world. ...", "But they are not content with what they have conquered, they want more - they want all." } })
+keywordHandler:addKeyword({ "generals", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Even those come not from a single race but several. We assume they are the most powerful specimens of their kind and have earned some status in the ranks of those bellow. ...", "As for the creatures behind all this, we know almost nothing at all about them." } })
+keywordHandler:addKeyword({ "efforts", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Our surveys of the area showed us some spikes in heat and seismic activity at very specific places. ...", "We conclude this is no coincidence and the enemy is using devices to pump up the lava to flood the area. We have seen it before and had to retreat each time. ...", "This time though we might have a counter prepared - given me manage to pierce their defences." } })
+keywordHandler:addKeyword({ "rumours", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "If you're interested in how our analysis of the Big Crimson is getting along, I suggest you take a look at it yourself. We are as puzzled as you are right now." })
+keywordHandler:addKeyword({ "nothing", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "For all we know it's not only one individual though, but if it's some enigmatic race or some kind of coalition we can't tell. ...", "They don't even seem to think like any other creature that we have encountered before. This makes it even harder to figure out their plans and impossible to negotiate at all." } })
+keywordHandler:addKeyword({ "dwarf", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "The dwarfs are a bit gruffly and grumpy but if you learn to get along with them they are actually quite entertaining. ...", "And you can't deny they have a knack for metals and smithing which comes in handy down here. Moreover, they know how to swing an axe at those nasties from below. ...", "They tend to behave somewhat stubborn though - and with somewhat I mean extremely." } })
+keywordHandler:addKeyword({ "name", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "My name is Gnomus." })
+keywordHandler:addKeyword({ "time", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Indeed it's been some time since the last reinforcements arrived. We need as much help as we can get out here." })
+keywordHandler:addKeyword({ "base", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Gnomish supplies and ingenuity have helped to establish and fortify this outpost. ...", "Our knowledge of the enemy and it's tactics would be of more use if the dwarves would listen to us somewhat more. But gnomes have learned to live with the imperfection of the other races." } })
+keywordHandler:addKeyword({ "news", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "If you're interested in how our analysis of the Big Crimson is getting along, I suggest you take a look at it yourself. We are as puzzled as you are right now." })
+keywordHandler:addKeyword({ "job", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I'm the main gnomish contact for this base. I coordinate our efforts with those of the dwarves to ensure everything is running smoothly." })
+npcHandler:setMessage(MESSAGE_FAREWELL, "Alright, goodbye then.")
+-- N3 END
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

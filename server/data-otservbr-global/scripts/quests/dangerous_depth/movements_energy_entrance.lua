@@ -15,13 +15,15 @@ function energyEntrance.onStepIn(creature, item, position, fromPosition, toPosit
 		return true
 	end
 
-	local function hasWarzoneAccess()
-		return player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Warzone1Access) == 1 and player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Warzone2Access) == 1 and player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Warzone3Access) == 1
+	-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): "You need 15 points to be granted access to the Warzones (10 if you have
+	-- already defeated the bosses of the Bigfoot's Burden Quest: Warzones 1, 2 and Warzone 3)" (TibiaWiki's spoiler): the
+	-- bosses beaten (DangerousDepths.accessCost), not the war hero trades it read
+	local function enough(faction)
+		return DangerousDepths.points(player, faction) >= DangerousDepths.accessCost(player)
 	end
 
 	if player:getPosition() == Position(33831, 32138, 14) then
-		local status = player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Scouts.Points)
-		if (hasWarzoneAccess() and status >= 10) or (not hasWarzoneAccess() and status >= 15) then
+		if enough("scouts") then
 			player:teleportTo(Position(34023, 32037, 14))
 		else
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You can not use this portal yet.")
@@ -30,8 +32,7 @@ function energyEntrance.onStepIn(creature, item, position, fromPosition, toPosit
 	elseif player:getPosition() == Position(34021, 32037, 14) then
 		player:teleportTo(Position(33831, 32141, 14))
 	elseif player:getPosition() == Position(33784, 32205, 14) then
-		local status = player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.Points)
-		if (hasWarzoneAccess() and status >= 10) or (not hasWarzoneAccess() and status >= 15) then
+		if enough("dwarves") then
 			player:teleportTo(Position(33921, 32401, 14))
 		else
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You can not use this portal yet.")
@@ -40,8 +41,7 @@ function energyEntrance.onStepIn(creature, item, position, fromPosition, toPosit
 	elseif player:getPosition() == Position(33921, 32402, 14) then
 		player:teleportTo(Position(33782, 32205, 14))
 	elseif player:getPosition() == Position(33829, 32187, 14) then
-		local status = player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.Points)
-		if (hasWarzoneAccess() and status >= 10) or (not hasWarzoneAccess() and status >= 15) then
+		if enough("gnomes") then
 			player:teleportTo(Position(33982, 32236, 14))
 		else
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You can not use this portal yet.")

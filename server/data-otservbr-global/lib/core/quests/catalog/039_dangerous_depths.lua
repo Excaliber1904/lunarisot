@@ -26,8 +26,8 @@ local quest = {
 			endValue = 2,
 			states = {
 				[1] = function(player)
-					return ("Klome Stonecutter sent you on a grave mission to exterminate large populaces of \z
-					subterranian life. Looks like the dwarves make short work of the deep intruders.\n\nSubterranean organisms: \z
+					return ("Klom Stonecutter sent you on a grave mission to exterminate large populaces of \z
+					subterranean life. Looks like the dwarves make short work of the deep intruders.\n\nSubterranean organisms: \z
 					%d/50"):format(math.max(player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Dwarves.Organisms), 0))
 				end,
 				[2] = "You helped Klom defend the outpost by cutting down a number of vermin from deep down below. \z
@@ -51,8 +51,8 @@ local quest = {
 						math.max(player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.LocationE), 0)
 					)
 				end,
-				[2] = "You helped Lardoc Bashsmite fighting back the verminous growth in the northern mineshaft. \z
-				Return to him later to see if he has more work for you.",
+				-- LunarisOT (P0-H1): ours; it was the Explosive Growth's text, about Lardoc
+				[2] = "You brought Gnomus the heat measurements he needed. Return to him later to see if he needs more data.",
 			},
 		},
 		[4] = {
@@ -68,8 +68,8 @@ local quest = {
 					return ("You found the old gnome trail where ordnance for the gnome outpost arrive, escort them \z
 					and their pack animals to safety and return to Gnomus.\n\nRescued gnomes: %d/5\nRescued animals: %d/3"):format(math.max(player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.GnomesCount), 0), math.max(player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.CrawlersCount), 0))
 				end,
-				[3] = "You helped Lardoc Bashsmite fighting back the verminous growth in the northern mineshaft. \z
-				Return to him later to see if he has more work for you.",
+				-- LunarisOT (P0-H1): ours; it was the Explosive Growth's text, about Lardoc
+				[3] = "You brought the gnomes' ordnance to safety. Return to Gnomus later to see if he needs more help.",
 			},
 		},
 		[5] = {
@@ -80,7 +80,7 @@ local quest = {
 			endValue = 2,
 			states = {
 				[1] = function(player)
-					return ("Chart the area around the deep base for Gnomus. Look for especific landmarks: \z
+					return ("Chart the area around the deep base for Gnomus. Look for specific landmarks: \z
 					\n\nOld Gate: %d/1\nThe Gaze: %d/1\nLost Ruin: %d/1\nOutpost: %d/1\nBastion: %d/1\nBroken Tower: \z
 					%d/1"):format(
 						math.max(player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Gnomes.OldGate), 0),
@@ -125,7 +125,7 @@ local quest = {
 			states = {
 				[1] = function(player)
 					return ("Lardoc asked you to follow a plan of the gnomes to stop the deep threat by trying to \z
-					neutralise diremaw spawn with pesticies. Diremaws lay eggs inside corpses of their skin. \z
+					neutralise diremaw spawn with pesticides. Diremaws lay eggs inside corpses of their kin. \z
 					\n\nNeutralised: %d/20"):format(math.max(player:getStorageValue(Storage.Quest.U11_50.DangerousDepths.Scouts.DiremawsCount), 0))
 				end,
 				[2] = "You reported back to Lardoc Bashsmite to inform him that the gnome's plan to \z
