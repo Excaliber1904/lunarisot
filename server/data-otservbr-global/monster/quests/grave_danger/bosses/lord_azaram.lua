@@ -16,6 +16,7 @@ monster.outfit = {
 monster.events = {
 	"azaram_health",
 	"azaram_summon",
+	"grave_danger_death", -- LunarisOT (P0-F, 2026-10-14): his kill counts the Ghostlands grave (the other bosses had it)
 }
 
 monster.health = 300000

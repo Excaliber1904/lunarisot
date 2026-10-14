@@ -22,6 +22,7 @@ monster.manaCost = 0
 
 monster.events = {
 	"BossHealthCheck",
+	"grave_danger_death", -- LunarisOT (P0-F, 2026-10-14): his kill counts the Darashia grave (the other bosses had it)
 }
 
 monster.changeTarget = {

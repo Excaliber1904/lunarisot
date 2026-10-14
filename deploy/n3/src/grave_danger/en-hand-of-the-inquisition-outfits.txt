@@ -1,0 +1,15 @@
+{{Infobox Outfit|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name            = Hand of the Inquisition
+| primarytype     = Quest
+| male_id	= 1243
+| female_id	= 1244
+| premium         = yes
+| outfit          = [[Premium Account]], see [[Grave Danger Quest]]
+| addons          = [[Premium Account]], see [[Hand of the Inquisition Outfits Quest]]
+| achievement     = Inquisition's Arm
+| implemented     = 12.20.8834
+| artwork         = Tomb Assassin Outfits Artwork.jpg
+| notes           = 
+| history         = This outfit was originally called ''Tomb Assassin'', as seen on the Artwork, most likely because it was going to be related to the [[Kilmaresh Quest]] which was released on the same update. When the update was released, however, the outfit was renamed to Hand of the Inquisition, probably to match its final method of obtainment which is not related to Kilmaresh. 
+| status          = 
+}}

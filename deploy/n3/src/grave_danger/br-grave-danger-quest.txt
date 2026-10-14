@@ -1,0 +1,562 @@
+{{Infobox_Quest|List={{{1|}}}|GetValue={{{GetValue|}}}
+| premium     = sim
+| name        = Grave Danger Quest
+| reward      = [[Arquivo:Outfit Hand of the Inquisition Male.gif|link=]] [[Arquivo:Outfit Hand of the Inquisition Female.gif|link=]]</br>[[Hand of the Inquisition Outfits]], possibilidade de enfrentar bosses diários, [[Achievement]]s.
+| location    = [[Cobra Bastion]], [[Cormaya]], [[Darashia]], [[Dark Cathedral]], [[Edron]], [[Femor Hills]], [[Ferngrims Gate]], [[Ghostlands]], [[Ice Islands]], [[Issavi]], [[Thais]].
+| questloc    = Mainland
+| lvl         = 250
+| lvlreq      = 350+
+| duration    = Longa
+| team        = 10+
+| teamnote    = 
+| dif         = 3
+| imgleg      = Ancient Sarcophagus 01
+| implemented = 12.20
+| expanded1   = 15.00.249ccc
+| quests      =
+| dangers     = [[Bandit]], [[Bat]], [[Bear]], [[Cave Rat]], [[Centipede]], [[Clutter]], [[Cobra Assassin]], [[Cobra Scout]], [[Cobra Vizier]], [[Fox]], [[Frost Troll]], [[Ghoul]], [[Hunter]], [[Poacher]], [[Poison Spider]], [[Risen Soldier]], [[Rotworm]], [[Skeleton]], [[Smuggler]], [[Tarantula]], [[Wolf]].
+| mini        = Nenhum.
+| bosses      = [[Count Vlarkorth]], [[Cart Packed With Gold]], [[Custodian]], [[Duke Krule]], [[Earl Osam]], [[Gaffir]], [[Guard Captain Quaid]], [[King Zelos]], [[Lord Azaram]], [[Magnor Mournbringer]], [[Nargol The Impaler]], [[Regenerating Mass]], [[Rewar The Bloody]], [[Scarlett Etzel]], [[Sir Baeloc]], [[Sir Nictros]], [[The Red Knight]].
+| legend      = Ajude a Inquisição na luta contra a "Legião", encontre, santifique e lute contra os Lich-Knights ao redor do Tibia.
+| spoiler     =
+__NOTOC__
+= Requerimentos =
+* Acesso a [[Vengoth]] através da [[Blood Brothers Quest]],
+* 01 [[Vial of Potent Holy Water]],
+* [[Machete]] ou um dos [[Canivetes]],
+* Ter completado a [[The White Raven Monastery Quest]],
+* Ter iniciado a [[Kilmaresh Quest]],
+* Suprimentos e dinheiro para viagens.
+
+= História & Método =
+<span class="titulo-quest">'''Ler história:'''</span></br>
+<noinclude><spoiler><div style="text-align:justify; padding:10px;">Vários incidentes na história até aqui, nos levam a uma única fonte. Sempre um mesmo padrão, roubos de poderosos artefatos, uso de manipulação para encobrir todo o verdadeiro propósito que está por vir. Desde [[Rathleton]] onde um indivíduo estava a procura de um antigo artefato de poder, e para cobrir sua fuga deixou outra criatura conhecida como "[[The Ravager]]".</br>
+
+Dando um passo grande na história, chegamos a '''Dream Courts''' onde recentemente alguém estava tentando manipular a corte dos sonhos élficos com propósito de liberar e controlar uma monstruosidade de pesadelos para se aliar a tal. O recente aumento da doença "were", o roubo de certos textos arcanos e o desaparecimento de pelo menos três indivíduos perigosos, alvos da inquisição, são apenas a ponta do ''iceberg''.</br>
+
+Há porém uma intriga onde pessoas boas e poderosas foram corrompidas, recebendo recursos e informações de um aliado oculto. Mas tudo isso está sendo planejado conforme dito antes, por um padrão. Nada está acontecendo por acaso, existe uma mão, a mão de alguém muito poderoso por trás de tudo. Mão essa que vem se movendo nos bastidores desde muito tempo, pesquisas apontam até que essa tal manipulação ocorre antes mesmo da humanidade. </br>
+
+A única certeza que temos é de que o manipulador de "marionetes" não está sozinho, tem toda uma organização com ele. Organização tão antiga que até o seu nome '''"Shiron'Fal"''' perdeu o significado com o tempo, porque a língua da qual se origina está há muito tempo morta. Em tradução para a língua atual podemos dizer que o significado é ''"Exército daqueles que são muitos, dedicados ao tempo final do caos e do desespero"'' ou então ''"exército do último campo de batalha"'', ''"o exército dos últimos dias"'', ''"a legião do caos"'', ou simplesmente ''"a legião"''.</br>
+
+Em resumo o Shiron'Fal é uma organização extremamente antiga que procura acumular poder para algum objetivo desconhecido até então, mas com certeza é algo muito sinistro. Para este propósito, os membros reúnem conhecimento, artefatos e indivíduos poderosos. Os membros são incríveis em certas áreas de especialização. Eles são espertos e poderosos e agem sem consideração pelos outros, sem remorso ou misericórdia. Como eles estão fazendo isso desde as eras, eles devem ter adquirido poderes e conhecimentos tremendos. Seus membros geralmente operam sozinhos, mas geralmente são bem financiados com os recursos necessários.
+
+Seja qual for o objetivo final, cada uma das suas operações representa um grave perigo para o mundo inteiro e tem que ser interrompido. Em constantes esforços de inquisidores para impedir A Legião, foram alcançados resultados mistos na melhor das hipóteses. Mas agora as coisas estão aumentando rapidamente e é preciso se apressar.</br>
+
+Os recursos já estão esgotados, por isso a nossa ajuda é de extrema importância para os problemas mais recente:</br>
+A legião está tentando usar uma nova forma de rituais retorcidos para levantar os corpos de cavaleiros conhecidos. Os cavaleiros que eles almejam foram contaminados em vida por suas ações ou acontecimentos. Isso deixa seus corpos vulneráveis ​​à sua raça especial de necromancia que os elevaria como poderosos "Lich-Knights". Esses poderosos cavaleiros mortos-vivos, sozinhos eram uma ameaça terrível, mas parece que eles são apenas parte de um esquema maior que ainda não é de total compreendimento.</br>
+
+Os inquisidores tem trabalhado febrilmente para descobrir seus objetivos, mas por enquanto, ameaças mais iminentes estão vindo. Os cultistas da Morte do Shiron'Fal estão tentando localizar os corpos dos cavaleiros caídos e ressuscitá-los em rituais blasfemos. As igrejas dos deuses trabalham de mãos dadas para nos fornecer os meios para purgar as sepulturas desses cavaleiros.</br>
+
+Alcançar os túmulos não será fácil e se você encontrar os cultistas da morte você terá que combatê-los. Ainda pior, eles podem até ter conseguido em alguns casos ressuscitar um cavaleiro-lich, porém eles não serão capazes de deixar o local de sua ressurreição por algum tempo, por isso você pode ter que lutar contra alguns deles. Vamos orar para que você nunca chegue muito tarde e alguns dos demônios tenham a chance de sair.</br>
+
+Enquanto você viaja e luta contra a ameaça onde ela surge, os inquisidores colocarão todos os seus recursos em pesquisas sobre os planos finais da legião.Não se esqueça de que você precisará de água benta muito potente para a sua tarefa.
+</div></spoiler></noinclude>
+Vá para a Inquisição em [[Thais]] e procure pelo NPC [[Jack Springer]], ({{Mapa|32327,32262,9:1|aqui}}), fale com ele e irá te contar toda a história da quest, seu quest log será atualizado e poderá começar sua aventura! Se você quiser, poderá entrar na biblioteca ao lado e saber mais sobre a história. Ele pedirá sua ajuda para purgar 12 túmulos pelo Tibia, irá dizer a localização (não exata) e irá lhe vender a [[Vial of Potent Holy Water]] [[Arquivo:Vial of Potent Holy Water.gif|link=]]. Compre e se prepare com mais 4 amigos para enfrentar alguns bosses.
+
+'''Falando com Jack Springer'''
+
+{{transcrições|npc=Jack Springer|texto=
+''Jogador:'' '''Hi'''</br>
+[[Jack Springer]]: Welcome, ''Jogador''! There is much we have to discuss.</br>
+''Jogador:'' '''Late'''</br>
+[[Jack Springer]]: While you travel and fight the threat where it arises, we will put all our resources into researching the ultimate plans of the legion. Perhaps I can tell you more when you report back. ...</br>
+[[Jack Springer]]: Don't forget that you'll need very potent holy water for your task. If you need some, just ask me for a trade.</br>
+''Jogador:'' '''Trade'''
+[[Jack Springer]]: Of course, my friend.}}
+
+<gallery mode="nolines">
+Arquivo:Grave Danger Jack Springer.png|Falando com Jack Springer
+</gallery>
+
+= Os 12 Túmulos =
+{{DASH|'''Obs:''' Os Túmulos não precisam ser feitos na ordem que está no quest log. Abaixo os túmulos foram agrupados de duas maneiras: na primeira os túmulos estão em ordem crescente de acordo com o quest log e na segunda, em 3 categorias para facilitar o andamento da quest.</br>
+* '''Túmulos Especiais:''' Estes túmulos requerem a utilização de um [[Vial of Potent Holy Water]] e em dois deles há a necessidade de fazer uma mini quest para acessá-los.
+* '''Túmulos sem Boss:''' basta apenas entrar na cripta para o quest log ser atualizado.}}
+
+<table style="box-shadow:0 0 0.3em #BBB; border-radius:12px; width:600px; margin:auto; border-spacing:20px 20px">
+      <tr>
+         <td colspan="2" style="width:100%; height:80px; border-bottom:1px solid #999; text-align:center;">[[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] <span class="titulo-quest">'''Os 12 Túmulos da Grave Danger'''</span> [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]]
+         </td>
+      </tr>
+      <tr>
+         <td style="box-shadow:0 0 0.1em inset #AAA; margin:auto; border-radius:12px; padding:10px 15px; width:50%; vertical-align:top;">
+'''Ordem do Quest Log:'''
+
+* [[#1° Túmulo - Edron|1° Túmulo - Edron]]
+* [[#2° Túmulo - Dark Cathedral|2° Túmulo - Dark Cathedral]]
+* [[#3° Túmulo - Ghostlands|3° Túmulo - Ghostlands]]
+* [[#4° Túmulo - Cormaya|4° Túmulo - Cormaya]]
+* [[#5° Túmulo - Femor Hills|5° Túmulo - Femor Hills]]
+* [[#6° Túmulo - Cobra Bastion|6° Túmulo - Cobra Bastion]]
+* [[#7° Túmulo - Kilmaresh|7° Túmulo - Kilmaresh]]
+* [[#8° Túmulo - Vengoth|8° Túmulo - Vengoth]]
+* [[#9° Túmulo - Darashia|9° Túmulo - Darashia]]
+* [[#10° Túmulo - Thais|10° Túmulo - Thais]]
+* [[#11° Túmulo - Ferngrims Gate|11° Túmulo - Ferngrims Gate]]
+* [[#12° Túmulo - Folda|12° Túmulo - Folda]]
+
+'''Boss Final:'''
+* [[#The Final Battle: King Zelos|The Final Battle: King Zelos]]
+         </td>
+         <td style="box-shadow:0 0 0.1em inset #AAA; margin:auto; border-radius:12px; padding:10px 15px; width:50%; vertical-align:top;">
+'''Túmulos sem Boss:'''
+
+* [[#5° Túmulo - Femor Hills|5° Túmulo - Femor Hills]]
+* [[#8° Túmulo - Vengoth|8° Túmulo - Vengoth]]
+* [[#11° Túmulo - Ferngrims Gate|11° Túmulo - Ferngrims Gate]]
+* [[#12° Túmulo - Folda|12° Túmulo - Folda]]
+
+'''Túmulos Especiais:'''
+
+* [[#2° Túmulo - Dark Cathedral|2° Túmulo - Dark Cathedral]]
+* [[#6° Túmulo - Cobra Bastion|6° Túmulo - Cobra Bastion]]
+* [[#7° Túmulo - Kilmaresh|7° Túmulo - Kilmaresh]]
+
+'''Túmulos com Boss:'''
+* [[#1° Túmulo - Edron|1° Túmulo - Edron]]
+* [[#3° Túmulo - Ghostlands|3° Túmulo - Ghostlands]]
+* [[#4° Túmulo - Cormaya|4° Túmulo - Cormaya]]
+* [[#9° Túmulo - Darashia|9° Túmulo - Darashia]]
+* [[#10° Túmulo - Thais|10° Túmulo - Thais]]
+
+'''Boss Final:'''
+* [[#The Final Battle: King Zelos|The Final Battle: King Zelos]]
+         </td>
+      </tr>
+</table>
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 1° Túmulo - Edron [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+
+<span class="titulo-quest">'''Count Vlarkorth'''</span>[[Arquivo:Count Vlarkorth.gif|link=]]</br>
+
+A localização desse túmulo fica ao norte de [[Edron]] ({{Mapa|33197,31682,7:2|aqui}}).</br>
+Esse é um dos túmulos do qual o Lich-Knight não conseguiu ficar tempo suficiente vivo para poder sair de sua cripta, ou seja o Cavaleiro morto-vivo ainda está lá. Será a hora de enfrentar o boss [[Count Vlarkorth]]!</br>
+
+Entre no vortex e estará em uma sala com 5 lugares e uma alavanca.
+
+<gallery mode="nolines">
+Arquivo:Tumba Edron.png|Tumba Edron
+Arquivo:Boss Count Vlarkorth.png|Sala do Boss
+</gallery>
+
+<span class="titulo-quest">'''<span class="titulo-quest">Estratégia:</span>'''</span></br>
+A luta é bastante simples, sendo o objetivo primário do time manter o boss longe dos [[Soulless Minion]]s, pois estes o curarão. Um ou dois knights podem bloquear o boss em um dos cantos da sala, enquanto um atirador (preferencialmente um paladin) ficará responsável por tankar os [[Soulless Minion]]s. Um druid deve estar próximo desde, curando com Mass Healing, enquanto cuida também da vida do knight. </br>
+O boss defenderá muito bem os danos no começo, quando uma certa quantidade de vida for tirada, irá aparecer novos summons.
+Esses summons variam conforme o time, por exemplo: o time é 1 knights, 1 druid, 1 sorcerer, 1 paladin e 1 monk irá aparecer na sala 1 [[Dark Knight]]s, 1 [[Dark Druid]],  1 [[Dark Sorcerer]], 1 [[Dark Paladin]], 1 [[Dark Merudri]].</br>
+Todos poderão atacar eles, independente da vocação, assim que os summons aparecerem o boss começará a se curar, portanto mate os summons o mais rápido possível. </br>
+
+Ao matá-los eles irão virar um pó colorido de acordo com as vocações:</br>
+* [[Arquivo:Dark Druid.gif|link=]] = [[Arquivo:Good Remains of a Druid.gif|link=]] (apenas '''Druids''' conseguem usar no boss)
+* [[Arquivo:Dark Knight.gif|link=]] = [[Arquivo:Good Remains of a Knight.gif|link=]] (apenas '''Knights''' conseguem usar no boss)
+* [[Arquivo:Dark Merudri.gif|link=]] = [[Arquivo:Good Remains of a Merudri.gif|link=]] (apenas '''Monks''' conseguem usar no boss)
+* [[Arquivo:Dark Paladin.gif|link=]] = [[Arquivo:Good Remains of a Paladin.gif|link=]] (apenas '''Paladin''' conseguem usar no boss)
+* [[Arquivo:Dark Sorcerer.gif|link=]] = [[Arquivo:Good Remains of a Sorcerer.gif|link=]] (apenas '''Sorcerers''' conseguem usar no boss)</br>
+
+Use o pó ([[Good Remains of a Knight]], [[Good Remains of a Paladin]], [[Good Remains of a Druid]], [[Good Remains of a Sorcerer]] ou [[Good Remains of a Merudri]]) no boss para enfraquecê-lo, porém o pó só poderá ser utilizado pela vocação correspondente, o pó do [[Dark Knight]] só poderá ser usado pelo Knight e assim sucessivamente. Esses summons irão aparecer apenas 2x durante a luta. Repita o processo até o boss ser derrotado. Após derrotado, seu quest log será atualizado.
+
+{{Voltar|link=Os_12_Túmulos}}
+      
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 2° Túmulo - Dark Cathedral [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+O 2º túmulo fica na [[Dark Cathedral]], ({{Mapa|32645,32392,8:2|aqui}}). Vá ao sul e após esquerda, assim que descer a escada.</br>
+Nesse túmulo a Legião ainda não chegou, então ao encontrá-lo use o [[Vial of Potent Holy Water]] [[Arquivo:Vial of Potent Holy Water.gif|link=]] no túmulo para que ele seja "santificado". Seu quest log será atualizado.
+
+<gallery mode="nolines">
+Arquivo:Túmulo Dark Cathedral.png|Jogador "santificando" o Túmulo
+</gallery>
+
+{{Voltar|link=Os_12_Túmulos}}
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 3° Túmulo - Ghostlands [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+
+<span class="titulo-quest">'''Lord Azaram'''</span>[[Arquivo:Lord Azaram.gif|link=]]</br>
+
+O 3º túmulo encontra-se em [[Ghostlands]], ({{Mapa|32191,31820,8:2|aqui}}). Aqui você enfrentará novamente um dos Lich-Knights, o poderoso [[Lord Azaram]].</br>
+
+Entre no vortex e estará em uma sala com 5 lugares e uma alavanca.
+
+<gallery mode="nolines">
+Arquivo:Lord Azaram Túmulo.png|Sala da alavanca
+</gallery>
+
+<span class="titulo-quest">'''Estratégia:'''</span></br>
+
+A estratégia contra boss Lord Azaram requer muita cautela. Os jogadores deverão tomar muito cuidado com os summons os [[Condensed Sin]]s [[Arquivo:Condensed Sin.gif|link=]] e principalmente com a magia de Azaram! Pois '''reduz a barra de hp e mana pela metade''' por um certo tempo.</br>
+Qualquer desatenção com sua barra de vida poderá ser fatal. Ataquem Azaram, recomendamos que seja com runas de área, até que sua alma ([[Azaram's Soul]]) apareça. Nesse momento, tanto o Lord Azaram quanto os Condensed Sins irão sumir, ficando apenas a alma, e irá aparecer as [[Tainted Soul Splinter]].</br>
+O objetivo aqui é matar as Tainted Soul fazendo com que ela vire um fogo "roxo" e passar com a Azaram's Soul neste fogo, e assim a alma irá se curar. Será necessário entre 2 e 3x para o Lord Azaram aparecer.</br>
+Outro método que pode ser usado, é os '''Druids''' usarem a magia ''Exura Gran Mas Res'' na alma, terá o mesmo efeito. Dessa maneira, só será necessário matar as almas no último estágio, quando a alma estiver completamente healada e não ter como healar mais.</br>
+
+Repita o ciclo até derrotar o boss. Seu quest log será atualizado.
+
+<gallery mode="nolines">
+Arquivo:Lord Azaram Fight.png|Sala do Boss
+</gallery>
+
+{{Voltar|link=Os_12_Túmulos}}
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 4° Túmulo - Cormaya [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+
+<span class="titulo-quest">'''Earl Osam'''</span>[[Arquivo:Earl Osam.gif|link=]]</br>
+
+Partimos agora para [[Cormaya]] em busca de mais um túmulo, ele fica ao norte do jardim das [[Dryad]]s ({{Mapa|33264,31991,7:2|aqui}}).</br>
+Entre no vortex verde e estará em uma sala com 5 lugares e uma alavanca. Preparem-se para enfrentar o Boss [[Earl Osam]].
+
+<gallery mode="nolines">
+Arquivo:Tumba Cormaya.png|Tumba Cormaya
+</gallery>
+
+<span class="titulo-quest">'''Estratégia:'''</span></br>
+
+O boss em si não é tão forte, mas os [[Frozen Soul]]s, (summons da sala) podem ser um problemas se vários atacarem você ao mesmo tempo, então o time deve tentar dividir os summons para um jogador não tomar um combo e acabar morrendo. Recomendamos que usem [[Glacier Amulet]] e equipamentos de proteção de gelo. </br>
+Os jogadores devem atacar o boss até que ele vá para o centro da sala, ficando imune a qualquer golpe (nesse momento, ele mudará de nome: [[Channeling Earl Osam]]).</br>
+Irão aparecer em cada canto da sala uma [[Magical Sphere]], o objetivo do time é matá-las antes que chegue ao centro da sala. Pois quando chegar próximo do boss, cada esfera irá curar aproximadamente 80k da vida do boss. Ou seja, caso falhe e não derrote nenhuma o boss irá curar 320k de vida, trazendo um trabalho dobrado para o time. </br>
+Foquem então em atacar a mesma esfera. Ou, o time se divide e quando todas estarem próximas da vida vermelha, usem magias de área, como por exemplo [[Exevo Gran Mas Frigo]], [[Exevo Gran Mas Flam]], etc. Derrotando ou não as esferas, o boss voltará a sua fase mortal. </br>
+Após derrotado, seu quest log será atualizado.
+
+{{Voltar|link=Os_12_Túmulos}}
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 5° Túmulo - Femor Hills [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+Vá para Femor Hills e entre ({{mapa|32542,31848,6:1|aqui}}).</br>
+O Lich-Knight desse túmulo foi levado pela "Legião", ou seja, chegamos tarde demais. Basta continuar o caminho para o túmulo e seu quest log será atualizado.
+
+<gallery mode="nolines">
+Arquivo:Femor Hills Túmulo.png|Tumba Femor Hills
+</gallery>
+
+{{Voltar|link=Os_12_Túmulos}}
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 6° Túmulo - Cobra Bastion [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+{{:Quest:Cobra Bastion}}
+
+{{Voltar|link=Os_12_Túmulos}}
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 7° Túmulo - Kilmaresh [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+{{:Quest:Kilmaresh Puzzle}}
+
+{{Voltar|link=Os_12_Túmulos}}
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 8° Túmulo - Vengoth [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+Siga para [[Vengoth]] ({{Mapa|32961,31540,7:2|aqui}}), você verá um novo caminho á direita da escada que vai para as montanhas. </br>
+O Lich-Knight desse túmulo foi levado pela "Legião", ou seja, chegamos tarde demais. Basta continuar o caminho para o túmulo e seu quest log será atualizado.</br>
+
+<gallery mode="nolines">
+Arquivo:Tumba Vengoth.png|Tumba Vengoth
+</gallery>
+
+{{Voltar|link=Os_12_Túmulos}}
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 9° Túmulo - Darashia [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+
+<span class="titulo-quest">'''Sir Baeloc & Sir Nictros'''</span>[[Arquivo:Sir Baeloc.gif|link=]][[Arquivo:Sir Nictros.gif|link=]]</br>
+
+Siga para a [[Darashia Catacombs]], se você já fez a [[Koshei The Deathless Quest]] (Quest da [[Blue Legs]]), você certamente conhece o local ({{mapa|33281,32445,7:2|aqui}}). Abra a passagem secreta apagando as 3 tochas e clicando no relógio de sol no centro.</br>
+
+[[Arquivo:Spoil7.png|Abrindo a passagem]]
+
+Siga pelas escadas abertas em um caixão na sala ao sudoeste, desça por ela e continue ao sul. A tumba fica em uma sala ao lado direito de uma grande escada que sobe.</br>
+Na sala iremos ver 2 túmulos e o vortex verde, o que significa que teremos que enfrentar mais um boss.</br>
+Entre no vortex com o seu time e se preparem para enfrentar os irmãos [[Sir Baeloc]] e [[Sir Nictros]].
+
+<gallery mode="nolines">
+Arquivo:Túmulo Darashia.png|Tumba Darashia
+</gallery>
+
+<span class="titulo-quest">'''Estratégia:'''</span></br>
+
+Diferente dos demais bosses, aqui iremos lutar contra 02 bosses, [[Sir Baeloc]] e [[Sir Nictros]] que são irmãos. O primeira a aparecer será Sir Nictros, o qual irá sumonar os [[Squire Of Nictros]] para ajudarem na luta. O time deve bater nele até que fique com a barra de vida amarela, e é nesse momento que [[Sir Baeloc]] entra na luta, e Nictros retornar para trás do "muro" aonde ele ficará se curando nesse tempo. </br>
+Agora será a vez de Baeloc chamar seus ajudantes, os [[Retainer Of Baeloc]]. Quando Baeloc estiver com a vida amarela, Nictros irá aparecer para ajudar o irmão, agora os dois lutarão juntos. </br>
+O ideal nesse momento é atacar prioritariamente o Sir Baeloc, uma vez que apenas ele dá o loot, no entanto, quando estiver fazendo essa parte pela '''primeira vez''', recomenda-se que derrotem ambos, para que se possa prosseguir na quest, se o time estiver com dois knights a luta será mais fácil, pois ao ficarem lado a lado, quando um dos irmãos tiver morrendo o outro irá "ceder" uma parte da vida a ele, dificultando e aumentando o tempo de luta, com os dois Knights, cada um ficaria com um irmão e assim impediria a cura entre eles.</br>
+Ao derrotá-los, o quest log será atualizado e você poderá então seguir para o próximo túmulo."
+
+{{Voltar|link=Os_12_Túmulos}}
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 10° Túmulo - Thais [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+
+<span class="titulo-quest">'''Duke Krule'''</span>[[Arquivo:Duke Krule.gif|link=]]</br>
+
+Esse túmulo é bem fácil de se encontrar, fica no [[Ancient Temple]], ao sul das [[Rotworms]] ({{Mapa|32354,32165,11:2|aqui}}).</br>
+Entre no vortex verde e estará em uma sala com 5 lugares e uma alavanca. Preparem-se para enfrentar o Boss [[Duke Krule]].
+
+<gallery mode="nolines">
+Arquivo:Túmulo de Thais.png|Tumba Thais
+</gallery>
+
+<span class="titulo-quest">'''Estratégia:'''</span></br>
+
+O boss [[Duke Krule]] tem uma mecânica diferente de tudo o que já vimos até então. Durante a luta ele irá transformar os jogadores em [[Fire Elemental]] ou em [[Water Elemental]], fazendo com que saia do corpo do jogador automaticamente, uma espécie de [[Great Fireball]] no caso do jogador estar transformado em um Fire Elemental, ou [[Avalanche]] no caso o jogador esteja transformado em um Water Elemental.</br>
+Esses ataques causam um dano alto e constante se atingir o jogador que não for do mesmo elemento!! Por exemplo: o jogador A virou um Fire Elemental e o jogador B virou um Water Elemental; a Great Fireball do jogador A irá atingir o jogador B caso ele esteja no raio do ataque, assim como a Avalanche do jogador B irá atingir o jogador A caso ele esteja no raio do ataque, no caso do jogador A e B se tornarem a mesma coisa não irão causar dano um no outro. </br>
+Além disso, na sala terá vários [[Soul Scourge]].</br>
+Portanto a melhor estratégia é cada jogador ficar em um canto da sala e o bloquer no meio com o boss, assim nenhum dos jogadores causará dano ao outro.</br>
+Após derrotar o [[Duke Krule]] seu quest log será atualizado, podendo assim seguir para o próximo túmulo.
+
+[[Arquivo:Luta contra Duke Krule.png|400px|Jogadores enfrentando Duke Krule]]
+
+{{Voltar|link=Os_12_Túmulos}}
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 11° Túmulo - Ferngrims Gate [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+Siga para a montanha de [[Wyvern]]s, que fica em [[Ferngrims Gate]] ({{mapa|32777,31825,7:2|aqui}}). Desça a escada e estará no túmulo.
+O Lich-Knight desse túmulo foi levado pela "Legião", ou seja, chegamos tarde demais. 
+
+<gallery mode="nolines">
+Arquivo:Túmulo de Orclands.png|Tumba Orclands
+</gallery>
+
+{{Voltar|link=Os_12_Túmulos}}
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] 12° Túmulo - Folda [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+O último túmulo fica em [[Folda]], dentro da montanha no andar térreo mesmo ({{Mapa|32013,31564,7:2|aqui}}). </br>
+Chegando lá novamente descobrimos que chegamos tarde demais e o Lich-Knight dali foi levado pela "Legião". Basta continuar o caminho para o túmulo e seu quest log será atualizado.
+
+<gallery mode="nolines">
+Arquivo:Túmulo de Folda.png|Tumba Folda
+</gallery>
+
+{{Voltar|link=Os_12_Túmulos}}
+
+== [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] The Final Battle: King Zelos [[Arquivo:Ancient Sarcophagus 01.gif|50px|link=]] ==
+[[Jack Springer]] ficará honrado com o trabalho feito, pois dos 12 túmulos apenas 4 dos Lich-Knights foram levados pela Legião. Agora é hora de bater de frente com o temível [[King Zelos]]!</br>
+Ele dará a localização da tumba do rei, novamente o nome de [[Isle of the Kings]] aparece na história tibiana.
+
+{{transcrições|npc=Jack Springer|texto=
+''Jogador:'' '''Hi'''</br>
+[[Jack Springer]]: Welcome, ''Jogador''! Is there anything to report?</br>
+''Jogador:'' '''Report'''</br>
+[[Jack Springer]]: By now the cultists of the Shiron'Fal seem to have abandoned their search. But this is sadly no good news. It seems they gathered enough lich-knights to proceed with their ultimate plan.</br>
+''Jogador:'' '''Ultimate'''</br>
+[[Jack Springer]]: It became obvious that their goal is to raise an ancient and fallen king, to lead their lich-knights and raise even more of them. ...</br>
+[[Jack Springer]]: With each lich-knight being able to raise and control lesser undead, this would lead to a chain-reaction. If they succeed, we might face an undead threat not seen since the corpse wars.</br>
+''Jogador:'' '''Threat'''</br>
+[[Jack Springer]]: You have to travel to the isle of the kings. There, hidden beneath the isle of the kings is the shamefully hidden grave of king Zelos. It is him, they are trying to raise. ...</br>
+[[Jack Springer]]: With some luck you will arrive before the ritual's completion. But be warned. At least four risen lich-knights will be present, to raise 'their king'. ...</br>
+[[Jack Springer]]: Hopefully the ritual will bind some of their powers but they will still be formidable foes. You will have to act quick because with each moment you take to defeat the knights ...</br>
+[[Jack Springer]]: The ritual will progress and the king will become stronger up to a point where you might be unable to defeat him. Due to the efforts and sacrifices of the death cultists, the king will be active at some capacity and you will have to confront him. ...</br>
+[[Jack Springer]]: Remember, the further the ritual progresses when you face him, he will become considerably more powerful. So time is of the essence. ...</br>
+[[Jack Springer]]: All I can do right now is to wish you good luck and may the gods bless you.}}
+
+Siga para lá e desça as escadas ({{Mapa|32167,31935,7:2|aqui}}), depois só seguir ao norte e já irá ver a porta selada ({{Mapa|32172,31921,8:2|aqui}}) com o acesso ao vortex verde e dois livros contando um pouco da história de King Zelos. Diferente dos demais bosses, aqui você poderá ir com até 10 pessoas, o que é o recomendado, devido a dificuldade e tempo para derrotar Zelos.</br>
+Com o time pronto, puxe a alavanca e hora da lutar!
+
+<span class="titulo-quest">'''Estratégia:'''</span></br>
+
+'''Resumo:''' Ao entrar os jogadores terão que enfrentar 4 mini bosses para então conseguir acesso ao teleport central aonde enfrentarão King Zelos, quanto mais tempo demorarem para matar os 4 mini bosses, mais forte Zelos ficará.</br>
+
+Ao puxar a alavanca os jogadores estarão em uma sala onde ao subir irão ver 2 teleports verdes: um á direita e outro á esquerda.</br>
+Indicamos os jogadores a começar pela direita, pois é a estratégia mais rápida e tempo aqui conta muito para que King Zelos não fique tão forte os jogadores terão que ser rápidos.</br>
+
+Recomendamos que utilizem as seguintes runas nesse combate:
+*[[Fireball Rune]] [[Arquivo:Fireball Rune.gif|link=]] (dão mais dano em todos os bosses) ou [[Great Fireball Rune]] [[Arquivo:Great Fireball Rune.gif|link=]],
+*[[Avalanche Rune]] [[Arquivo:Avalanche Rune.gif|link=]].
+
+<span style="display:inline-block; width:100%; text-align:center; color:#000000; font-size:15px"><b>Clique no boss para ter mais informações abaixo.</b></span></br>
+
+<!--<gallery mode="packed" heights="300px">
+Arquivo:Salas King Zelos.png|Mapa do Local
+</gallery>-->
+
+<table style="text-align:center; margin:auto; border-collapse:collapse;">
+   <tr>
+<!---------------------------------------------------------// Nargol The Impaler //-------------------------------------------------------->
+      <td class="mostrar-aba" style="z-index:2; border-radius:35px; position:relative; display:flex; padding:0px;" data-aba="GD4">
+         <table style="width:100%; border:transparent; border-collapse:collapse;">
+            <tr>
+               <td colspan="3" rowspan="3" style="width:100%; height:170px; background-color:transparent; border:transparent;">[[Arquivo:Nargol The Impaler.gif|link=]]</br>'''Nargol</br>The Impaler'''</td>
+            </tr>
+         </table>
+      </td>
+<!-----------------------------------------------------------// Corredor Norte //---------------------------------------------------------->
+      <td style="z-index:1; padding:0px;">
+         <table style="width:100%; height:160px; border-collapse:collapse; background: rgb(18,34,45); background: linear-gradient(120deg, rgba(18,34,45,1) 0%,rgba(22,40,55,1) 25%,rgba(26,46,65,1) 50%,rgba(30,52,74,1) 75%,rgba(34,58,84,1) 100%);">
+            <tr>
+               <td style="height:53px; width:53px; background-color:white;"></td>      
+               <td style="height:53px; width:53px; background-color:white;"></td>
+               <td style="height:53px; width:53px; background-color:white;"></td>
+            <tr>
+               <td style="height:53px; width:53px; background-color:transparent; border:transparent; text-align:left; padding-left:8px;">[[Arquivo:Magic Forcefield (Verde).gif|link=]]</td>
+               <td style="height:53px; width:53px; background-color:transparent; border:transparent;"></td>
+               <td style="height:53px; width:53px; background-color:transparent; border:transparent; text-align:right; padding-right:8px;">[[Arquivo:Magic Forcefield (Verde).gif|link=]]</td>
+            </tr>
+            <tr>
+               <td style="height:53px; width:53px; background-color:white; border-bottom:2px solid white;"></td>       
+               <td style="height:53px; width:53px; background-color:transparent; border-bottom:2px solid rgb(18,34,45); vertical-align:bottom; padding-bottom:8px;">[[Arquivo:Magic Forcefield (Verde).gif|link=]]</td>
+               <td style="height:53px; width:53px; background-color:white; border-bottom:2px solid white;"></td> 
+            </tr>
+         </table>
+      </td>
+<!---------------------------------------------------------// Magnor Mournbringer //------------------------------------------------------>
+      <td class="mostrar-aba" style="z-index:2; border-radius:35px; position:relative; display:flex; padding:0px;" data-aba="GD2">
+         <table style="width:100%; height:160px; border-collapse:collapse; border:transparent;">
+            <tr>
+               <td colspan="3" rowspan="3" style="width:100%; height:170px; background-color:transparent; border:transparent;">[[Arquivo:Magnor Mournbringer.gif|link=]]</br>'''Magnor</br>Mournbringer'''</td>
+            </tr>
+         </table>
+      </td>
+   </tr>
+   <tr>
+<!-----------------------------------------------------------// Corredor Oeste //---------------------------------------------------------->
+      <td style="z-index:1; padding:0px 60px;">
+         <table style="width:100%; height:160px; border-collapse:collapse; background: rgb(18,34,45); background: linear-gradient(120deg, rgba(18,34,45,1) 0%,rgba(22,40,55,1) 25%,rgba(26,46,65,1) 50%,rgba(30,52,74,1) 75%,rgba(34,58,84,1) 100%); border:transparent;">
+            <tr>
+               <td></td>      
+               <td style="vertical-align:top; height:53px; width:53px; background-color:transparent; padding-top:8px;">[[Arquivo:Magic Forcefield (Verde).gif|link=]]</td>
+               <td></td>
+            <tr>
+               <td></td>
+               <td style="vertical-align:center; height:53px; width:53px; background-color:transparent;"></td>
+               <td></td>
+            </tr>
+            <tr>
+               <td></td>
+               <td style="vertical-align:bottom; height:53px; width:53px; background-color:transparent; padding-bottom:8px;">[[Arquivo:Magic Forcefield (Verde).gif|link=]]</td>
+               <td></td>
+            </tr>
+         </table>
+      </td>
+<!-----------------------------------------------------------// King Zelos //--------------------------------------------------------->
+      <td class="mostrar-aba" style="z-index:2; border-radius:35px; position:relative; display:flex; padding:0px;" data-aba="GD5">
+         <table style="width:100%; border:transparent; border-collapse:collapse;">
+            <tr>
+               <td colspan="3" rowspan="3" style="width:100%; height:170px; background-color:transparent; border:transparent;">[[Arquivo:King Zelos.gif|link=]]</br>'''King Zelos'''</td>
+            </tr>
+         </table>
+      </td>
+<!-----------------------------------------------------------// Corredor Leste //------------------------------------------------------>
+      <td style="z-index:1; padding:0px 60px;">
+         <table style="width:100%; height:160px; border-collapse:collapse; background: rgb(18,34,45); background: linear-gradient(120deg, rgba(18,34,45,1) 0%,rgba(22,40,55,1) 25%,rgba(26,46,65,1) 50%,rgba(30,52,74,1) 75%,rgba(34,58,84,1) 100%); border:transparent;">
+            <tr>
+               <td></td>      
+               <td style="vertical-align:top; height:53px; width:53px; background-color:transparent; padding-top:8px;">[[Arquivo:Magic Forcefield (Verde).gif|link=]]</td>
+               <td></td>
+            <tr>
+               <td></td>
+               <td style="vertical-align:center; height:53px; width:53px; background-color:transparent;"></td>
+               <td></td>
+            </tr>
+            <tr>
+               <td></td>
+               <td style="vertical-align:bottom; height:53px; width:53px; background-color:transparent; padding-bottom:8px;">[[Arquivo:Magic Forcefield (Verde).gif|link=]]</td>
+               <td></td>
+            </tr>
+         </table>
+      </td>
+   </tr>
+   <tr>
+<!-----------------------------------------------------------// The Red Knight //----------------------------------------------------->
+      <td class="mostrar-aba" style="z-index:2; border-radius:35px; position:relative; display:flex; padding:0px;" data-aba="GD3">
+         <table style="width:100%; height:160px; border-collapse:collapse; border:transparent;">
+            <tr>
+               <td colspan="3" rowspan="3" style="width:100%; height:170px; background-color:transparent; border:transparent;">[[Arquivo:The Red Knight.gif|link=]]</br>'''The</br>Red Knight'''</td>
+            </tr>
+         </table>
+      </td>
+<!-----------------------------------------------------------// Corredor Sul //------------------------------------------------------->
+      <td style="z-index:1; padding:0px;">
+         <table style="width:100%; height:160px; border-collapse:collapse; background: rgb(18,34,45); background: linear-gradient(120deg, rgba(18,34,45,1) 0%,rgba(22,40,55,1) 25%,rgba(26,46,65,1) 50%,rgba(30,52,74,1) 75%,rgba(34,58,84,1) 100%); border:transparent;">
+            <tr>
+               <td style="height:53px; width:53px; background-color:white; border:transparent;"></td>      
+               <td style="height:53px; width:53px; background-color:white; border:transparent;"></td>
+               <td style="height:53px; width:53px; background-color:white; border:transparent;"></td>
+            </tr>
+            <tr>
+               <td style="height:53px; width:53px; background:transparent; border:transparent; text-align:left; padding-left:8px;">[[Arquivo:Magic Forcefield (Verde).gif|link=]]</td>
+               <td style="height:53px; width:53px; background:transparent; border:transparent;"></td>
+               <td style="height:53px; width:53px; background:transparent; border:transparent; text-align:right; padding-right:8px;">[[Arquivo:Magic Forcefield (Verde).gif|link=]]</td>
+            </tr>
+            <tr>
+               <td style="height:53px; width:53px; background-color:white; border:transparent;"></td>      
+               <td style="height:53px; width:53px; background-color:white; border:transparent;"></td>
+               <td style="height:53px; width:53px; background-color:white; border:transparent;"></td>
+            </tr>
+         </table>
+      </td>
+<!-----------------------------------------------------------// Rewar The Bloody //--------------------------------------------------->
+      <td class="mostrar-aba" style="z-index:2; border-radius:35px; position:relative; display:flex; padding:0px;" data-aba="GD1">
+         <table style="width:100%; height:160px; border-collapse:collapse; border:transparent;">
+            <tr>
+               <td colspan="3" rowspan="3" style="width:100%; height:170px; background-color:transparent; border:transparent;">[[Arquivo:Rewar The Bloody.gif|link=]]</br>'''Rewar</br>The Bloody'''</td>
+            </tr>
+         </table>
+      </td>
+   </tr>
+</table>
+<div id="aba-GD1" class="aba">
+<span class="titulo-quest">'''Rewar The Bloody'''</span>[[Arquivo:Rewar The Bloody.gif|link=]] [[Arquivo:Rewar The Bloody 1.gif|link=]]</br>
+Ao entrar no teleport da direita estaremos na sala do boss [[Rewar The Bloody]], juntamente com os [[Risen Soldier]]s e alguns [[Fetter]]s [[Arquivo:Fetter.gif|link=]] que são essenciais nessa luta.</br>
+O boss Rewar é '''imune enquanto tiver os Fetters''' na sala, então mate-os para deixar o boss '''mortal''' e então atacá-lo, pois durante a luta Fetters ficarão nascendo constantemente fazendo com que o boss fique imortal novamente.</br>
+
+A melhor estratégia é dividir o time da seguinte maneira: 
+*03 jogadores ao norte da sala,
+*03 ao sul,
+*04 ao meio.</br>
+
+Outra estratégia possivel é trapar o boss ao lado do teleport e deixar o outro EK segurando os [[Risen Soldier]]s a uma distância segura, o boss estando trapado não irá oferecer perigo aos demais do time, então sejam rápidos e matem os Fetters com agilidade para ganhar tempo no King Zelos.</br>
+
+<gallery mode="nolines">
+Arquivo:Sala 1-1 Zelos.PNG|Estratégia I
+Arquivo:Sala 1-2 Zelos.PNG|Estratégia II
+</gallery>
+
+Assim todos conseguem controlar as [[Fetter]]s quando nascerem utilizando as runas de área, o boss em sua forma não imune, pode receber danos de todos os tipos de elemento.
+
+Após derrotar [[Rewar The Bloody]] siga para o teleport do norte, onde irão enfrentar [[Magnor Mournbringer]]
+</div>
+
+<div id="aba-GD2" class="aba">
+<span class="titulo-quest">'''Magnor Mournbringer'''</span>[[Arquivo:Magnor Mournbringer.gif|link=]]</br>
+Entrando no teleport da direita da sala de Nargol siga para o teleport da direita, pois o do sul é o que levará ao King Zelos, porém ainda restam 2 mini bosses para conseguirmos entrar lá.</br>
+
+Magnor não é difícil e não tem uma mecânica diferente como os demais, apenas batam nele até que sua vida acabe transformando Magnor em 4 [[Shard of Magnor]], pode-se dividir ficando cada knight com 2 ou um só com os 4 redobrando o cuidado. Ao matar os 4 (eles tem a vida compartilhada assim como os [[Shadow Tentacle]]s da [[Lady Tenebris]]), ele irá dar uma explosão de life drain, então é importantíssimo o uso de um [[Necklace of the Deep]] para se proteger, ao derrotá-lo, o time irá se dividir, indo de 2 a 3 jogadores para o [[The Red Knight]] e os demais para o [[Nargol The Impaler]]. </br>
+Esse é recomendado usar [[Avalanche Rune]], pois ele é mais fraco á esse elemento. E também tomem cuidado com os [[Risen Soldier]]s, mesmo que vocês o matem, eles nascerão novamente.
+</div>
+
+<div id="aba-GD3" class="aba">
+<span class="titulo-quest">'''The Red Knight'''</span>[[Arquivo:The Red Knight.gif|link=]]</br>
+
+Red é imune a todo tipo de ataque exceto o dano de "drawning", ele irá tomar esse dano de "drawning" apenas se um [[Vampiric Blood]] morrer ao seu lado, os jogadores devem tomar cuidado e usar um [[Helmet of the Deep]] ou [[Depth Galea]] aqui pois além do dano ser alto, somados com o dano do boss e dos [[Risen Soldier]]s poderá trazer problemas ao bloquer. 
+</br>Ao derrotá-lo os jogadores que o enfrentaram devem seguir par ao norte para se juntar ao time que já estará lutando contra [[Nargol The Impaler]].
+</div>
+
+<div id="aba-GD4" class="aba">
+<span class="titulo-quest">'''Nargol The Impaler'''</span>[[Arquivo:Nargol The Impaler.gif|link=]]</br>
+
+Nargol não é muito difícil, a dificuldade está em sua forma regenerativa. A [[Regenerating Mass]] aparecerá imóvel no centro da sala quando Nargol for derrotado. </br>
+Essa parte da luta se assemelha com o boss da Warzone 4 [[The Baron from Below]], onde uma grande "slime" aparece no centro da sala e os jogadores tem um tempo para matá-la, caso contrário o boss voltará com sua vida regenerada. Porém aqui, esse processo acontece apenas uma vez, se os jogadores conseguirem matar a Regenerating Mass a tempo, acabou, o boss não irá voltar e todos deverão partir para o teleport da direita e então para o sul para enfrentar o temível [[King Zelos]].
+É recomendado os magos summonarem Fire Elemental, pois ele receberá bastante dando, além de utilizarem [[Great Fireball Rune]] ou [[Fireball Rune]].
+</div>
+
+<div id="aba-GD5" class="aba">
+<span class="titulo-quest">'''King Zelos'''</span>[[Arquivo:King Zelos.gif|link=]]</br>
+
+Ao entrarem no teleport, já estarão de frente com [[King Zelos]] e alguns [[Risen Soldier]]s também!</br>
+A melhor forma de matar esse boss é que o knight de maior level fique com ele em um dos cantos e '''EVITE''' a todo custo o ataque de reta de Zelos, pois ela reduz o hp do personagem em '''60%'''. Caso isso venha acontecer o knight deverá se proteger com [[Stone Skin Amulet]] e [[Might Ring]]s, além de ficar de olho na barra da vida, pois dependendo do level do knight (por exemplo um level 500 que tem 7565 pontos de hp, ficará com míseros 3026), um combo do boss pode vir a óbito. </br>
+Há uma maneira de curar essa magia e seria passando no vórtex verde no centro da sala, porém, ao fazer isso o vórtex ficará vermelho e o King Zelos irá curar em torno de 10-15k de vida além de um summon o [[Unleashed Hex]] aparecer para "atrapalhar" a luta. </br>
+Caso o knight consiga ficar sempre na diagonal e der a sorte de não ser atingido nenhuma vez, a luta não será tão difícil, o melhor ataque a ser usado aqui são as runas de [[Great Fireball]], pois fogo é um elemento que melhor bate no boss. Todo time fica no centro da sala atacando as [[Great Fireball]]s enquanto o bloquer fica em um dos cantos com o boss.</br>
+
+Derrotando [[King Zelos]] reporte a sua missão para [[Jack Springer]] para receber o seu [[Hand of the Inquisition Outfits]].
+
+'''Reportando a missão'''
+
+{{transcrições|npc=Jack Springer|texto=
+''Jogador:'' '''Hi'''</br>
+[[Jack Springer]]: Welcome, ''Jogador''! Is there anything to report?</br>
+''Jogador:'' '''Report'''</br>
+[[Jack Springer]]: Incredible! You averted a crisis that would have utterly crippeled our defenses against any other threat that is arising. Let me grant you the honor to be one of the hands of the inquisition alongside with the according outfit as a reward.}}
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao derrotar o [[King Zelos]] e reportar a missão para [[Jack Springer]] o jogador irá receber o achievement '''"{{Achievement|Inquisition's Hand}}"'''.}}
+
+<span class="titulo-quest">'''Hand of the Inquisition Outfits'''</span></br>
+
+Ao derrotar o King Zelos e reportar a missão para Jack Springer, ele te presenteia com o [[Hand of the Inquisition Outfits|Hand of the Inquisition Outfit]].</br>
+
+'''Male/Female:'''
+
+[[Arquivo:Outfit Hand of the Inquisition Male.gif|link=]]
+[[Arquivo:Outfit Hand of the Inquisition Female.gif|link=]]
+</div>
+{{Voltar|link=Os_12_Túmulos}}
+
+= Extras =
+<span class="titulo-quest">'''Parabéns, você concluiu a quest!'''</span></br>
+
+Para addons do outfit, confira outros spoilers:
+
+* Addons 1 & 2: [[Hand of the Inquisition Outfits Quest]].
+}}

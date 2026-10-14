@@ -1,0 +1,19 @@
+{{Infobox Quest|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = Grave Danger Quest
+| aka            = 
+| reward         = Basic [[Hand of the Inquisition Outfits]], [[Inquisition's Hand]] [[Achievement]]
+| location       = [[Thais]], [[Kilmaresh]], [[Cobra Bastion]] and more.
+| lvl            = 250
+| lvlrec         = 300
+| lvlnote        = 
+| log            = yes
+| time           = 
+| timealloc      = 
+| premium        = yes
+| transcripts    = yes
+| dangers        = All the creatures of [[Kilmaresh]], all [[Members of the Order of the Cobra]] and several bosses. 
+| legend         = Sanctify 12 graves of fallen knights to unveil the lich-knights' sinister goals and prevent them from ravaging Tibia and plunging the world into darkness.
+| implemented    = 12.20.8834
+| history        = 
+| status         = 
+}}

@@ -77,6 +77,11 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-F, quest lane 2, 2026-10-14): Jack Springer's lines are CipSoft's (github.com/s2ward/tibia, commit
+-- cfa256e5, Thais/Jack_Springer.txt; the reward from TibiaWiki BR's "Grave Danger Quest" transcript); truth sheet
+-- deploy/quests/truth/grave-danger-quest.md. OTServBR greeted a player who had finished the quest as a "suspicious"
+-- stranger, took "report" only right after "late", and gave the outfit's addons for the items (which give them when
+-- used: data/scripts/actions/items/usable_outfit_items.lua).
 local function greetCallback(npc, creature)
 	local player = Player(creature)
 
@@ -84,8 +89,6 @@ local function greetCallback(npc, creature)
 		if player:getLevel() >= 250 then
 			if player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Questline) < 1 then
 				npcHandler:setMessage(MESSAGE_GREET, "Welcome, |PLAYERNAME|! There is much we have to {discuss}.")
-			elseif player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Questline) >= 3 then
-				npcHandler:setMessage(MESSAGE_GREET, "Hello, stranger! You look suspicious to me. I don't think we have anything to discuss.")
 			else
 				npcHandler:setMessage(MESSAGE_GREET, "Welcome, |PLAYERNAME|! Is there anything to {report}?")
 			end
@@ -141,7 +144,8 @@ local function creatureSayCallback(npc, creature, type, message)
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 2)
 		end
-	elseif MsgContains(message, "report") and npcHandler:getTopic(playerId) == 2 then
+	elseif MsgContains(message, "report") and player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Questline) >= 1 then
+		-- (any time on the quest, as his greeting asks: OTServBR took it only right after "late")
 		if player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Stage) < 1 then
 			if player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Graves.Progress) >= 12 then
 				npcHandler:say("By now the cultists of the Shiron'Fal seem to have abandoned their search. But this is sadly no good news. It seems they gathered enough lich-knights to proceed with their {ultimate} plan.", npc, creature)
@@ -151,22 +155,8 @@ local function creatureSayCallback(npc, creature, type, message)
 			end
 		else
 			if player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Bosses.KingZelos.Killed) >= 1 then
-				if player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Questline) >= 3 and player:getStorageValue(Storage.Quest.U12_20.HandOfTheInquisitionOutfits.Addon2) < 1 and player:removeItem(31737, 1) then
-					npcHandler:say("Here is your second addon for your efforts!", npc, creature)
-					player:addOutfit(1243, 2)
-					player:addOutfit(1244, 2)
-					player:setStorageValue(Storage.Quest.U12_20.GraveDanger.Stage, 2)
-					player:setStorageValue(Storage.Quest.U12_20.GraveDanger.Questline, 3)
-					player:setStorageValue(Storage.Quest.U12_20.HandOfTheInquisitionOutfits.Addon2, 1)
-				elseif player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Questline) >= 3 and player:getStorageValue(Storage.Quest.U12_20.HandOfTheInquisitionOutfits.Addon1) < 1 and player:removeItem(31738, 1) then
-					npcHandler:say("Here is your first addon for your efforts!", npc, creature)
-					player:addOutfit(1243, 1)
-					player:addOutfit(1244, 1)
-					player:setStorageValue(Storage.Quest.U12_20.GraveDanger.Stage, 2)
-					player:setStorageValue(Storage.Quest.U12_20.GraveDanger.Questline, 3)
-					player:setStorageValue(Storage.Quest.U12_20.HandOfTheInquisitionOutfits.Addon1, 1)
-				elseif player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Questline) < 3 and player:getStorageValue(Storage.Quest.U12_20.HandOfTheInquisitionOutfits.Outfits) < 1 then
-					npcHandler:say("Incredible! You averted a crisis that would have utterly crippled our defences aganist any other threat that is arising. Let me grant you the honor to be one of the hands of the inquisition alongside with the according outfit as a reward.", npc, creature)
+				if player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Questline) < 3 and player:getStorageValue(Storage.Quest.U12_20.HandOfTheInquisitionOutfits.Outfits) < 1 then
+					npcHandler:say("Incredible! You averted a crisis that would have utterly crippeled our defenses against any other threat that is arising. Let me grant you the honor to be one of the hands of the inquisition alongside with the according outfit as a reward.", npc, creature)
 					player:addOutfit(1243, 0)
 					player:addOutfit(1244, 0)
 					player:addAchievement("Inquisition's Hand")
@@ -183,7 +173,7 @@ local function creatureSayCallback(npc, creature, type, message)
 	elseif MsgContains(message, "ultimate") and npcHandler:getTopic(playerId) == 3 then
 		npcHandler:say({
 			"It became obvious that their goal is to raise an ancient and fallen king, to lead their lich-knights and raise even more of them. ...",
-			" With each lich-knight being able to raise and control lesser undead, this would lead to a chain-reaction. If they succeed, we might face an undead {threat} not seen since the corpse wars.",
+			"With each lich-knight being able to raise and control lesser undead, this would lead to a chain-reaction. If they succeed, we might face an undead {threat} not seen since the corpse wars.",
 		}, npc, creature)
 		npcHandler:setTopic(playerId, 4)
 	elseif MsgContains(message, "threat") and npcHandler:getTopic(playerId) == 4 then
@@ -203,11 +193,13 @@ local function creatureSayCallback(npc, creature, type, message)
 end
 
 npcHandler:setMessage(MESSAGE_SENDTRADE, "Of course, my friend.")
+npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye")
 
 npcHandler:setCallback(CALLBACK_GREET, greetCallback)
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 
-keywordHandler:addKeyword({ "discuss" }, StdModule.say, { npcHandler = npcHandler, text = "I need your help in a matter of utmost {urgency}." })
+keywordHandler:addKeyword({ "discuss" }, StdModule.say, { npcHandler = npcHandler, text = "I have a {mission} of great urgency, that will need all of your skills." })
+keywordHandler:addKeyword({ "mission" }, StdModule.say, { npcHandler = npcHandler, text = "I need your help in a matter of utmost {urgency}." })
 keywordHandler:addKeyword({ "urgency" }, StdModule.say, { npcHandler = npcHandler, text = "The situation is complicated and it's even hard to say where to {start} best, just to describe it to you." })
 keywordHandler:addKeyword({ "start" }, StdModule.say, { npcHandler = npcHandler, text = "You see, several incidents in history can be traced back to a single {source}." })
 keywordHandler:addKeyword({ "source" }, StdModule.say, { npcHandler = npcHandler, text = "Things get murkier the further you go down in history, but that's not even necessary. Even today we can discern a certain pattern in recent {events}." })
@@ -216,7 +208,7 @@ keywordHandler:addKeyword({ "events" }, StdModule.say, { npcHandler = npcHandler
 	"To cover its escape the creature left another creature, known as the ravager to cover his tracks. But there is {more}.",
 } })
 keywordHandler:addKeyword({ "more" }, StdModule.say, { npcHandler = npcHandler, text = {
-	"Only recently someone was trying to manipulate the elven dream courts into releasing a monstrosity of nightmares, probably planning to control or recruit this creature. ....",
+	"Only recently someone was trying to manipulate the elven dream courts into releasing a monstrosity of nightmares, probably planning to control or recruit this creature. ...",
 	"But those incidents were just some of {many}.",
 } })
 keywordHandler:addKeyword({ "many" }, StdModule.say, { npcHandler = npcHandler, text = "The recent rise of lycanthropy, the robbery of certain forbidden arcane texts and the vanishing of at least three dangerous individuals, targeted by the inquisition are just the tip of the {iceberg}." })

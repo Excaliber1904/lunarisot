@@ -1,0 +1,103 @@
+{{Infobox Creature|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = King Zelos
+| actualname     = King Zelos
+| hp             = 480000
+| exp            = 75000
+| armor          = ?
+| summon         = --
+| convince       = --
+| illusionable   = no
+| creatureclass  = The Undead
+| primarytype    = Undead Humanoids
+| spawntype      = Triggered
+| isboss         = yes
+| abilities      = {{Ability List
+  |{{Melee|900-2700}}
+  |{{Ability|[[Hexed|Great Hex]] beam|condition=hexed}}
+  |{{Ability|[[Death Damage|Expanding Death Ring]]|1200-2000; starts as a small ring near the boss after being channeled and grows bigger every second|element=death}}
+  |{{Ability|Blood Ring around self|?|element=?}}
+ }}
+| maxdmg         = {{Max Damage|physical=1000|death=2000}}
+| pushable       = no
+| pushobjects    = yes
+| walksaround    = --
+| walksthrough   = Fire, Energy, Poison
+| paraimmune     = yes
+| senseinvis     = yes
+| physicalDmgMod = 100%?
+| earthDmgMod    = 100%?
+| fireDmgMod     = 100%?
+| deathDmgMod    = -100%?
+| energyDmgMod   = 100%?
+| holyDmgMod     = 100%?
+| iceDmgMod      = 100%?
+| hpDrainDmgMod  = 100%?
+| drownDmgMod    = 100%?
+| healMod        = 100%?
+| sounds         = {{Sound List|Mine is the power of death! You can't defeat me!|I will rule again and my realm of death will span the world!|My lich-knights will conquer this world for me!|Feel the power of death unleashed!}}
+| implemented    = 12.20.8834
+| race_id        = 1784
+| notes          = He is the final boss of the [[Grave Danger Quest]] and a former [[Thaian Kingdom|Thaian king]]. He is mentioned in some books: The History of King Zelos [[The History of King Zelos I (Book)|part one]] and [[The History of King Zelos II (Book)|part two]], as well as [[About Nargol the Impaler (Book)|About Nargol the Impaler]].
+| runsat         = 0
+| speed          = 
+| strategy       = Its elemental weakness depend on the team performance during the boss fight. The longer it takes for the team to reach Zelos, the stronger it will be. Nevertheless, Fire is always the best element to be used against it. 
+
+If the team has defeated the 4 minibosses before Zelos quickly enough, the strategy is easy. The blocker should always stay diagonal, preferably at the right side of the room near the wall so the boss doesn't face the team. The shooters should stay diagonal to avoid the Hex beam and shoot [[Fireball Rune]]s for maximum single-target damage. The second blocker can either attack from distance while blocking the 3 [[Risen Soldier]]s or stay near the boss, which is more dangerous but will increase the damage output.
+| location       = [[Isle of the Kings]]
+| loot           = {{Loot Table
+ |{{Loot Item|2-12|Crystal Coin}}
+ |{{Loot Item|2-4|Silver Token}}
+ |{{Loot Item|3|Gold Token}}
+ |{{Loot Item|6-14|Ultimate Spirit Potion}}
+ |{{Loot Item|6-14|Ultimate Mana Potion}}
+ |{{Loot Item|6-14|Supreme Health Potion}}
+ |{{Loot Item|1-4|White Piece of Cloth}}
+ |{{Loot Item|10|Mastermind Potion}}
+ |{{Loot Item|10|Berserk Potion}}
+ |{{Loot Item|10|Bullseye Potion}}
+ |{{Loot Item|1-2|Yellow Gem}}
+ |{{Loot Item|Collar of Green Plasma}}
+ |{{Loot Item|Red Gem}}
+ |{{Loot Item|Blue Gem}}
+ |{{Loot Item|Green Gem}}
+ |{{Loot Item|Violet Gem}}
+ |{{Loot Item|Bar of Gold}}
+ |{{Loot Item|Crown Armor}}
+ |{{Loot Item|Flask of Warrior's Sweat}}
+ |{{Loot Item|Cobra Crown}}
+ |{{Loot Item|Red Tome}}
+ |{{Loot Item|Ring of Red Plasma}}
+ |{{Loot Item|Magic Sulphur}}
+ |{{Loot Item|Ring of Blue Plasma}}
+ |{{Loot Item|Collar of Blue Plasma}}
+ |{{Loot Item|Lightning Robe}}
+ |{{Loot Item|Terra Mantle}}
+ |{{Loot Item|Boots of Haste}}
+ |{{Loot Item|Mortal Mace}}
+ |{{Loot Item|Galea Mortis}}
+ |{{Loot Item|Bow of Cataclysm}}
+ |{{Loot Item|Shadow Cowl}}
+ |{{Loot Item|Toga Mortis}}
+ |{{Loot Item|Ring of Green Plasma}}
+ |{{Loot Item|Glacier Robe}}
+ |{{Loot Item|Ancient Liche Bone}}
+ |{{Loot Item|Gold Ingot}}
+ |{{Loot Item|Collar of Red Plasma}}
+ |{{Loot Item|Rotten Heart}}
+ |{{Loot Item|Young Lich Worm}}
+ |{{Loot Item|Giant Sapphire}}
+ |{{Loot Item|Giant Emerald}}
+ |{{Loot Item|Magma Coat}}
+ |{{Loot Item|Golden Hyaena Pendant}}
+ |{{Loot Item|Huge Chunk of Crude Iron}}
+ |{{Loot Item|Abyss Hammer}}
+ |{{Loot Item|Ornate Locket}}
+ |{{Loot Item|Giant Ruby}}
+ |{{Loot Item|Spirit Container}}
+ |{{Loot Item|Gemmed Figurine}}
+ |{{Loot Item|Death Oyoroi}}
+}}
+| bosstiaryclass = Archfoe
+| cooldown       = 20
+| bestiaryname    = kingzelos
+}}

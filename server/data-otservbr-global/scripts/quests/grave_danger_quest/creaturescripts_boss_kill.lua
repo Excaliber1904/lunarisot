@@ -1,6 +1,9 @@
 local config = {
+	-- (cobra: the Quest Log's "The Order of the Cobra", started at Gaffir's death and done at Scarlett Etzel's; LunarisOT,
+	-- P0-F 2026-10-14: nothing wrote it)
 	["gaffir"] = {
 		stor = Storage.Quest.U12_20.GraveDanger.GaffirKilled,
+		cobra = 1,
 	},
 	["custodian"] = {
 		stor = Storage.Quest.U12_20.GraveDanger.CustodianKilled,
@@ -10,6 +13,7 @@ local config = {
 	},
 	["scarlett etzel"] = {
 		stor = Storage.Quest.U12_20.GraveDanger.ScarlettKilled,
+		cobra = 2,
 	},
 	["earl osam"] = {
 		stor = Storage.Quest.U12_20.GraveDanger.Bosses.EarlOsam.Killed,
@@ -69,6 +73,10 @@ function grave_danger_death.onDeath(creature, corpse, killer, mostDamageKiller)
 			if creature:getName():lower() == "scarlett etzel" then
 				player:addAchievement("A Study in Scarlett")
 			end
+		end
+
+		if player and bossConfig.cobra and player:getStorageValue(Storage.Quest.U12_20.GraveDanger.Cobra) < bossConfig.cobra then
+			player:setStorageValue(Storage.Quest.U12_20.GraveDanger.Cobra, bossConfig.cobra)
 		end
 
 		-- the boss's grave counts once the quest has started (Jack Springer's "late" resets the graves): it used to count

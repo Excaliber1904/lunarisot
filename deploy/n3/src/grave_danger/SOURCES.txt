@@ -1,0 +1,42 @@
+Grave Danger Quest sources (LunarisOT P0-F, quest lane 2, 2026-10-14; truth sheet deploy/quests/truth/grave-danger-quest.md).
+
+Fetched through each site's own api.php (origin=*) or raw.githubusercontent.com in the built-in browser and posted to a
+page served from this PC (php -S), saved byte for byte; the SHA-256 the browser computed matched each saved file. The
+facts are the wikis' (CC BY-SA); the NPC lines quoted there and in the transcripts are CipSoft's.
+
+en-grave-danger-quest-spoiler.txt
+  TibiaWiki (tibia.fandom.com) "Grave Danger Quest/Spoiler" rev 1176165 (2026-04-20T23:43:23Z)
+  sha256 d4ca138b9af8fec70b6c136eb4f64098e08ea9ca6b7d12b10fc4c33dc3309242, 36770 bytes
+  used for: the twelve graves and their places, the bosses' mechanics (named, not built here), Jack Springer's
+  transcripts (the lich knights, King Zelos), King Zelos' fight (24 minutes, four knights first)
+
+en-grave-danger-quest.txt
+  TibiaWiki "Grave Danger Quest" rev 993205 (2023-02-20T12:16:50Z)
+  sha256 9f3be643f35db5d89bdab8e9b264164b3ba6b32cafbba5f91aa4ec014470b14f, 826 bytes
+  used for: level 250 (300 recommended), premium, the Quest Log ("log = yes"), the reward (the basic Hand of the
+  Inquisition outfits, Inquisition's Hand)
+
+br-grave-danger-quest.txt
+  TibiaWiki BR (tibiawiki.com.br) "Grave Danger Quest" rev 423920 (2025-04-08T18:27:48Z)
+  sha256 1e72cf22e695c688663bb070c6b95ff5fa23bc08e112e044b955635cbbddd5a6, 45245 bytes
+  used for: the Quest Log's order of the graves, the graves without a boss ("basta apenas entrar na cripta"), Jack
+  Springer's reward line ("Incredible! You averted a crisis ...")
+
+s2ward-jack-springer.txt
+  CipSoft's transcript, github.com/s2ward/tibia commit cfa256e5, data/npcs/text/Thais/Jack_Springer.txt
+  sha256 bea4fea7abaf829b777f2b7930781c009a86d730768ccc10154c53043a51f264, 8373 bytes
+  used for: every line of Jack Springer's but the reward: "discuss" and "mission", the chain to "late", "report"
+  before and after the twelve graves, "ultimate", "threat", his farewell
+
+en-king-zelos.txt
+  TibiaWiki "King Zelos" rev 1181364 (2026-05-02T20:14:59Z)
+  sha256 020f2dbd29188f8b7dedff415af701266a9760baf4efb58fc397aeef6e364898, 4398 bytes
+  used for: the boss (no access condition named)
+
+en-hand-of-the-inquisition-outfits.txt, en-hand-of-the-inquisition-outfits-spoiler.txt
+  TibiaWiki "Hand of the Inquisition Outfits" rev 1200945 (2026-08-16T19:55:58Z), sha256
+  15c2bc844b2f28a9c39873623a059b0c0e5b0a5e4b247e36fd4164c40e68b734, 893 bytes; "Hand of the Inquisition Outfits
+  Quest/Spoiler" rev 770853 (2019-08-07T17:53:09Z), sha256 6f3715151ae968edcb11413ba81ec4f80418c19606f86933259e8684138b3b05,
+  294 bytes
+  used for: the base outfits from King Zelos' quest, the first addon from a Final Judgement, the second from a Shadow
+  Cowl (used)
