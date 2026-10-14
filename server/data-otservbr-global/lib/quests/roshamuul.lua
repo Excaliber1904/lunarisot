@@ -435,6 +435,13 @@ RS.UPPER_OBJECTS = {
 	{ what = "the stony pond's south-west piece (Mend What's Broken)", on = 20319, pos = Position(33719, 32398, 7), aid = 41212 },
 	{ what = "the pond room's chest (Mend What's Broken)", on = 2472, pos = Position(33718, 32400, 8), uid = 41213 },
 	{ what = "the pond room's stairs out (Mend What's Broken)", on = 20143, pos = Position(33720, 32399, 8), aid = 41214 },
+	{ what = "the stairs among the tar into the bookcase room (Soothing Bad Dreams)", on = 20142, pos = Position(33686, 32417, 7), aid = 41215 },
+	{ what = "the aqueduct's stairs up into the eerie room (Soothing Bad Dreams)", on = 20142, pos = Position(33687, 32404, 7), aid = 41216 },
+	{ what = "the bookcase room's east stairs out (Soothing Bad Dreams)", on = 20142, pos = Position(33688, 32414, 7), aid = 41217 },
+	{ what = "the bookcase room's west stairs (Soothing Bad Dreams; a pocket of its own)", on = 20142, pos = Position(33684, 32414, 7), aid = 41217 },
+	{ what = "the eerie room's stairs out (Soothing Bad Dreams)", on = 20142, pos = Position(33687, 32397, 6), aid = 41217 },
+	{ what = "the bookcase room's bookcase (Soothing Bad Dreams)", on = 2435, pos = Position(33686, 32414, 7), uid = 41218 },
+	{ what = "the eerie room's pile of bones (Soothing Bad Dreams; our map has no container there)", place = 4285, pos = Position(33685, 32396, 6), uid = 41219 },
 }
 
 -- Startup: places the objects and sets their ids. Returns the number done and a list of problems.

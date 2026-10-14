@@ -2110,7 +2110,7 @@ Storage = {
 				SoothingBadDreams = 44436, -- 1 asked, 2 five soothed and reported (the reward room open), 3 the essences taken
 				BadDreamsSoothed = 44437,
 				SoothingNext = 44438,
-				SongBlossoms = 44439, -- the humming sneeze blossoms used (1, 2, 4), 8 the song learned
+				SongBlossoms = 44439, -- the humming sneeze blossoms used (1, 2, 4), 8 the song learned, 16 with the eerie song book
 				PanNext = 44440,
 				ButterflyKilled = 44441, -- a shimmying butterfly killed: the Dream Butterfly curses at the next talk
 				-- The First Mate

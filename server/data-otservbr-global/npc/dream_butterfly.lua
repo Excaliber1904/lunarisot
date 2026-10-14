@@ -75,12 +75,34 @@ end
 -- (TibiaWiki: "when you next speak to it"; BR: a chance at the report). Ours: the curse at the greeting, every time;
 -- "yes" taking the task as "free" does; "mend" while the chest waits (the second half of its report) and during the
 -- wait.
-local TOPIC = { MISSION = 1, HORRORS_REPORT = 2, FEARS_REPORT = 3, FEARS_AGAIN = 4, MEND_OFFER = 5, MEND_AGAIN = 6 }
+-- Soothing Bad Dreams (lib/quests/roshamuul_soothe.lua): "soothe" then "yes" takes it and a delicate pan (BR); while it
+-- runs "soothe" gets its help, and "pan" or "mission" the pan's lines (s2ward); five soothed: "soothe" reports it.
+-- Ours: the report's line by book (no source records it; TibiaWiki: it sends the player to the tar lake's room), its
+-- reminder and its rest line, the answer to "lost" (BR: "lost" lets the player learn the song again).
+local TOPIC = { MISSION = 1, HORRORS_REPORT = 2, FEARS_REPORT = 3, FEARS_AGAIN = 4, MEND_OFFER = 5, MEND_AGAIN = 6, SOOTHE_OFFER = 7 }
 local OURS = {
 	horrorsRest = { "You killed many a horror, many a horror. Rest now, rest, come back later, later!" },
 	fearsFew = { "Not enough, not enough! More fears to clear, my dear, my dear!" },
 	mendRest = { "My brethren dance free, free, thanks to you. Rest now, come back later, later!" },
+	sootheStrange = { "They sleep, they sleep, so sweet, so deep! Go down the stairs among the tar, the tar, and take what we keep, we keep!" },
+	sootheEerie = { "They sleep, they sleep, so sweet, so deep! Go up the stairs in the aqueduct, up, up, and take what we keep, we keep!" },
+	sootheRest = { "The bad dreams sleep, sleep. Come back later, later, when they stir again!" },
+	lost = { "Lost, lost, the song is lost? Listen to the humming blossoms again, again!" },
 }
+
+-- "pan" (or "mission" while soothing): the pan's lines (s2ward's transcript)
+local function panTalk(npc, creature, player)
+	local L = RoshamuulLines.butterfly
+	local result = Roshamuul.Soothe.pan(player)
+	if result == "have" then
+		npcHandler:say(L.panHave, npc, creature)
+	elseif result == "wait" then
+		npcHandler:say(L.panWait, npc, creature)
+	elseif result == "new" then
+		npcHandler:say(L.panNew, npc, creature)
+	end
+	return result ~= false
+end
 
 local function greetCallback(npc, creature)
 	local player = Player(creature)
@@ -161,9 +183,51 @@ local function creatureSayCallback(npc, creature, type, message)
 		Roshamuul.Mend.take(player)
 		npcHandler:say(L.mendAgainYes, npc, creature)
 		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "soothe") then
+		-- Soothing Bad Dreams
+		local S = Roshamuul.Soothe
+		local state = S.talkState(player)
+		if state == "offer" then
+			npcHandler:say(L.sootheStart, npc, creature)
+			npcHandler:setTopic(playerId, TOPIC.SOOTHE_OFFER)
+		elseif state == "again" then
+			npcHandler:say(L.sootheAgain, npc, creature)
+			npcHandler:setTopic(playerId, TOPIC.SOOTHE_OFFER)
+		else
+			if state == "help" then
+				npcHandler:say(L.sootheHelp, npc, creature)
+			elseif state == "report" or state == "reward" then
+				if state == "report" then
+					S.report(player)
+				end
+				npcHandler:say(S.book(player) == "eerie" and OURS.sootheEerie or OURS.sootheStrange, npc, creature)
+			else
+				npcHandler:say(OURS.sootheRest, npc, creature)
+			end
+			npcHandler:setTopic(playerId, 0)
+		end
+	elseif topic == TOPIC.SOOTHE_OFFER and MsgContains(message, "yes") then
+		-- the task and the pan (nothing without room for the pan: the engine's message says why)
+		if Roshamuul.Soothe.take(player) then
+			npcHandler:say(L.sootheYes, npc, creature)
+		end
+		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "pan") then
+		panTalk(npc, creature, player)
+		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "lost") then
+		if Roshamuul.Soothe.lost(player) then
+			npcHandler:say(OURS.lost, npc, creature)
+		end
+		npcHandler:setTopic(playerId, 0)
 	elseif MsgContains(message, "mission") then
-		npcHandler:say(L.mission, npc, creature)
-		npcHandler:setTopic(playerId, TOPIC.MISSION)
+		-- while soothing, the pan's lines (s2ward); else its question
+		if not panTalk(npc, creature, player) then
+			npcHandler:say(L.mission, npc, creature)
+			npcHandler:setTopic(playerId, TOPIC.MISSION)
+		else
+			npcHandler:setTopic(playerId, 0)
+		end
 	elseif MsgContains(message, "help") or (topic == TOPIC.MISSION and MsgContains(message, "yes")) then
 		npcHandler:say(L.help, npc, creature)
 		npcHandler:setTopic(playerId, 0)

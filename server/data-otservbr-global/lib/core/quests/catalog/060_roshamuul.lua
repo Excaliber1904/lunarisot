@@ -3,8 +3,8 @@
 -- mission texts are recorded nowhere: the names are TibiaWiki's spoiler headings (A Cup of Tea is listed as "Private
 -- Investeagator": TibiaWiki BR), the texts ours, short and in the present tense (owner to confirm), written by the task
 -- libraries (lib/quests/roshamuul_morax.lua, roshamuul_tea.lua, roshamuul_waters.lua, roshamuul_butterfly.lua,
--- roshamuul_mend.lua). Mission ids 59101-59108, module 060 (plan 6.3), in that order; the missions are added with their
--- tasks. A repeatable task reads "(completed)" once turned in and active again when taken again.
+-- roshamuul_mend.lua, roshamuul_soothe.lua). Mission ids 59101-59108, module 060 (plan 6.3), in that order. A repeatable
+-- task reads "(completed)" once turned in and active again when taken again.
 local K = Storage.Quest.U10_30.RoshamuulQuest
 
 local quest = {
@@ -80,6 +80,16 @@ local quest = {
 			endValue = 3,
 			description = function(player)
 				return Roshamuul.Mend.questLog(player)
+			end,
+		},
+		[8] = {
+			name = "Soothing Bad Dreams",
+			storageId = K.SoothingBadDreams,
+			missionId = 59108,
+			startValue = 1,
+			endValue = 3,
+			description = function(player)
+				return Roshamuul.Soothe.questLog(player)
 			end,
 		},
 	},

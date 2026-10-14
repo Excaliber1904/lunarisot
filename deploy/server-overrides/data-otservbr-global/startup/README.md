@@ -42,7 +42,8 @@ map world/custom/lunaris-hall-of-phases.otbm; 41152 is a quest door, so the bloc
 41200/41249 = the Roshamuul Quest's Upper Roshamuul (P0-G2: data-otservbr-global/lib/quests/roshamuul.lua's
 RS.UPPER_OBJECTS lists each id set at startup; 41205-41209 = Waters of Life's levers, stairway "$", vortex, pile of
 bones and stairs out; 41211 = Morax's dream's way out, in world/custom/real-roshamuul.otbm; 41212-41214 = Mend What's
-Broken's pond, the pond room's chest and its stairs out)
+Broken's pond, the pond room's chest and its stairs out; 41215-41219 = Soothing Bad Dreams' stairs into its two rooms,
+their stairs out, the bookcase and the eerie room's pile of bones)
 
 This folder was created exclusively for tables and functions that are loaded at startup or that cannot be reloaded, thus maintaining greater organization in the files.
 
