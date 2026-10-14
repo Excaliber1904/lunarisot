@@ -85,7 +85,8 @@ monster.loot = {
 	{ name = "demonic core essence", chance = 100 },
 	{ name = "demonic matter", chance = 4761 },
 	{ name = "great mana potion", chance = 2846 },
-	{ id = 36706, chance = 900 }, -- red gem
+	-- LunarisOT (P0-F, 2026-10-14): the Aspiring Oracle's red gem (36706) taken out: TibiaWiki's loot list has only the
+	-- valuable Red Gem (3039, below), and the quest gem joined the eye-shaped frame from anywhere (finding (116))
 	{ name = "sineater wing", chance = 1000 },
 	{ name = "mummified demon finger", chance = 155 },
 	{ name = "ruby necklace", chance = 1052 },

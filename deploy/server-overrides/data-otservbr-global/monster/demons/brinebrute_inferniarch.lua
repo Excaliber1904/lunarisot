@@ -80,7 +80,8 @@ monster.voices = {
 -- TibiaOT loot audit 2026-10-01: items and amounts as on TibiaWiki (tools/loot-audit)
 monster.loot = {
 	{ name = "platinum coin", chance = 5000, maxCount = 40 },
-	{ id = 36706, chance = 1500 }, -- red gem
+	-- LunarisOT (P0-F, 2026-10-14): the Aspiring Oracle's red gem (36706) taken out: TibiaWiki's loot list has only the
+	-- valuable Red Gem (3039, below), and the quest gem joined the eye-shaped frame from anywhere (finding (116))
 	{ name = "green crystal shard", chance = 900, maxCount = 2 },
 	{ name = "blue crystal splinter", chance = 300 },
 	{ name = "ultimate health potion", chance = 1500, maxCount = 3 },
