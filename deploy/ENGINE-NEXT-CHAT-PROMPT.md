@@ -11,8 +11,9 @@ end of P0-F; the owner chose one prompt, this one, and its parts on (110), (101)
   Market fees, house rent and `player:removeMoney` go through it. It must be fixed before the beta (Sat 14 Nov) and
   before live payments (Fri 30 Oct).
 - **About 30 more engine items wait in the tracker for "the next engine chat"** (or "an engine chat"), and playtest
-  chat C is recording five more (2026-10-14). The engine prompt chat collected them on 2026-10-14 and checked each
-  against `server\src` and the diffs in `deploy\canary\fixes` (C's five excepted: C traced those). All are still open,
+  chat C handed over eight more on 2026-10-14, (146)-(154) without (152). One of them is High: (153), the spawn checks
+  at a 150% spawn-rate event. The engine prompt chat collected them on 2026-10-14 and checked each against
+  `server\src` and the diffs in `deploy\canary\fixes` (C's eight excepted: C traced those). All are still open,
   and none is fixed by our diffs (three of engine chat J's (66) log lines even come from our own `a01`). Their
   `file:line` references are below; an independent review checked them the same day. Read the tracker's own text of
   each before you build on it.
@@ -23,11 +24,11 @@ Everything below the line is the prompt.
   where a wrong fix duplicates or destroys gold and items. It also needs judgement on what real Tibia does. Use
   Fable 5.1 only for one step that stays unsolved after a real try at max (a cause nobody can find, a race), and only
   for that step: the owner switches the model picker and back (memory `chat-prompt-kickoff`).
-- **Order:** after playtest chat C's engine work. Its `l02` (respawn) was built on 2026-10-14 as exe 802458E7. C
-  expected the commit at about 17:15 and both servers on it at about 17:30 (a snapshot of 2026-10-14, 16:40), and
-  messages when it is installed. Your diffs build on that commit. The engine at HEAD before `l02`: 645aa8d2 (f06), 88
-  diffs. Until `l02` is committed it sits uncommitted in `deploy\canary\fixes`, and `build-canary.ps1` would build it
-  into yours (the livestream viewer chat's finding (8)), so build nothing before then.
+- **Order:** after playtest chat C's engine work. Its `l02` (respawn) is committed (814a8d2d, 2026-10-14 17:17; 89
+  diffs, exe 79C7FE86). It is installed on server 2; server 1 was to follow after quest lane 1's tests at about 17:30
+  (a snapshot of 2026-10-14, 17:20). C sends "installed" for both servers. Your diffs build on 814a8d2d or later. Build
+  nothing while another chat's diff sits uncommitted in `deploy\canary\fixes`: `build-canary.ps1` would build it into
+  yours (the livestream viewer chat's finding (8)).
   - **Side by side with:** the two quest lanes (lane 1 on server 1, lane 2 on server 2), playtest chats A (datapack)
     and B (client), client chat 4, the passwords chat (no engine change: its prompt leaves the engine alone), the
     two-handed weapons chat (datapack only) and the VPS deploy chat.
@@ -38,8 +39,8 @@ Everything below the line is the prompt.
   - a 🛑 before any change to words players see (part D8);
   - pausing my side project before each soak test (checkpoint 1, part H);
   - an OK for anything this file says needs one (a PageHeap test, an upstream port larger than a few lines).
-- **Estimated work:** about 22-30 h:
-  - Parts A-C, the before-the-beta set: 14-19 h. It ends at checkpoint 1, an install on both servers.
+- **Estimated work:** about 24-32 h:
+  - Parts A-C, the before-the-beta set: 16-21 h. It ends at checkpoint 1, an install on both servers.
   - Parts D-G: 6-9 h.
   - Part H, the regressions and records: 2 h.
 
@@ -62,8 +63,8 @@ You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT) as ENGINE CHAT 
 
 You are continuing LunarisOT (local repo `C:\Users\svega\TibiaOT`):
 
-- Canary v3.6.1 with our own engine diffs: `deploy/canary/fixes/` (88 committed at 645aa8d2 on 2026-10-14, and playtest
-  chat C's `l02` next), built by `deploy/canary/build-canary.ps1`. `server\src` is the stock source; the patched tree is
+- Canary v3.6.1 with our own engine diffs: `deploy/canary/fixes/` (89 on 2026-10-14, the last playtest chat C's `l02`
+  in 814a8d2d), built by `deploy/canary/build-canary.ps1`. `server\src` is the stock source; the patched tree is
   `deploy\out\canary-build\canary\src` after a build;
 - client 15.11: the Lunaris Client is the one client we ship and fix (owner D104); CipSoft's Standard Client is a
   reference only (don't break its login on purpose; no effort on its own problems);
@@ -125,8 +126,9 @@ first, plain words.
 3. Message the chats your work touches (CLAUDE.md section 2's format):
    - **Playtest chat C** ("LunarisOT C: equipment, /i, respawn"): wait for its message that `l02` is committed and
      installed, then build on that commit. Its `l01` changed `Player::queryAdd`, `Game::internalMoveItem` and
-     `Game::playerEquipItem`: read `l01-failed-equip-moves-nothing.diff` before you touch `game.cpp` or `player.cpp`.
-     Its new engine findings are yours (part A4, part D11).
+     `Game::playerEquipItem`: read `l01-failed-equip-moves-nothing.diff` before you touch `game.cpp` or `player.cpp`,
+     and `l02-respawn-waits-for-players.diff` before `spawn_monster.cpp`. Its new engine findings are yours (parts A2,
+     A5 and D11).
    - **Both quest lanes:** your server-2 windows, and every install, since both servers restart. Server 2 copies server
      1's exe at a `run.ps1 -Restart`: start server 2 on your exe without it (memory `quest-bot-testing`, "Server 2
      engine tests").
@@ -164,7 +166,7 @@ first, plain words.
        double reflection, the Scourge's stages, Leiden's figure). This chat records it as its own chat's plan (part F).
    - Anything your reading leaves open.
 
-## Part A: gold and items (Critical first, then Medium): `game.cpp`, `player.cpp`
+## Part A: gold, items, spawn checks (Critical, High, Medium): `game.cpp`, `player.cpp`, `spawn_monster.cpp`
 
 ### A1. The change paid twice (110), Critical, and the stack that loses its rest (101), Medium
 
@@ -196,7 +198,7 @@ functions; `l01` changes other functions of `game.cpp`.
     player both;
   - a stack that fails after earlier stacks were taken returns "not paid" with that money gone (`:3167-3174`);
   - `deliverChange`'s failure path (`:3000-3007`, "INCONSISTENT STATE") keeps the coins it already placed.
-- **Playtest chat C's note:** past 65,535 items on a square, `Tile::addThing` drops an item silently, yet
+- **Playtest chat C's (148):** past 65,535 items on a square, `Tile::addThing` drops an item silently, yet
   `internalAddItem` answers `RETURNVALUE_NOERROR` (its row; check whether it is the same lines).
 - **Who calls it:** every payment with change goes through `Game::removeMoney`:
   - NPC shops (`npc_functions.cpp`), the bank (`bank_functions.cpp`, `bank.cpp`);
@@ -249,7 +251,24 @@ functions; `l01` changes other functions of `game.cpp`.
 
    Fix or record what it finds.
 
-### A2. A full main backpack hides its inner bags (120), Medium
+### A2. The spawn checks at an event's spawn rate (playtest chat C's (153), High, with its (154))
+
+- **What we know** (playtest chat C, 2026-10-14, read in the code; the numbers as C gave them, the text in its row):
+  - **(153), High, upstream:** at an event with a 150% spawn rate (`events.json`'s Double Bestiary, first on
+    2027-01-01), `SpawnMonster::addMonster`'s greatest common divisor of the spawn intervals (`spawn_monster.cpp`,
+    `this->interval = gcd(...)`, with no minimum) drops to 1-6 ms for 111 spawn elements. Those checks then run every
+    few milliseconds for hours, and since `l02` each one also searches for players.
+  - **(154):** a spawntime of 54,784 s overflows `scheduleInterval * 100` (one Dryad at 33176,32049,10).
+- **Do:**
+  1. Prove (153) first on the engine before your diff: a test at rate 150 that reads a spawn element's interval, or
+     counts its checks in a minute.
+  2. Fix: a minimum check interval (C suggests 1 s), as its own diff after `l02`. Then (154): its own diff, or the
+     same one if it is the same lines.
+  3. Test every rate our events use (`events.json`: 150, 200, 500) and the boosted creature's 2x. `up4080_respawn` and
+     C's respawn tests stay green.
+  4. It must be installed before 2027-01-01, and before any event with such a rate is turned on.
+
+### A3. A full main backpack hides its inner bags (120), Medium
 
 - **What we know** (found by quest lane 2, P0-F; read in the code, met by the Phase Regalia's review):
   - For a non-stackable item given "anywhere", `Player::queryDestination` (`player.cpp`:4809-4811) skips a full
@@ -268,7 +287,7 @@ functions; `l01` changes other functions of `game.cpp`.
      reward; bags inside bags; everything full (refused or dropped as before). Playtest chat C's `gi_create_item` must
      stay green. Our quest exchanges that give first and take after (L67) stay right either way.
 
-### A3. Store items dropped outside a house (the reward wall chat's (11)), Medium, to confirm
+### A4. Store items dropped outside a house (the reward wall chat's (11)), Medium, to confirm
 
 - **What we know** (read from the code by the reward wall chat, not tried in the game):
   - `Game::checkMoveItemToCylinder`'s branch for a square (`game.cpp`:2258-2279) checks a Store item only when it comes
@@ -281,17 +300,19 @@ functions; `l01` changes other functions of `game.cpp`.
   3. Fix: one small diff that checks moves from the player's slots too. Read `l01`'s changes to
      `Game::internalMoveItem` first: the same file, the next function.
 
-### A4. Playtest chat C's engine findings (2026-10-14; read them in its findings row first)
+### A5. Playtest chat C's other engine findings (2026-10-14)
 
-- C's items:
-  - the `onItemMoved` event fires after a move that failed: `Game::playerMoveItem` runs the event and the callback
-    whatever `internalMoveItem` answered (`game.cpp`:2141-2142). The Secret Library's turtle handler reacts to it;
-  - a trade's second move is not checked: nobody reads the answer of the second `internalMoveItem` (`game.cpp`:5789;
-    C's `:5858` is the patched tree's); test-adds guard it;
-  - the 65,535-item square (A1);
-  - an equip exchange onto a teleport or a trash square as the source (Low);
-  - suspected, not run: `Monster:setSpawnPosition` does not attach the monster it was called on, so the spawn makes a
-    second one at its first check.
+- C's items, with the numbers C gave them (read each in its row "Findings (C: equipment, /i, respawn)" first):
+  - (146): the `onItemMoved` event fires after a move that failed. `Game::playerMoveItem` runs the event and the
+    callback whatever `internalMoveItem` answered (`game.cpp`:2141-2142). The Secret Library's turtle handler reacts to
+    it;
+  - (147): a trade's second move is not checked: nobody reads the answer of the second `internalMoveItem`
+    (`game.cpp`:5789; C's `:5858` is the patched tree's); test-adds guard it;
+  - (148): the 65,535-item square (A1);
+  - (149): an equip exchange onto a teleport or a trash square as the source (Low);
+  - (150), suspected, not run: `Monster:setSpawnPosition` does not attach the monster it was called on, so the spawn
+    makes a second one at its first check;
+  - (151): the equip hotkey refuses a bow while a shield is worn. It is my call: leave it unless I decide.
 - Take the ones that can lose or copy items here, with their own diffs and tests. The others go to part D11.
 
 ## Part B: saves (Medium): `iologindata*.cpp`, `save_manager.cpp`, `kv*`, `database.cpp`
@@ -442,7 +463,7 @@ The money, item, save and gate fixes reach the servers together:
     - Fix as K proposed.
     - A checked-heap test only with an ASan build of our own. Not PageHeap: it is set by exe name and would hit my side
       project's `canary.exe`, so my OK first. No new downloads without my OK.
-11. **Playtest chat C's other engine items** (part A4's leftovers).
+11. **Playtest chat C's other engine items** (part A5's leftovers).
 12. **A start without the database ends with a full save against it:** about 90 s of `[error]` lines before the exit, so
     a Canary started before MariaDB takes 90 s to stop. Engine chat K's (7) recorded it as upstream's. The quality
     review's (14) routed its engine half to engine chat J, which did not take it. Fix it if small (no world save when
@@ -522,6 +543,7 @@ The money, item, save and gate fixes reach the servers together:
 
 - (110) and (101) are fixed, tested (they fail on the old engine and pass on the new), reviewed adversarially and
   installed on both servers, their tests in a runner.
+- (153) is fixed and tested at the rates our events use (with (154)), and installed before any event with such a rate.
 - (120), the reward wall chat's (11) and playtest chat C's item findings are fixed, or decided with me and recorded.
 - C4's (15), K's (1) with J's (48), and J's (46) are fixed with tests; B4's two are fixed or recorded.
 - (145) is measured, and fixed or recorded with its numbers.
