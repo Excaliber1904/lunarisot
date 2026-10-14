@@ -244,7 +244,8 @@ if (Wait-Offline 120) {
 Write-Host '--- the other kind of client'
 if ($other) {
 	$otherText = [string](Get-Content "$out\other-kind.txt" -Raw -ErrorAction SilentlyContinue)
-	$otherOk = $otherText -match 'REFUSED: This stream comes from the\r?\nLunaris Client\.\r?\n\r?\nPlease watch it with the\r?\nLunaris Client too\.'
+	# (the owner's words, 2026-10-14)
+	$otherOk = $otherText -match 'REFUSED: Lunaris Client Needed\r?\n\r?\nPlease use the Lunaris Client\r?\nto watch this stream and\r?\nensure compatibility\.'
 	Write-Host ("{0} a viewer with the Standard Client's kind of client is told to use the Lunaris Client ({1})" -f $(if ($otherOk) { 'PASS' } else { 'FAIL' }), ($otherText.Trim() -replace '\r?\n', ' / '))
 } else {
 	$otherOk = $false

@@ -3,7 +3,8 @@
 #   - the login server: e-mail @livestream lists the streamer while it streams, and answers "nobody" before and after;
 #   - the website /livestreams: the streamer listed, "Free to watch" then "Password", gone after the stream;
 #   - real viewers (setup/bot.php logging in as @livestream, standing still): one joins the open stream (and is kicked
-#     when the password is set), a wrong password is refused, the right one watches and leaves cleanly.
+#     when the password is set), a wrong password is refused, the right one watches and leaves cleanly; one with the
+#     Lunaris Client's kind of client is refused with the words for a stream from another client (f05, 2026-10-14).
 # Canary must already run with /test enabled (run.ps1 -Restart once). Start it with Start-Process and output files,
 # never piped:
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\d3_livestream.ps1
@@ -34,10 +35,16 @@ function Wait-Phase([string]$name, [int]$seconds) {
 function Page() {
 	return (Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:8080/livestreams' -TimeoutSec 30).Content
 }
-function Start-Viewer([string]$label, [string]$password, [int]$seconds) {
+function Start-Viewer([string]$label, [string]$password, [int]$seconds, [switch]$Lunaris) {
 	$env:TIBIAOT_BOT_STILL = '1'
-	return Start-Process -FilePath $php -ArgumentList "`"$R\setup\bot.php`"", '@livestream', $password, '"Bot Tester 1"', "$seconds" `
-		-WorkingDirectory $R -RedirectStandardOutput "$out\$label.txt" -RedirectStandardError "$out\$label.err.txt" -WindowStyle Hidden -PassThru
+	# (-Lunaris: the viewer logs in as the Lunaris Client's kind of client, setup/tibia-protocol.php's TIBIAOT_BOT_OTCR)
+	$env:TIBIAOT_BOT_OTCR = $(if ($Lunaris) { '1' } else { $null })
+	try {
+		return Start-Process -FilePath $php -ArgumentList "`"$R\setup\bot.php`"", '@livestream', $password, '"Bot Tester 1"', "$seconds" `
+			-WorkingDirectory $R -RedirectStandardOutput "$out\$label.txt" -RedirectStandardError "$out\$label.err.txt" -WindowStyle Hidden -PassThru
+	} finally {
+		$env:TIBIAOT_BOT_OTCR = $null
+	}
 }
 
 $before = Login-Viewer 'watch'
@@ -66,10 +73,15 @@ $v2 | Wait-Process -Timeout 40 -ErrorAction SilentlyContinue
 # viewer 3 right behind viewer 2 was cut off at connect (client launch chat, 2026-10-04). A pause breaks the run
 Start-Sleep -Seconds 6
 $v3 = Start-Viewer 'viewer3' 'secret' 15
+# (the livestream viewer chat, 2026-10-14, f05) a viewer with the Lunaris Client's kind of client can't read this stream
+# (the streamer, a bot, logs in as the Standard Client's kind): it is refused, with the words for a stream from another
+# client. The same pause before it (the connection guard)
+Start-Sleep -Seconds 6
+$v4 = Start-Viewer 'viewer4' 'secret' 10 -Lunaris
 
 Check (Wait-Phase 'done' 120) 'the test ends (phase "done")'
 $test | Wait-Process -Timeout 200 -ErrorAction SilentlyContinue
-foreach ($v in @($v1, $v3)) { $v | Wait-Process -Timeout 60 -ErrorAction SilentlyContinue }
+foreach ($v in @($v1, $v3, $v4)) { $v | Wait-Process -Timeout 60 -ErrorAction SilentlyContinue }
 
 $testLines = Get-Content "$out\test.txt"
 $testLines | Where-Object { $_ -match '\[test d3_livestream\]' } | ForEach-Object { Write-Host $_ }
@@ -79,6 +91,9 @@ Write-Host '--- viewers ---'; $v1Lines + $v2Lines + $v3Lines | ForEach-Object { 
 Check (-not ($v1Lines -match 'REFUSED') -and ($v1Lines -match 'FAIL after \d+s: .*connection closed')) 'viewer 1 (open stream) watched, then was disconnected by the password'
 Check ($v2Lines -match 'REFUSED: Incorrect password') 'viewer 2 (wrong password): refused'
 Check ($v3Lines -match '^Bot Tester 1\s+OK') 'viewer 3 (right password): watched and left cleanly'
+$v4Text = [string](Get-Content "$out\viewer4.txt" -Raw -ErrorAction SilentlyContinue)
+Write-Host ($v4Text.Trim() -replace '\r?\n', ' / ')
+Check ($v4Text -match 'REFUSED: Stream Unavailable\r?\n\r?\nThis stream was started in\r?\nanother game client, so it\r?\ncan''t be shown here\.') 'viewer 4 (the Lunaris Client''s kind on a stream from the other kind): refused, told why'
 
 $after = Login-Viewer 'watch'
 Check ([int]$after.errorCode -eq 3) "login server after the stream: nobody to watch again (error $($after.errorCode))"

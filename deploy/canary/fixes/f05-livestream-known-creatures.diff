@@ -1,5 +1,5 @@
 diff --git a/src/creatures/players/livestream/livestream.cpp b/src/creatures/players/livestream/livestream.cpp
-index 22a03a7..8e779f9 100644
+index 22a03a7..c6b63ae 100644
 --- a/src/creatures/players/livestream/livestream.cpp
 +++ b/src/creatures/players/livestream/livestream.cpp
 @@ -328,6 +328,23 @@ bool LivestreamManager::canWatch(const std::shared_ptr<Player> &caster, const Pr
@@ -7,18 +7,18 @@ index 22a03a7..8e779f9 100644
  	}
  
 +	// LunarisOT (f05): the streamer's packets go to the viewers as they are, in the layout of the streamer's kind of client
-+	// (an OTClient Redemption client, such as the Lunaris Client, gets extra outfit and item fields; a client of the old
-+	// protocol, off on our server, other ones): a viewer of another kind reads them wrong. It is told which client to use,
-+	// as the website's Livestreams page says ("Same Client"); the words in lines of 30 letters at most (the owner's style)
++	// (an OTClient Redemption client, such as the Lunaris Client, gets extra outfit and item fields; another client, or the
++	// old protocol, off on our server, other ones): a viewer of another kind reads them wrong, so it is refused. The words,
++	// in lines of 30 letters at most: the owner's for a stream from the Lunaris Client (2026-10-14; D104: our one client),
++	// ours for the rare stream from another client (to confirm)
 +	if (viewer) {
 +		const auto &ownerClient = caster->getClient();
-+		if (viewer->oldProtocol != ownerClient->oldProtocol) {
-+			reason = "This stream comes from\nanother game version.\n\nPlease watch it with the\nsame client.";
-+			return false;
-+		}
-+		if (viewer->isOTCR != ownerClient->isOTCR) {
-+			const std::string_view kind = ownerClient->isOTCR ? "Lunaris Client" : "Standard Client";
-+			reason = fmt::format("This stream comes from the\n{}.\n\nPlease watch it with the\n{} too.", kind, kind);
++		if (viewer->oldProtocol != ownerClient->oldProtocol || viewer->isOTCR != ownerClient->isOTCR) {
++			if (ownerClient->isOTCR && !ownerClient->oldProtocol) {
++				reason = "Lunaris Client Needed\n\nPlease use the Lunaris Client\nto watch this stream and\nensure compatibility.";
++			} else {
++				reason = "Stream Unavailable\n\nThis stream was started in\nanother game client, so it\ncan't be shown here.";
++			}
 +			return false;
 +		}
 +	}
