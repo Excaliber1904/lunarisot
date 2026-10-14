@@ -37,6 +37,9 @@ $tests = @(
 	# the GM's /i: its edge cases (capacity, no backpack, a quiver, a full square, "nan") with LuaJIT and stand-ins
 	# (playtest chat C, part C2, 2026-10-14; the common cases run on server 2: engine-suite.ps1, gi_create_item)
 	'deploy\tests\gi_create_item_logic.php'
+	# tools/mapaudit/reach.php: a walk over a dumped box of the map, doors open or closed; is a scripted gate's area
+	# really closed? (quest lane 2, P0-F GD3, 2026-10-14; findings (143), (145))
+	'deploy\tests\tools_mapaudit_reach.php'
 )
 $failed = 0
 foreach ($t in $tests) {
