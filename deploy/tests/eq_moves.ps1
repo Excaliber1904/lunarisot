@@ -53,6 +53,16 @@ try {
 	Get-Content "$out\client.txt" | ForEach-Object { Write-Host "  $_" }
 } finally {
 	Start-Sleep -Seconds 5 # the tester's logout save
+	# its keys through the engine first: the running server keeps them in its cache and would write them back at the
+	# next save, after eq_tester.php deleted their rows (orphan rows, lesson L06, 2026-10-14)
+	$keysArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\run.ps1`"")
+	if ($Server -eq 2) { $keysArgs += '-Server', '2' }
+	$keysArgs += '-Seconds', '15', 'eq_tester_keys'
+	$keys = Start-Process powershell.exe -ArgumentList $keysArgs -WorkingDirectory $R -RedirectStandardOutput "$out\keys.txt" -RedirectStandardError "$out\keys.err.txt" -WindowStyle Hidden -PassThru
+	$keys | Wait-Process -Timeout 120 -ErrorAction SilentlyContinue
+	$keyLines = @(Get-Content "$out\keys.txt" -ErrorAction SilentlyContinue)
+	$keyLines | Where-Object { $_ -match '\[test eq_tester_keys\] (PASS|FAIL)' } | ForEach-Object { Write-Host ($_ -replace '^\[[^\]]+\] \[info\] ', '') }
+	Check (@($keyLines | Where-Object { $_ -match '\] \[test eq_tester_keys\] DONE \d+ passed, 0 failed\s*$' }).Count -eq 1) 'the tester''s keys removed through the engine (eq_tester_keys)'
 	& $php "$PSScriptRoot\eq_tester.php" "--server=$Server" remove
 	Check ($LASTEXITCODE -eq 0) 'the tester and its keys removed'
 }
