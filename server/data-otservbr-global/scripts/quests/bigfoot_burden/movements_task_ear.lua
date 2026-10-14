@@ -1,21 +1,23 @@
-local messages = {
-	{ "Gnomedix: So let the examination begin! Now don't move. Don't be afraid. The good doctor gnome won't hurt you - hopefully!", CONST_ME_LOSEENERGY },
-	{ "Gnomedix: Now! Now! Don't panic! It's all over soon!" },
-	{ "Gnomedix: Let me try a bigger chisel!", CONST_ME_POFF },
-	{ "Gnomedix: We're almost don... holy gnome! What's THIS???" },
-	{ "Gnomedix: I need a drill! Gnomenursey, quick!" },
-	{ "Gnomedix: Hold still now! This might tickle a little..", CONST_ME_STUN },
-	{ "Gnomedix: Take this, you evil ... whatever you are!" },
-	{ "Gnomedix: I got it! Yikes! What was that? Uhm, well ... you passed the ear examination. Talk to Gnomaticus for your next test.", CONST_ME_BLOCKHIT },
-}
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): the eight lines are CipSoft's (BigfootsBurdenLines.gnomedix.examination,
+-- TibiaWiki's spoiler, its server log: "Gnomedix: ..."); the effects are OTServBR's
+local effects = { CONST_ME_LOSEENERGY, nil, CONST_ME_POFF, nil, nil, CONST_ME_STUN, nil, CONST_ME_BLOCKHIT }
+local messages = {}
+for i, text in ipairs(BigfootsBurdenLines.gnomedix.examination) do
+	messages[i] = { "Gnomedix: " .. text, effects[i] }
+end
 
-local function sendTextMessages(cid, index)
+-- LunarisOT (P0-H1): each step onto the platform starts one examination (`runs[cid]`): a step off and back on used to
+-- leave the first run's timers going beside the new one's, and a line came twice
+local runs = {}
+
+local function sendTextMessages(cid, index, run)
 	local player = Player(cid)
 	if not player then
+		runs[cid] = nil
 		return true
 	end
 
-	if index ~= player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.GnomedixMsg) then
+	if runs[cid] ~= run or index ~= player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.GnomedixMsg) then
 		return false
 	end
 
@@ -29,6 +31,7 @@ local function sendTextMessages(cid, index)
 	end
 	player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.GnomedixMsg, player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.GnomedixMsg) + 1)
 	if index == 8 then
+		runs[cid] = nil
 		Game.createMonster("Strange Slime", Position(32767, 31772, 10))
 		player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.QuestLine, 11)
 	end
@@ -47,8 +50,11 @@ function taskEar.onStepIn(creature, item, position, fromPosition)
 	player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.GnomedixMsg, 1)
 	position:sendMagicEffect(CONST_ME_LOSEENERGY)
 
-	for i = player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.GnomedixMsg), #messages do
-		addEvent(sendTextMessages, (i - 1) * 4000, player.uid, i)
+	local cid = player:getId()
+	local run = (runs[cid] or 0) + 1
+	runs[cid] = run
+	for i = 1, #messages do
+		addEvent(sendTextMessages, (i - 1) * 4000, cid, i, run)
 	end
 	return true
 end

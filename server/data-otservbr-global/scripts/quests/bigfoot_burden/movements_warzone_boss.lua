@@ -45,6 +45,9 @@ function warzoneBoss.onStepIn(creature, item, pos, fromPosition)
 	end
 
 	creature:teleportTo(warzone.teleportTo)
+	-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): "if you enter the boss room you may not enter again for 20 hours, even
+	-- if your team fails or dies in the boss room" (TibiaWiki's spoiler); it was set only at a kill
+	creature:setBossCooldown(warzone.boss, os.time() + warzone.interval)
 	creature:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have half an hour to heroically defeat the \z
 	" .. warzone.boss .. ". Otherwise you'll be teleported out by the gnomish emergency device.")
 	return true

@@ -1,0 +1,93 @@
+{{Spoiler|name=Bigfoot's Burden Quest}}
+
+== Beginning - access to new gnome area ==
+First, go to Kazordoon and seek out [[Xelvar]]. Ask him to join and he will give you 4 [[Teleport Crystal]]s to go to the new area.
+
+Go through the teleporter and you'll appear in the central teleportation hub. In the center, talk to the NPC [[Gnomette]], tell her you wish to become a '''recruit''' and she will grant you access downstairs. Go downstairs and find [[Gnomerik]] at the recruitment office. Say recruitment > yes > test and answer a series of questions. After each question you continue by saying 'test' again. You need 100? points at least to pass the test.
+
+Note: some reports suggest it is different for each player. The following combination worked at least once:
+{{Infobox_Transcript|1=
+Gnomerik: We are hiring people to fight in our so called Bigfoot company against the foes of gnomekind. Are you interested in joining?<br />
+''Player'': yes<br />
+Gnomerik: Excellent! Now let us begin with the gnomish aptitude test. Just tell me when you feel ready for the {test}!<br />
+''Player'': test<br />
+Gnomerik: Imagine, during your travels you come upon a rare and unknown mushroom. Would you {A}) note down it's specifics and location and look for a gnome to take care of it. ...<br />
+''Player'': a<br />
+Gnomerik: Indeed an excellent and smart decision for an ungnomish lifeform. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: Imagine you wake up one morning and discover you have forgotten how to knot your shoelaces. Would you {A}) admit defeat and go to bed once more. ...<br />
+''Player'': c<br />
+Gnomerik: That's the spirit! Initiative is always a good thing. Well most of the time. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: Now let us assume you see a gnome in danger. Would you {A}) not care because you must be imagining things. {B}) Save the gnome despite all odds and risk to your own life. ...<br />
+Gnomerik: {C}) Inspire the gnome by singing the gnomish national anthem. {D}) Hide and loot his corpse if he dies.<br />
+''Player'': b<br />
+Gnomerik: Although chances are the gnome will end up rescuing you instead, it is the attempt that counts. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: Imagine you were participating in a gnome-throwing competition. Would you {A}) do some physical calculations in advance to increase your chances of winning. ...<br />
+Gnomerik: {B}) throw the gnome as safely as you can to ensure his safety. {C}) Sabotage the throwing gnomes of your competitors. {D}) Never participate in such an abominable competition.<br />
+''Player'': d<br />
+Gnomerik: Of COURSE you wouldn't! NO ONE would! But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: Now imagine you were given the order to guard a valuable and unique mushroom. You guard it for days and no one shows up to release you and you grow hungry. ...<br />
+Gnomerik: Would you {A}) eat your boots. {B}) Eat the mushroom. {C}) Eat a bit of the mushroom. {D}) Stick to your duty and continue starving.<br />
+''Player'': d<br />
+Gnomerik: I can only hope that is your honest opinion. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: What do you think describes gnomish society best? {A}) Ingenuity {B}) Bravery {C}) Humility {D}) All of the above.<br />
+''Player'': d<br />
+Gnomerik: Oh, you silver tongued devil almost made me blush. But of course you're right. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: How many bigfoot does it take to change a light crystal? {A}) Only one since it's a piece of mushroom cake. {B}) Light crystals are delicate products of gnomish science and should only be handled by certified gnomish experts. ...<br />
+''Player'': b<br />
+Gnomerik: I knew this question was too easy. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: What is a pollyfluxed quantumresonator? {A}) Something funny. {B}) Something important. {C}) Something to be destroyed. ...<br />
+''Player'': b<br />
+Gnomerik: Of course it is important when it has been invented by gnomes! But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: If your mushroom patch in infested with cave worms, would you {A}) place some green light crystals to drive them away. {B}) place some disharmonic crystals to drive them away. ...<br />
+''Player'': a<br />
+Gnomerik: A well thought out answer I have to admit. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: What is the front part of a spear? Is it {A}) the pointed one. {B}) The blunt one. {C}) Whatever causes the most damage {D}) A spear is no weapon but a fruit that grows on surface trees.<br />
+''Player'': a<br />
+Gnomerik: Ah we have true warrior here I guess. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: On a military campaign what piece of equipment would you need most? ...<br />
+Gnomerik: Is it {A}) some tasty mushroom beer to keep the morale high. {B}) A large backpack to carry all the loot. {C}) A mighty weapon to vanquish the foes. {D}) Mushroom earplugs to be spared of the cries of agony of your opponents?<br />
+''Player'': b<br />
+Gnomerik: So it's true what they say about surface dwellers I guess. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: What comes first? {A}) safety {B}) I {C}) duty {D}) George<br />
+''Player'': c<br />
+Gnomerik: That's the spirit! But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: In case of emergency {A}) break glass {B}) break a leg {C}) have a break {D}) call a gnome?<br />
+''Player'': d<br />
+Gnomerik: That's just what I'd do - if I weren't a gnome already, that is. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: The greatest disaster I can imagine is ... {A}) to fail the gnomes {B}) a ruined mushroom pie {C}) accidentally hammering my finger {D}) having some work to do<br />
+''Player'': d<br />
+Gnomerik: Now you show your true colours, eh?. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: What would your favourite pet be? {A}) A Krazzelzak of course. {B}) An Uxmoff to be honest. {C}) Montpiffs were always my favourite. {D}) A Humdrella and nothing else!<br />
+''Player'': c<br />
+Gnomerik: A Montpiff you say? You are a risk-taker it seems. Always going for the exotic. But let us continue with the {test}.<br />
+''Player'': test<br />
+Gnomerik: Why do you want to become a bigfoot? {A}) To become rich and famous. {B}) To become famous and rich. {C}) To become rich or famous. {D}) To serve the gnomish community in their struggle?<br />
+''Player'': d<br />
+Gnomerik: Excellent! Well this concludes the test. Now let us see your {result}.<br />
+''Player'': result<br />
+Gnomerik: You have passed the test with 103 of 112 possible points. Congratulations. You are ready to proceed with the more physical parts of your examination! Go and talk to Gnomespector about it.<br />
+}}
+
+Once you have joined, go west to find [[Gnomespector]], say 'recruit', walk south through the "g-rays" and talk to [[Doctor Gnomedix]] (with [[Gnomenursey]]). They will instruct you to walk on the examination platform next to them. Stand there and don't move while a series of server messages appear in your local chat. Once a [[Strange Slime]] spawns you can move off to the south and on to the shooting test. Ask [[Gnomaticus]] about the shooting test and he will tell you to stand on a firing platform and shoot 5 consecutive [[Target Dummy (Object)|target dummies]]. They will appear each few seconds. You must not fire the cannon when an innocent target is on the platform ahead of you.
+
+Once done, '''report''' back to [[Gnomaticus]] and he will tell you to go south and talk to [[Gnomewart]] for the endurance test.
+
+[[Gnomewart]] will tell you to enter the teleport south of him and run through the one-way path to the exit. Run as fast as you can, but note that the floors can push you back and may slow you down. Once done, report back to [[Gnomewart]] about the '''endurance''' test. He will tell you to find [[Gnomelvis]] east of him at the soul melody area.
+
+[[Gnomelvis]] will tell you to find your soul melody. To do so, use one of the four crystals in the room. You will see either red notes or fireworks. Do this until you get 7 fireworks in a row, note that for each character there is exactly 1 combination, you must find which order to use the crystals in. When you get a red musical note, you must start over.
+
+Report back to [[Gnomelvis]] about your '''musical''' test and he will tell you that you have completed the recruitment test.

@@ -1,0 +1,34 @@
+{{Infobox Transcript|
+Player: hi<br/>
+Gnominimus: Oh hello. Nice to see some civilized person down '''here'''.<br/>
+Player: job/mission<br/>
+Gnominimus: I'm a explorer foremost!<br/>
+Player: name<br/>
+Gnominimus: I'm Gnominimus, the explorer.<br/>
+Player: here<br/>
+Gnominimus: I found this curious place while exploring - as I should, I'm '''xplorer''' after all.<br/>
+Player: explorer<br/>
+Gnominimus: I discovered this cave and this curious '''gong'''!<br/>
+Player: gong<br/>
+Gnominimus: I tried everything to make it work, but with whatever I hit it, it won't budge. I guess it needs a special kind of '''mallet'''.<br/>
+}}
+
+If the player does not have any piece of the [[Strange Mallet]] in his inventory:
+{{Infobox Transcript|
+Player: mallet<br/>
+Gnominimus: Yes, since the gong is down here, the mallet might be somewhere hidden in those caves. Then again, some creature might have stolen it and carried it away.
+}}
+
+If the player has one or two pieces of the [[Strange Mallet]] in his inventory:
+{{Infobox Transcript|
+Player: mallet<br/>
+Gnominimus: Now let's see what you have here! Amazing, this looks like a part of a mallet. Sadly there are parts missing.
+}}
+
+If the player has all 3 pieces of the [[Strange Mallet]] in his inventory:
+{{Infobox Transcript|
+Player: mallet<br/>
+Gnominimus: Marvelous! You have found all parts of the mallet! It only takes some gnomish ingenuity and mushroom glue to fix it. Shall I give it a try?<br/>
+Player: yes<br/>
+Gnominimus: Aaaand there it is! As good as new!
+}}

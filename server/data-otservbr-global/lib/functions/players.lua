@@ -23,6 +23,11 @@ end
 function Player.checkGnomeRank(self)
 	local points = self:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank)
 	local questProgress = self:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.QuestLine)
+	-- LunarisOT (P0-H1): ranks are a recruit's (QuestLine 25 = the recruitment done); a rank-up used to set QuestLine 26
+	-- over any recruitment step and end the recruitment for good
+	if questProgress < 25 then
+		return true
+	end
 	if points >= 30 and points < 120 then
 		if questProgress <= 25 then
 			self:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.QuestLine, 26)

@@ -1,0 +1,841 @@
+{
+    "city": "Bigfoots Burden",
+    "note": "Built by deploy/n3/p0h1_build.php from the sources in deploy/n3/src/gnomes (P0-H1, quest lane 1, 2026-10-14): the plain topics only; the quest steps are in the NPCs' quest code (their lines in lib/quests/bigfoots_burden_lines.lua), tested by the batch's tests. Edit the build script, not this file.",
+    "npcs": [
+        {
+            "name": "Xelvar",
+            "file": "xelvar.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Xelvar.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)",
+            "farewell": "Good bye. Come back soon.",
+            "keywords": [
+                {
+                    "words": [
+                        "adventures"
+                    ],
+                    "text": "Right now I am sort of {recruiting} people."
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "Right now I am sort of {recruiting} people."
+                },
+                {
+                    "words": [
+                        "gnomes"
+                    ],
+                    "text": "The gnomes preferred to keep our alliance and their whole {existence} a secret. They are a bit distrustful of others. ...\nThey are quite self-sufficient and the fact that they are actually accepting some help is more than alarming. The gnomes are in real trouble and I am kind of an ambassador to find some people willing to {help}."
+                },
+                {
+                    "words": [
+                        "existence"
+                    ],
+                    "text": "Gnomes ... ah. You will see for yourself. You will need some good nerves though, I'm warning you. But I have to admit those gnomes are a capable lot and valuable allies. Their incredible self-esteem sometimes is irritating though. ...\nI guess though you'd need such a mindset to survive in an environment as they are living in. Don't underestimate them ever. I have seen some of the things the gnomes have fought and they have fought them for centuries. ...\nI have to admit that even dwarfs would be hard pressed to best such foes and circumstances."
+                },
+                {
+                    "words": [
+                        "help"
+                    ],
+                    "text": "The gnomes are locked in a war with an enemy that thins out their resources but foremost their manpower. We have suggested that people like you could be just the specialists they are looking for. ...\nIf you are interested to {join} the gnomish cause I can arrange a meeting with their recruiter."
+                },
+                {
+                    "words": [
+                        "lost"
+                    ],
+                    "text": "The lost are a dire burden to our hearts. In the time of struggles when our whole race was threatened with extinction, we travelled under the great old one for protection. The journey was dangerous and long. ...\nDuring our travels several dwarfs were lost. Some even disagreed with our course and suggested a seemingly less dangerous path. Well I can't tell what happened to most of them. ...\nWhat we do know is that there are at least two other factions of dwarfs remaining. ...\nFor one there are those of Beregar who still claim to be the 'true' dwarfs and that we are a mere splinter group of their stronghold, which is entirely wrong and disproven by our records. Then there are the lost. ...\nWell here I have to speculate what has happened. One possibility is, that the lost are another group that chose another path in the great march. They might have hidden for a while before they fell prey to their future slavers. ...\nAnother possibility is that those dwarfs that later defected to the city of Beregar were no story made up by the Beregar dwarfs to justify their claims, ...\nbut they actually existed and it was them who were enslaved by those who the gnomes call 'those below'. ...\nWhoever their ancestors were, now they are deranged slaves that only physically resemble dwarfs. They have become ... something different. ...\nTheir eyes are dead and they even behave like some undead. In battle they turn into almost mindless killing machines. They know no mercy, neither do they expect some. ...\nThey are truly the lost in more than one meaning. I pity them enough to gladly end their miserable existence whenever possible."
+                },
+                {
+                    "words": [
+                        "slavers"
+                    ],
+                    "text": "Sorry you will have to ask the gnomes on that topic and even they seem to know only some vague things about them."
+                },
+                {
+                    "words": [
+                        "no"
+                    ],
+                    "text": "Ok, come back if you changed your mind."
+                },
+                {
+                    "words": [
+                        "old"
+                    ],
+                    "text": "Our races have known each other for centuries. We encountered each other sometimes when in the depth of the earth. Some of those meetings played out nasty. ...\nWe later learned that the gnomes had encountered the lost and fought fierce battles against them. Of course they would assume that we are in league with their enemies. ...\nEventually we managed to end this misunderstanding. But that is a story to be told another time."
+                },
+                {
+                    "words": [
+                        "bigfoot"
+                    ],
+                    "text": "On my suggestion the gnomes reluctantly agreed to acquire the help of some adventurers. They are trying to gather some kind of brigade. After all this scepticism I faced, I am somewhat at loss at the enthusiasm the gnomes show towards this idea now. ...\nBut this is the gnomish way it seems. If they do something they do it with dedication and they do not do things by half it seems."
+                },
+                {
+                    "words": [
+                        "alliance"
+                    ],
+                    "text": "Our alliance is an old one, though only based on exchange of equipment so far. Admittedly the gnomes work wonders with crystals and mushrooms, but they are at a loss when it comes to working metal. ...\nIf we combine our knowledge in some effective way, who knows what wonders might spawn some day."
+                },
+                {
+                    "words": [
+                        "spike"
+                    ],
+                    "text": "The Spike is a different branch of the gnomish operations. You might volunteer there without great formalities. ...\nIt's a strange marvel of gnomish crystal growing techniques. They are kind of running into too much trouble to handle it on their own and need help of heroes experienced and greenhorns."
+                },
+                {
+                    "words": [
+                        "partner",
+                        "partners"
+                    ],
+                    "text": "I guess the time of secrecy is over now. Well, we have an old alliance with another underground dwelling race, the {gnomes}."
+                }
+            ]
+        },
+        {
+            "name": "Gnomerik",
+            "file": "gnomerik.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Gnomerik.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)",
+            "farewell": "Good bye and take care!",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My name is Gnomerik. I'm the gnomish recruitment officer!"
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I'm the gnomish recruitment officer!"
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "Dwarfs have been our allies for quite a while now."
+                },
+                {
+                    "words": [
+                        "gnome"
+                    ],
+                    "text": "We gnomes are masters of growing and working crystals and we also mastered the raising of a variety of mushrooms for different purposes."
+                },
+                {
+                    "words": [
+                        "mushroom"
+                    ],
+                    "text": "In the last century mushrooms have become more and more important for producing raw materials and tools and less important for sustenance."
+                },
+                {
+                    "words": [
+                        "global warming"
+                    ],
+                    "text": "Those below are heating up the earth. Probably to burn everything but themselves."
+                },
+                {
+                    "words": [
+                        "those below"
+                    ],
+                    "text": "If you can see the fear and hopelessness they caused in their slave warriors then you can assume how horrible and dangerous they are."
+                },
+                {
+                    "words": [
+                        "crystal"
+                    ],
+                    "text": "Crystal growing is a hard job with great responsibility for a gnome. The rewards make it worth the hassle though."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "We have established a teleport outpost somewhere near the city, although not many gnomes use it at the moment to visit this strange city."
+                },
+                {
+                    "words": [
+                        "surface"
+                    ],
+                    "text": "For all I heard it has to be a place of incredible poverty! They say peole there are so poor, that they even are often out of doors!"
+                },
+                {
+                    "words": [
+                        "sky"
+                    ],
+                    "text": "The sky is a somewhat frightening concept to us gnomes."
+                }
+            ]
+        },
+        {
+            "name": "Gnominus",
+            "file": "gnominus.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Gnominus.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)",
+            "farewell": "Good bye and take care!",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My name is Gnominus. I provide the population with some fresh alcohol free mushroom beer!"
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I provide the population with some fresh alcohol-free mushroom {beer}!"
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "Dwarfs have been our allies for quite a while. Both sides have profited from exchange of knowledge and items so far."
+                },
+                {
+                    "words": [
+                        "those below"
+                    ],
+                    "text": "The more we learn about them, the more it becomes clear how little we know."
+                },
+                {
+                    "words": [
+                        "global warming"
+                    ],
+                    "text": "I think those below try to press to the surface to get all the wood for a great fire that engulfs the world."
+                },
+                {
+                    "words": [
+                        "gnome"
+                    ],
+                    "text": "We gnomes are very modest people so we hardly brag about our accomplishments. And this is quite hard given the sheer number and significance of our feats. ...\nWe gnomes have mastered the art of mushroom breeding to create items, tools and sustenance. We mastered the secrets of the crystals. ...\nTo grow them, shape them and use their capabilities to work effects that seem like magic to the ungnomish mind. ...\nPlease excuse me, but my inherent humility prevents me from speaking further about that issue."
+                },
+                {
+                    "words": [
+                        "mushroom"
+                    ],
+                    "text": "Mushrooms are healthy and useful. Mushroom-spice, mushroom-beer and mushroom-steak are examples for their use as food, mushroom-soap, mushroom-hats and mushroom-hammers are examples for other forms of usage."
+                },
+                {
+                    "words": [
+                        "crystals"
+                    ],
+                    "text": "Crystals are just a part of gnomish everyday life."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "I wonder what this Thais might be. Sounds a little bit like a minor illness to me. Like in 'yesterday I had an awful Thais'!"
+                },
+                {
+                    "words": [
+                        "surface"
+                    ],
+                    "text": "For all I heard it has to be a place of incredible poverty! They say peole there are so poor, that they even are often out of doors!"
+                },
+                {
+                    "words": [
+                        "sky"
+                    ],
+                    "text": "The sky is a somewhat frightening concept to us gnomes."
+                },
+                {
+                    "words": [
+                        "bigfoot"
+                    ],
+                    "text": "You are one of those bigfoot guys, aren't you? Oh my, looking at your feet I can tell you are! You know the saying: with huge feet comes great responsibility? ...\nJust imagine on all the innocent things you could step upon!"
+                }
+            ]
+        },
+        {
+            "name": "Gnomespector",
+            "file": "gnomespector.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Gnomespector.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)",
+            "farewell": "Good bye and take care!",
+            "keywords": [
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I'm the gnomish chief physician and responsible for examining our new recruits!"
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My name is Gnomespector. I'm the gnomish chief physician and responsible for examining our new recruits!"
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "Dwarfs have been our allies for quite a while now."
+                },
+                {
+                    "words": [
+                        "gnome"
+                    ],
+                    "text": "We gnomes are masters of growing and working crystals and we also mastered the raising of a variety of mushrooms for different purposes."
+                },
+                {
+                    "words": [
+                        "mushroom"
+                    ],
+                    "text": "In the last century mushrooms have become more and more important for producing raw materials and tools and less important for sustenance."
+                },
+                {
+                    "words": [
+                        "global warming"
+                    ],
+                    "text": "Those below are heating up the earth. Probably to burn everything but themselves."
+                },
+                {
+                    "words": [
+                        "those below"
+                    ],
+                    "text": "The more we learn about them, the more it becomes clear how little we know."
+                },
+                {
+                    "words": [
+                        "crystal"
+                    ],
+                    "text": "Ah you are amazed by our crystals, aren't you? Well, you have only seen a tiny fraction of what they are able to do."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "We have established a teleport outpost somewhere near the city, although not many gnomes use it at the moment to visit this strange city."
+                },
+                {
+                    "words": [
+                        "surface"
+                    ],
+                    "text": "For all I heard it has to be a place of incredible poverty! They say peole there are so poor, that they even are often out of doors!"
+                },
+                {
+                    "words": [
+                        "sky"
+                    ],
+                    "text": "The sky is a somewhat frightening concept to us gnomes."
+                }
+            ]
+        },
+        {
+            "name": "Gnomaticus",
+            "file": "gnomaticus.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Gnomaticus.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)",
+            "farewell": "Good bye and take care!",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My name is Gnomaticus. I'm here to observe the test of your shooting skills!"
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I'm here to observe the test of the shooting skills of our recruits!"
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "Dwarfs have been our allies for quite a while now."
+                },
+                {
+                    "words": [
+                        "gnome"
+                    ],
+                    "text": "We gnomes are masters of growing and working crystals and we also mastered the raising of a variety of mushrooms for different purposes."
+                },
+                {
+                    "words": [
+                        "mushroom"
+                    ],
+                    "text": "In the last century mushrooms have become more and more important for producing raw materials and tools and less important for sustenance."
+                },
+                {
+                    "words": [
+                        "global warming"
+                    ],
+                    "text": "Those below are heating up the earth. Probably to burn everything but themselves."
+                },
+                {
+                    "words": [
+                        "those below"
+                    ],
+                    "text": "The more we learn about them, the more it becomes clear how little we know."
+                },
+                {
+                    "words": [
+                        "crystal"
+                    ],
+                    "text": "Ah you are amazed by our crystals, aren't you? Well, you have only seen a tiny fraction of what they are able to do."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "We have established a teleport outpost somewhere near the city, although not many gnomes use it at the moment to visit this strange city."
+                },
+                {
+                    "words": [
+                        "surface"
+                    ],
+                    "text": "For all I heard it has to be a place of incredible poverty! They say peole there are so poor, that they even are often out of doors!"
+                },
+                {
+                    "words": [
+                        "sky"
+                    ],
+                    "text": "The sky is a somewhat frightening concept to us gnomes."
+                }
+            ]
+        },
+        {
+            "name": "Gnomewart",
+            "file": "gnomewart.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Gnomewart.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)",
+            "farewell": "Good bye my friend!",
+            "keywords": [
+                {
+                    "words": [
+                        "name",
+                        "job"
+                    ],
+                    "text": "I'm Gnomewart and I'm responsible for the endurance test!"
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "Dwarfs have been our allies for quite a while now."
+                },
+                {
+                    "words": [
+                        "gnome"
+                    ],
+                    "text": "We gnomes are masters of growing and working crystals and we also mastered the raising of a variety of mushrooms for different purposes."
+                },
+                {
+                    "words": [
+                        "mushroom"
+                    ],
+                    "text": "In the last century mushrooms have become more and more important for producing raw materials and tools and less important for sustenance."
+                },
+                {
+                    "words": [
+                        "global warming"
+                    ],
+                    "text": "Those below are heating up the earth. Probably to burn everything but themselves."
+                },
+                {
+                    "words": [
+                        "those below"
+                    ],
+                    "text": "The more we learn about them, the more it becomes clear how little we know."
+                },
+                {
+                    "words": [
+                        "crystal"
+                    ],
+                    "text": "Ah you are amazed by our crystals, aren't you? Well, you have only seen a tiny fraction of what they are able to do."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "We have established a teleport outpost somewhere near the city, although not many gnomes use it at the moment to visit this strange city."
+                },
+                {
+                    "words": [
+                        "surface"
+                    ],
+                    "text": "For all I heard it has to be a place of incredible poverty! They say peole there are so poor, that they even are often out of doors!"
+                },
+                {
+                    "words": [
+                        "sky"
+                    ],
+                    "text": "The sky is a somewhat frightening concept to us gnomes."
+                }
+            ]
+        },
+        {
+            "name": "Gnomelvis",
+            "file": "gnomelvis.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Gnomelvis.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)",
+            "farewell": "Good bye and take care!",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My name is Gnomelvis. I'm the gnomish musical supervisor!"
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I'm the gnomish {musical} supervisor!"
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "Dwarfs have been our allies for quite a while now."
+                },
+                {
+                    "words": [
+                        "gnome"
+                    ],
+                    "text": "We gnomes are masters of growing and working crystals and we also mastered the raising of a variety of mushrooms for different purposes."
+                },
+                {
+                    "words": [
+                        "mushroom"
+                    ],
+                    "text": "In the last century mushrooms have become more and more important for producing raw materials and tools and less important for sustenance."
+                },
+                {
+                    "words": [
+                        "global warming"
+                    ],
+                    "text": "Those below are heating up the earth. Probably to burn everything but themselves."
+                },
+                {
+                    "words": [
+                        "those below"
+                    ],
+                    "text": "The more we learn about them, the more it becomes clear how little we know."
+                },
+                {
+                    "words": [
+                        "crystal"
+                    ],
+                    "text": "Crystals are one of the most progressive things gnomish ingenuity has come up with. Even most gnomes don't fully understand how the usage of the crystals resonances and light breaking capabilities work. ...\nFor outsiders it must seem like magic."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "We have established a teleport outpost somewhere near the city, although not many gnomes use it at the moment to visit this strange city."
+                },
+                {
+                    "words": [
+                        "surface"
+                    ],
+                    "text": "For all I heard it has to be a place of incredible poverty! They say peole there are so poor, that they even are often out of doors!"
+                },
+                {
+                    "words": [
+                        "sky"
+                    ],
+                    "text": "The sky is a somewhat frightening concept to us gnomes."
+                }
+            ]
+        },
+        {
+            "name": "Commander Stone",
+            "file": "commander_stone.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Commander_Stone.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)",
+            "farewell": "Good bye and take care!",
+            "keywords": [
+                {
+                    "words": [
+                        "recruit"
+                    ],
+                    "text": "I am the commander and coordinator of the Bigfoot, as the gnomes call their foreign legion. I served in several mercenary companies before I decided on a career as an adventurer. ...\nAfter I accidentally shot a fellow adventurer an arrow in his knee, I had to leave for some safe place far away in a hurry. ...\nIn Kazordoon I met some gnomish ambassadors, and with the recommendations of an old dwarven friend of mine, I joined their fledgling company. ...\nI quickly rose in status amongst the gnomes and they finally entrusted me with the lead of the bigfoot, and here I am now."
+                },
+                {
+                    "words": [
+                        "commander"
+                    ],
+                    "text": "I am the local commander of the Bigfoot. Hence you can get missions from me for this base or report them to me. For missions from the command base of this sector, you'll have to talk to Gnomeral there."
+                },
+                {
+                    "words": [
+                        "coordinator"
+                    ],
+                    "text": "Are you here to receive a mission or to report a successful mission?"
+                },
+                {
+                    "words": [
+                        "bigfoot"
+                    ],
+                    "text": "We have yet to earn us a name of honour in the gnomish community. We are a young organisation and had little chance to gain some profile. With people like you, though ... well, I guess we can finally make a difference."
+                },
+                {
+                    "words": [
+                        "tokens",
+                        "token"
+                    ],
+                    "text": "The tokens are a recognition of your efforts on behalf of the gnomes. You can trade them with Gnomally in the north of the great hall for useful stuff and even more renown."
+                },
+                {
+                    "words": [
+                        "career"
+                    ],
+                    "text": "In my former life I have been many things: a mercenary, a grave robber, an adventurer, a dragon slayer and even a husband."
+                },
+                {
+                    "words": [
+                        "husband"
+                    ],
+                    "text": "Well, it was a short but passionate love affair that ended in tears, bitterness and a daughter."
+                },
+                {
+                    "words": [
+                        "daughter"
+                    ],
+                    "text": "I somewhat regret to have been such a bad father, being more absent than anything else. On the other hand, that way my daughter has been spared my bad influence. ...\nAs far as I know, little Rosetta has grown into an intelligent and confident young woman that became a linguist of some renown."
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "The dwarfs have enough problems of their own, so their support of the gnomish cause is half-hearted at best. I assume that was the reason they suggested to the gnomes to form the Bigfoot."
+                },
+                {
+                    "words": [
+                        "dwarven"
+                    ],
+                    "text": "The dwarfs have enough problems of their own, so their support of the gnomish cause is half-hearted at best. I assume that was the reason they suggested to the gnomes to form the Bigfoot."
+                },
+                {
+                    "words": [
+                        "gnomes"
+                    ],
+                    "text": "I admit they can be a bit irritating sometimes. Then again, aren't we all now and then? The gnomes have fought an isolated war for centuries all on their own. I can't blame them for having some problems with outsiders."
+                },
+                {
+                    "words": [
+                        "those below"
+                    ],
+                    "text": "Ah yes, the ever-present unseen enemy. We have lost a number of good men and women on scouting missions before finally learning who is behind the attacks on the gnomish holdings. ...\nAnd all has been for naught. The enemy does not show up and all we do is fight their puppets. ...\nThe little we know is, that the enemy is capable of creating strange creatures that fight for him, and that he has enslaved a great number of dwarfs and bred them as warriors. ...\nTheir bases are deep below, some of them so deep that it is not possible for ordinary beings to survive there. ...\nThe true enemy seems to hide even deeper. Another fact is that all the heat and magma is increasingly creeping up to the surface. Although it started slowly, it has gained momentum at an alarming rate. ...\nSome of the lower gnomish outposts had to be abandoned in spite of not having been attacked at all. Something needs to be done to stop this. ...\nWhatever those below are up to, I doubt anyone of us will live to witness their endgame."
+                }
+            ]
+        },
+        {
+            "name": "Gnomeral",
+            "file": "gnomeral.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Gnomeral.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)",
+            "keywords": [
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "My name is Gnomeral. I am the commander of the local gnomish defence force and have some missions for our Bigfoot recruits!"
+                },
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I am the commander of the local gnomish defence force and have some missions for our Bigfoot recruits!"
+                },
+                {
+                    "words": [
+                        "brief"
+                    ],
+                    "text": "We gnomes are the foremost defenders against the threats of the deep. For centuries we have fought the threats from below so you surfacers are safe and can mind your own business. ...\nBut the threat is growing and our enemies are growing in strength and numbers too."
+                },
+                {
+                    "words": [
+                        "gnomes"
+                    ],
+                    "text": "We gnomes have been hiding in the depths of the earth since the dawn of gnomehood. Still, we had our own wars and problems but relied solely on gnomish resourcefulness to survive. ...\nOnly recently have we had to adapt our tactics a bit since the threat is growing and more and more is at stake. If we fought only for survival and territory in the past, now our very existence and probably the fate of the entire world is at stake."
+                },
+                {
+                    "words": [
+                        "enemies"
+                    ],
+                    "text": "Well there are the beasties of the underworld of course. You can't imagine how many creatures are dwelling in the depths of the earth. Strange creatures of all shapes and sizes. ...\nThey are a threat due to their nature rather than through sinister intentions. They prey upon our mushrooms, tunnel our homes, destroy our crystals or endanger gnomish life. Then there are 'those below'. Well, that's another story entirely."
+                },
+                {
+                    "words": [
+                        "below",
+                        "those below"
+                    ],
+                    "text": "Due to your actions we have a better understanding of the operations of our enemies now. Those worm like lava creatures that are behind the global warming are our foremost foe. ...\nTo be precise: the foes of every living being in the world. Their machinations to heat up the world must be stopped and we must increase our war efforts even further."
+                },
+                {
+                    "words": [
+                        "global warming"
+                    ],
+                    "text": "Gnomish scientists have more insight into that matter than I do. But it is certainly a great danger and a real one for sure. The depths of the earth are heating up and we gnomes highly doubt that this is happening due to natural causes."
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "Gnomes and dwarfs profit a lot from trading."
+                },
+                {
+                    "words": [
+                        "bigfoot"
+                    ],
+                    "text": "Ah yes our foreign legion. Some gnomes have a hard time to accept that it is better to ask for some help. We might be resourceful and cunning, but even we are limited by numbers and resources. ...\nOnly if we all work together we can hope to survive the times to come."
+                },
+                {
+                    "words": [
+                        "mushroom"
+                    ],
+                    "text": "In the last century mushrooms have become more and more important for producing raw materials and tools and less important for sustenance."
+                },
+                {
+                    "words": [
+                        "crystal"
+                    ],
+                    "text": "Ah you are amazed by our crystals, aren't you? Well, you have only seen a tiny fraction of what they are able to do."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "We have established a teleport outpost somewhere near the city, although not many gnomes use it at the moment to visit this strange city."
+                },
+                {
+                    "words": [
+                        "surface"
+                    ],
+                    "text": "Ah yes. I heard about it. It is the place where all the carrots go, when they mysteriously vanish! It has to be the carrot heaven!"
+                },
+                {
+                    "words": [
+                        "sky"
+                    ],
+                    "text": "I heard the blue of the sky is nothing but water. Sometimes it comes down in the form of rain drops but if it someday comes down as a whole it will drown the whole surface."
+                }
+            ]
+        },
+        {
+            "name": "Gnomally",
+            "file": "gnomally.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Gnomally.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)",
+            "farewell": "Good bye and come again.",
+            "keywords": [
+                {
+                    "words": [
+                        "gnome"
+                    ],
+                    "text": "We gnomes are masters of growing and working crystals and we also mastered the raising of a variety of mushrooms for different purposes."
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "Technically dwarfs are surface dwellers too"
+                },
+                {
+                    "words": [
+                        "those below"
+                    ],
+                    "text": "We know only little about our major enemy. All we know is that they are cruel slavers and responsible for the global warming."
+                },
+                {
+                    "words": [
+                        "global warming"
+                    ],
+                    "text": "Those below are heating up the earth. Probably to burn everything but themselves."
+                },
+                {
+                    "words": [
+                        "mushrooms"
+                    ],
+                    "text": "Ha! What you have seen so far can hardly be called mushrooms. If you ever enter one of the ancient gnomish holds, you could see mushrooms so big that entire gnomish armies are garrisoned in there."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "We have established a teleport outpost somewhere near the city, although not many gnomes use it at the moment to visit this strange city."
+                },
+                {
+                    "words": [
+                        "surface"
+                    ],
+                    "text": "For all I heard it has to be a place of incredible poverty! They say peole there are so poor, that they even are often out of doors!"
+                },
+                {
+                    "words": [
+                        "sky"
+                    ],
+                    "text": "My mother warned me not to look up to the sky because the neck could get permanently locked in that position."
+                }
+            ]
+        },
+        {
+            "name": "Gnomission",
+            "file": "gnomission.lua",
+            "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Gnomission.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)",
+            "farewell": "Good bye!",
+            "keywords": [
+                {
+                    "words": [
+                        "job"
+                    ],
+                    "text": "I am responsible for our war {missions}, to {trade} with seasoned soldiers and rewarding war {heroes}. You have to be rank 4 to enter the {warzones}."
+                },
+                {
+                    "words": [
+                        "name"
+                    ],
+                    "text": "I am Gnomission. I am responsible for our war {missions}, to {trade} with seasoned soldiers and rewarding war {heroes}. You have to be rank 4 to enter the {warzones}."
+                },
+                {
+                    "words": [
+                        "dwarf"
+                    ],
+                    "text": "Dwarfs have been our allies for quite a while now."
+                },
+                {
+                    "words": [
+                        "gnome"
+                    ],
+                    "text": "We gnomes are masters of growing and working crystals and we also mastered the raising of a variety of mushrooms for different purposes."
+                },
+                {
+                    "words": [
+                        "mushroom"
+                    ],
+                    "text": "In the last century mushrooms have become more and more important for producing raw materials and tools and less important for sustenance."
+                },
+                {
+                    "words": [
+                        "crystal"
+                    ],
+                    "text": "Ah you are amazed by our crystals, aren't you? Well, you have only seen a tiny fraction of what they are able to do."
+                },
+                {
+                    "words": [
+                        "global warming"
+                    ],
+                    "text": "Those below are heating up the earth. Probably to burn everything but themselves."
+                },
+                {
+                    "words": [
+                        "those below"
+                    ],
+                    "text": "The more we learn about them, the more it becomes clear how little we know."
+                },
+                {
+                    "words": [
+                        "thais"
+                    ],
+                    "text": "We have established a teleport outpost somewhere near the city, although not many gnomes use it at the moment to visit this strange city."
+                },
+                {
+                    "words": [
+                        "surface"
+                    ],
+                    "text": "For all I heard it has to be a place of incredible poverty! They say peole there are so poor, that they even are often out of doors!"
+                },
+                {
+                    "words": [
+                        "sky"
+                    ],
+                    "text": "The sky is a somewhat frightening concept to us gnomes."
+                }
+            ]
+        }
+    ]
+}

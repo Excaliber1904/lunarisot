@@ -1,0 +1,72 @@
+{{Infobox_NPC|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name        = Gnomus
+| job         = Líder
+| job2        = Gnome
+| city        = Gnomish Outposts
+| subarea     = Gnome Deep Hub
+| location    = [[Gnome Deep Hub]] ({{mapa|33750,32166,14:1|aqui}}).
+| buysell     = não
+| implemented = 11.50
+| notes       = Ele comanda e coordena a [[Gnome Deep Hub]] para que tudo esteja funcionando. Este NPC possui [[Tarefas Diárias]].
+<noinclude><p><spoiler>* Faz parte da [[Dangerous Depths Quest]].</spoiler></p></noinclude>
+| falas       = 
+''Jogador:'' '''Hi'''</br>
+'''Gnomus:''' Greetings, member of the Bigfoot Brigade. We could really use some help from you right now. You should prove worthy to our alliance.</br>
+''Jogador:'' '''Help'''</br>
+'''Gnomus:''' If you're willing to help us, we could need an escort for arriving ordnance, help with charting the cave system and someone needs to get some heat measurements fast.</br>
+''Jogador:'' '''Ordnance'''</br>
+'''Gnomus:''' I am constantly waiting for ordnance to arrive. A lot of gnomes intend to travel out here to help us but the main access path to our base is not safe anymore. ...</br>
+'''Gnomus:''' Tragically we lost several gnomes after an outbreak of what I can only describe as a force from below. We were completely surprised by their onslaught and retreated to this outpost. ...</br>
+'''Gnomus:''' All our reinforcements arrive at the crystal teleporter to the east of the cave system. We need someone to navigate the new arrivals through the hazards of the dangerous caves. ...</br>
+'''Gnomus:''' Hideous creatures and hot lava makes travelling extremely dangerous. And on top of that there is also the constant danger from falling rocks in the area. ...</br>
+'''Gnomus:''' Are you willing to help?</br>
+''Jogador:'' '''Yes'''</br>
+'''Gnomus:''' Excellent, just follow the path to east until you reach a dead end, there is a hole that leads to a small cave underneath which will bring you right to the old trail. ...</br>
+'''Gnomus:''' Help whoever you can and return them to the save cave exit - oh, and while you're at it... some of them will have pack animals. If you can rescue those as well, I'll hand you a bonus. Good luck!</br>
+''Jogador:'' '''Charting'''</br>
+'''Gnomus:''' While exploring these caves to find places to collect spores and grow mushrooms, we found several strange structures. I am convinced that this system was once home to intelligent beings. ...</br>
+'''Gnomus:''' However, the creatures from below are now disturbing our research as well as some particularly pesky dwarves who just would not leave us alone. ...</br>
+'''Gnomus:''' As we have our hands full with a lot of things right now, we could need someone to chart the unknown parts of this underground labyrinth ...</br>
+'''Gnomus:''' I am especially interested in the scattered dark structures around these parts. Would you do that?</br>
+''Jogador:'' '''Yes'''</br>
+'''Gnomus:''' Very good. We prepared a lot of maps as the complete mapping of this system will probably take a lot of research. ...</br>
+'''Gnomus:''' Take one from the stack here next to me and map as many structures as possible. However, we need at least three locations to make any sense of this ancient layout at all. ...</br>
+'''Gnomus:''' If you manage to map one of each structure around these parts - I assume there must be at least two times as many around here - I will hand you a bonus!</br>
+''Jogador:'' '''Measurements'''</br>
+'''Gnomus:''' The heat down here is not the only problem we have but one of our greatest concerns. Not only is it almost unbearable for us, it also seems to be rising. ...</br>
+'''Gnomus:''' We need to find out if this is true and what that means for this place - and for us gnomes. You can help us do this by grabbing one of our trignometres and collecting as much as data from the heat in this area as possible. ...</br>
+'''Gnomus:''' We'd need at least 5 measurements. Are you willing to do this?</br>
+''Jogador:'' '''Yes'''</br>
+'''Gnomus:''' How fortunate! There are some trignometres lying around next to that device behind me. Take one and hold it next to high temperature heat sources. ...</br>
+'''Gnomus:''' If you gathered enough data, you will actually smell it from the device. ...</br>
+'''Gnomus:''' Return to me with the results afterwards. Best of luck, we count on you!</br>
+''Jogador:'' '''Worthy'''</br>
+'''Gnomus:''' You're already known amongst the gnomes, member of the Bigfoot Brigade. I will make sure that the alliance learns of your deeds but you'll still need to help the dwarves and gnomes of this outpost to show your worth. ...</br>
+'''Gnomus:''' We also found suspicious devices carried by all kinds of creatures down here. Down here, they are of extreme worth to us since they could contain the key to what's happening all around us. ...</br>
+'''Gnomus:''' If you can aquire any, return them to me and I make sure to tell the others of your generosity. Return to me afterwards to check on your current status.</br>
+''Jogador:'' '''Suspicious Devices'''</br>
+'''Gnomus:''' If you bring me any suspicious devices on creatures you slay down here, I'll make it worth your while by telling the others of your generosity. How many do you want to offer?</br>
+''Jogador:'' '''1'''</br>
+'''Gnomus:''' You want to offer 1 suspicious devices. Which leader shall have it, (Gnomus) of the gnomes, (Klom Stonecutter) of the dwarves or the scouts' (Lardoc Bashsmite)?</br>
+''Jogador:'' '''Status'''</br>
+'''Gnomus:''' So you want to know what we all think about your deeds? What leader's opinion are you interested in, the gnomes (Gnomus), the dwarves (Klom Stonecutter) or the scouts (Lardoc Bashsmite)?</br>
+''Jogador:'' '''Gnomes'''</br>
+'''Gnomus:''' The gnomes are still in need of your help, member of Bigfoot's Brigade. Prove your worth by answering their calls! (0/10)</br>
+''Jogador:'' '''Dwarves'''</br>
+'''Gnomus:''' The dwarves are still in need of your help, member of Bigfoot's Brigade. Prove your worth by answering their calls! (0/10)</br>
+''Jogador:'' '''Scouts'''</br>
+'''Gnomus:''' The dwarf scouts are still in need of your help, member of Bigfoot's Brigade. Prove your worth by answering their calls! (0/10)</br>
+''Jogador:'' '''Job'''</br>
+'''Gnomus:''' I'm the main gnomish contact for this base. I coordinate our efforts with those of the dwarves to ensure everything is running smoothly.</br>
+''Jogador:'' '''Base'''</br>
+'''Gnomus:''' Gnomish supplies and ingenuity have helped to establish and fortify this outpost. ...</br>
+'''Gnomus:''' Our knowledge of the enemy and it's tactics would be of more use if the dwarves would listen to us somewhat more. But gnomes have learned to live with the imperfection of the other races.</br>
+''Jogador:'' '''Efforts'''</br>
+'''Gnomus:''' Our surveys of the area showed us some spikes in heat and seismic activity at very specific places. ...</br>
+'''Gnomus:''' We conclude this is no coincidence and the enemy is using devices to pump up the lava to flood the area. We have seen it before and had to retreat each time. ...</br>
+'''Gnomus:''' This time though we might have a counter prepared - given me manage to pierce their defences.</br>
+''Jogador:'' '''Name'''</br>
+'''Gnomus:''' My name is Gnomus.</br>
+''Jogador:'' '''Bye'''</br>
+'''Gnomus:''' Alright, goodbye then.
+}}<noinclude>[[Categoria:NPC em Revisão]]</noinclude>

@@ -54,115 +54,83 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): Gnomission with CipSoft's lines (BigfootsBurdenLines.gnomission: s2ward's
+-- transcript, TibiaWiki's spoiler for the permission and the three trades). "hero" is understood (TibiaWiki: "by saying
+-- mission then hero"; only "heroes" right after "job" was), "mission" grants the permission at any time, the trade
+-- refusals name the right warzone (two and three were swapped), "You already have this permission." (CipSoft's), and the
+-- third spoil gives Gnomish Art Of War ("After giving Gnomission all 3 of these", TibiaWiki; it was never given). He
+-- takes a spoil only for a warzone the player can enter (TibiaWiki: "Gnomission will only accept items if you can access
+-- the corresponding warzone"). The refusals are OTServBR's (their grammar fixed) or ours where marked. His plain topics
+-- are the N3 block below.
+local SPOILS = {
+	snippet = { item = 16136, access = Storage.Quest.U9_60.BigfootsBurden.Warzone1Access, status = 1, line = "heroSnippet", number = "one", name = "a Deathstrike's snippet" },
+	hat = { item = 16205, access = Storage.Quest.U9_60.BigfootsBurden.Warzone2Access, status = 2, line = "heroHat", number = "two", name = "a Gnomevil's hat", before = "You need to defeat the first warzone boss to be able to get free access to the second warzone." },
+	lash = { item = 16206, access = Storage.Quest.U9_60.BigfootsBurden.Warzone3Access, status = 3, line = "heroLash", number = "three", name = "an Abyssador's lash", before = "You need to defeat the second warzone boss to be able to get free access to the third warzone." },
+}
+local T_HERO = 3
+
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
-	local playerId = player:getId()
+	if not player then
+		return false
+	end
 
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
 	end
 
+	local playerId = player:getId()
+	local lines = BigfootsBurdenLines.gnomission
+	local K = Storage.Quest.U9_60.BigfootsBurden
+	local rankFour = player:getStorageValue(K.Rank) >= 1440
+
 	if MsgContains(message, "warzones") then
-		npcHandler:say({
-			"There are three warzones. In each warzone you will find fearsome foes. At the end you'll find their mean master. The masters is well protected though. ...",
-			"Make sure to talk to our gnomish agent in there for specifics of its' protection. ...",
-			"Oh, and to be able to enter the second warzone you have to best the first. To enter the third you have to best the second. ...",
-			"And you can enter each one only once every twenty hours. Your normal teleport crystals won't work on these teleporters. You will have to get {mission} crystals from Gnomally.",
-		}, npc, creature)
-		npcHandler:setTopic(playerId, 1)
-	elseif MsgContains(message, "job") then
-		npcHandler:say("I am responsible for our war {missions}, to {trade} with seasoned soldiers and rewarding war {heroes}. You have to be rank 4 to enter the {warzones}.", npc, creature)
-		npcHandler:setTopic(playerId, 2)
-	elseif MsgContains(message, "heroes") then
-		if npcHandler:getTopic(playerId) == 2 then
-			npcHandler:say({
-				"You can trade special spoils of war to get a permission to use the war teleporters to the area of the corresponding boss without need of mission crystals. ...",
-				"Which one would you like to trade: the deathstrike's {snippet}, gnomevil's {hat} or the abyssador {lash}?",
-			}, npc, creature)
-			npcHandler:setTopic(playerId, 3)
+		npcHandler:say(lines.warzones, npc, creature)
+		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "mission") or MsgContains(message, "missions") then
+		if not rankFour then
+			npcHandler:say("Sorry, you have not yet earned enough renown that we would risk your life in such a dangerous mission.", npc, creature)
+		elseif player:getStorageValue(K.WarzoneStatus) < 1 then
+			npcHandler:say(lines.missionGranted, npc, creature)
+			player:setStorageValue(K.WarzoneStatus, 1)
+		else
+			npcHandler:say(lines.missionDone, npc, creature)
 		end
-	elseif MsgContains(message, "snippet") then
-		if npcHandler:getTopic(playerId) == 3 then
-			if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) < 1440 then
-				npcHandler:say("It seems you did not even set one big foot into the warzone, I am sorry.", npc, creature)
-			else
-				if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Warzone1Access) < 1 then
-					if player:removeItem(16136, 1) then
-						player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.Warzone1Access, 1)
-						npcHandler:say("As a war hero you are allowed to use the warzone teleporter one for free!", npc, creature)
-						npcHandler:setTopic(playerId, 0)
-					else
-						npcHandler:say("I can't let you enter the warzone teleporter one for free, unless you handle me a Deathstrike's snippet. But can still always use a red teleport crystal.", npc, creature)
+		npcHandler:setTopic(playerId, 0)
+	elseif MsgContains(message, "hero") or MsgContains(message, "heroes") then
+		npcHandler:say(lines.heroes, npc, creature)
+		npcHandler:setTopic(playerId, T_HERO)
+	elseif npcHandler:getTopic(playerId) == T_HERO then
+		for word, spoil in pairs(SPOILS) do
+			if MsgContains(message, word) then
+				if not rankFour then
+					npcHandler:say("It seems you did not even set one big foot into the warzone, I am sorry.", npc, creature)
+				elseif player:getStorageValue(spoil.access) >= 1 then
+					npcHandler:say(lines.heroDone, npc, creature)
+				elseif player:getStorageValue(K.WarzoneStatus) < spoil.status then
+					-- (ours for the first warzone: no source records it)
+					npcHandler:say(spoil.before or "You are not even allowed to enter the warzones yet. Ask me for a {mission} first.", npc, creature)
+				elseif player:removeItem(spoil.item, 1) then
+					player:setStorageValue(spoil.access, 1)
+					npcHandler:say(lines[spoil.line], npc, creature)
+					if player:getStorageValue(K.Warzone1Access) >= 1 and player:getStorageValue(K.Warzone2Access) >= 1 and player:getStorageValue(K.Warzone3Access) >= 1 then
+						player:addAchievement("Gnomish Art Of War")
 					end
 				else
-					npcHandler:say("We've already talked about that.", npc, creature)
-				end
-			end
-		end
-	elseif MsgContains(message, "lash") then
-		if npcHandler:getTopic(playerId) == 3 then
-			if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) < 1440 then
-				npcHandler:say("It seems you did not even set one big foot into the warzone, I am sorry.", npc, creature)
-			else
-				if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Warzone3Access) < 1 then
-					if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.WarzoneStatus) >= 3 then
-						if player:removeItem(16206, 1) then
-							player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.Warzone3Access, 1)
-							npcHandler:say("As a war hero you are allowed to use the warzone teleporter three for free!", npc, creature)
-							npcHandler:setTopic(playerId, 0)
-						else
-							npcHandler:say("I can't let you enter the warzone teleporter two for free, unless you handle me an Abyssador's lash. But can still always use a red teleport crystal.", npc, creature)
-						end
-					else
-						npcHandler:say("You need to defeat the first warzone boss to be able to get free access to the second warzone.", npc, creature)
-					end
-				else
-					npcHandler:say("We've already talked about that.", npc, creature)
-				end
-			end
-		end
-	elseif MsgContains(message, "hat") then
-		if npcHandler:getTopic(playerId) == 3 then
-			if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) < 1440 then
-				npcHandler:say("It seems you did not even set one big foot into the warzone, I am sorry.", npc, creature)
-			else
-				if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Warzone2Access) < 1 then
-					if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.WarzoneStatus) >= 2 then
-						if player:removeItem(16205, 1) then
-							player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.Warzone2Access, 1)
-							npcHandler:say("As a war hero you are allowed to use the warzone teleporter second for free!", npc, creature)
-							npcHandler:setTopic(playerId, 0)
-						else
-							npcHandler:say("I can't let you enter the warzone teleporter three for free, unless you handle me a Gnomevil's hat. But can still always use a red teleport crystal.", npc, creature)
-						end
-					else
-						npcHandler:say("You need to defeat the second warzone boss to be able to get free access to the third warzone.", npc, creature)
-					end
-				else
-					npcHandler:say("We've already talked about that.", npc, creature)
-				end
-			end
-		end
-	elseif MsgContains(message, "mission") then
-		if npcHandler:getTopic(playerId) == 1 then
-			if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) >= 1440 then
-				if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.WarzoneStatus) < 1 then
-					npcHandler:say("Fine, I grant you the permission to enter the warzones. Be warned though, this will be not a picnic. Better bring some friends with you. Bringing a lot of them sounds like a good idea.", npc, creature)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.WarzoneStatus, 1)
-				else
-					npcHandler:say("You have already accepted this mission.", npc, creature)
+					npcHandler:say("I can't let you enter the warzone teleporter " .. spoil.number .. " for free, unless you hand me " .. spoil.name .. ". But you can still always use a red teleport crystal.", npc, creature)
 				end
 				npcHandler:setTopic(playerId, 0)
-			else
-				npcHandler:say("Sorry, you have not yet earned enough renown that we would risk your life in such a dangerous mission.", npc, creature)
-				npcHandler:setTopic(playerId, 0)
+				return true
 			end
 		end
 	end
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Hello |PLAYERNAME|. You are probably eager to enter the {warzones}.")
+if BigfootsBurdenLines then
+	npcHandler:setMessage(MESSAGE_GREET, BigfootsBurdenLines.gnomission.greet[1])
+	npcHandler:setMessage(MESSAGE_SENDTRADE, BigfootsBurdenLines.gnomission.trade[1])
+end
 
 local function onTradeRequest(npc, creature)
 	if Player(creature):getStorageValue(Storage.Quest.U9_60.BigfootsBurden.BossKills) < 20 then
@@ -174,6 +142,21 @@ end
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:setCallback(CALLBACK_ON_TRADE_REQUEST, onTradeRequest)
+-- N3 BEGIN (generated by tools/npc-audit/n3-apply.php from deploy/n3/bigfoots_burden.json: edit the JSON, not this block)
+-- CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Gnomission.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)
+keywordHandler:addKeyword({ "global warming", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Those below are heating up the earth. Probably to burn everything but themselves." })
+keywordHandler:addKeyword({ "those below", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "The more we learn about them, the more it becomes clear how little we know." })
+keywordHandler:addKeyword({ "mushroom", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "In the last century mushrooms have become more and more important for producing raw materials and tools and less important for sustenance." })
+keywordHandler:addKeyword({ "crystal", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Ah you are amazed by our crystals, aren't you? Well, you have only seen a tiny fraction of what they are able to do." })
+keywordHandler:addKeyword({ "surface", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "For all I heard it has to be a place of incredible poverty! They say peole there are so poor, that they even are often out of doors!" })
+keywordHandler:addKeyword({ "dwarf", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Dwarfs have been our allies for quite a while now." })
+keywordHandler:addKeyword({ "gnome", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "We gnomes are masters of growing and working crystals and we also mastered the raising of a variety of mushrooms for different purposes." })
+keywordHandler:addKeyword({ "thais", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "We have established a teleport outpost somewhere near the city, although not many gnomes use it at the moment to visit this strange city." })
+keywordHandler:addKeyword({ "name", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I am Gnomission. I am responsible for our war {missions}, to {trade} with seasoned soldiers and rewarding war {heroes}. You have to be rank 4 to enter the {warzones}." })
+keywordHandler:addKeyword({ "job", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I am responsible for our war {missions}, to {trade} with seasoned soldiers and rewarding war {heroes}. You have to be rank 4 to enter the {warzones}." })
+keywordHandler:addKeyword({ "sky", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "The sky is a somewhat frightening concept to us gnomes." })
+npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye!")
+-- N3 END
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 npcConfig.shop = {

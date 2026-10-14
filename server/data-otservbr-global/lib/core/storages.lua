@@ -1782,6 +1782,7 @@ Storage = {
 		U9_60 = { -- update 9.60 - Reserved Storages 43851 - 44000
 			BigfootsBurden = {
 				NeedsBeer = 43904, -- TibiaOT: Gnomerik's beer errand (used by the NPC and the beer action, never defined)
+				EndurancePushes = 43905, -- LunarisOT (P0-H1): the endurance hallway's push-backs this run (20, then through)
 				QuestLine = 43851,
 				Test = 43852,
 				Shooting = 43853,

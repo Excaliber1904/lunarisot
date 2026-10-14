@@ -1,0 +1,736 @@
+{{Infobox_Quest|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name         = Bigfoot's Burden Quest
+| reward       = Vários [[achievements]], acesso a [[Gnomebase]], a [[Gnomebase Alpha]] e suas áreas, além da permissão para usar os [[Large Crystal Teleporter]] em algumas cidades, possibilidade de obter 02 outfits, 02 montarias e habilidade de negociar com [[Gnomally]] e [[Gnomission]] (após concluir os requerimentos). 
+* Fazendo todas as [[Tarefas Diárias|tarefas diárias]] a cada 20 horas: 12 [[Minor Crystalline Token]]s e 08 [[Gnomish Supply Package]]s.
+* Fazendo as Warzones: 01 [[Some Golden Fruits]].
+* Fazendo todas as Warzones a cada 20 horas: 06 [[Major Crystalline Token]]s, 10 [[Blue Crystal Shard]]s, 7 [[Green Crystal Shard]]s, 01 [[Gill Necklace]], 03 [[Mucus Plug]]s, 01 [[Prismatic Necklace]], 12 [[Violet Crystal Shard]]s, 01 [[Prismatic Ring]], 12 [[Crystal Coin]]s (120k)
+* Possibilidade de obter de forma aleatória:</br>
+''' No baú da [[Warzone 1]]:''' 01 [[Head of Deathstrike]], 01 [[Torso of Deathstrike]], 01 [[Legs of Deathstrike]] ou 01 [[Miniature House]];</br>
+''' No baú da [[Warzone 2]]:''' 01 [[Head of Gnomevil]], 01 [[Torso of Gnomevil]], 01 [[Legs of Gnomevil]] ou 01 [[Miniature House]];</br>
+''' No baú da [[Warzone 3]]:''' 01 [[Head of Abyssador]], 01 [[Torso of Abyssador]], 01 [[Tail of Abyssador]] ou 01 [[Miniature House]].
+| location     = [[Gnomebase]]<noinclude>, ({{mapa|32623,31863,11:2|acesso inicial aqui}}).</noinclude>
+| lvl          = 80
+| lvlreq       = 150
+| premium      = simnão
+| duration     = Longa
+| team         = 25 jogadores
+| teamnote     = Para a ultima missão
+| dif          = 3
+| imgleg       = Large Blue Crystal1
+| quests       = 
+| dangers      = [[Strange Slime]], [[Wyvern]]s, [[Crystalcrusher]]s, [[Earth Elemental]]s, [[Mushroom Sniffer]]s, [[Wiggler]]s, [[Massive Earth Elemental]]s, [[Enraged Crystal Golem]]s, [[Damaged Crystal Golem]]s, [[Mutated Rat]], [[Giant Spider]]s, [[Massive Fire Elemental]], [[Vulcongra]]s, [[Dragon Lord]]s, [[Armadile]]s, [[Cliff Strider]]s, [[Hideous Fungus]], [[Humongous Fungus]], [[Infected Weeper]], [[Ironblight]]s, [[Lava Golem]]s, [[Minion of Versperoth]], [[Lost Berserker]]s, [[Magma Crawler]]s, [[Orewalker]]s, [[Parasite]]s, [[Stone Devourer]]s, [[Weeper]]s.
+| mini         = [[Versperoth]].
+| bosses       = [[Abyssador]], [[Deathstrike]] e [[Gnomevil]].
+| legend       = Os gnomos estão passando por tempos difíceis, e estão recrutando ajudantes.
+| implemented  = 9.6
+| spoiler      =
+__NOTOC__
+= Requerimentos =
+* Ser [[Level]] 80 para poder iniciar a quest.
+* Ser premium para ter acesso as outras tasks.
+
+{{DASH|'''Nota:''' [[Free Account]]s não podem acessar a [[Gnomebase Alpha]], por esse motivo, eles só podem fazer até as tasks do Rank II. A partir dai, uma premium é requerida.}}
+
+= Método =
+Para começar essa quest, você deve encontrar o NPC [[Xelvar]] ao norte do templo de [[Kazordoon]], ({{mapa|32622,31858,11:2|aqui}}) e falar '''Hi - Join'''. Xelvar vai explicar que sugeriu aos gnomos contratarem pessoas para ajudá-los nos tempos difíceis, mas para que você possa entrar para a sociedade dos Gnomos, você precisará passar por um teste de recrutamento. Ele te dará 4 [[Teleport Crystal]]s, que servirão para usar os [[Large Crystal Teleporter]]s (teletransportes), e falará para você encontrar com [[Gnomerik]], no escritório de recrutamento.
+
+'''Falando pela primeira vez com Xelvar'''
+
+{{transcrições|npc=Xelvar|texto=
+''Jogador:'' '''Hi'''</br>
+'''Xelvar:''' Greetings. Are you interested in adventures?</br>
+''Jogador:'' '''Join'''</br>
+'''Xelvar:''' I am glad to hear that. In the spirit of our own foreign legion we suggested the gnomes might hire heroes like you to build some kind of troop. They gave me that strange crystal to allow people passage to their realm. ...</br>
+'''Xelvar:''' I hereby grant you permission to use the basic gnomish teleporters. I also give you four gnomish teleport crystals. One will be used up each time you use the teleporter. ...</br>
+'''Xelvar:''' You can stock up your supply by buying more from me. Just ask me for a trade. Gnomette in the teleport chamber of the gnome outpost will sell them to. ...</br>
+'''Xelvar:''' The teleporter here will transport you to one of the bigger gnomish outposts. ...</br>
+'''Xelvar:''' There you will meet Gnomerik, the recruitment officer of the Gnomes. If you are lost Gnomette in the teleport chamber might be able to help you with directions. ...</br>
+'''Xelvar:''' Good luck to you and don't embarrass your race down there! Keep in mind that you are a representative of the big people.}}
+
+<gallery mode="nolines">
+Arquivo:Bigfoots Inicio NPC Xelvar.png|Encontrando o NPC Xelvar
+</gallery>
+
+== [[Arquivo:Large Blue Crystal1.gif|50px|link=]] Recrutamento [[Arquivo:Large Blue Crystal1.gif|50px|link=]] ==
+Use o teleport ao leste de Xelvar e você sairá em um hub, vá ao centro do hub e desça uma escada que você vai encontrar uma escada próxima a NPC [[Gnomette]]. Ao descer, vá para noroeste e você estará no escritório de recrutamento.
+
+{{DASH|'''Nota:''' Você pode comprar mais [[Teleport Crystal]]s de [[Xelvar]] ([[Kazordoon]]), [[Gnomette]] ([[Gnomebase]]) e [[Gnomincia]] ([[Gnomebase Alpha]]).}}
+
+Chegando no escritório, você encontrará [[Gnomerik]], aqui você começará o seu teste para ser um recruta. O teste têm 6 partes, cada parte é supervisionada por um NPC diferente e tem uma ordem específica para serem feitas. No mapa abaixo é mostrado a localização e teste de cada NPC. 
+
+<gallery mode="packed" heights="250px">
+Arquivo:Bigfoots Hub Teleports.png
+Arquivo:Bigfoot's Burden Recruitment 1-1.png
+</gallery>
+
+<gallery mode="packed" heights"250px">
+Arquivo:Darashia-Gnomebase Hub.png|[[Darashia]] ({{mapa|33185,32385,8:2|aqui}})
+Arquivo:Edron-Gnomebase Hub.png|[[Edron]] ({{mapa|33152,31832,10:2|aqui}})
+Arquivo:Kazordoon-Gnomebase Hub.png|[[Kazordoon]] ({{mapa|32625,31862,11:2|aqui}})
+Arquivo:Liberty-Gnomebase Hub.png|[[Liberty Bay]] ({{mapa|32402,32818,6:2|aqui}})
+Arquivo:Svargrond-Gnomebase Hub.png|[[Svargrond]] ({{mapa|32193,31184,8:2|aqui}})
+Arquivo:Thais-Gnomebase Hub.png|[[Thais]] ({{mapa|32330,32173,9:2|aqui}})
+</gallery>
+
+=== <span class="titulo-quest">Recruitment Office</span> [[Arquivo:Gnomerik.gif|link=]] ===
+O primeiro teste que você precisa fazer, é um teste de perguntas e repostas onde você deve escolher uma das 4 alternativas. Para passar neste teste você precisa marcar ao menos 100 pontos.
+
+<gallery mode="nolines">
+Arquivo:Bigfoots NPC Gnomerik.png|Encontrando o NPC Gnomerik
+</gallery>
+
+Fale com [[Gnomerik]] '''Hi - Recruitment - Yes - Test''', e ele começará o teste, para cada resposta que você der, você deverá falar "test" de novo. Caso você marque menos de 100, você precisará comprar e beber uma [[Fresh Mushroom Beer]] de [[Gnominus]], no norte da cidade.
+
+{{DASH|'''Nota:''' Você deve tomar a bebida rápido, pois ela estraga em 20 segundos. Após tomar, você pode repetir o teste.}}
+
+Para se dar bem No Teste, Você Pode Escolher As Seguintes Alternativas (na Ordem): '''A - C - B - D - D - D - B - D - A - A - C - C - D - A - A - D'''</br>
+Com essas respostas, seu resultado será 112 e você passará no teste e poderá seguir para o próximo.
+
+'''Falando com Gnomerik'''
+
+{{transcrições|npc=Gnomerik|texto=
+''Jogador:'' '''Hi'''</br>
+'''Gnomerik:''' Hello and welcome in the gnomish recruitment office.</br>
+''Jogador:'' '''Recruitment'''</br>
+'''Gnomerik:''' We are hiring people to fight in our so called Bigfoot company against the foes of gnomekind. Are you interested in joining? </br>
+''Jogador:'' '''Yes'''</br>
+'''Gnomerik:''' Excellent! Now let us begin with the gnomish aptitude test. Just tell me when you feel ready for the test!</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' Imagine, during your travels you come upon a rare and unknown mushroom. Would you A) note down its specifics and location and look for a gnome to take care of it. ...
+Gnomerik: Or would you B) smash it to an unrecognisable pulp. Or would you C) pluck it to take it with you for further examination. Or would you D) 
+try to become friends with the mushroom by singing questionable bar-room songs?</br>
+''Jogador:'' '''A'''</br>
+'''Gnomerik:''' Indeed an excellent and smart decision for an ungnomish lifeform. But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' Imagine you wake up one morning and discover you have forgotten how to knot your shoelaces. Would you A) admit defeat and go to bed once more. ...</br>
+'''Gnomerik:''' B) look for a gnome that can remind you how to do it. C) Despite the risk of injuring yourself, try to figure it out on your own. 
+D) Use some pottery instead of shoes.</br>
+''Jogador:'' '''C'''</br>
+'''Gnomerik:''' That's the spirit! Initiative is always a good thing. Well most of the time. But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' Now let us assume you see a gnome in danger. Would you A) not care because you must be imagining things. B) Save the gnome despite 
+all odds and risk to your own life. ...</br>
+'''Gnomerik:''' C) Inspire the gnome by singing the gnomish national anthem. D) Hide and loot his corpse if he dies.</br>
+''Jogador:'' '''B'''</br>
+'''Gnomerik:''' Although chances are the gnome will end up rescuing you instead, it is the attempt that counts. But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' Imagine you were participating in a gnome-throwing competition. Would you A) do some physical calculations in advance to increase your chances of winning. ...</br>
+'''Gnomerik:''' B) throw the gnome as safely as you can to ensure his safety. C) Sabotage the throwing gnomes of your competitors. D) Never participate in such an abominable competition.</br>
+''Jogador:'' '''D'''</br>
+'''Gnomerik:''' Of COURSE you wouldn't! NO ONE would! But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' Now imagine you were given the order to guard a valuable and unique mushroom. You guard it for days and no one shows up to release you and you grow hungry. ...</br>
+'''Gnomerik:''' Would you A) eat your boots. B) eat the mushroom. C) eat a bit of the mushroom. D) stick to your duty and continue starving.</br>
+''Jogador:'' '''D'''</br>
+'''Gnomerik:''' I can only hope that is your honest opinion. But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' What do you think describes gnomish society best? A) Ingenuity B) Bravery C) Humility D) All of the above.</br>
+''Jogador:'' '''D'''</br>
+'''Gnomerik:''' Oh, you silver tongued devil almost made me blush. But of course you're right. But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' How many bigfoot does it take to change a light crystal? A) Only one since it's a piece of mushroom cake. B) Light crystals are delicate products of gnomish science and should only be handled by 
+certified gnomish experts. ...</br>
+'''Gnomerik:''' C) Three. One to hold the crystal and two to turn him 
+around. D) Five. A light crystal turner, a light crystal picker, a light crystal exchanger, a light crystal changing manager and finally a light 
+crystal changing manager assistant.</br>
+''Jogador:'' '''B'''</br>
+'''Gnomerik:''' I knew this question was too easy. But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' What is a pollyfluxed quantumresonator? A) Something funny. B) Something important. C) Something to be destroyed. ...</br>
+[[Gnomerik]] D) Sadly I am not a gnome and lack the intelligence and education to know about even the simplest of gnomish inventions.</br>
+''Jogador:'' '''D'''</br>
+'''Gnomerik:''' How true. How true. *sigh* But fear not! We gnomes are here 
+to help! But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' If your mushroom patch is infested with cave worms, would you A) place some green light crystals to drive them away. B) place some disharmoniccrystals to drive them away. ...</br>
+'''Gnomerik:''' C) burn everything down. D) switch your diet to cave worms.</br>
+''Jogador:'' '''A'''</br>
+'''Gnomerik:''' A well thought out answer I have to admit. But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' What is the front part of a spear? Is it A) the pointed one. B) The blunt one. C) Whatever causes the most damage D) A spear is no weapon but a fruit that grows on surface trees.</br>
+''Jogador:'' '''A'''</br>
+'''Gnomerik:''' Ah, we have a true warrior here I guess. But let us continue with the test.</br>
+''Jogador:'' '''test'''</br>
+'''Gnomerik:''' On a military campaign what piece of equipment would you need most? ...</br>
+'''Gnomerik:''' Is it A) some tasty mushroom beer to keep the morale high. B) A large backpack to carry all the loot. C) A mighty weapon to vanquish 
+the foes. D) Mushroom earplugs to be spared of the cries of agony of your opponents?</br>
+''Jogador:'' '''C'''</br>
+'''Gnomerik:''' You have no idea how many answer this question wrong. But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' What comes first? A) safety B) I C) duty D) George.</br>
+''Jogador:'' '''C'''</br>
+'''Gnomerik:''' That's the spirit! But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' In case of emergency A) break glass B) break a leg C) have a break D) call a gnome?</br>
+''Jogador:'' '''D'''</br>
+'''Gnomerik:''' That's just what I'd do - if I weren't a gnome already, that is. But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' The greatest disaster I can imagine is ... A) to fail the gnomes B) a ruined mushroom pie C) accidentally hammering my finger D) having some work to do.</br>
+''Jogador:'' '''A'''</br>
+'''Gnomerik:''' Fear not. We don't expect too much of you anyway. But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' What would your favourite pet be? A) A Krazzelzak of course. B) An Uxmoff to be honest. C) Montpiffs were always my favourite. D) A Humdrella and nothing else!</br>
+''Jogador:'' '''A'''</br>
+'''Gnomerik:''' Ha! A Krazzelzak would for sure fit someone like you! But let us continue with the test.</br>
+''Jogador:'' '''Test'''</br>
+'''Gnomerik:''' Why do you want to become a bigfoot? A) To become rich and famous. B) To become famous and rich. C) To become rich or famous. D) To serve the gnomish community in their struggle?</br>
+''Jogador:'' '''D'''</br>
+'''Gnomerik:''' Excellent! Well this concludes the test. Now let us see your result.}}
+
+'''Se você passar no teste'''
+
+{{transcrições|npc=Gnomerik|texto=
+''Jogador:'' '''Result'''</br>
+'''Gnomerik:''' You have passed the test with 112 of 112 possible points. Congratulations. You are ready to proceed with the more physical parts of your examination! Go and talk to Gnomespector about it.}}
+
+'''Se você falhar no teste'''
+
+{{transcrições|npc=Gnomerik|texto=
+''Jogador:'' '''Result'''
+'''Gnomerik:''' You have failed the test with 91 of 112 possible points. You probably were just too nervous. ...</br>
+I suggest you relax a bit with a fresh mushroom beer and we'll start over after that. Gnominus sells some beer. You should find him somewhere in the central chamber.}}
+
+=== <span class="titulo-quest">Medical Examination</span> [[Arquivo:Gnomespector.gif|link=]] ===
+Passando no teste de [[Gnomerik]], você deverá seguir o caminho para o oeste até encontrar o [[Gnomespector]]. Com ele você fará a segunda parte do teste para recruta, o g-rays. Fale '''Hi - Recruit - Apparatus''' e siga para o sul passando pelo caminho de piso verde (você se transformará em um [[Skeleton]] nessa parte). Pronto, você terminou aqui.
+
+'''Falando com Gnomespector'''
+
+{{transcrições|npc=Gnomespector|texto=
+''Jogador:'' '''Hi'''</br>
+'''Gnomespector:''' Hello fearless recruit.</br>
+''Jogador:'' '''Recruit'''</br>
+'''Gnomespector:''' Your examination is quite easy. Just step through the green crystal apparatus in the south! We will examine you with what we call g-rays. Where g stands for gnome of course ...</br>
+'''Gnomespector:''' Afterwards walk up to Gnomedix for your ear examination.</br>
+''Jogador:'' '''Apparatus'''</br>
+'''Gnomespector:''' Don't be afraid. It won't hurt! Just step in!}}
+
+<gallery mode="nolines" widths="250px" heights="250px">
+Arquivo:Bigfoots Medical Examination.gif|Realizando o teste do NPC Gnomespector
+</gallery>
+
+=== <span class="titulo-quest">Ear Examination</span> [[Arquivo:Doctor Gnomedix.gif|link=]] ===
+Continue seguindo em frente e pare em um piso verde, no corredor ao lado do [[Doctor Gnomedix]]. Aqui você fará um exame nos ouvidos.</br>
+Quando você parar no piso verde, o [[NPC]] começará a examinar os seus ouvidos, '''fique parado''' por aproximadamente 1 minuto, assim um [[Strange Slime]] apareça na sua frente, quando isso acontecer, mate-o e você terá terminado essa parte do exame.
+
+{{DASH|'''As seguintes frases irão aparecer no seu ''Server Log''''':
+* So let the examination begin! Now don't move. Don't be afraid. The good doctor gnome won't hurt you - hopefully!
+* Now! Now! Don't panic! It's all over soon!
+* Let me try a bigger chisel!
+* We're almost don... holy gnome! What's THIS???
+* I need a drill! Gnomenursey, quick!
+* Hold still now! This might tickle a little...
+* Take this, you evil ... whatever you are!
+* I got it! Yikes! What was that? Uhm, well ... you passed the ear examination. Talk to Gnomaticus for your next test.}}
+
+<gallery mode="nolines">
+Arquivo:Bigfoots Doctor Gnomedix Teste.png|Realizando o teste do NPC Doctor Gnomedix
+</gallery>
+
+=== <span class="titulo-quest">Shooting</span> [[Arquivo:Gnomaticus.gif|link=]] ===
+Continue seguindo para o sul até ver o [[Gnomaticus]], nessa parte do teste você deverá testar a sua pontaria em um jogo de tiro ao alvo. Fale '''Hi - Shooting''' para o [[Gnomaticus]].</br>
+Seu objetivo é acertar 5 vezes um [[Target Dummy]] [[Arquivo:Target Dummy.gif|link=]], para isso, siga para o oeste do [[NPC]] e você verá um balcão com 3 [[Crystal Cannon]]s, se posicione em um deles e, aleatoriamente, 2 tipo de bonecos aparecerão na sua frente, lembre-se de usar os cannon somente nos pretos.
+
+'''Falando com Gnomaticus'''
+
+{{transcrições|npc=Gnomaticus|texto=
+''Jogador:'' '''Hi'''</br>
+'''Gnomaticus:''' Hi there! Are you here for the shooting test or to report your success?</br>
+''Jogador:'' '''Shooting'''</br>
+'''Gnomaticus:''' To the left you see our shooting range. Grab a cannon and shoot at the targets. You need five hits to succeed. ...
+'''Gnomaticus:''' Shoot at the villain targets that will pop up. DON'T shoot innocent civilians since this will reset your score and you have to start all over. Report to me afterwards.}}
+
+<gallery mode="nolines">
+Arquivo:Bigfoots Shooting.png|Evitando acertar os Innocent Targets
+Arquivo:Bigfoots Shooting 2.png|Acertando os Target Dummies
+</gallery>
+
+{{DASH|'''Nota:''' Lembre-se de acertar somente os bonecos pretos [[Target Dummy]] [[Arquivo:Target Dummy.gif|link=]]}}
+
+Caso você acerte o [[Innocent Target]] [[Arquivo:Innocent Target.gif|link=]], você perderá um ponto (você precisa de 5). Após acertar 5 [[Target Dummy]] e conseguir os seus pontos, retorne para o [[Gnomaticus]] e diga '''Hi - Report''' para entregar a sua missão.
+
+'''Reportando o teste'''
+
+{{transcrições|npc=Gnomaticus|texto=
+''Jogador:'' '''Hi'''</br>
+'''Gnomaticus:''' Hi there! Are you here for the shooting test or to report your success?</br>
+''Jogador:'' '''Report'''</br>
+'''Gnomaticus:''' You are showing some promise! Now continue with the recruitment and talk to Gnomewart to the south for your endurance test!}}
+
+=== <span class="titulo-quest">Endurance Test</span> [[Arquivo:Gnomewart.gif|link=]] ===
+Agora siga para o sudoeste e você encontrará com [[Gnomewart]], diga '''Hi - Endurance'''. Seu objetivo aqui será apenas passar por um grande corredor. Siga para sul do [[NPC]] e pise no [[Large Crystal Teleporter]], você será teleportado para um grande corredor verde, seu objetivo é chegar ao outro teleporte que fica ao norte. No caminho haverá uma barreira que impedirá você de passar, para você conseguir passar você deve ficar tentando atravessá-la por cerca de 20 vezes.
+
+'''Falando com Gnomewart'''
+
+{{transcrições|npc=Gnomewart|texto=
+''Jogador:'' '''Hi'''</br>
+'''Gnomewart:''' Oh! Hi there! I guess you are here for the endurance test!</br>
+''Jogador:'' '''Endurance'''</br>
+'''Gnomewart:''' Ah, the test is a piece of mushroom cake! Just take the teleporter over there in the south and follow the hallway. ...</br>
+'''Gnomewart:''' You'll need to run quite a bit. It is important that you don't give up! Just keep running and running and running and ... I guess you got the idea. ... </br>
+'''Gnomewart:''' At the end of the hallway you'll find a teleporter. Step on it and you are done! I'm sure you'll do a true gnomerun! Afterwards talk to me.}}
+
+<gallery mode="nolines">
+Arquivo:Bigfoots NPC Gnomewart Local.png|NPC Gnomewart e entrada da área do teste
+Arquivo:Bigfoots Endurance 1.png|Entrando na área do teste
+Arquivo:Bigfoots Endurance 2.png|Jogador enfrentando resistência para avançar
+Arquivo:Bigfoots Endurance 3.png|Portal de Saída   
+</gallery>
+
+Após conseguir, fale novamente com o [[Gnomewart]] '''Hi - Endurance''', ele mandará você encontrar o [[Gnomelvis]], que fica ao leste do [[Gnomewart]].
+
+'''Reportando o teste'''
+
+{{transcrições|npc=Gnomewart|texto=
+''Jogador:'' '''Hi'''</br>
+'''Gnomewart:''' Oh! Hi there! I guess you are here for the endurance test!</br>
+''Jogador:'' '''Endurance'''</br>
+'''Gnomewart:''' You have passed the test and are ready to create your soul melody. Talk to Gnomelvis in the east about it.}}
+
+=== <span class="titulo-quest">Soul Melody</span> [[Arquivo:Gnomelvis.gif|link=]] ===
+Ok, chegamos na última fase do teste para se tornar um recruta. Agora que você achou o [[Gnomelvis]], diga '''Hi - Looking - Musical''', você terá que achar a combinação musical da sua ''Soul Melody'' com os cristais que emitem sons, ao todo existem 4 cristais.
+
+'''Falando com Gnomelvis'''
+
+{{transcrições|npc=Gnomelvis|texto=
+''Jogador:'' '''Hi'''</br>
+'''Gnomelvis:''' Hello. Is it me you're looking for?</br>
+''Jogador:'' '''Looking'''</br>
+'''Gnomelvis:''' I'm the gnomish musical supervisor!</br>
+''Jogador:'' '''Musical'''</br>
+'''Gnomelvis:''' Ah well. Everyone has a very personal melody in his soul. Only if you know your soul melody then you know yourself. And only if you know yourself will you be admitted to the Bigfoot company. ...</br>
+'''Gnomelvis:''' So what you have to do is to find your soul melody. Do you see the huge crystals in this room? Those are harmonic crystals. Use them to deduce your soul melody. Simply use them to create a sound sequence. ...</br>
+'''Gnomelvis:''' Every soul melody consists of seven sound sequences. You will have to figure out your correct soul melody by trial and error. If you hit a wrong note, you will have to start over.}}
+
+A melodia consiste em 7 sons, então você deverá usar os cristais até que você acerte a sequência. A sequência varia de jogador para jogador. Sempre que você acertar um cristal, fogos sairão de você, se isso não acontecer, é porque você errou a ordem.
+
+Quando você erra, a sequência não muda, então se você já sabe qual é o primeiro, clique nele e tente adivinhar o segundo. Repita isso até encontrar a sequência de 7.</br>
+
+{{DASH|'''Nota:''' Pode acontecer de o cristal repetir mais de uma vez, mas nunca será 7 vezes o mesmo cristal.}}
+
+<gallery mode="nolines">
+Arquivo:Bigfoots Soul Melody 1.png|Notas musicais vermelhas indicando que você usou o cristal errado
+Arquivo:Bigfoots Soul Melody 2.png|Fogos indicando que você usou o cristal correto
+Arquivo:Bigfoots Soul Melody 3.png|Mensagem informando que você encontrou sua ''Soul Melody''
+</gallery>
+
+Após conseguir achar a combinação da sua Soul Melody, corações vão sair de você, fale novamente com o [[Gnomelvis]] '''Hi - Musical''', ele falará que você é um verdadeiro recruta da sociedade "Bigfoot" e que você deve encontrar com o [[Commander Stone]] para ajudá-lo com algumas tasks e marcará o seu mapa.
+
+'''Reportando o teste'''
+
+{{transcrições|npc=Gnomelvis|texto=
+''Jogador:'' '''Hi'''</br>
+'''Gnomelvis:''' Hello. Is it me you're looking for?</br>
+''Jogador:'' '''Musical'''</br>
+'''Gnomelvis:''' Congratulations on finding your soul melody. And a pretty one as far as I can tell. Now you are a true recruit of the Bigfoot company! Commander Stone might have some tasks for you to do! ...</br>
+'''Gnomelvis:''' Look for him in the central chamber. I marked your map where you will find him.}}
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após terminar o teste e virar um recruta, você ganhará o achievement '''"{{Achievement|Becoming a Bigfoot}}"'''.}}
+
+== [[Arquivo:Large Blue Crystal1.gif|50px|link=]] Gnome Reputation [[Arquivo:Large Blue Crystal1.gif|50px|link=]] ==
+Agora que você é um verdadeiro recruta, seu objetivo é ganhar mais reputação entre os Gnomos, você fará isso através de tasks que poderão ser repetidas a cada 20 horas. Cada task que você fizer, você ganhará algumas recompensas e 5 ou 10 de reputação. Quanto mais reputação você tiver, maior será o seu rank, e cada rank libera mais 2 tasks para você, além de acessos a outros locais. Os ranks são:
+
+{{{!}} class="wikitable" style="margin-left:auto; margin-right:auto;"
+{{!}}-
+! Rank !! Reputação !! Tasks !! Pontuação !! Minor Tokens !! Premium !! Achievement
+{{!}}-
+{{!}} rowspan="2" {{!}} Rank 0
+{{!}} rowspan="2" {{!}} 0 
+{{!}} Crystal Keeper
+{{!}} 5
+{{!}} 1
+{{!}} rowspan="2" {{!}} [[Arquivo:Cross.png|center]]
+{{!}} rowspan="2" {{!}} Nenhum
+{{!}}-
+{{!}} Raiders of the Lost Spark
+{{!}} 5
+{{!}} 1
+{{!}}-
+{{!}} rowspan="2" {{!}} Rank I 
+{{!}} rowspan="2" {{!}} 30
+{{!}} Extermination
+{{!}} 5
+{{!}} 1
+{{!}} rowspan="2" {{!}} [[Arquivo:Cross.png|center]]
+{{!}} rowspan="2" {{!}} [[Arquivo:Achievement.gif|link=]] {{Achievement|Gnome Little Helper}}
+{{!}}-
+{{!}} Mushroom Digging 
+{{!}} 5
+{{!}} 1
+{{!}}-
+{{!}} rowspan="2" {{!}} Rank II 
+{{!}} rowspan="2" {{!}} 120
+{{!}} The Tinker's Bell
+{{!}} 5
+{{!}} 2
+{{!}} rowspan="2" {{!}} [[Arquivo:Tick.png|center]]
+{{!}} rowspan="2" {{!}} [[Arquivo:Achievement.gif|link=]] {{Achievement|Gnome Friend}}
+{{!}}-
+{{!}} Matchmaker
+{{!}} 10
+{{!}} 2
+{{!}}-
+{{!}} rowspan="2" {{!}} Rank III 
+{{!}} rowspan="2" {{!}} 480
+{{!}} Spores
+{{!}} 10
+{{!}} 2
+{{!}} rowspan="2" {{!}} [[Arquivo:Tick.png|center]]
+{{!}} rowspan="2" {{!}} [[Arquivo:Achievement.gif|link=]] {{Achievement|Gnomelike}}
+{{!}}-
+{{!}} Yet Another Grinding
+{{!}} 10
+{{!}} 2
+{{!}}-
+{{!}} style="height: 50px;" {{!}} Rank IV 
+{{!}} 1440
+{{!}} Warzones I, II e III
+{{!}} 0
+{{!}} 0
+{{!}} [[Arquivo:Tick.png|center]]
+{{!}} [[Arquivo:Achievement.gif|link=]] {{Achievement|Honorary Gnome}}
+{{!}}}
+
+Além das tasks, você também pode trocar [[Minor Crystalline Token]]s com [[Gnomally]] dizendo '''relations''' para ganhar reputação, 1 token equivale a 5 de reputação. Além disso, no rank II você ganha acesso à [[Gnomebase Alpha]] e no rank IV às Warzones, ambos requerem uma [[Premium Time]]. Para iniciar uma task nos ranks 0 e I, procure o NPC [[Commander Stone]], ele fica no sul da [[Gnomebase]] e para tasks dos ranks II e III, procure pelo NPC [[Gnomeral]], ele fica no oeste da [[Gnomebase Alpha]].
+
+<table style="margin-left:auto; margin-right:auto;">
+      <tr>
+         <td><span class="titulo-quest">'''Gnomebase:'''</span></td>
+         <td><span class="titulo-quest">'''Gnomebase Alpha:'''</span></td>
+      </tr>
+      <tr>
+         <td>[[Arquivo:Bigfoot's Burden Tasks 1-1.png|410px|Tasks Gnomebase]]</td>
+         <td>[[Arquivo:Bigfoot's Burden Tasks 1-2.png|410px|Tasks Gnomebase Alpha e Warzones]]</td>
+      </tr>
+</table>
+<center><gallery mode="nolines">
+Arquivo:Bigfoots NPC Commander Stone.png|Localização do NPC Commander Stone
+Arquivo:Bigfoots Entrada Spark e Keeper.png|Entrada para as tasks ''Crystal Keeper'', ''Matchmaker'' e ''Raiders of the Lost Spark''
+Arquivo:Bigfoots Entrada Extermination Digging.png|Entrada para as tasks ''Extermination'' e ''Mushroom Digging''
+Arquivo:Bigfoots Entrada Gnomebase Alpha.png|Entrada para a Gnomebase Alpha
+Arquivo:Bigfoots NPC Gnomeral.png|Localização do NPC Gnomeral
+Arquivo:Bigfoots Entrada Repair.png|Entrada para a task ''The Tinker's Bell''
+Arquivo:Bigfoots Entrada Grinding.png|Entrada para a task ''Yet Another Grinding''
+Arquivo:Bigfoots Entrada Spore.png|Entrada para a task ''Spores''
+</gallery></center>
+{{:Task:Commander Stone}}
+{{:Task:Gnomeral}}
+== [[Arquivo:Large Blue Crystal1.gif|50px|link=]] Warzones [[Arquivo:Large Blue Crystal1.gif|50px|link=]] ==
+<span class="titulo-quest">'''Acessando as Warzones'''</span></br>
+
+{{DASH|'''Notas:'''</br>
+* '''Em todas as três Warzones, algumas criaturas irão te deixar bêbado, portanto é recomendado utilizar um Dwarven Ring durante todo o percurso.'''</br>
+
+* '''Para entrar em cada Warzone é necessário 1 Red Teleport Crystal. Você pode adquirir esses cristais com a NPC Gnomally. Após falar com o NPC Gnomission e ganhar acesso as Warzones, além de gastar um Red Teleport Crystal para entrar em cada Warzone, caso você saia da sala de espera, você perderá o acesso e precisará de outro cristal.
+
+* '''Você pode adquirir acesso vitalício às três warzones ao entregar os itens dos bosses para o NPC Gnomission, você ganha o direito de entregar os itens para o NPC ao atingir o Rank IV (1440 pontos) falando (Hi - Warzones - Mission).
+
+* '''Em sua primeira vez, você deve fazer as warzones em ordem crescente e estar dentro da sala dos boss quando ele for derrotado, isso quer dizer que se você sair da sala do boss antes que o time o derrote, você terá que repetir a warzone novamente após 20 horas para ir para próxima.'''</br>
+** '''Exemplo:''' Se você estiver fazendo a Warzone 1 e sair da sala do boss Deathstrike antes que ele seja derrotado, você conseguirá resgatar a recompensa caso tenha causado algum dano ao boss e também poderá entregar o item Deathstrike's Snippet ao NPC Gnomission porém não conseguirá acessar a Warzone 2 mesmo que tenha um Red Teleport Crystal.}}
+
+'''Comprando Red Teleport Crystals'''
+
+{{transcrições|npc=Gnomally|texto=
+''Jogador:'' '''Hi'''</br>
+'''Gnomally:''' Oh, hello! I'm the gnome-human relations assistant. I am here for you to trade your tokens for '''equipment''', resupply you with mission '''items''' and talk to you about your '''relations''' to us gnomes! ...</br>
+'''Gnomally:''' I can also help you with reassembling certain broken '''statues'''.</br>
+''Jogador:'' '''Equipment'''</br>
+'''Gnomally:''' You can buy different equipment for '''minor''' or for '''major''' tokens. So, which is the equipment you are interested in, the one for minor or major tokens? ...</br>
+'''Gnomally:''' By the way, if you want to have a look on the prismatic and gill items first, just head over to the depot and check the market.</br>
+''Jogador:'' '''Minor'''</br>
+'''Gnomally:''' For two minor tokens, you can buy one gnomish '''supply''' package! For eight tokens, you can buy a '''muck''' remover! For ten tokens, you can buy a '''mission''' crystal. For fifteen tokens, you can buy a crystal '''lamp''' or a mushroom '''backpack'''. ...</br>
+'''Gnomally:''' For seventy tokens, I can offer you a voucher for an '''addition to the soil guardian''' outfit, or a voucher for an '''addition to the crystal warlord''' armor outfit.</br>
+''Jogador:'' '''Mission'''</br>
+'''Gnomally:''' Do you want to trade a mission crystal for ten tokens? It is required each time you want to enter a warzone to challenge the fearsome monsters there and perhaps even their sinister master.</br>
+''Jogador:'' '''Yes'''</br>
+'''Gnomally:''' Here it is.}}
+
+Agora que você chegou ao rank IV, você precisará de muitos suprimentos e um ótimo time para continuar. Lembre-se que todos os jogadores do seu time devem estar no rank IV e na respectiva warzone. Devido a grande dificuldade dessas missões, é recomendado que o seu time tenha cerca de 20 pessoas em torno do level 200+.
+
+{{DASH|'''Nota:''' Geralmente os servidores organizam um horário fixo, e todos os dias realizam as warzones 1, 2 e 3. Você pode ficar sabendo o horário em que as Warzones ocorrem em seu servidor consultando outros jogadores no ''World Chat'' por exemplo.}}
+
+Para começar, encontre o NPC [[Gnomission]] próximo ao portais das três warzones e diga '''Hi - Warzones - Mission''' para ganhar acesso a primeira warzone, ele dará uma breve explicação sobre como ganhar acesso a todas as warzones. 
+
+'''Falando com Gnomission'''
+
+{{transcrições|npc=Gnomission|texto=
+''Jogador:'' '''Hi'''</br>
+Gnomission: Hello player. You are probably eager to enter the warzones.</br>
+''Jogador:'' '''Warzones'''</br>
+Gnomission: There are three warzones. In each warzone you will find fearsome foes. At the end you'll find their mean master. The masters is well protected though. ...</br>
+Gnomission: Make sure to talk to our gnomish agent in there for specifics of its' protection. ...</br>
+Gnomission: Oh, and to be able to enter the second warzone you have to best the first. To enter the third you have to best the second. ...</br>
+Gnomission: And you can enter each one only once every twenty hours. Your normal teleport crystals won't work on these teleporters. You will have to get mission crystals from Gnomally.</br>
+''Jogador:'' '''Mission'''</br>
+Gnomission: Fine, I grant you the permission to enter the warzones. Be warned though, this will be not a picnic. Better bring some friends with you. Bringing a lot of them sounds like a good idea.}}
+
+<gallery mode="nolines">
+Arquivo:Gnomebase-Alpha-Warzone Hub (1).png|HUB das Warzones 1, 2 e 3
+</gallery>
+
+<span class="titulo-quest">'''Acessando as Warzones sem Red Teleport Crystal'''</span></br>
+
+Você pode acessar as Warzones sem ter que usar um [[Red Teleport Crystal]], para isso você precisa entregar o item especial de cada boss ao NPC [[Gnomission]], perguntando por '''Heroes'''. Você pode dropar os itens ou simplesmente comprar de outro jogador.</br>
+
+Os itens são:
+* [[Deathstrike's Snippet]] [[Arquivo:Deathstrike's Snippet.gif|link=]] para a [[Warzone 1]]. 
+* [[Gnomevil's Hat]] [[Arquivo:Gnomevil's Hat.gif|link=]] para a [[Warzone 2]]. 
+* [[Abyssador's Lash]] [[Arquivo:Abyssador's Lash.gif|link=]] para a [[Warzone 3]].
+
+'''Entregando os Itens'''
+
+{{transcrições|npc=Gnomission|texto=
+''Jogador:'' '''Heroes'''</br>
+'''Gnomission:''' You can trade special spoils of war to get a permission to use the war teleporters to the area of the corresponding boss without need of mission crystals. ...</br>
+'''Gnomission:''' Which one would you like to trade: the deathstrike's '''snippet''', gnomevil's '''hat''' or the abyssador '''lash'''?</br>
+''Jogador:'' '''Snippet'''</br>
+'''Gnomission:''' As a war hero you are allowed to use the warzone teleporter one for free!</br>
+''Jogador:'' '''Hat'''</br>
+'''Gnomission:''' As a war hero you are allowed to use the warzone teleporter two for free!</br>
+''Jogador:'' '''Lash'''</br>
+'''Gnomission:''' As a war hero you are allowed to use the warzone teleporter three for free!}}
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após entregar os três Boss Itens, você ganhará o achievement '''"{{Achievement|Gnomish Art of War}}"'''.}}
+
+{{Menu Quest
+| qtdBtn            = 3
+| altura            = 15
+| boss              = não
+<!------------------------------------------------------------------------------------------------------------------------------->
+| imgBtn01          = Deathstrike
+| imgBtnSize01      = 50
+| txtBtn01          = Warzone 1
+| tituloTxtBtn01    = Warzone 1
+| spoilerTxtBtn01   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 --------------------------------------------------->
+=== <span class="titulo-quest">Warzone 1</span> [[Arquivo:Humongous Fungus.gif|link=]] ===
+{{DASH|'''Nota:''' Antes de começar com essa missão, cada membro do time precisará de um [[Red Teleport Crystal]][[Arquivo:Red Teleport Crystal.gif|link=]]. Após isso, vá para a [[Gnomebase Alpha]] e siga para o leste e sul, até encontrar o [[Gnomission]], diga '''Hi - Mission - Yes'''.}}
+
+Siga para o norte do NPC até encontrar o teleport para a warzone one. Passando o teleporte, você sairá em uma sala com o [[Gnomad]] e um outro teleporte, o [[Gnomad]] pode te dar algumas táticas para você conseguir terminar a wazone 1, basta falar '''Hi - Tactical'''. Passe pelo outro teleporte, é recomendado que os knights passem primeiro, pois do outro lado já tem criaturas. '''Esteja preparado para enfrentar:''' [[Armadile]]s, [[Hideous Fungus]], [[Humongous Fungus]] e [[Stone Devourer]]s. Siga o mapa abaixo para chegar até o teleport do boss.
+
+<gallery mode="nolines" widths="250px" heights="250px">
+Arquivo:Bigfoot's Burden Quest Mapa 3-1.png|Teleport para a Warzone One
+Arquivo:Bigfoot's Burden Quest Mapa 3-2.png
+</gallery>
+
+<span class="titulo-quest">'''Acesso a Sala do Boss'''</span></br>
+{{DASH|'''Notas:'''
+* O portal demorará 05 minutos para aparecer, quando ele aparecer todos devem entrar no teleport. Vocês têm 30 segundos para entrar no teleport.
+* Se você for de Optional-PvP e todos estiverem em stack, você pode jogar [[Magic Wall]]s cercando o grupo para evitar que todas as criaturas fiquem atacando vocês.}}
+
+Chegando no destino, você encontrará um [[Green Crystal Stalagmite]] [[Arquivo:Green Crystal Stalagmite.gif|link=]] '''NÃO USE O CRISTAL'''. Posicione todo o time a direita do cristal, se você estiver jogando em Optional-PvP, é recomendado dar stack. Agora, use o cristal uma vez. Quando você usar, invasões de [[Humongous Fungus]] e [[Hideous Fungus]] irão começar, ao todo são 10 invasões. Você não precisa matar todos, mas deve aguentar até que um portal apareça no canto.
+
+OBS: Cada vez que alguém clica no cristal, o tempo reseta e o cristal precisa carregar novamente. O tempo de carregamento do cristal são de 20 segundos (também são 20 segundos por wave de Fungus, então podemos concluir que o portal se abre em 3:20 à partir da primeira wave. O boss nascerá após 1 minuto, e o portal se fechará.)
+
+<gallery mode="nolines">
+Arquivo:Bigfoot's Burden Quest 3-1.png
+</gallery>
+
+<span class="titulo-quest">'''Deathstrike'''</span>[[Arquivo:Deathstrike.gif|link=]]</br>
+Passando pelo teleport, o boss nascerá em alguns segundos. É recomendado que você bloqueie o boss no canto, com [[Wild Growth]]s ou então que vários knights fiquem ao redor (se tiver knights suficientes). Os shooters devem ter cuidado com as magias de área do boss, e de preferência ficar na diagonal. Agora, mate o boss o mais rápido possível.</br>
+
+<gallery mode="nolines">
+Arquivo:Bigfoot's Burden Quest 3-2.png
+</gallery>
+
+{{DASH|'''Notas:'''
+* Após matar o boss todos podem sair por um teleport ao sudeste da sala.
+* Se você quiser fazer novamente ou se você entrou no teleport do boss mas por algum motivo não o atacou, você deve esperar '''20 horas''' reais para repetir esta warzone.}}
+
+<span class="titulo-quest">'''Recompensa'''</span></br>
+
+Se você conseguir matar o boss, saia pelo teleport ao sudeste e volte até o teleport da warzone 1, mas não entre, continue seguindo para o norte até ver o [[Deathstrike Treasure Chest]]<span style="padding-left:5px">[[Arquivo:Deathstrike Treasure Chest.gif|link=]]</span>, use-o para receber sua recompensa.</br>
+
+Você receberá: 
+* 02 [[Major Crystalline Token]]s [[Arquivo:Major Crystalline Token.gif|link=]]
+* 01 [[Gill Necklace]] [[Arquivo:Gill Necklace.gif|link=]]
+* 01 [[Mucus Plug]] [[Arquivo:Mucus Plug.gif|link=]]
+* 07 [[Green Crystal Shard]]s [[Arquivo:Green Crystal Shard.gif|link=]]
+* 03 [[Crystal Coin]]s [[Arquivo:Crystal Coin.gif|link=]]
+
+e há a possibilidade de vir aleatoriamente um dos seguintes itens: 
+* 01 [[Head of Deathstrike]] [[Arquivo:Head of Deathstrike.gif|link=]]
+* 01 [[Torso of Deathstrike]] [[Arquivo:Torso of Deathstrike.gif|link=]]
+* 01 [[Legs of Deathstrike]] [[Arquivo:Legs of Deathstrike.gif|link=]] 
+* 01 [[Miniature House]] [[Arquivo:Miniature House.gif|link=]]
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após usar o baú de recompensas, você ganhará o achievement '''"{{Achievement|Final Strike}}"'''.</br>
+[[Arquivo:Achievement.gif|link=]] Obtido ao abrir o baú de recompensas referente ao Deathstrike 50 vezes. '''"{{Achievement|Death on Strike}}"'''.}}
+{{Voltar|link=Warzone_1}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 ---------------------------------------------------->
+| imgBtn02          = Gnomevil
+| imgBtnSize02      = 50
+| txtBtn02          = Warzone 2
+| tituloTxtBtn02    = Warzone 2
+| spoilerTxtBtn02   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 --------------------------------------------------->
+=== <span class="titulo-quest">Warzone 2</span> [[Arquivo:Weeper.gif|link=]] ===
+Após terminar a warzone 1 você conseguirá entrar no segundo teleport localizado na imagem abaixo.</br>
+
+{{DASH|'''Nota:''' Para entrar na Warzone 2 você vai precisar de 01 [[Red Teleport Crystal]] [[Arquivo:Red Teleport Crystal.gif|link=]].}}
+
+Entrando na warzone 2 você encontrará o [[Gnomole]] e um outro teleport, o [[Gnomole]] pode te dar algumas táticas para você conseguir terminar a wazone 2, basta falar '''Hi - Tactical'''.</br>
+
+Os beam de quase todas as criaturas dessa warzone causam mais de 800 danos (é recomendado ficar na diagonal), organize bem o seu grupo para que as criaturas não virem nos shooters. O objetivo dessa warzone é similar ao da primeira, você deve chegar até o teleport que fica no final da warzone. '''Esteja preparado para enfrentar:''' [[Infected Weeper]]s, [[Lava Golem]]s, [[Lost Berserker]]s, [[Magma Crawler]]s e [[Weeper]]s.</br>
+
+<gallery mode="nolines" widths="250px" heights="250px">
+Arquivo:Bigfoot's Burden Quest Mapa 3-3.png|Teleport para a Warzone 2
+Arquivo:Bigfoot's Burden Quest Mapa 3-4.png
+</gallery>
+
+<span class="titulo-quest">'''Acesso a Sala do Boss'''</span></br>
+
+Mate todas as criaturas do caminho até chegar em uma parede de cristal que protege o teleport para o próximo [[Gnomevil|boss]], quando chegar até a parede os knights do seu grupo devem voltar um pouco para encontrar o [[Infected Weeper]], '''NÃO MATE ELE'''.</br>
+Lure o [[Infected Weeper]] até a parede de cristal, trape ele com alguns knights de forma que tenha espaço em volta do [[Infected Weeper]] para que ele possa sumonar [[Parasite]]s, você deve matar os parasites ''na frente da parede de cristal'' para que a parede diminua cada vez mais, até que ela suma completamente (4 parasites) e seu time possa entrar no teleport e enfrentar o boss, '''vocês têm 30 segundos para entrar'''.
+
+<gallery mode="nolines">
+Arquivo:Bigfoot's Burden Quest 3-3.png
+</gallery>
+
+<span class="titulo-quest">'''Gnomevil'''</span> [[Arquivo:Gnomevil.gif|link=]]</br>
+
+Esse boss é o poderoso [[Gnomevil]] ele pode não parecer ameaçador, mas tome cuidado, procure lurar o boss para o canto e trape ele com alguns knights ou algumas [[Wild Growth Rune]]s, os shooters têm que atacar com o que tiverem de mais forte pois o boss tem muita vida e um poder de cura muito constante.
+
+Um grupo mínimo de 9 jogadores seria ideal para enfrentá-lo (''3 [[Blocker]]s, 1 [[Druid|Healer]] e 5 [[Shooter]]s''). A partir do momento que o primeiro jogador entrar na sala, a equipe terá 30 minutos para derrotá-lo, após isso todos serão teleportados para fora da sala. 
+
+<gallery mode="nolines">
+Arquivo:Bigfoot's Burden Quest 3-4.png
+</gallery>
+
+<span class="titulo-quest">'''Estratégia:'''</span></br>
+* Ao entrar na sala, dirijam-se para um dos cantos. Em mundos [[Optional PvP]] façam um [[Stacking|stack]] no canto, em mundos [[Open PvP]] fiquem todos na parede.
+* Quando o [[Gnomevil]] atacar alguém, os blockers devem cercá-lo, o [[Druid|Healer]] deve ficar próximo o suficiente para usar [[Mass Healing]], enquanto os [[Shooter]]s ficam atacando a distância.
+* É recomendado que os Magos usem [[Sudden Death Rune]]s e Paladinos usem [[Crystal Arrow]]/[[Prismatic Bolt]]s</br>
+
+{{DASH|'''Notas:'''
+* Após matar o boss todos podem sair por um teleport ao sudeste da sala.
+* Se você quiser fazer novamente ou se você entrou no teleport do boss mas por algum motivo não o atacou, você deve esperar '''20 horas''' reais para repetir esta warzone.}}
+
+<span class="titulo-quest">'''Recompensa'''</span></br>
+Se você conseguir matar o boss, saia pelo teleport ao sudeste e volte até o teleport da Warzone 2, e use o [[Gnomevil Treasure Chest]]<span style="padding-left:5px">[[Arquivo:Gnomevil Treasure Chest.gif|link=]]</span> para receber sua recompensa.</br>
+
+Você receberá:
+* 02 [[Major Crystalline Token]]s [[Arquivo:Major Crystalline Token.gif|link=]]
+* 01 [[Prismatic Necklace]] [[Arquivo:Prismatic Necklace.gif|link=]]
+* 01 [[Mucus Plug]] [[Arquivo:Mucus Plug.gif|link=]]
+* 10 [[Blue Crystal Shard]]s [[Arquivo:Blue Crystal Shard.gif|link=]]
+* 04 [[Crystal Coin]]s [[Arquivo:Crystal Coin.gif|link=]]
+
+e há a possibilidade de vir aleatoriamente um dos seguintes itens: 
+* 01 [[Head of Gnomevil]] [[Arquivo:Head of Gnomevil.gif|link=]]
+* 01 [[Torso of Gnomevil]] [[Arquivo:Torso of Gnomevil.gif|link=]]
+* 01 [[Legs of Gnomevil]] [[Arquivo:Legs of Gnomevil.gif|link=]] 
+* 01 [[Miniature House]] [[Arquivo:Miniature House.gif|link=]]
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após usar o baú de recompensas, você ganhará o achievement '''"{{Achievement|Gnomebane's Bane}}"'''.</br>
+[[Arquivo:Achievement.gif|link=]] Obtido ao abrir o baú de recompensas referente ao Gnomevil 50 vezes. '''"{{Achievement|Fall of the Fallen}}"'''.}}
+{{Voltar|link=Warzone_2}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 ---------------------------------------------------->
+| imgBtn03          = Abyssador
+| imgBtnSize03      = 50
+| txtBtn03          = Warzone 3
+| tituloTxtBtn03    = Warzone 3
+| spoilerTxtBtn03   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 --------------------------------------------------->
+=== <span class="titulo-quest">Warzone 3</span> [[Arquivo:Cliff Strider.gif|link=]] ===
+Após terminar a warzone 2, você terá acesso ao terceiro teleport localizado na imagem abaixo.
+
+{{DASH|'''Nota:''' Para entrar na Warzone 3 você vai precisar de 01 [[Red Teleport Crystal]] [[Arquivo:Red Teleport Crystal.gif|link=]].}}
+
+Entrando na warzone 3 você vai encontrar a [[Gnomercy]] e outro teleporte, a [[Gnomercy]] pode te dar algumas táticas para você conseguir terminar a wazone 3, basta falar '''Hi - Tactical'''. Passe pelo outro teleport (Knights devem ir primeiro). '''Esteja preparado para Enfrentar:''' [[Cliff Strider]]s, [[Ironblight]]s, [[Lost Berserker]]s e [[Orewalker]]s. Siga o mapa abaixo para chegar no teleport do boss.
+
+<gallery mode="nolines" widths="250px" heights="250px">
+Arquivo:Bigfoot's Burden Quest Mapa 3-5.png|Teleport para a Warzone 3
+Arquivo:Bigfoot's Burden Quest Mapa 3-6.png
+</gallery>
+
+<span class="titulo-quest">'''Mini-Boss: Versperoth'''</span> [[Arquivo:Versperoth.gif|link=]]</br>
+
+'''TOME CUIDADO''', ao chegar no final do caminho, você encontrará o mini-boss [[Versperoth]] e vários [[Minion of Versperoth|Minions of Versperoth]]. Não adianta ficar matando os [[Minion of Versperoth|Minions of Versperoths]] pois eles ficam aparecendo cada vez mais, por isso, a melhor tática aqui é os [[Knight]]s correrem para matar o mini-boss, junto com alguns shooters, enquanto os leveis mais baixo e os outros shooters ficam na entrada matando os [[Lava Golem]]s, os shooters podem se fechar com [[Wild Growth Rune]]s.
+
+<gallery mode="nolines">
+Arquivo:Bigfoot's Burden Quest 3-5.png
+</gallery>
+
+Mate o boss o mais rápido possível, se ele sumir é só esperar um tempo que ele voltará. Quando o [[Versperoth]] for morto, um teleport irá aparecer e todos do time devem entrar, '''vocês têm 30 segundos para isso'''.
+
+<span class="titulo-quest">'''Abyssador'''</span> [[Arquivo:Abyssador.gif|link=]]</br>
+
+Após entrar no teleport você estará dentro da sala do [[Abyssador]], para matar esse boss é necessário um time de aproximadamente 40 pessoas, pois ele heala bastante.
+
+{{DASH|'''Nota:''' Ele tem um heal raro que heala cerca de 300.000 de vida.}}
+
+<span class="titulo-quest">'''Estratégia:'''</span></br>
+
+* Mantenha 8 blokers em volta do Abyssador para que ele não vira pra nenhum shooter ou healer. Os healers precisam manter uma certa distância à diagonal do monstro para que suas waves não os acertem pois o dano é muito forte.
+
+<gallery mode="nolines">
+Arquivo:Bigfoot's Burden Quest 3-6.png
+</gallery>
+
+{{DASH|'''Notas:'''
+* Após matar o boss todos podem sair por um teleport ao leste da sala.
+* Se você quiser fazer novamente ou se você entrou no teleport do boss mas por algum motivo não o atacou, você deve esperar '''20 horas''' reais para repetir esta warzone.}}
+
+<span class="titulo-quest">'''Recompensa'''</span></br>
+
+Se você conseguir matar o boss, saia pelo teleport ao leste e volte até o teleport da Warzone 3, não entre, continue indo para leste e use o [[Abyssador Treasure Chest]]<span style="padding-left:5px">[[Arquivo:Abyssador Treasure Chest.gif|link=]]</span> para receber sua recompensa.</br>
+
+Você receberá:
+* 02 [[Major Crystalline Token]]s [[Arquivo:Major Crystalline Token.gif|link=]]
+* 01 [[Prismatic Ring]] [[Arquivo:Prismatic Ring.gif|link=]]
+* 01 [[Mucus Plug]] [[Arquivo:Mucus Plug.gif|link=]]
+* 12 [[Violet Crystal Shard]]s [[Arquivo:Violet Crystal Shard.gif|link=]]
+* 05 [[Crystal Coin]]s [[Arquivo:Crystal Coin.gif|link=]]
+
+e há a possibilidade de vir aleatoriamente um dos seguintes itens: 
+* 01 [[Head of Abyssador]] [[Arquivo:Head of Abyssador.gif|link=]]
+* 01 [[Torso of Abyssador]] [[Arquivo:Torso of Abyssador.gif|link=]]
+* 01 [[Tail of Abyssador]] [[Arquivo:Tail of Abyssador.gif|link=]] 
+* 01 [[Miniature House]] [[Arquivo:Miniature House.gif|link=]]
+
+{{DASH|
+[[Arquivo:Achievement.gif|link=]] Após usar o baú de recompensas, você ganhará o achievement '''"{{Achievement|Death from Below}}"'''.</br>
+[[Arquivo:Achievement.gif|link=]] Obtido ao abrir o baú de recompensas referente ao Abyssador 50 vezes. '''"{{Achievement|Diplomatic Immunity}}"'''.}}
+
+<span class="titulo-quest">'''Completando as 3 Warzones'''</span></br>
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após completar as três, você ganhará o achievement '''"{{Achievement|Dungeon Cleaner}}"'''.}}
+
+Após derrotar os 3 bosses nas Warzones, você poderá passar na porta ao lado do banco da [[gnomebase]] e pegar a recompensa:</br>
+* [[Some Golden Fruits]] [[Arquivo:Some Golden Fruits.gif|link=]]
+{{Voltar|link=Warzone_3}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 ---------------------------------------------------->
+}}
+
+= Extras =
+<span class="titulo-quest">'''Crystal Warlord e Soil Guardian Outfits'''</span></br>
+Com os [[Major Crystalline Token]]s obtidos nas três warzones, você pode trocá-los pelos outfits [[Crystal Warlord Outfits|Crystal Warlord]] e/ou [[Soil Guardian Outfits|Soil Guardian]] com a NPC [[Gnomally]].</br>
+
+'''Crystal Warlord Male/female:'''</br>
+[[Arquivo:Outfit Crystal Warlord Male.gif|link=]]
+[[Arquivo:Outfit Crystal Warlord Female.gif|link=]]
+
+'''Soil Guardian Male/female:'''</br>
+[[Arquivo:Outfit Soil Guardian Male.gif|link=]]
+[[Arquivo:Outfit Soil Guardian Female.gif|link=]]
+
+<span class="titulo-quest">'''Ironblight e Magma Crawler Mounts'''</span></br>
+Com os [[Major Crystalline Token]]s obtidos nas três warzones, você pode trocá-los pelos itens [[Iron Loadstone]] [[Arquivo:Iron Loadstone.gif|link=]] e/ou [[Glow Wine]] [[Arquivo:Glow Wine.gif|link=]] com a NPC [[Gnomally]] que servem para domar um [[Ironblight]] e um [[Magma Crawler]] respectivamente.</br>
+
+'''Montarias:'''</br>
+[[Arquivo:Ironblight (Mount).gif|link=]] [[Arquivo:Magma Crawler (Mount).gif|link=]]</br>
+
+{{DASH|
+[[Arquivo:Achievement.gif|link=]] Após domar um Ironblight, você receberá o achievement '''"{{Achievement|Magnetised}}"'''.</br>
+[[Arquivo:Achievement.gif|link=]] Após domar um Magma Crawler, você receberá o achievement '''"{{Achievement|Way to Hell}}"'''.}}
+
+<span class="titulo-quest">'''Parabéns, você concluiu a quest!'''</span></br>
+
+Para addons dos outfits, confira outros spoilers:
+
+* [[Crystal Warlord Outfits Quest]] para os Addons 1 & 2. 
+* [[Soil Guardian Outfits Quest]] para os Addons 1 & 2.
+
+Para outros mistérios:
+{{Veja|Quests}}
+}}

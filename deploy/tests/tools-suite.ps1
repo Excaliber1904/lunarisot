@@ -48,6 +48,9 @@ $tests = @(
 	# stub left in place after 10 minutes unless a later test of the run does; bb_lib's stubs are put back once, safely
 	# (quest lane 1, P0-H1, 2026-10-14; LuaJIT and stand-ins; lesson L06 seen again: a test took Player.getLevel off server 1)
 	'deploy\tests\tools_test_guard.php'
+	# no datapack function calls type() while a parameter of its own is named `type` (an NPC callback's talk type: quest
+	# lane 1, P0-H1, 2026-10-14; lesson L72: Gnomally's trades all failed)
+	'deploy\tests\tools_lua_shadowed_type.php'
 )
 $failed = 0
 foreach ($t in $tests) {

@@ -53,187 +53,45 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): his tasks are BigfootsBurden.taskTalk (lib/quests/bigfoots_burden.lua) with
+-- CipSoft's lines (BigfootsBurdenLines.stone, s2ward and TibiaWiki): only for a recruit, keeper and spark at every rank
+-- (they were refused from rank I), a task taken at any time and turned in once every 20 hours, renown from 0. His plain
+-- topics are the N3 block below.
 local function creatureSayCallback(npc, creature, type, message)
 	local player = Player(creature)
-	local playerId = player:getId()
+	if not player then
+		return false
+	end
 
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
 	end
 
-	if MsgContains(message, "mission") and player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.QuestLineComplete) >= 2 then
-		if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) < 30 then
-			npcHandler:say({ "Two missions are available for your {rank}: crystal {keeper} and {spark} hunting. You can undertake each mission but you can turn in a specific mission only once each 20 hours. ...", "If you lose a mission item you can probably buy it from Gnomally." }, npc, creature)
-			npcHandler:setTopic(playerId, 0)
-		elseif player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) >= 30 then
-			npcHandler:say({ "For your {rank} there are four missions avaliable: crystal {keeper}, {spark} hunting, monster {extermination} and mushroom {digging}. By the way, you {rank} now allows you to take aditional missions from {Gnomeral} in {Gnomebase Alpha}. ... ", "If you lose a mission item you can probably buy it from Gnomally." }, npc, creature)
-			npcHandler:setTopic(playerId, 0)
-		end
-
-		-- Crystal Kepper
-	elseif MsgContains(message, "keeper") then
-		if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) < 30 then
-			if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionCrystalKeeper) < 1 and player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.CrystalKeeperTimout) < os.time() then
-				npcHandler:say("You will have to repair some damaged crystals. Go into the Crystal grounds and repair them, using this harmonic crystal. Repair five of them and return to me. ", npc, creature)
-				player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionCrystalKeeper, 1)
-				player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.RepairedCrystalCount, 0)
-				player:addItem(15703, 1) --- taking missions
-			elseif player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.CrystalKeeperTimout) > os.time() then -- trying to take mission while in cooldown
-				npcHandler:say("Sorry, you will have to wait before you can undertake this mission again.", npc, creature)
-			elseif player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionCrystalKeeper) > 0 then -- reporting mission
-				if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.RepairedCrystalCount) >= 5 then -- can report missions
-					player:removeItem(15703, 1)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank, player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) + 5)
-					player:addItem(16128, 1)
-					player:addItem(15698, 1)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionCrystalKeeper, 0)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.CrystalKeeperTimout, os.time() + configManager.getNumber(configKeys.BOSS_DEFAULT_TIME_TO_FIGHT_AGAIN))
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.RepairedCrystalCount, -1)
-					player:addAchievement("Crystal Keeper")
-					player:checkGnomeRank()
-					npcHandler:say("You did well. That will help us a lot. Take your {token} and this gnomish supply package as a reward. ", npc, creature)
-					npcHandler:setTopic(playerId, 0)
-				else -- haven't finished
-					if npcHandler:getTopic(playerId) >= 1 then
-						npcHandler:say("You are not done yet.", npc, creature) -- is reporting
-					else
-						npcHandler:say("You already have accepted this mission. Don't forget to {report} to me when you are done.", npc, creature) -- se nao tiver reportando
-					end
-					npcHandler:setTopic(playerId, 0)
-				end
-			end
-		else
-			npcHandler:say("Sorry, you do have not have the required rank to undertake this mission.", npc, creature)
-		end
-		-- Crystal Keeper
-
-		-- Raiders of the Lost Spark
-	elseif MsgContains(message, "spark") then
-		if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) < 30 then
-			if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionRaidersOfTheLostSpark) < 1 and player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.RaidersOfTheLostSparkTimeout) < os.time() then
-				npcHandler:say({ "Take this extractor and drive it into a body of a slain crystal crusher. This will charge your own body with energy sparks. Charge it with seven sparks and return to me. ...", "Don't worry. The gnomes assured me you'd be save. That is if nothing strange or unusual occurs! " }, npc, creature)
-				player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionRaidersOfTheLostSpark, 1)
-				player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.ExtractedCount, 0)
-				player:addItem(15696, 1) --- taking missions
-			elseif player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.RaidersOfTheLostSparkTimeout) > os.time() then -- trying to take mission while in cooldown
-				npcHandler:say("Sorry, you will have to wait before you can undertake this mission again.", npc, creature)
-			elseif player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionRaidersOfTheLostSpark) > 0 then -- reporting mission
-				if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.ExtractedCount) >= 7 then -- can report missions
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank, player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) + 5)
-					player:removeItem(15696, 1)
-					player:addItem(16128, 1)
-					player:addItem(15698, 1)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionRaidersOfTheLostSpark, 0)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.ExtractedCount, -1)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.RaidersOfTheLostSparkTimeout, os.time() + configManager.getNumber(configKeys.BOSS_DEFAULT_TIME_TO_FIGHT_AGAIN))
-					player:addAchievement("Call Me Sparky")
-					player:checkGnomeRank()
-					npcHandler:say("You did well. That will help us a lot. Take your {token} and this gnomish supply package as a reward. ", npc, creature)
-					npcHandler:setTopic(playerId, 0)
-				else -- haven't finished
-					if npcHandler:getTopic(playerId) >= 1 then
-						npcHandler:say("You did not draw enough energy from Crystal Crushers or you have not asked for this task.", npc, creature) -- is reporting
-					else
-						npcHandler:say("You already have accepted this mission. Don't forget to {report} to me when you are done.", npc, creature) -- se nao tiver reportando
-					end
-					npcHandler:setTopic(playerId, 0)
-				end
-			end
-		else
-			npcHandler:say("Sorry, you do have not have the required rank to undertake this mission.", npc, creature)
-		end
-		-- Raiders of the Lost Spark
-
-		-- Exterminators
-	elseif MsgContains(message, "extermination") then
-		if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) >= 30 then
-			if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionExterminators) < 1 and player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.ExterminatorsTimeout) < os.time() then
-				npcHandler:say("The wigglers have become a pest that threaten our resources and supplies. Kill 10 wigglers in the caves like the mushroon gardens or the truffles ground. {Report} back to me when you are done. ", npc, creature)
-				player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionExterminators, 1)
-				player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.ExterminatedCount, 0) --- taking missions
-			elseif player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.ExterminatorsTimeout) > os.time() then -- trying to take mission while in cooldown
-				npcHandler:say("Sorry, you will have to wait before you can undertake this mission again.", npc, creature)
-			elseif player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionExterminators) > 0 then -- reporting mission
-				if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.ExterminatedCount) >= 10 then -- can report missions
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank, player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) + 5)
-					player:addItem(16128, 1)
-					player:addItem(15698, 1)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionExterminators, 0)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.ExterminatedCount, -1)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.ExterminatorsTimeout, os.time() + configManager.getNumber(configKeys.BOSS_DEFAULT_TIME_TO_FIGHT_AGAIN))
-					player:addAchievement("One Foot Vs. Many")
-					player:checkGnomeRank()
-					npcHandler:say("You did well. That will help us a lot. Take your {token} and this gnomish supply package as a reward. ", npc, creature)
-					npcHandler:setTopic(playerId, 0)
-				else -- haven't finished
-					if npcHandler:getTopic(playerId) >= 1 then
-						npcHandler:say("You are not done yet.", npc, creature) -- is reporting
-					else
-						npcHandler:say("You already have accepted this mission. Don't forget to {report} to me when you are done.", npc, creature) -- se nao tiver reportando
-					end
-					npcHandler:setTopic(playerId, 0)
-				end
-			end
-		else
-			npcHandler:say("Sorry, you do have not have the required rank to undertake this mission.", npc, creature)
-		end
-		-- Exterminators
-
-		-- Mushroom Digger
-	elseif MsgContains(message, "digging") then
-		if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) >= 30 then
-			if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionMushroomDigger) < 1 and player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.MushroomDiggerTimeout) < os.time() then
-				npcHandler:say({
-					"Take this little piggy here. It will one day become a great mushroom hunter for sure. For now it is depended on you and other pigs. ...",
-					"Well, other pigs like it is one, I mean. I was of course not comparing you with a pig! Go to the truffles area and follow the truffle pigs there. If they dig up some truffles, let the little pig eat the mushrooms. ...",
-					"You'll have to feed it three times. Then return it to me. ...",
-					"Keep in mind that the pig has to be returned to his mother after a while. If you don't do this, the gnomes will call it back via teleport crystals.",
-				}, npc, creature)
-				player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionMushroomDigger, 1)
-				player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.MushroomCount, 0)
-				player:addItem(15828, 1) --- taking missions
-			elseif player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.MushroomDiggerTimeout) > os.time() then -- trying to take mission while in cooldown
-				npcHandler:say("Sorry, you will have to wait before you can undertake this mission again.", npc, creature)
-			elseif player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionMushroomDigger) > 0 then -- reporting mission
-				if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.MushroomCount) >= 3 then -- can report missions
-					player:removeItem(15828, 1)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank, player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) + 5)
-					player:addItem(16128, 1)
-					player:addItem(15698, 1)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.MissionMushroomDigger, 0)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.MushroomCount, -1)
-					player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.MushroomDiggerTimeout, os.time() + configManager.getNumber(configKeys.BOSS_DEFAULT_TIME_TO_FIGHT_AGAIN))
-					player:addAchievement("The Picky Pig")
-					player:checkGnomeRank()
-					npcHandler:say("You did well. That will help us a lot. Take your {token} and this gnomish supply package as a reward. ", npc, creature)
-					npcHandler:setTopic(playerId, 0)
-				else -- haven't finished
-					if npcHandler:getTopic(playerId) >= 1 then
-						npcHandler:say("You are not done yet.", npc, creature) -- is reporting
-					else
-						npcHandler:say("You already have accepted this mission. Don't forget to {report} to me when you are done.", npc, creature) -- se nao tiver reportando
-					end
-					npcHandler:setTopic(playerId, 0)
-				end
-			end
-		else
-			npcHandler:say("Sorry, you do have not have the required rank to undertake this mission.", npc, creature)
-		end
-		-- Mushroom Digger
-	elseif MsgContains(message, "report") then
-		if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) < 30 then
-			npcHandler:say("Which mission do you want to report: crystal {keeper}, {spark} hunting?", npc, creature)
-			npcHandler:setTopic(playerId, 1)
-		elseif player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) >= 30 then
-			npcHandler:say("Which mission do you want to report: crystal {keeper}, {spark} hunting, monster {extermination} or mushroom {digging}?", npc, creature)
-			npcHandler:setTopic(playerId, 2)
-		end
-	end
+	BigfootsBurden.taskTalk(npcHandler, npc, player, message, "stone")
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Hello recruit.")
+if BigfootsBurdenLines then
+	npcHandler:setMessage(MESSAGE_GREET, BigfootsBurdenLines.stone.greet[1])
+end
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+-- N3 BEGIN (generated by tools/npc-audit/n3-apply.php from deploy/n3/bigfoots_burden.json: edit the JSON, not this block)
+-- CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Commander_Stone.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)
+keywordHandler:addKeyword({ "coordinator", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Are you here to receive a mission or to report a successful mission?" })
+keywordHandler:addKeyword({ "those below", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Ah yes, the ever-present unseen enemy. We have lost a number of good men and women on scouting missions before finally learning who is behind the attacks on the gnomish holdings. ...", "And all has been for naught. The enemy does not show up and all we do is fight their puppets. ...", "The little we know is, that the enemy is capable of creating strange creatures that fight for him, and that he has enslaved a great number of dwarfs and bred them as warriors. ...", "Their bases are deep below, some of them so deep that it is not possible for ordinary beings to survive there. ...", "The true enemy seems to hide even deeper. Another fact is that all the heat and magma is increasingly creeping up to the surface. Although it started slowly, it has gained momentum at an alarming rate. ...", "Some of the lower gnomish outposts had to be abandoned in spite of not having been attacked at all. Something needs to be done to stop this. ...", "Whatever those below are up to, I doubt anyone of us will live to witness their endgame." } })
+keywordHandler:addKeyword({ "commander", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I am the local commander of the Bigfoot. Hence you can get missions from me for this base or report them to me. For missions from the command base of this sector, you'll have to talk to Gnomeral there." })
+keywordHandler:addKeyword({ "daughter", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "I somewhat regret to have been such a bad father, being more absent than anything else. On the other hand, that way my daughter has been spared my bad influence. ...", "As far as I know, little Rosetta has grown into an intelligent and confident young woman that became a linguist of some renown." } })
+keywordHandler:addKeyword({ "recruit", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "I am the commander and coordinator of the Bigfoot, as the gnomes call their foreign legion. I served in several mercenary companies before I decided on a career as an adventurer. ...", "After I accidentally shot a fellow adventurer an arrow in his knee, I had to leave for some safe place far away in a hurry. ...", "In Kazordoon I met some gnomish ambassadors, and with the recommendations of an old dwarven friend of mine, I joined their fledgling company. ...", "I quickly rose in status amongst the gnomes and they finally entrusted me with the lead of the bigfoot, and here I am now." } })
+keywordHandler:addKeyword({ "bigfoot", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "We have yet to earn us a name of honour in the gnomish community. We are a young organisation and had little chance to gain some profile. With people like you, though ... well, I guess we can finally make a difference." })
+keywordHandler:addKeyword({ "husband", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Well, it was a short but passionate love affair that ended in tears, bitterness and a daughter." })
+keywordHandler:addKeyword({ "dwarven", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "The dwarfs have enough problems of their own, so their support of the gnomish cause is half-hearted at best. I assume that was the reason they suggested to the gnomes to form the Bigfoot." })
+keywordHandler:addKeyword({ "tokens", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "The tokens are a recognition of your efforts on behalf of the gnomes. You can trade them with Gnomally in the north of the great hall for useful stuff and even more renown." })
+keywordHandler:addKeyword({ "career", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "In my former life I have been many things: a mercenary, a grave robber, an adventurer, a dragon slayer and even a husband." })
+keywordHandler:addKeyword({ "gnomes", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "I admit they can be a bit irritating sometimes. Then again, aren't we all now and then? The gnomes have fought an isolated war for centuries all on their own. I can't blame them for having some problems with outsiders." })
+keywordHandler:addKeyword({ "token", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "The tokens are a recognition of your efforts on behalf of the gnomes. You can trade them with Gnomally in the north of the great hall for useful stuff and even more renown." })
+keywordHandler:addKeyword({ "dwarf", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "The dwarfs have enough problems of their own, so their support of the gnomish cause is half-hearted at best. I assume that was the reason they suggested to the gnomes to form the Bigfoot." })
+npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye and take care!")
+-- N3 END
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

@@ -16,7 +16,8 @@ function bigfootMushroom.onUse(player, item, fromPosition, target, toPosition, i
 	if spore then
 		spore:decay()
 		item:setActionId(100)
-		addEvent(revertAid, math.random(2, 4) * 60 * 1000, toPosition)
+		-- LunarisOT (P0-H1): "You must wait 2 minutes to be able to use a mushroom again" (TibiaWiki's spoiler; it was 2-4)
+		addEvent(revertAid, 2 * 60 * 1000, toPosition)
 	end
 	return true
 end

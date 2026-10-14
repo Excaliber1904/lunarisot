@@ -21,7 +21,7 @@ function versperothKill.onDeath(creature)
 	Game.setStorageValue(Storage.Quest.U9_60.BigfootsBurden.Versperoth.Battle, 2)
 	addEvent(Game.setStorageValue, 30 * 60 * 1000, Storage.Quest.U9_60.BigfootsBurden.Versperoth.Battle, 0)
 
-	blood = Tile(teleportPosition):getItemById(2886)
+	local blood = Tile(teleportPosition):getItemById(2886) -- LunarisOT (P0-H1): was a global
 	if blood then
 		blood:remove()
 	end

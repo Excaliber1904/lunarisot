@@ -72,138 +72,250 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): Gnomally with CipSoft's lines (BigfootsBurdenLines.gnomally: s2ward, with
+-- TibiaWiki BR's marks): the token trade answers her highlighted words in any case ("addition to the soil guardian" as she
+-- marks it; the old words still work) with her own offer for each; renown for minor tokens (5 each, any rank, the amount
+-- checked: a whole number the player owns) with her lines; the mission items; the bosses' statues reassembled from
+-- their three pieces (the warzone reward chests' parts; nothing could assemble them). Her plain topics are the N3 block.
 local topic = {}
-local renown = {}
+local chosen = {}
 
-local config = {
-	["supply"] = { itemid = 15698, token = { type = "minor", id = 16128, count = 2 } },
-	["muck"] = { itemid = 16101, token = { type = "minor", id = 16128, count = 8 } },
-	["mission"] = { itemid = 16242, token = { type = "minor", id = 16128, count = 10 } },
-	["lamp"] = { itemid = 16094, token = { type = "minor", id = 16128, count = 15 } },
-	["backpack"] = { itemid = 16099, token = { type = "minor", id = 16128, count = 15 } },
-	["addition to the soil guardian outfit"] = { itemid = 16253, token = { type = "minor", id = 16128, count = 70 } },
-	["addition to the crystal warlord armor outfit"] = { itemid = 16256, token = { type = "minor", id = 16128, count = 70 } },
-	["gill gugel"] = { itemid = 16104, token = { type = "major", id = 16129, count = 10 } },
-	["gill coat"] = { itemid = 16105, token = { type = "major", id = 16129, count = 10 } },
-	["gill legs"] = { itemid = 16106, token = { type = "major", id = 16129, count = 10 } },
-	["spellbook"] = { itemid = 16107, token = { type = "major", id = 16129, count = 10 } },
-	["prismatic helmet"] = { itemid = 16109, token = { type = "major", id = 16129, count = 10 } },
-	["prismatic armor"] = { itemid = 16110, token = { type = "major", id = 16129, count = 10 } },
-	["prismatic legs"] = { itemid = 16111, token = { type = "major", id = 16129, count = 10 } },
-	["prismatic boots"] = { itemid = 16112, token = { type = "major", id = 16129, count = 10 } },
-	["prismatic shield"] = { itemid = 16116, token = { type = "major", id = 16129, count = 10 } },
-	["basic soil guardian outfit"] = { itemid = 16252, token = { type = "major", id = 16129, count = 20 } },
-	["basic crystal warlord outfit"] = { itemid = 16255, token = { type = "major", id = 16129, count = 20 } },
-	["iron loadstone"] = { itemid = 16153, token = { type = "major", id = 16129, count = 20 } },
-	["glow wine"] = { itemid = 16154, token = { type = "major", id = 16129, count = 20 } },
+-- the token trade: her words, the item, the token (minor 16128 / major 16129) and count, her offer line
+local OFFERS = {
+	{ words = { "supply", "supply package", "gnomish supply package" }, item = 15698, minor = true, count = 2, line = "offerSupply" },
+	{ words = { "muck", "muck remover" }, item = 16101, minor = true, count = 8, line = "offerMuck" },
+	{ words = { "mission", "mission crystal" }, item = 16242, minor = true, count = 10, line = "missionCrystal" },
+	{ words = { "lamp", "crystal lamp" }, item = 16094, minor = true, count = 15, line = "offerLamp" },
+	{ words = { "backpack", "mushroom backpack" }, item = 16099, minor = true, count = 15, line = "offerBackpack" },
+	{ words = { "addition to the soil guardian", "addition to the soil guardian outfit" }, item = 16253, minor = true, count = 70, line = "offerSoilAddition" },
+	{ words = { "addition to the crystal warlord", "addition to the crystal warlord armor outfit", "addition to the crystal warlord outfit" }, item = 16256, minor = true, count = 70, line = "offerWarlordAddition" },
+	{ words = { "gill gugel" }, item = 16104, count = 10, line = "offerGillGugel" },
+	{ words = { "gill coat" }, item = 16105, count = 10, line = "offerGillCoat" },
+	{ words = { "gill legs" }, item = 16106, count = 10, line = "offerGillLegs" },
+	-- no recording has her offer for the spellbook: her pattern, ours
+	{ words = { "spellbook", "spellbook of vigilance" }, item = 16107, count = 10, text = "Do you want to trade a spellbook of vigilance for ten major tokens?" },
+	{ words = { "prismatic helmet" }, item = 16109, count = 10, line = "offerPrismaticHelmet" },
+	{ words = { "prismatic armor" }, item = 16110, count = 10, line = "offerPrismaticArmor" },
+	{ words = { "prismatic legs" }, item = 16111, count = 10, line = "offerPrismaticLegs" },
+	{ words = { "prismatic boots" }, item = 16112, count = 10, line = "offerPrismaticBoots" },
+	{ words = { "prismatic shield" }, item = 16116, count = 10, line = "offerPrismaticShield" },
+	{ words = { "soil guardian outfit", "basic soil guardian outfit" }, item = 16252, count = 20, line = "offerSoilOutfit" },
+	{ words = { "crystal warlord outfit", "basic crystal warlord outfit" }, item = 16255, count = 20, line = "offerWarlordOutfit" },
+	{ words = { "iron loadstone" }, item = 16153, count = 20, line = "offerLoadstone" },
+	{ words = { "glow wine" }, item = 16154, count = 20, line = "offerGlowWine" },
+}
+local MINOR, MAJOR = 16128, 16129
+
+-- the bosses' statues: their three pieces (the warzone reward chests) and the statue
+local STATUES = {
+	deathstrike = { pieces = { 16233, 16234, 16235 }, statue = 16236 },
+	gnomevil = { pieces = { 16237, 16238, 16239 }, statue = 16240 },
+	abyssador = { pieces = { 16229, 16230, 16231 }, statue = 16232 },
 }
 
-local function creatureSayCallback(npc, creature, type, message)
+local T_TRADE, T_RELATIONS, T_COUNT, T_CONFIRM, T_ITEMS, T_STATUES = 1, 2, 3, 4, 5, 6
+
+-- (the talk type is `talkType`: a parameter named `type` hides Lua's type(), which the trade uses)
+local function creatureSayCallback(npc, creature, talkType, message)
 	local player = Player(creature)
-	local playerId = player:getId()
+	if not player then
+		return false
+	end
 
 	if not npcHandler:checkInteraction(npc, creature) then
 		return false
 	end
 
+	local playerId = player:getId()
+	local lines = BigfootsBurdenLines.gnomally
+	-- (her offers by their words: "supply?" or "gill  coat" are the same words)
+	local said = message:lower():gsub("[%?!%.,]+%s*$", ""):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+	local current = topic[playerId] or 0
+	local say = function(text)
+		npcHandler:say(text, npc, creature)
+	end
+
 	if MsgContains(message, "equipment") then
-		npcHandler:say({
-			"You can buy different equipment for minor or for major tokens. So, which is the equipment you are interested in, the one for {minor} or {major} tokens? ...",
-			"By the way, if you want to have a look on the prismatic and gill items first, just head over to the depot and check the market.",
-		}, npc, creature)
+		say(lines.equipment)
+		topic[playerId] = 0
+		return true
+	elseif MsgContains(message, "minor") and current ~= T_COUNT then
+		say(lines.minor)
+		topic[playerId] = 0
+		return true
 	elseif MsgContains(message, "major") then
-		npcHandler:say({
-			"For ten major tokens, I can offer you a {gill gugel}, a {gill coat}, {gill legs}, a {spellbook} of vigilance, a {prismatic helmet}, a {prismatic armor}, {prismatic legs}, {prismatic boots} or a {prismatic shield} ...",
-			"For twenty major tokens, I can offer you a {basic soil guardian outfit}, a {basic crystal warlord outfit}, an {iron loadstone} or a {glow wine}.",
-		}, npc, creature)
-	elseif MsgContains(message, "minor") then
-		npcHandler:say({
-			"For two minor tokens, you can buy one gnomish {supply} package! For eight tokens, you can buy a {muck} remover! For ten tokens, you can buy a {mission} crystal. For fifteen tokens, you can buy a crystal {lamp} or a mushroom {backpack}. ...",
-			"For seventy tokens, I can offer you a voucher for an {addition to the soil guardian outfit}, or a voucher for an {addition to the crystal warlord armor outfit}.",
-		}, npc, creature)
-	elseif config[message] then
-		local itemType = ItemType(config[message].itemid)
-		npcHandler:say(string.format("Do you want to trade %s %s for %d %s tokens?", (itemType:getArticle() ~= "" and itemType:getArticle() or ""), itemType:getName(), config[message].token.count, config[message].token.type), npc, creature)
-		npcHandler:setTopic(playerId, 1)
-		topic[playerId] = message
-	elseif MsgContains(message, "relations") then
-		local player = Player(creature)
-		if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.QuestLine) >= 25 then
-			npcHandler:say("Our relations improve with every mission you undertake on our behalf. Another way to improve your relations with us gnomes is to trade in minor crystal tokens. ...", npc, creature)
-			npcHandler:say("Your renown amongst us gnomes is currently {" .. math.max(0, player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank)) .. "}. Do you want to improve your standing by sacrificing tokens? One token will raise your renown by 5 points. ", npc, creature)
-			npcHandler:setTopic(playerId, 2)
+		say(lines.major)
+		topic[playerId] = 0
+		return true
+	end
+
+	for _, offer in ipairs(OFFERS) do
+		if table.contains(offer.words, said) then
+			say(offer.text or lines[offer.line])
+			chosen[playerId] = offer
+			topic[playerId] = T_TRADE
+			return true
+		end
+	end
+
+	if MsgContains(message, "relations") then
+		if not BigfootsBurden.isRecruit(player) then
+			-- OTServBR's line (no source records hers for someone not recruited)
+			say("You are not even a recruit of the Bigfoots. Sorry I can't help you.")
+			topic[playerId] = 0
 		else
-			npcHandler:say("You are not even a recruit of the Bigfoots. Sorry I can't help you.", npc, creature)
+			say({ lines.relations[1], string.format(lines.relations[2], BigfootsBurden.renown(player)) })
+			topic[playerId] = T_RELATIONS
 		end
-	elseif npcHandler:getTopic(playerId) == 3 then
-		local amount = getMoneyCount(message)
-		if amount > 0 then
-			npcHandler:say("Do you really want to trade " .. amount .. " minor tokens for " .. amount * 5 .. " renown?", npc, creature)
-			renown[playerId] = amount
-			npcHandler:setTopic(playerId, 4)
-		end
+		return true
+	elseif MsgContains(message, "crystal") then
+		-- her plain topic, after the offers: an N3 keyword would answer "crystal warlord outfit" before them (L47)
+		say(lines.crystal)
+		topic[playerId] = 0
+		return true
 	elseif MsgContains(message, "items") then
-		npcHandler:say("Do you need to buy any mission items?", npc, creature)
-		npcHandler:setTopic(playerId, 5)
-	elseif MsgContains(message, "yes") then
-		if npcHandler:getTopic(playerId) == 1 then
-			local player, targetTable = Player(creature), config[topic[playerId]]
-			if player:getItemCount(targetTable.token.id) < targetTable.token.count then
-				npcHandler:say("Sorry, you don't have enough " .. targetTable.token.type .. " tokens with you.", npc, creature)
-				npcHandler:setTopic(playerId, 0)
-				return true
-			end
+		say(lines.items)
+		topic[playerId] = T_ITEMS
+		return true
+	elseif MsgContains(message, "statues") or MsgContains(message, "statue") then
+		say(lines.statues)
+		topic[playerId] = T_STATUES
+		return true
+	end
 
-			local item = Game.createItem(targetTable.itemid, 1)
-			local weight = 0
-			weight = ItemType(item.itemid):getWeight(item:getCount())
-
-			if player:addItemEx(item) ~= RETURNVALUE_NOERROR then
-				if player:getFreeCapacity() < weight then
-					npcHandler:say("First make sure you have enough capacity to hold it.", npc, creature)
-				else
-					npcHandler:say("First make sure you have enough space in your inventory.", npc, creature)
-				end
-				npcHandler:setTopic(playerId, 0)
-				return true
-			end
-
-			player:removeItem(targetTable.token.id, targetTable.token.count)
-			npcHandler:say("Here have one of our " .. item:getPluralName() .. ".", npc, creature)
-			npcHandler:setTopic(playerId, 0)
-		elseif npcHandler:getTopic(playerId) == 2 then
-			npcHandler:say("How many tokens do you want to trade?", npc, creature)
-			npcHandler:setTopic(playerId, 3)
-		elseif npcHandler:getTopic(playerId) == 4 then
-			local player = Player(creature)
-			if player:removeItem(16128, renown[playerId]) then
-				player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank, math.max(0, player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank)) + renown[playerId] * 5)
-				player:checkGnomeRank()
-				npcHandler:say("As you wish! Your new renown is {" .. player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.Rank) .. "}.", npc, creature)
-			else
-				npcHandler:say("You don't have these many tokens.", npc, creature)
-			end
-			npcHandler:setTopic(playerId, 0)
-		elseif npcHandler:getTopic(playerId) == 5 then
-			npc:openShopWindow(creature)
-			npcHandler:say("Let us see if I have what you need.", npc, creature)
-			npcHandler:setTopic(playerId, 0)
+	if current == T_STATUES then
+		local statue = STATUES[said]
+		topic[playerId] = 0
+		if not statue then
+			say(lines.other)
+			return true
 		end
-	elseif MsgContains(message, "no") and table.contains({ 1, 3, 4, 5 }, npcHandler:getTopic(playerId)) then
-		npcHandler:say("As you like.", npc, creature)
-		npcHandler:setTopic(playerId, 0)
+		for _, piece in ipairs(statue.pieces) do
+			if player:getItemCount(piece) < 1 then
+				say(lines.statueNoParts)
+				return true
+			end
+		end
+		-- the statue first (a full backpack keeps the pieces), then the pieces; a piece that cannot be taken undoes it all
+		local made = player:addItem(statue.statue, 1, false)
+		if not made then
+			-- OTServBR's room line
+			say("First make sure you have enough space in your inventory.")
+			return true
+		end
+		local taken = {}
+		for _, piece in ipairs(statue.pieces) do
+			if not player:removeItem(piece, 1) then
+				made:remove()
+				for _, back in ipairs(taken) do
+					player:addItem(back, 1)
+				end
+				say(lines.statueNoParts)
+				return true
+			end
+			taken[#taken + 1] = piece
+		end
+		-- no recording has her line for a statue made: her line for a trade done (TibiaWiki BR)
+		say(lines.missionCrystalYes)
+		return true
+	elseif current == T_COUNT then
+		local amount = said:match("^%d+$") and tonumber(said) or nil
+		if not amount or amount < 1 then
+			say(lines.other)
+			topic[playerId] = 0
+		elseif player:getItemCount(MINOR) < amount then
+			say(lines.relationsTooMany)
+			topic[playerId] = 0
+		else
+			chosen[playerId] = amount
+			say(string.format(lines.relationsCount[1], amount, amount * 5))
+			topic[playerId] = T_CONFIRM
+		end
+		return true
+	end
+
+	if MsgContains(message, "yes") then
+		if current == T_TRADE and type(chosen[playerId]) == "table" then
+			local offer = chosen[playerId]
+			local token = offer.minor and MINOR or MAJOR
+			topic[playerId] = 0
+			if player:getItemCount(token) < offer.count then
+				-- OTServBR's line
+				say("Sorry, you don't have enough " .. (offer.minor and "minor" or "major") .. " tokens with you.")
+				return true
+			end
+			local before = player:getItemCount(offer.item)
+			local item = Game.createItem(offer.item, 1)
+			if not item then
+				return true
+			end
+			if player:addItemEx(item) ~= RETURNVALUE_NOERROR then
+				-- OTServBR's lines
+				if player:getFreeCapacity() < ItemType(offer.item):getWeight() then
+					say("First make sure you have enough capacity to hold it.")
+				else
+					say("First make sure you have enough space in your inventory.")
+				end
+				return true
+			end
+			-- the tokens, checked: if they cannot be taken, the item goes back (by count: a stackable one may have merged)
+			if not player:removeItem(token, offer.count) then
+				local added = player:getItemCount(offer.item) - before
+				if added > 0 then
+					player:removeItem(offer.item, added)
+				end
+				say("Sorry, you don't have enough " .. (offer.minor and "minor" or "major") .. " tokens with you.")
+				return true
+			end
+			say(lines.missionCrystalYes)
+		elseif current == T_RELATIONS then
+			say(lines.relationsYes)
+			topic[playerId] = T_COUNT
+		elseif current == T_CONFIRM and type(chosen[playerId]) == "number" then
+			local amount = chosen[playerId]
+			topic[playerId] = 0
+			if player:removeItem(MINOR, amount) then
+				BigfootsBurden.addRenown(player, amount * 5)
+				say(string.format(lines.relationsDone[1], BigfootsBurden.renown(player)))
+			else
+				say(lines.relationsTooMany)
+			end
+		elseif current == T_ITEMS then
+			npc:openShopWindow(creature)
+			say(lines.itemsYes)
+			topic[playerId] = 0
+		end
+		return true
+	elseif MsgContains(message, "no") and current ~= 0 then
+		say(current == T_ITEMS and lines.itemsNo or "As you like.")
+		topic[playerId] = 0
+		return true
 	end
 	return true
 end
 
 local function onReleaseFocus(npc, creature)
 	local playerId = creature:getId()
-	topic[playerId], renown[playerId] = nil, nil
+	topic[playerId], chosen[playerId] = nil, nil
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Oh, hello! I'm the gnome-human relations assistant. I am here for you to trade your tokens for {equipment}, resupply you with mission {items} and talk to you about your {relations} to us gnomes! ...")
+if BigfootsBurdenLines then
+	npcHandler:setMessage(MESSAGE_GREET, BigfootsBurdenLines.gnomally.greet)
+end
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+-- N3 BEGIN (generated by tools/npc-audit/n3-apply.php from deploy/n3/bigfoots_burden.json: edit the JSON, not this block)
+-- CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Kazordoon/Gnomegate/Gnomally.txt; copy in deploy/n3/src/gnomes): the plain topics (P0-H1); its quest words are its quest code (lib/quests/bigfoots_burden.lua, BigfootsBurdenLines)
+keywordHandler:addKeyword({ "global warming", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Those below are heating up the earth. Probably to burn everything but themselves." })
+keywordHandler:addKeyword({ "those below", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "We know only little about our major enemy. All we know is that they are cruel slavers and responsible for the global warming." })
+keywordHandler:addKeyword({ "mushrooms", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Ha! What you have seen so far can hardly be called mushrooms. If you ever enter one of the ancient gnomish holds, you could see mushrooms so big that entire gnomish armies are garrisoned in there." })
+keywordHandler:addKeyword({ "surface", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "For all I heard it has to be a place of incredible poverty! They say peole there are so poor, that they even are often out of doors!" })
+keywordHandler:addKeyword({ "gnome", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "We gnomes are masters of growing and working crystals and we also mastered the raising of a variety of mushrooms for different purposes." })
+keywordHandler:addKeyword({ "dwarf", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "Technically dwarfs are surface dwellers too" })
+keywordHandler:addKeyword({ "thais", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "We have established a teleport outpost somewhere near the city, although not many gnomes use it at the moment to visit this strange city." })
+keywordHandler:addKeyword({ "sky", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = "My mother warned me not to look up to the sky because the neck could get permanently locked in that position." })
+npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye and come again.")
+-- N3 END
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 
 -- npcType registering the npcConfig table

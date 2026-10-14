@@ -1,0 +1,45 @@
+{{Infobox_NPC|List={{{1|}}}|GetValue={{{GetValue|}}} 
+| name        = Gnomally
+| job         = Comerciante de Equipamentos
+| job2        = Comerciante de Ferramentas
+| job3        = Comerciante de Itens Especiais
+| job4        = Gnome
+| city        = Gnomish Outposts
+| subarea     = Gnomebase
+| location    = [[Gnomebase]] ({{Mapa|32795,31746,10:1|aqui}}). 
+| implemented = 9.6
+| notes       = Gnomally troca alguns equipamentos, itens de domar, outfits e addons por [[Minor Crystalline Token|Minor]] e [[Major Crystalline Token]]s:
+* Diga '''Hi - Equipment - Minor / Major''' e o nome do item que você quer comprar.
+* Ela também vende alguns itens necessários para a [[Bigfoot's Burden Quest]], você deve dizer '''Hi - Items - Yes'''.
+* Além disso, ela pode trocar [[Minor Crystalline Token]]s por reputação na quest, você deve dizer '''Hi - Relations - Yes''' e depois a quantidade de tokens que você quer trocar.
+* Por último, você também pode montar as estátuas do [[Abyssador]], do [[Deathstrike]] e do [[Gnomevil]] se você entregar todas as partes para ela, diga '''Hi - Statues''' e o nome do boss que você quer montar.
+| buysell  = sim
+| buys     = Nada.
+| sells    = {{Trades/Sell
+| Gnomish Supply Package
+| Muck Remover
+| Red Teleport Crystal
+| Crystal Lamp
+| Mushroom Backpack
+| Gnomish Voucher Type CA1
+| Gnomish Voucher Type MA1
+| Gill Gugel
+| Gill Coat
+| Gill Legs
+| Spellbook of Vigilance
+| Prismatic Helmet
+| Prismatic Armor
+| Prismatic Legs
+| Prismatic Boots
+| Prismatic Shield
+| Gnomish Voucher Type CB
+| Gnomish Voucher Type MB
+| Iron Loadstone
+| Glow Wine
+| Bell
+| Gnomish Crystal Package
+| Gnomish Extraction Crystal
+| Gnomish Repair Crystal
+| Gnomish Spore Gatherer
+| Little Pig}}
+}}<noinclude>[[Categoria:NPC em Revisão]]</noinclude>

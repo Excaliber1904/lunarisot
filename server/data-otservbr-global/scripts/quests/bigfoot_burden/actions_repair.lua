@@ -1,6 +1,7 @@
 local bigfootRepair = Action()
 function bigfootRepair.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	if not target:isMonster() then
+	-- LunarisOT (P0-H1): a use without a creature hands the engine's stand-in table, which has no methods
+	if type(target) ~= "userdata" or not target:isCreature() or not target:isMonster() then
 		return false
 	end
 

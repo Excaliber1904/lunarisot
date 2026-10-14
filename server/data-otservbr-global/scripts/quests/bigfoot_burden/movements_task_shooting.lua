@@ -1,9 +1,10 @@
-local function doCreateDummy(cid, position, storv)
-	local player = Player(cid)
-	if not player then
-		return true
-	end
+-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): each platform's target chain carries a token (`chains[x]`): a step off
+-- ends it, a step back on starts a new one and the old one stops (a step off and back on within 4 s used to run two
+-- chains, targets twice as often, one more per re-step); the global `thingpos` is local; the step-out checks a player.
+-- The chain used the platform's x as a global storage key; a Lua table is enough (nothing else reads it).
+local chains = {}
 
+local function clearTarget(position)
 	local tile = Tile(position)
 	if tile then
 		local thing = tile:getTopVisibleThing()
@@ -11,14 +12,17 @@ local function doCreateDummy(cid, position, storv)
 			thing:remove()
 		end
 	end
+end
 
-	if Game.getStorageValue(storv) == 0 then -- Only spawn the target if the storage corresponds that someone is there shooting
+local function doCreateDummy(cid, position, platformX, token)
+	clearTarget(position)
+	if chains[platformX] ~= token or not Player(cid) then
 		return true
 	end
 
 	position:sendMagicEffect(CONST_ME_POFF)
 	Game.createItem(math.random(15710, 15711), 1, position)
-	addEvent(doCreateDummy, 4 * 1000, cid, position, storv)
+	addEvent(doCreateDummy, 4 * 1000, cid, position, platformX, token)
 end
 
 local shootingPos = {
@@ -39,19 +43,12 @@ function taskShooting.onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 
-	thingpos = Position(position.x, position.y - 5, position.z)
-	local tile = Tile(thingpos)
-	if tile then
-		local thing = tile:getTopVisibleThing()
-		if thing and table.contains({ 15710, 15711 }, thing.itemid) then
-			thing:remove()
-		end
-	end
-
-	Game.setStorageValue(position.x, 1) -- Set global storage for the script to know if someone is there shooting
-	local playerPosition = player:getPosition()
+	local targetPosition = Position(position.x, position.y - 5, position.z)
+	clearTarget(targetPosition)
+	local token = (chains[position.x] or 0) + 1
+	chains[position.x] = token
 	position:sendMagicEffect(CONST_ME_POFF)
-	doCreateDummy(player.uid, Position(playerPosition.x, playerPosition.y - 5, 10), position.x)
+	doCreateDummy(player:getId(), targetPosition, position.x, token)
 	return true
 end
 
@@ -62,17 +59,14 @@ taskShooting:register()
 
 taskShooting = MoveEvent()
 function taskShooting.onStepOut(creature, item, position, fromPosition)
-	Game.setStorageValue(fromPosition.x, 0)
-
-	-- Remove the target if it remains there
-	thingpos = Position(position.x, position.y - 5, position.z)
-	local tile = Tile(thingpos)
-	if tile then
-		local thing = tile:getTopVisibleThing()
-		if thing and table.contains({ 15710, 15711 }, thing.itemid) then
-			thing:remove()
-		end
+	if not creature:isPlayer() then
+		return true
 	end
+
+	-- the chain stops: a later step on starts a new token (kept as a number so a step back never reuses an old one)
+	chains[fromPosition.x] = (chains[fromPosition.x] or 0) + 1
+	clearTarget(Position(position.x, position.y - 5, position.z))
+	return true
 end
 
 for b = 1, #shootingPos do

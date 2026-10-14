@@ -1,0 +1,624 @@
+{{Infobox_Quest|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name        = Dangerous Depths Quest
+| reward      = [[Achievements]], [[Surprise Jar]]s e acesso à [[Warzone 4]], [[Warzone 5]] e [[Warzone 6]].
+| location    = [[Gnome Deep Hub]]
+| questloc    = 
+| lvl         = 100
+| lvlreq      = 250+
+| duration    = Longa
+| team        = 15 jogadores
+| teamnote    = Para as salas dos bosses.
+| dif         = 3
+| imgleg      = Gong
+| premium     = sim
+| implemented = 11.50
+| dangers     = [[Cave Devourer]], [[Chasm Spawn]], [[Deepworm]], [[Diremaw]], [[Drillworm]], [[Elder Wyrm]], [[High Voltage Elemental]], [[Humongous Fungus]], [[Lava Lurker]], [[Lost Exile]], [[Makeshift Home]], [[Mole]], [[Ravenous Lava Lurker]], [[Spit Nettle]], [[Tunnel Tyrant]].
+| mini        = Nenhum.
+| bosses      = [[The Baron from Below]], [[The Count Of The Core]], [[The Duke Of The Depths]] e [[Ancient Spawn of Morgathla]].
+| legend      = Os Gnomos e os Dwarfs juntaram forças para combater e analisar uma ameaça iminente, espreitando bem abaixo da superfície.
+| spoiler     =
+__NOTOC__
+= Avisos =
+* Todos os bosses da quest com excessão do Ancient Spawn of Morgathla poderão ser enfrentados novamente a cada '''04 horas'''.
+* O Ancient Spawn of Morgathla poderá ser enfrentado novamente logo após ser derrotado conforme a quantidade de [[Strange Mallet]]s que o time têm.
+
+= Requerimentos = 
+* Nível 100 para entrar na [[Gnome Deep Hub]].
+* Suprimentos.
+
+= Método =
+A entrada do [[Gnome Deep Hub]] fica em [[Kazordoon]], ({{mapa|32623,31863,11:2|aqui}}). Para ter acesso às Warzones 4, 5 e 6, você terá que ajudar os '''Dwarfs''', os '''Gnomes''' e os '''Scouts''' em missões diárias. Cada missão lhe renderá 01 ou 02 pontos. São necessários '''15 pontos''' para os personagens que não possuem a [[Bigfoot's Burden Quest]] completa e '''10 pontos''' para os que possuem. Completando os pontos necessários e entregando para o respectivo NPC, o acesso às Warzones será liberado. Esse bônus de 05 pontos é ganho pela quantidade de Warzones antigas que você já fez e não necessariamente pelos pontos acumulados da [[Bigfoot's Burden Quest]].
+
+<table style="margin-left:auto; margin-right:auto;">
+      <tr>
+         <td><span class="titulo-quest">'''Gnome Deep Hub:'''</span></td>
+      </tr>
+      <tr>
+         <td>[[Arquivo:Mapa Gnome Hub Completo.png|680px]]</td>
+      </tr>
+</table>
+
+{{{!}} class="wikitable" style="width:65%; margin-left:auto; margin-right:auto;"
+{{!}}-
+! Grupo !! Tasks !! Pontuação !! Surprise Jar !! Bônus*
+{{!}}-
+{{!}} rowspan="2" {{!}} Dwarfs
+{{!}} Home Improvement
+{{!}} 1
+{{!}} 1
+{{!}} +1 Ponto e +1 Surprise Jar
+{{!}}-
+{{!}} Subterranean Life
+{{!}} 1
+{{!}} 1
+{{!}} Nenhum
+{{!}}-
+{{!}} rowspan="3" {{!}} Gnomes
+{{!}} Gnomal Warming
+{{!}} 1
+{{!}} 1
+{{!}} Nenhum
+{{!}}-
+{{!}} Ordnance
+{{!}} 1
+{{!}} 1
+{{!}} +1 Ponto e +1 Surprise Jar
+{{!}}-
+{{!}} Uncharted Territory
+{{!}} 1
+{{!}} 1
+{{!}} +1 Ponto e +1 Surprise Jar
+{{!}}-
+{{!}} rowspan="2" {{!}} Scouts
+{{!}} Explosive Growth
+{{!}} 1
+{{!}} 1
+{{!}} +1 Ponto e +1 Surprise Jar
+{{!}}-
+{{!}} Pesticide
+{{!}} 1
+{{!}} 1
+{{!}} Nenhum
+{{!}}-
+{{!}} colspan="5" {{!}} '''Obs:''' Para obter o bônus é preciso cumprir determinados requisitos de cada task, para mais informações, verifique o spoiler da respectiva task.
+{{!}}}
+
+== [[Arquivo:Gong.gif|50px|link=]] Tasks [[Arquivo:Gong.gif|50px|link=]] ==
+<table style="width:100%; text-align:center; margin-left:auto; margin-right:auto; border-spacing:0px">
+      <tr>
+         <td style="width:32%; padding: 5px 10px 0px 10px; text-align:center; border-radius:10px; border: 1px dashed #CEDFF2; background-color:#E8F2F8;">
+            <table style="width:100%; vertical-align:center; border-collapse:collapse;">
+                  <tr>
+                     <td style="width:10%; height:50px; text-align:left; border-bottom:1px solid #CEDFF2;">[[Arquivo:Surprise Jar.gif|link=]]</td> 
+                     <td style="width:90%; height:50px; text-align:left; border-bottom:1px solid #CEDFF2;"><span class="titulo-quest">'''Warzone 4'''</span></br>''Gnomes Tasks''</span></td>
+                  </tr>
+                  <tr>
+                     <td colspan="2" style="width:100%; height:350px; text-align:left; vertical-align:top; padding:0px 0px 10px 0px;">
+O representante dos '''Gnomes''' e supervisor da [[Warzone 4]] é o NPC [[Gnomus]]. Ele está localizado à oeste do [[Gnome Deep Hub]], ({{mapa|33751,32167,14:2|aqui}}).</br></br>Ao encontrá-lo, fale '''Hi - Help''' e ele irá te oferecer três tasks, completando 10 pontos (ou 15 pontos) de task, você terá autorização dele para entrar na '''Warzone 4'''.</br></br>Para saber como esta o seu progresso basta dizer '''Hi - Status''' ao NPC.
+* Gnomal Warming Measurements
+* Ordnance
+* Uncharted Territory
+                     </td>
+                  </tr>
+            </table> 
+         </td>
+         <td style="width:0.5%;"></td>
+         <td style="width:32%; padding: 5px 10px 0px 10px; text-align:center; border-radius:10px; border: 1px dashed #CEDFF2; background-color:#E8F2F8;">
+            <table style="width:100%; text-align:center; border-collapse:collapse;">
+                  <tr>
+                     <td style="width:10%; height:50px; text-align:left; border-bottom:1px solid #CEDFF2;">[[Arquivo:Surprise Jar.gif|link=]]</td> 
+                     <td style="width:90%; height:50px; text-align:left; border-bottom:1px solid #CEDFF2;"><span class="titulo-quest">'''Warzone 5'''</span></br>''Dwarfs Tasks''</span></td>
+                  </tr>
+                  <tr>
+                     <td colspan="2" style="width:100%; height:350px; text-align:left; vertical-align:top; padding:0px 0px 10px 0px;">
+O representante dos '''Dwarfs''' e supervisor da [[Warzone 5]] é o NPC [[Klom Stonecutter]]. Ele está localizado ao sul da [[Gnome Deep Hub]], ({{mapa|33776,32206,14:2|aqui}}).</br></br>Ao encontrá-lo, fale '''Hi - Help''' e ele irá te oferecer duas tasks, completando 10 pontos (ou 15 pontos) de task, você terá autorização dele para entrar na '''Warzone 5'''.</br></br>Para saber como esta o seu progresso basta dizer '''Hi - Status''' ao NPC.
+* Home Improvement
+* Subterranean Life
+
+                     </td>
+                  </tr>
+            </table> 
+         </td>
+         <td style="width:0.5%;"></td>
+         <td style="width:32%; padding: 5px 10px 0px 10px; text-align:center; border-radius:10px; border: 1px dashed #CEDFF2; background-color:#E8F2F8;">
+            <table style="width:100%; text-align:center; border-collapse:collapse;">
+                  <tr>
+                     <td style="width:10%; height:50px; text-align:left; border-bottom:1px solid #CEDFF2;">[[Arquivo:Surprise Jar.gif|link=]]</td> 
+                     <td style="width:90%; height:50px; text-align:left; border-bottom:1px solid #CEDFF2;"><span class="titulo-quest">'''Warzone 6'''</span></br>''Scouts Tasks''</span></td>
+                  </tr>
+                  <tr>
+                     <td colspan="2" style="width:100%; height:350px; text-align:left; vertical-align:top; padding:0px 0px 10px 0px;">
+O representante dos '''Scouts''' e supervisor da [[Warzone 6]] é o NPC [[Lardoc Bashsmite]]. Ele está localizado à leste do [[Gnome Deep Hub]], ({{mapa|33838,32125,14:2|aqui}}).</br></br>Ao encontrá-lo, fale '''Hi - Work''' e ele irá te oferecer duas tasks, completando 10 pontos (ou 15 pontos) de task, você terá autorização dele para entrar na '''Warzone 6'''.</br></br>Para saber como esta o seu progresso basta dizer '''Hi - Status''' ao NPC.
+* Explosive Growth
+* Pesticide
+                     </td>
+                  </tr>
+            </table>
+         </td>
+      </tr>
+</table>
+
+</br><span style="display:inline-block; width:100%; text-align:center; color:#000000; font-size:12px"><b>Clique no menu para ter mais informações abaixo.</b></span></br>
+<table style="width:95%; margin-left:auto; margin-right:auto;"><tr>
+<td style="width:42.6%; border-left:1px solid #000; padding-left:8px;"><span class="titulo-quest">'''Warzone 4'''</span></br>''Gnomes Tasks''</td>
+<td style="width:28.2%; border-left:1px solid #000; padding-left:8px;"><span class="titulo-quest">'''Warzone 5'''</span></br>''Dwarfs Tasks''</td>
+<td style="width:28.6%; border-left:1px solid #000; padding-left:8px;"><span class="titulo-quest">'''Warzone 6'''</span></br>''Scouts Tasks''</td>
+</tr></table>
+{{Menu Quest
+| qtdBtn            = 7
+| altura            = 45
+| boss              = não
+<!------------------------------------------------------------------------------------------------------------------------------->
+| imgBtn01          = Gnome Trignometre 
+| imgBtnSize01      = 32
+| txtBtn01          = Gnomal</br>Warming
+| tituloTxtBtn01    = Gnomal Warming Measurements
+| spoilerTxtBtn01   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 --------------------------------------------------->
+=== <span class="titulo-quest">Gnomal Warming Measurements</span> ===
+{{DASH|'''Notas:''' 
+* Aproveite para fazer esta task junto com as tasks ''Ordnance'' e ''Uncharted Territory''.
+* É possível fazer está task novamente após '''20 horas'''.
+* '''Esteja preparado para enfrentar:''' [[Ravenous Lava Lurker]]s.}}
+[[Arquivo:Dangerous Depths Warzone 4 Mapa 1-0.png|right|300px]]
+Para essa missão, Gnomus irá pedir sua ajuda para localizar os locais aonde o calor tem aumentado, para isso clique na [[Old Machine]] [[Arquivo:Old Machine.gif|link=]] próxima ao NPC para pegar o [[Gnome Trignometre]] [[Arquivo:Gnome Trignometre.gif|link=]]. Com ele em mãos, siga para a direita e use o medidor (ao lado da lava) conforme os locais indicados no mapa. '''A ordem alfabética dos locais é meramente ilustrativa, é possível fazer a medição em qualquer ordem.'''
+
+Muito cuidado com o caminho, pois está repleto de [[Ravenous Lava Lurker]]s, outro cuidado que o jogador tem que ter é com a lava, pois em determinados sqms, poderá levar um hit de até 500 na vida.
+
+<gallery mode="nolines" style="margin-left:0px;">
+Arquivo:Dangerous Depths Quest Gnomal Warming 1-1.png|Ponto A
+Arquivo:Dangerous Depths Quest Gnomal Warming 1-2.png|Ponto B
+Arquivo:Dangerous Depths Quest Gnomal Warming 1-3.png|Ponto C
+Arquivo:Dangerous Depths Quest Gnomal Warming 1-4.png|Ponto D
+Arquivo:Dangerous Depths Quest Gnomal Warming 1-5.png|Ponto E
+</gallery>
+
+Retorne para o NPC [[Gnomus]] e reporte a task falando '''Hi - Help - Measuraments''' para receber:
+* 01 ponto de task.
+* 01 [[Surprise Jar]] [[Arquivo:Surprise Jar.gif|link=]]
+{{Voltar|link=Gnomal_Warming_Measurements}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 ---------------------------------------------------->
+| imgBtn02          = Ravenous Lava Lurker
+| imgBtnSize02      = 50
+| txtBtn02          = Ordnance
+| tituloTxtBtn02    = Ordnance
+| spoilerTxtBtn02   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 --------------------------------------------------->
+=== <span class="titulo-quest">Ordnance</span> ===
+{{DASH|'''Notas:''' 
+* Aproveite para fazer esta task junto com as tasks ''Gnomal Warming Measurements'' e ''Uncharted Territory''.
+* É possível fazer está task novamente após '''20 horas'''.
+* '''Esteja preparado para enfrentar:''' [[Ravenous Lava Lurker]]s.}}
+[[Arquivo:Dangerous Depths Warzone 4 Mapa 1-0.png|right|300px]]
+Nesta missão, [[Gnomus]] dirá que sua equipe de escavação teve problemas em uma das minas ao leste e precisa que você vá até lá para resgatá-los. Seu objetivo é resgatar 05 [[Lost Gnome]]s e assim ganhar 01 [[Surprise Jar]]. Como bônus, se você resgatar 03 [[Gnome Pack Crawler]]s ele lhe dará outro Surprise Jar. 
+
+Essa equipe está localizada na parte sudeste da [[Deep Hub Magma Dungeon|Gnoman's Land]], ({{mapa|33997,32206,14:2|aqui}}). Assim que você se aproximar, os Gnomes irão te seguir, basta levá-los até a entrada da caverna. Já os Pack Crawlers, você terá que ficar atrás deles para que eles fujam de você, conforme eles forem fugindo, vá guiando-os até a entrada do local. '''Certifique-se de estar próximo dos monstros na entrada ou não será contado no seu Quest Log.'''
+
+Ambos são imune ao [[fire|fogo]], mas os [[Ravenous Lava Lurker]]s podem atacá-los com dano físico, então tome cuidado para eles não morrerem. Além disso, os Lost Gnomes trocam de alvo com facilidade, logo, se um jogador passar perto ele pode começar a segui-lo.</br>
+Apesar deles não atacarem, você tem que tomar MUITO cuidado enquanto escolta os Lost Gnomes ao passar em certos locais, ({{mapa|33985,32208,14:2|aqui}}, {{mapa|33935,32161,14:2|aqui}} e {{mapa|33916,32217,14:2|aqui}}), pois ''pode'' acontecer um desabamento de terra que irá lhe causar dano físico (os locais estão marcados com uma placa de '''DANGER!''') fazendo com que você receba um dano de até 1500 de HP, porém esse dano pode ser reduzido usando equipamentos apropriados ou completamente evitado conforme imagens abaixo.
+
+{{DASH|'''Obs:''' É possível trapar os respawns de [[Ravenous Lava Lurker]]s nos corredores que não estiverem sendo utilizados com caixas ou parcels, assim poderá fazer a escolta recebendo apenas alguns poucos ataques de fogo a distância, mas sem o perigo dos Gnomes ou Crawlers serem mortos pelas Ravenous Lava Lurkers.}}
+
+<gallery mode="nolines">
+Arquivo:AvisoLostGnome.jpg|Placa avisando onde pode ocorrer desmoronamento.
+Arquivo:DanoLostGnome.jpeg|Se você estiver próximo dos Lost Gnomes, terá uma chance de sofrer um alto dano devido ao desmoronamento.
+Arquivo:EsquivaLostGnome.jpeg|Jogador mantendo distância e se esquivando do desmoronamento.
+Arquivo:ReduzdanoGnome.jpg|Ao utilizar 1 [[Stone Skin Amulet]] o dano é reduzido, podendo assim evitar mortes de pessoas com pouca vida.
+</gallery>
+
+Retorne para o NPC [[Gnomus]] e reporte a task falando '''Hi - Help - Ordnance''' para receber:
+* 01 ponto de task ('''02 pontos''' caso tenha feito a task bônus dos Gnome Pack Crawlers).
+* 01 [[Surprise Jar]] [[Arquivo:Surprise Jar.gif|link=]] ('''02 Surprise Jars''' caso tenha feito a task bônus dos Gnome Pack Crawlers).
+
+{{Voltar|link=Ordnance}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 ---------------------------------------------------->
+| imgBtn03          = Gnome Chart
+| imgBtnSize03      = 32
+| txtBtn03          = Uncharted Territory
+| tituloTxtBtn03    = Uncharted Territory
+| spoilerTxtBtn03   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 --------------------------------------------------->
+=== <span class="titulo-quest">Uncharted Territory</span> ===
+{{DASH|'''Notas:''' 
+* Aproveite para fazer esta task junto com as tasks ''Gnomal Warming Measurements'' e ''Ordnance''.
+* É possível fazer está task novamente após '''20 horas'''.
+* '''Esteja preparado para enfrentar:''' [[Deepworm]]s, [[Diremaw]]s e [[Ravenous Lava Lurker]]s.}}
+
+Nesta missão, [[Gnomus]] pedirá para você mapear as áreas das minas em seu mapa. Use o [[Torn Out Page]] [[Arquivo:Torn Out Page.gif|link=]] próximo ao NPC para obter um [[Gnome Chart]] [[Arquivo:Gnome Chart.gif|link=]]. Existem seis áreas para mapear, porém você pode usar o item em '''apenas 03 locais na área dos Gnomos (Warzone 4)''' caso não queira o bônus. Os seis locais aonde você deverá usar esse item são:
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Dangerous Depths Warzone 4 Mapa 1-0.png|'''Na área das tasks da Warzone 4:'''</br>'''Lost Ruin:''' Use o item  ({{mapa|33948,32162,14:2|aqui}}).</br>'''Old Gate:''' Use o item ({{mapa|33981,32175,14:2|aqui}}).</br>'''The Gaze:''' Use o item  ({{mapa|33972,32141,14:2|aqui}}).
+Arquivo:Dangerous Depths Warzone 5 Mapa 1-0.png|'''Na área das tasks da Warzone 5:'''</br>'''Broken Tower:''' Use o item  ({{mapa|33864,32363,14:2|aqui}}).
+Arquivo:Dangerous Depths Warzone 6 Mapa 1-0.png|'''Na área das tasks da Warzone 6:'''</br>'''Outpost:''' Use o item ({{mapa|33869,32016,14:2|aqui}}).</br>'''Bastion:''' Use o item ({{mapa|33932,31989,14:2|aqui}}).
+</gallery>
+
+Retorne para o NPC [[Gnomus]] e reporte a task falando '''Hi - Help - Charting''' para receber:
+* 01 ponto de task ('''01 ponto''' caso tenha usado o item em '''03 a 05 locais''' e '''02 pontos''' caso tenha usado o item nos '''06 locais''').
+* 01 [[Surprise Jar]] [[Arquivo:Surprise Jar.gif|link=]] ('''01 Surprise Jar''' caso tenha usado o item em '''03 a 05 locais''' e '''02 Surprise Jars''' caso tenha usado o item nos '''06 locais''').
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 ---------------------------------------------------->
+| imgBtn04          = Makeshift Home
+| imgBtnSize04      = 50
+| txtBtn04          = Home</br>Improvement
+| tituloTxtBtn04    = Home Improvement
+| spoilerTxtBtn04   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 04 --------------------------------------------------->
+=== <span class="titulo-quest">Home Improvement</span> ===
+{{DASH|'''Notas:''' 
+* Aproveite para fazer esta task junto com as tasks ''Subterranean Life'' e ''Uncharted Territory''.
+* É possível fazer está task novamente após '''20 horas'''.
+* '''Esteja preparado para enfrentar:''' [[Deepworm]]s, [[Diremaw]]s e [[Lost Exile]]s.}}
+[[Arquivo:Dangerous Depths Warzone 5 Mapa 1-0.png|right|300px]]
+Encontre o NPC [[Klom Stonecutter]] e fale '''Hi - Help - Home'''. Ele pedirá para você matar 20 [[Lost Exile]]s. Se você tentar matar o [[Lost Exile]]s próximos a uma [[Makeshift Home]],ele irá simplesmente desaparecer e não vai contar no Quest Log. Para conseguir matar o [[Lost Exile]] você precisa afastá-los das [[Makeshift Home]]s, você deverá destruir algumas [[Makeshift Home]] próximas no mapa para poder matar os [[Lost Exile]]s sem que eles desapareçam.
+
+Além disso como missão bonus você deve libertar 03 [[Captured Dwarf]]s, você consegue isso quando destruir a [[Makeshift Home]], basta dar "Use" nos destroços dela e haverá a possibilidade de um [[Captured Dwarf]] aparecer, quando isso acontecer escolte ele até a entrada da caverna. Você tem '''02 minutos''' para levar o [[Captured Dwarf]] até a entrada, caso não consiga nesse tempo, ele desaparece. É recomendável escoltar os [[Captured Dwarf]]s apenas das [[Makeshift Home]]s mais próximas da entrada, pois não você não terá tempo de trazer os que estão muito distantes e eles desaparecerão no meio do caminho.
+
+Retorne para o NPC [[Klom Stonecutter]] e reporte a task falando '''Hi - Help - Home''' para receber:
+* 01 ponto de task.
+* 01 [[Surprise Jar]] [[Arquivo:Surprise Jar.gif|link=]]
+* 01 ponto de task e 01 [[Surprise Jar]] adicionais caso faça a missão bonus.
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 04 ---------------------------------------------------->
+| imgBtn05          = Diremaw
+| imgBtnSize05      = 50
+| txtBtn05          = Subterranean</br>Life
+| tituloTxtBtn05    = Subterranean Life
+| spoilerTxtBtn05   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 05 --------------------------------------------------->
+=== <span class="titulo-quest">Subterranean Life</span> ===
+{{DASH|'''Notas:''' 
+* Aproveite para fazer esta task junto com as tasks ''Home Improvement'' e ''Uncharted Territory''.
+* É possível fazer está task novamente após '''20 horas'''.
+* '''Esteja preparado para enfrentar:''' [[Deepworm]]s, [[Diremaw]]s e [[Lost Exile]]s.}}
+
+Encontre o NPC [[Klom Stonecutter]] e fale '''Hi - Help - Subterraneans'''. Ele pede a sua ajuda para exterminar um certo número de criaturas subterrâneas. Basta derrotar 50 delas, dentre [[Diremaw]]s e [[Deepworm]]s. 
+
+Retorne para o NPC [[Klom Stonecutter]] e reporte a task falando '''Hi - Help - Subterraneans''' para receber:
+* 01 ponto de task.
+* 01 [[Surprise Jar]] [[Arquivo:Surprise Jar.gif|link=]]
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 05 ---------------------------------------------------->
+| imgBtn06          = Explosive Barrel
+| imgBtnSize06      = 50
+| txtBtn06          = Explosive</br>Growth
+| tituloTxtBtn06    = Explosive Growth
+| spoilerTxtBtn06   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 06 --------------------------------------------------->
+=== <span class="titulo-quest">Explosive Growth</span> ===
+{{DASH|'''Notas:''' 
+* Aproveite para fazer esta task junto com as tasks ''Pesticide'' e ''Uncharted Territory''.
+* É possível fazer está task novamente após '''20 horas'''.
+* '''Esteja preparado para enfrentar:''' [[Deepworm]]s e [[Diremaw]]s.}}
+[[Arquivo:Dangerous Depths Warzone 6 Mapa 1-0.png|right|300px]]
+Nesta missão, Lardoc pedirá que você queime os fungos que estão crescendo pelos túneis da área ao norte dele. Ao todo são cinco salas que você deverá nas quais você deve detonar um [[Explosive Barrel]]. Assim que você entrar na área infestada, haverá uma alavanca, use-a para conseguir um barril. '''A ordem númerica dos locais é meramente ilustrativa, é possível colocar os barris nas respectivas salas em qualquer ordem.'''
+
+Feito isso arraste-o até uma das cinco salas infestadas por fungos. Você terá cerca de 10 minutos para levar o [[Explosive Barrel]] até as salas, depois desse tempo ele irá explodir sozinho, e cuidado pois, ao explodir, o personagem irá receber um dano de 1000 HP. Um set de proteção contra [[fire|fogo]] irá ajudar a reduzir esse dano. Chegando na sala a tempo, basta dar use no barril para acionar, saia de perto antes dele explodir. Essa Task pode ser feita em grupo e assim todos outros jogadores entram na Sala de Fungos e 1 deles aciona o Barril para explodir. Se estiver fazendo assim pode ser necessário que fique na Sala até o Barril explodir ou a contagem do Quest Log poderá não atualizar.
+
+'''Localização das Salas'''
+
+<gallery mode="nolines">
+Arquivo:TSW_1.png|Sala 01.
+Arquivo:TSW_2.png|Sala 02.
+Arquivo:TSW_5.png|Sala 03.
+Arquivo:TSW_4.png|Sala 04.
+Arquivo:TSW_3.png|Sala 05.
+</gallery>
+
+Retorne para o NPC [[Lardoc Bashsmite]] e reporte a task falando '''Hi - Work - Growth''' para receber:
+* 01 ponto de task ('''01 ponto''' caso tenha usado o barril em '''03 a 04 locais''' e '''02 pontos''' caso tenha usado o item nos '''05 locais''').
+* 01 [[Surprise Jar]] [[Arquivo:Surprise Jar.gif|link=]] ('''01 Surprise Jar''' caso tenha usado o barril em '''03 a 04 locais''' e '''02 Surprise Jars''' caso tenha usado o item nos '''05 locais''').
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 06 ---------------------------------------------------->
+| imgBtn07          = Gnomish Pesticides
+| imgBtnSize07      = 32
+| txtBtn07          = Pesticide
+| tituloTxtBtn07    = Pesticide
+| spoilerTxtBtn07   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 07 --------------------------------------------------->
+=== <span class="titulo-quest">Pesticide</span> ===
+{{DASH|'''Notas:''' 
+* Aproveite para fazer esta task junto com as tasks ''Explosive Growth'' e ''Uncharted Territory''.
+* É possível fazer está task novamente após '''20 horas'''.
+* '''Esteja preparado para enfrentar:''' [[Deepworm]]s e [[Diremaw]]s.}}
+
+Nesta missão, Lardoc pedirá que você neutralize [[Diremaw]]s para controlar a sua reprodução. Clique no baú próximo ao NPC para receber um [[Gnomish Pesticides]]. Com ele em mãos siga até a mina e mate os Diremaws. Feito isso, espere alguns segundos e use o Gnomish Pesticides no corpo, ao utilizar o item em '''20 Diremaws''', reporte a task ao NPC.
+
+{{DASH|'''Nota:''' Ao usar o Gnomish Pesticides, um [[Diremaw]] pode aparecer.}}
+
+<gallery mode="nolines">
+Arquivo:TSW_6.png|Baú onde é possível obter o Gnomish Pesticides.
+Arquivo:TSW_7.png|Gnomish Pesticides.
+</gallery>
+
+Retorne para o NPC [[Lardoc Bashsmite]] e reporte a task falando '''Hi - Work - Diremaws''' para receber:
+* 01 ponto de task.
+* 01 [[Surprise Jar]] [[Arquivo:Surprise Jar.gif|link=]]
+{{Separador}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 07 ---------------------------------------------------->
+}}
+
+== [[Arquivo:Gong.gif|50px|link=]] Warzones [[Arquivo:Gong.gif|50px|link=]] ==
+<span style="display:inline-block; width:100%; text-align:center; color:#000000; font-size:12px"><b>Clique no menu para ter mais informações abaixo.</b></span></br>
+
+{{Menu Quest
+| qtdBtn            = 3
+| altura            = 15
+| boss              = sim
+<!------------------------------------------------------------------------------------------------------------------------------->
+| imgBtn01          = The Baron from Below 
+| imgBtnSize01      = 50
+| txtBtn01          = Warzone 4
+| tituloTxtBtn01    = Warzone 4
+| spoilerTxtBtn01   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 --------------------------------------------------->
+=== <span class="titulo-quest">Warzone 4</span><span style="padding-left:10px">[[Arquivo:Chasm Spawn.gif|link=]]</span> ===
+{{DASH|img=Lava Pump|'''Notas:'''
+* Esta é uma missão para muitos personagens, o trabalho coletivo fará com que a tarefa de coletar os 30 fragmentos seja realizada mais rapidamente.
+* Após '''entrar''' na Warzone, você poderá entrar e sair quantas vezes quiser em um período de '''8 horas'''.}}
+
+Para liberar o acesso à Warzone 4 será necessário entrar na sala de máquinas ({{mapa|33829,32187,14:2|aqui}}), localizar e destruir pelo menos uma das [[Fragile Lava Funnel|proteções]] das [[Crude Lava Pump|máquinas de Lava]]. Existem três máquinas nessa sala e será necessário esperar algum tempo para que uma máquina destruída seja restaurada, possibilitando que sejam usadas por outros personagens. Com a máquina do local destruída, você conseguirá entrar no teleport de acesso da [[Warzone 4]]. Aqui você enfrentará algumas criaturas como: [[Mole]]s, [[Chasm Spawn]]s, [[Lava Lurker]]s, [[Drillworm]]s e [[Elder Wyrm]]s.
+
+<gallery mode="packed" heights="250px">
+Arquivo:Mapa Gnome Hub Completo.png
+Arquivo:Dangerous Depths Warzone 4 Mapa 1-1.png|Localização das Lava Pumps.
+Arquivo:Dangerous Depths Warzone 4 Mapa 1-2.png|Localização dos Cristais e do Hollow Geode.
+</gallery>
+
+<center><gallery mode="nolines">
+Arquivo:Dangerous Depths Warzone 4 1-0.png|Entrada da Sala das Lava Pumps.
+Arquivo:Dangerous Depths Warzone 4 1-1.png|Localização das Lava Pumps.
+Arquivo:Dangerous Depths Warzone 4 1-2.png|Lava Pump destruída.
+Arquivo:Dangerous Depths Warzone 4 1-3.png|Entrada da Warzone 4.
+Arquivo:Dangerous Depths Warzone 4 Crystals 1-0.png|Harvest Crystals.
+Arquivo:Dangerous Depths Warzone 4 1-4.png|Hollow Geode.
+</gallery></center>
+
+O desafio dessa Warzone, antes de chegar até seu Boss e derrota-lo, será coletar [[Heavy Crystal Fragment]] [[Arquivo:Heavy Crystal Fragment.gif|link=]] dos [[Harvestable Crystals]] espalhados pelo local. São 3 tipos diferentes, cada um com uma chance de conseguir coletar o fragmento. Após coletados os 30 fragmentos, localize o [[Hollow Geode]] [[Arquivo:Hollow Geode.gif|link=]] que fica ({{mapa|33460,32267,15:2|aqui}}) e use os fragmentos de cristais nele, fazendo com que o [[Magic Forcefield (Azul)|portal]] para a sala do boss apareça. '''Atenção: Sejam rápidos, pois o portal se fecha após 8 segundos'''.
+
+<table style="width:100%"><tr>
+<td style="width:33%; vertical-align:top; text-align:left;">
+{{DASH|img=Small Harvestable Crystals|Para o [[Small Harvestable Crystals]], a chance de conseguir pegar um [[Heavy Crystal Fragment]] será de 3 em 10. Já a chance de pegar um [[Crystal Rubbish]] será de 7 em 10.}}</td>
+
+<td style="width:33%; vertical-align:top; text-align:left;">
+{{DASH|img=Harvestable Crystals|Para o [[Harvestable Crystals]], a chance de conseguir pegar um [[Heavy Crystal Fragment]] será de 5 em 10. Já a chance de pegar um [[Crystal Rubbish]] será de 5 em 10.}}</td>
+
+<td style="width:33%; vertical-align:top; text-align:left;">
+{{DASH|img=Large Harvestable Crystal|Para o [[Large Harvestable Crystals]], a chance de conseguir pegar um [[Heavy Crystal Fragment]] será de 9 em 10. Já a chance de pegar um [[Crystal Rubbish]] será de 1 em 10.}}</td>
+</tr></table>
+
+<span class="titulo-quest">'''The Baron from Below'''</span><span style="padding-left:10px">[[Arquivo:The Baron from Below.gif|link=]]</span></br>
+
+{{DASH|'''Dica:''' Evite danos de [[Fire Damage|fogo]] a qualquer custo, pois o mesmo cura o boss. Logo [[Emberwing]] e magias como [[Hell's Core]] são completamente proibidos.}}
+{{#Widget:YouTube|id=y_tmyolUwgU|height=216|width=384}}
+Ao entrar na Sala do Boss será possível observar quatro [[Lava Hole (Inactive)|Vulcões Inativos]]. Quando eles ficarem com a aparência de um [[Lava Hole (Active)]], irão explodir, causando cerca de 1.500 de [[Fire Damage|dano de Fogo]]. Eles explodem um por vez, seguindo o sentido horário, logo, dá para evitar a maior parte desses danos vendo qual dos Vulcões ficará ativo e ficar longe dele.</br>
+Segundos após entrarem na sala, o Boss [[The Baron from Below]] aparecerá. Esse Boss possuí duas formas:
+* A primeira em seu estado normal [[The Baron from Below]] da qual todos os jogadores devem atacar;
+* A segunda em seu estado imortal, [[The Hungry Baron from Below]] do qual ele se teleporta para o norte da sala para se alimentar do [[Organic Matter]] que aparecerá ao seu lado.
+
+O melhor local para os [[Knight]]s segurarem o Boss é exatamente onde ele se teleporta, assim ele não terá para onde fugir ou ficar virando nos Shooters. Existe um chão vermelho escuro ao norte do Sala, o Boss deve ser trapado no sqm a direita desse local.
+
+A sua tarefa aqui é hitar o Boss em seu estagio mortal e quando ele for para o meio para se alimentar do [[Organic Matter]], ''TODOS'' devem atacar o Organic para que o mesmo não seja devorado pelo Boss (os jogadores terão em torno de 10 segundo para derrotá-lo). Caso os 10 segundos passem, o boss terá uma boa parte de sua vida curada, e como o Baron from Below tem bastante vida então é preciso evitar que ele se cure ou será difícil matá-lo.</br>
+Conseguindo derrotar o Organic Matter ele irá "explodir" e virar 4 [[Agressive Matter]], que também devem ser mortos rapidamente, pois batem bastante. O segredo é os Mages deixarem para usar suas UE's (menos a de fogo e a de terra) quando os Agressive Matter aparecerem. Esse Boss é provavelmente o mais chato dos três pela quantidade de mecânicas geradas pela Sala.
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Boss Wz 4.png
+</gallery>
+
+Além disso, na sala ficarão nascendo várias [[Aggressive Lava]]s durante a batalha, que precisarão ser mortas rapidamente e mantidas longe do Boss, para que não acumulem e causem danos extras ao personagens ou healem os bosses com seus danos de fogo. Um time de cerca de 15 jogadores de level 350+ que estejam bem sincronizados conseguirá derrotar esse Boss com tranquilidade.
+
+Ao derrotar o Boss e entrar no Teleport você irá estar em uma nova sala, nela apenas destrua a [[Fragile Lava Funnel|proteção]] da [[Crude Lava Pump|Lava Pump]] e volte pelo teleport para retornar para a Warzone.
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao derrotar o Baron from Below e destruir a sua máquina, você receberá o achievement '''"{{Achievement|Buried the Baron}}"'''.</br>
+[[Arquivo:Achievement.gif|link=]] Ao derrotar os 03 bosses da [[Warzone 4]], [[Warzone 5]] e [[Warzone 6]], você receberá o achievement '''"{{Achievement|Death in the Depths}}"'''.}}
+
+<span class="titulo-quest">'''Imbuements'''</span></br>
+
+{{DASH|img=Imbuing Shrine|Ao matar os 3 bosses da [[Warzone 4]], [[Warzone 5]] e [[Warzone 6]] e destruir suas respectivas máquinas, você liberará o seguinte [[Imbuements|Imbuement]] no nível '''Powerful''':
+* ''Featherweight (Aumento de Capacidade)''}}
+{{Voltar|link=Warzone_4}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 01 ---------------------------------------------------->
+| imgBtn02          = The Count Of The Core
+| imgBtnSize02      = 50
+| txtBtn02          = Warzone 5
+| tituloTxtBtn02    = Warzone 5
+| spoilerTxtBtn02   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 --------------------------------------------------->
+=== <span class="titulo-quest">Warzone 5</span><span style="padding-left:10px">[[Arquivo:Tunnel Tyrant.gif|link=]]</span> ===
+{{DASH|img=Lava Pump|'''Notas:'''
+* Esta é uma missão para muitos personagens, o trabalho coletivo fará com que a tarefa de coletar os 30 fragmentos seja realizada mais rapidamente.
+* Após '''entrar''' na Warzone, você poderá entrar e sair quantas vezes quiser em um período de '''8 horas'''.}}
+
+Para liberar o acesso à Warzone 5 será necessário entrar na sala de máquinas ({{mapa|33783,32205,14:2|aqui}}), localizar e destruir pelo menos uma das [[Fragile Lava Funnel|proteções]] das [[Crude Lava Pump|máquinas de Lava]]. Existem três máquinas nessa sala e será necessário esperar algum tempo para que uma máquina destruída seja restaurada, possibilitando que sejam usadas por outros personagens. Com a máquina do local destruída, você conseguirá entrar no teleport de acesso da [[Warzone 5]]. Aqui você enfrentará algumas criaturas como: [[Cave Devourer]]s, [[High Voltage Elemental]]s e [[Tunnel Tyrant]]s.
+
+<gallery mode="packed" heights="250px">
+Arquivo:Mapa Gnome Hub Completo.png
+Arquivo:Dangerous Depths Warzone 5 Mapa 1-1.png|Localização das Lava Pumps.
+Arquivo:Dangerous Depths Warzone 5 Mapa 1-2.png|Localização dos Cristais e do Hollow Geode.
+</gallery>
+
+<center><gallery mode="nolines">
+Arquivo:Dangerous Depths Warzone 5 1-0.png|Entrada da Sala das Lava Pumps.
+Arquivo:Dangerous Depths Warzone 5 1-1.png|Localização das Lava Pumps.
+Arquivo:Dangerous Depths Warzone 5 1-2.png|Lava Pump destruída.
+Arquivo:Dangerous Depths Warzone 5 1-3.png|Entrada da Warzone 5.
+Arquivo:Dangerous Depths Warzone 4 Crystals 1-0.png|Harvest Crystals.
+Arquivo:Dangerous Depths Warzone 5 1-4.png|Hollow Geode.
+</gallery></center>
+
+O desafio dessa Warzone, antes de chegar até seu Boss e derrota-lo, será coletar [[Heavy Crystal Fragment]] [[Arquivo:Heavy Crystal Fragment.gif|link=]] dos [[Harvestable Crystals]] espalhados pelo local. São 3 tipos diferentes, cada um com uma chance de conseguir coletar o fragmento. Após coletados os 30 fragmentos, localize o [[Hollow Geode]] [[Arquivo:Hollow Geode.gif|link=]] que fica ({{mapa|33324,32109,15:2|aqui}}) e use os fragmentos de cristais nele, fazendo com que o [[Magic Forcefield (Azul)|portal]] para a sala do boss apareça. '''Atenção: Sejam rápidos, pois o portal se fecha após 8 segundos'''.
+
+<table style="width:100%"><tr>
+<td style="width:33%; vertical-align:top; text-align:left;">
+{{DASH|img=Small Harvestable Crystals|Para o [[Small Harvestable Crystals]], a chance de conseguir pegar um [[Heavy Crystal Fragment]] será de 3 em 10. Já a chance de pegar um [[Crystal Rubbish]] será de 7 em 10.}}</td>
+
+<td style="width:33%; vertical-align:top; text-align:left;">
+{{DASH|img=Harvestable Crystals|Para o [[Harvestable Crystals]], a chance de conseguir pegar um [[Heavy Crystal Fragment]] será de 5 em 10. Já a chance de pegar um [[Crystal Rubbish]] será de 5 em 10.}}</td>
+
+<td style="width:33%; vertical-align:top; text-align:left;">
+{{DASH|img=Large Harvestable Crystal|Para o [[Large Harvestable Crystals]], a chance de conseguir pegar um [[Heavy Crystal Fragment]] será de 9 em 10. Já a chance de pegar um [[Crystal Rubbish]] será de 1 em 10.}}</td>
+</tr></table>
+
+<span class="titulo-quest">'''The Count Of The Core'''</span><span style="padding-left:10px">[[Arquivo:The Count Of The Core.gif|link=]]</span></br>
+
+{{DASH|'''Dica:''' Evite danos de [[Fire Damage|fogo]] a qualquer custo, pois o mesmo cura o boss. Logo [[Emberwing]] e magias como [[Hell's Core]] são completamente proibidos.}}
+{{#Widget:YouTube|id=clXLL8uAJG4|height=216|width=384}}
+Esse Boss é o que mais tem maneiras de se curar pela sala, mas também, o que pode ser derrotado por um quantidade menor de personagens. Ao entrar na sala, note que existirão cinco fileiras com 4 [[Obsidian Pipes|canhões]] que disparam Waves de [[fire|fogo]], causando danos de até 1.500. Não haverá lugar na sala que não será atingido por essas Waves, porem antes dos canhões dispararem eles irão ficar com uma pigmentação vermelha, assim dando tempo de se proteger e evitar esse dano andando de um lado para o outro da sala, mas esta não será uma tarefa fácil, já que irão aparecer Summons pela sala constantemente.</br>
+Teremos dois tipos de Summons:
+* O primeiro deles serão os [[Ember Beast]]s, que precisam morrer longe do boss, caso contrário, o Boss irá ficar mais forte cada vez que um desses morrer.
+* O segundo deles serão os [[Snail Slime]]s, que surgem quando o Boss recebe uma certa quantidade de dano. Estes podem ser simplesmente ignorados, já que não dão danos altos. Se decidir mata-los, faça isso longe do boss, pois se forem mortos perto dele irão curar 5.000 de sua vida.
+
+A maior parte dos danos desse Boss são de Death e os danos da Sala/Summons de [[fire|fogo]], portanto é aconselhável que os [[Knight]]s usem Set de Proteção a [[Death]] e os Shooters usem Proteção a fogo. Com organização adequada, é provável que um time de 15 personagens consiga matar o [[The Count Of The Core]].
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Boss Wz 5.png
+</gallery>
+
+A estratégia mais usada é ter um knight segurando o boss em um dos cantos, enquanto outro knight fica puxando os summons para longe.</br>
+O Time também poderá optar em deixar o Boss trapado no canto sudeste da Sala e ocupar todos os 15 sqms ao redor com players, assim impedindo os [[Snail Slime]]s de aparecerem. Desse modo a única preocupação será matar os [[Ember Beast]]s rapidamente e manter uma linha de [[Magic Wall]]s ao norte para evitar que os [[Obsidian Pipes|canhões]] de fogo atinjam o Boss e curem sua vida.
+
+Ao derrotar o Boss e entrar no Teleport você irá estar em uma nova sala, nela apenas destrua a [[Fragile Lava Funnel|proteção]] da [[Crude Lava Pump|Lava Pump]] e volte pelo teleport para retornar para a Warzone.
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao derrotar o Count of the Core e destruir a sua máquina, você receberá o achievement '''"{{Achievement|His Days are Counted}}"'''.</br>
+[[Arquivo:Achievement.gif|link=]] Ao derrotar os 03 bosses da [[Warzone 4]], [[Warzone 5]] e [[Warzone 6]], você receberá o achievement '''"{{Achievement|Death in the Depths}}"'''.}}
+
+<span class="titulo-quest">'''Imbuements'''</span></br>
+
+{{DASH|img=Imbuing Shrine|Ao matar os 3 bosses da [[Warzone 4]], [[Warzone 5]] e [[Warzone 6]] e destruir suas respectivas máquinas, você liberará o seguinte [[Imbuements|Imbuement]] no nível '''Powerful''':
+* ''Featherweight (Aumento de Capacidade)''}}
+{{Voltar|link=Warzone_5}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 02 ---------------------------------------------------->
+| imgBtn03          = The Duke Of The Depths
+| imgBtnSize03      = 50
+| txtBtn03          = Warzone 6
+| tituloTxtBtn03    = Warzone 6
+| spoilerTxtBtn03   =
+<!------------------------------- INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 --------------------------------------------------->
+=== <span class="titulo-quest">Warzone 6</span><span style="padding-left:10px">[[Arquivo:Diremaw.gif|link=]]</span> ===
+{{DASH|img=Lava Pump|'''Notas:'''
+* Esta é uma missão para muitos personagens, o trabalho coletivo fará com que a tarefa de coletar os 30 fragmentos seja realizada mais rapidamente.
+* Após '''entrar''' na Warzone, você poderá entrar e sair quantas vezes quiser em um período de '''8 horas'''.}}
+
+Para liberar o acesso à Warzone 6 será necessário entrar na sala de máquinas ({{mapa|33831,32138,14:2|aqui}}), localizar e destruir pelo menos uma das [[Fragile Lava Funnel|proteções]] das [[Crude Lava Pump|máquinas de Lava]]. Existem três máquinas nessa sala e será necessário esperar algum tempo para que uma máquina destruída seja restaurada, possibilitando que sejam usadas por outros personagens. Com a máquina do local destruída, você conseguirá entrar no teleport de acesso da [[Warzone 6]]. Aqui você enfrentará algumas criaturas como: [[Diremaw]]s, [[Deepworm]]s, [[Mole]]s, [[Humongous Fungus]] e [[Spit Nettle]]s.
+
+<gallery mode="packed" heights="250px">
+Arquivo:Mapa Gnome Hub Completo.png
+Arquivo:Dangerous Depths Warzone 6 Mapa 1-1.png|Localização das Lava Pumps.
+Arquivo:Dangerous Depths Warzone 6 Mapa 1-2.png|Localização dos Cristais e do Hollow Geode.
+</gallery>
+
+<center><gallery mode="nolines">
+Arquivo:Dangerous Depths Warzone 6 1-0.png|Entrada da Sala das Lava Pumps.
+Arquivo:Dangerous Depths Warzone 6 1-1.png|Localização das Lava Pumps.
+<!--Arquivo:Dangerous Depths Warzone 6 1-2.png|Lava Pump destruída.-->
+Arquivo:Dangerous Depths Warzone 6 1-3.png|Entrada da Warzone 6.
+Arquivo:Dangerous Depths Warzone 4 Crystals 1-0.png|Harvest Crystals.
+<!--Arquivo:Dangerous Depths Warzone 6 1-4.png|Hollow Geode.-->
+</gallery></center>
+
+O desafio dessa Warzone, antes de chegar até seu Boss e derrota-lo, será coletar [[Heavy Crystal Fragment]] [[Arquivo:Heavy Crystal Fragment.gif|link=]] dos [[Harvestable Crystals]] espalhados pelo local. São 3 tipos diferentes, cada um com uma chance de conseguir coletar o fragmento. Após coletados os 30 fragmentos, localize o [[Hollow Geode]] [[Arquivo:Hollow Geode.gif|link=]] que fica ({{mapa|33275,32316,15:2|aqui}}) e use os fragmentos de cristais nele, fazendo com que o [[Magic Forcefield (Azul)|portal]] para a sala do boss apareça. '''Atenção: Sejam rápidos, pois o portal se fecha após 8 segundos'''.
+
+<table style="width:100%"><tr>
+<td style="width:33%; vertical-align:top; text-align:left;">
+{{DASH|img=Small Harvestable Crystals|Para o [[Small Harvestable Crystals]], a chance de conseguir pegar um [[Heavy Crystal Fragment]] será de 3 em 10. Já a chance de pegar um [[Crystal Rubbish]] será de 7 em 10.}}</td>
+
+<td style="width:33%; vertical-align:top; text-align:left;">
+{{DASH|img=Harvestable Crystals|Para o [[Harvestable Crystals]], a chance de conseguir pegar um [[Heavy Crystal Fragment]] será de 5 em 10. Já a chance de pegar um [[Crystal Rubbish]] será de 5 em 10.}}</td>
+
+<td style="width:33%; vertical-align:top; text-align:left;">
+{{DASH|img=Large Harvestable Crystal|Para o [[Large Harvestable Crystals]], a chance de conseguir pegar um [[Heavy Crystal Fragment]] será de 9 em 10. Já a chance de pegar um [[Crystal Rubbish]] será de 1 em 10.}}</td>
+</tr></table>
+
+<span class="titulo-quest">'''The Duke Of The Depths'''</span><span style="padding-left:10px">[[Arquivo:The Duke Of The Depths.gif|link=]]</span></br>
+
+{{DASH|'''Dica:''' Evite danos de [[Fire Damage|fogo]] a qualquer custo, pois o mesmo cura o boss. Logo [[Emberwing]] e magias como [[Hell's Core]] são completamente proibidos.}}
+{{#Widget:YouTube|id=hILZH4pcOvw|height=216|width=384}}
+Esse é o mais forte dos três Bosses, principalmente quando esta na sua forma [[The Fire Empowered Duke|imortal]]. Ao entrar em sua sala, os personagens deverão mantê-lo trapado, para evitar que fique virando nos Shooters. (Conforme indicação da imagem abaixo - de preferência por um knight level 450 ou superior pois em sua forma imortal aumenta consideravelmente a sua força, podendo lançar Waves de 4.000 ou mais)
+
+Pouco tempo após entrar, a sala irá ter duas mecânicas:
+* Primeiro irá summonar cinco [[Fiery Heart (Criatura)|Fiery Heart]]s e, durante esse tempo, o Boss se transformará em [[The Fire Empowered Duke]] e ficará imune a todos os danos. Será preciso matar os [[Fiery Heart (Criatura)|Fiery Heart]]s o mais rápido possível, caso contrário, irão explodir, causando dano a todos na sala.
+* Após os Fiery Hearts morrerem, irão se transformar em [[Fiery Blood]]s.
+
+{{DASH|'''Dica:''' Todos Shooters devem ficar posicionados no centro do Sala para matarem os [[Fiery Heart (Criatura)|Fiery Heart]]s com suas UE's assim que eles aparecerem.}}
+
+<gallery mode="nolines" widths="300px" heights="300px">
+Arquivo:Boss Wz 6.png
+</gallery>
+
+Durante toda a batalha irão surgir [[Aggressive Lava]]s, o ideal é deixar outro [[Knight]] tirando elas de perto do Boss para ele não ser curado pelo dano de [[fire|fogo]] deles. Mas também é necessário matar as lavas constantemente, evitando que acumulem e causem danos adicionais a todos.</br>
+Se o time estiver sincronizado e matar os [[Fiery Heart (Criatura)|Fiery Heart]]s a tempo, mais tempo o Boss ficará [[The Duke Of The Depths|mortal]], fazendo assim com que um time de 15 jogadores consiga derrotar [[The Duke Of The Depths]] facilmente.
+
+Ao derrotar o Boss e entrar no Teleport você irá estar em uma nova sala, nela apenas destrua a [[Fragile Lava Funnel|proteção]] da [[Crude Lava Pump|Lava Pump]] e volte pelo teleport para retornar para a Warzone.
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao derrotar o Duke of the Depths e destruir a sua máquina, você receberá o achievement '''"{{Achievement|Duked it Out}}"'''.</br>
+[[Arquivo:Achievement.gif|link=]] Ao derrotar os 03 bosses da [[Warzone 4]], [[Warzone 5]] e [[Warzone 6]], você receberá o achievement '''"{{Achievement|Death in the Depths}}"'''.}}
+
+<span class="titulo-quest">'''Imbuements'''</span></br>
+
+{{DASH|img=Imbuing Shrine|Ao matar os 3 bosses da [[Warzone 4]], [[Warzone 5]] e [[Warzone 6]] e destruir suas respectivas máquinas, você liberará o seguinte [[Imbuements|Imbuement]] no nível '''Powerful''':
+* ''Featherweight (Aumento de Capacidade)''}}
+{{Voltar|link=Warzone_6}}
+<!--------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO Nº 03 ---------------------------------------------------->
+| imgBtnBoss        = Ancient Spawn of Morgathla
+| imgBtnSizeBoss    = 50
+| txtBtnBoss        = The Final Battle -</br>Ancient Spawn of Morgathla
+| tituloTxtBtnBoss  = The Final Battle - Ancient Spawn of Morgathla
+| spoilerTxtBtnBoss =
+<!------------------------------ INÍCIO DO TEXTO DO SPOILER P/ O BOTÂO DO BOSS --------------------------------------------------->
+=== <span class="titulo-quest">The Final Battle - Ancient Spawn of Morgathla</span> [[Arquivo:Ancient Spawn of Morgathla.gif|link=]] ===
+[[Arquivo:Dangerous Depths Quest Morgathla 1-0.png|300px|thumb|right|Sala de entrada para o boss Ancient Spawn of Morgathla.]]
+Após derrotar os três Bosses das Warzones 4, 5 e 6 você terá direito de matar o World Boss [[Ancient Spawn of Morgathla]]. Ele pode ser acessado através de um [[Huge Red Crystal|grande cristal vermelho]] [[Arquivo:Huge Red Crystal08.gif|50px|link=]] que fica no andar abaixo do NPC [[Gnomus]] ({{mapa|33751,32165,14:2|aqui}}). Basta dar ''use'' no cristal e você será teleportado até uma sala onde encontrará o NPC [[Gnominimus]]. Ele dirá que para abrir o teleport da sala é preciso usar um Strange Mallet no gongo dourado ao norte. O Strange Mallet é divido em três partes que são dropadas dos bosses das Warzones 4, 5 e 6.
+
+<gallery mode="nolines" widths="250px" heights="250px">
+Arquivo:Dangerous Depths Quest Morgathla Mapa 1-1.png
+Arquivo:Dangerous Depths Quest Morgathla Mapa 1-2.png
+</gallery>
+
+<gallery mode="nolines">
+Arquivo:Dangerous Depths Quest Morgathla 1-1.png|Grande cristal vermelho.
+Arquivo:Dangerous Depths Quest Morgathla 1-2.png|Sala com o gongo.
+Arquivo:Achiev Scourge.png|Time finalizando a quest.
+</gallery>
+
+Obtenha o [[Mallet Head]] [[Arquivo:Mallet Head.gif|link=]], [[Mallet Handle]] [[Arquivo:Mallet Handle.gif|link=]] e [[Mallet Pommel]] [[Arquivo:Mallet Pommel.gif|link=]] e volte ao NPC [[Gnominimus]]. 
+
+Fale '''Hi - Strange Mallet - Yes''', ele irá juntar as três partes. Depois disso junte um time (geralmente com mais de 30 jogadores) e assim poderá enfrentar o [[Ancient Spawn of Morgathla]]. Vá até o [[Gong|Gongo Dourado]] [[Arquivo:Gong.gif|link=]] e use o [[Strange Mallet]] [[Arquivo:Strange Mallet.gif|link=]] nele por cerca de três vezes para que o teleport se abra, você verá a mensagem <span style="color: #D14703;">'''BOOOOOOOONG!'''</span> ('''Cuidado:''' o Strange Mallet irá quebrar e desaparecer uma vez que o portal abrir, então tenha certeza de que seu time está pronto para ir antes de fazer isso). A pedra próxima [[Arquivo:Sulphur Stone.gif|link=]] do gongo se transformará em um teleport [[Arquivo:Magic Forcefield (Azul).gif|link=]] e todos os jogadores devem entrar nele rapidamente. '''A partir de agora o grupo terá pouco mais de 1 Hora para derrotar o boss.'''
+
+<span class="titulo-quest">'''Estratégia:'''</span></br>
+Para enfrentar o World-Boss [[Ancient Spawn of Morgathla]] será preciso passar por 4 Salas. Toda vez que o Boss levar uma certa quantidade de danos irá desaparecer e um Teleport para próxima Sala irá se abrir. Será preciso matar várias Waves de [[Burrowing Beetle]]s para o Boss aparecer. Esses Summons são muito fortes então é preciso tomar cuidado, pois podem gerar danos acima de 1.000 facilmente em Knights.
+
+A partir da segunda Sala as coisas ficam ainda mais perigosas. Agora terão [[Sulphur Geysir]]s que geram danos acima de 1.000 e outro [[Obsidian Pipes|mecanismo de explosão]] que gera danos acima de 2.500. Note que eles ficam com a pigmentação vermelha antes de disparar então tome cuidado ou poderá leva um dano combinado desses mecanismos e morrer de imediato. A cada Sala que você passa, irá aparecer um mecanismo a mais dos já mencionados. Os Mages devem ficar de Utamo constantemente e os Paladinos usar [[Energy Ring]]s antes do mecanismo disparar. Vocês também poderão colocar [[Magic Wall]]s em volta de si mesmos para segurar a maior parte dos danos.</br>
+
+Durante a batalha com o [[Ancient Spawn of Morgathla]] algumas [[Hungry Brood]] iram aparecer. Mate elas rapidamente e não deixe que o Boss passe sobre o corpo delas ou irá curar sua vida. Em alguns momentos os Pisos de Cristal da Sala irão ficar com uma cor mais clara e é preciso levar o Boss em cima deles para que ele leve dano. Se o Boss começar a se curar novamente leve ele para outro piso.
+
+Após derrotar o Boss, outro Teleport irá se abrir para a Sala que contem o baú de recompensa.
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Ao derrotar o Ancient Spawn of Morgathla e abrir seu baú de recompensa, você receberá o achievement '''"{{Achievement|Scourge of Scarabs}}"'''.}}
+{{Voltar|link=The_Final_Battle_-_Ancient_Spawn_of_Morgathla}}
+<!-------------------------------- FIM DO TEXTO DO SPOILER P/ O BOTÂO DO BOSS ---------------------------------------------------->
+}}
+
+= Extras =
+<span class="titulo-quest">'''Makeshift Warrior Outfits'''</span></br>
+Ao enfrentar o boss [[Ancient Spawn of Morgathla]] ou o boss [[The Baron from Below]], você pode dropar o [[Plan for a Makeshift Armour]] com qual o qual você obtêm o [[Makeshift Warrior Outfits|Makeshift Warrior Outfit]].</br>
+
+'''Male/Female:'''</br>
+[[Arquivo:Outfit Makeshift Warrior Male.gif|link=]]
+[[Arquivo:Outfit Makeshift Warrior Female.gif|link=]]
+
+<span class="titulo-quest">'''Mole Mount'''</span></br>
+Ao enfrentar os bosses [[Ancient Spawn of Morgathla]], [[The Baron from Below]], [[The Count Of The Core]] ou [[The Duke Of The Depths]], você pode dropar um [[Candle Stump]] [[Arquivo:Candle Stump.gif|link=]] que serve para domar uma [[Mole]].</br>
+
+'''Montaria:'''</br>
+[[Arquivo:Mole (Mount).gif|link=]]</br>
+
+{{DASH|[[Arquivo:Achievement.gif|link=]] Após domar uma Mole, você receberá o achievement '''"{{Achievement|Up the Molehill}}"'''.}}
+
+<span class="titulo-quest">'''Parabéns, você concluiu a quest!'''</span></br>
+
+Para addons do outfit, confira outros spoilers:
+
+* [[Makeshift Warrior Outfits Quest]] para os Addons 1 & 2. 
+
+Para outros mistérios:
+{{Veja|Quests}}
+}}

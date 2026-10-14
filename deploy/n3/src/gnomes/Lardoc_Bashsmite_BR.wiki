@@ -1,0 +1,54 @@
+{{Infobox_NPC|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name        = Lardoc Bashsmite
+| job         = Recrutador
+| city        = Gnomish Outposts
+| subarea     = Gnome Deep Hub
+| location    = [[Gnome Deep Hub]] ({{mapa|33837,32124,14:1|aqui}}).
+| implemented = 11.50
+| notes       = Este NPC possui [[Tarefas Diárias]].
+<noinclude><p><spoiler>* Faz parte da [[Dangerous Depths Quest]].</spoiler></p></noinclude>
+| buysell     = não
+| falas       = 
+''Jogador:'' '''Hi'''</br>
+'''Lardoc Bashsmite:''' Since you are obviously not one of my relatives who pays me a long overdue visit, we should get work right away. We'll see if you can prove your worth to our alliance.</br>
+''Jogador:'' '''Work'''</br>
+'''Lardoc Bashsmite:''' Here's the situation: a tide of hazardous bugs, the gnomes named them diremaws, threatens our base. Then there is some kind of growth which seems connected to them somehow. We need to get rid of both.</br>
+''Jogador:'' '''diremaws'''</br>
+'''Lardoc Bashsmite:''' The gnomes say that these creatures seem to thrive on mushroom sponges. But not only that, apparently they also lay eggs in their own cadavers to breed even faster. ...</br>
+'''Lardoc Bashsmite:''' Yes, disgusting. I guess it provides everything their offspring needs... well, we probably shouldn't go into that much further. Instead we should focus on preventing that from happening. ...</br>
+'''Lardoc Bashsmite:''' If I understood that correctly, the gnomes 'grew' a device to completely neutralise diremaw corpses. Acting as a very effective counter measure. ...</br>
+'''Lardoc Bashsmite:''' A lot of corpses are lying around wherever these creatures are being hunted. Now all we need are, you guessed it, volunteers to clean up as many of those remains as possible ...</br>
+'''Lardoc Bashsmite:''' Are you willing to help?</br>
+''Jogador:'' '''Yes'''</br>
+'''Lardoc Bashsmite:''' Noted. Get one of the gnomish devices from the container next to me and 'use' it on any diremaw corpses to effectively neutralise them. At least the gnomes told me this will work - good luck!</br>
+''Jogador:'' '''Growth'''</br>
+'''Lardoc Bashsmite:''' I can't explain that stuff, even the gnomes don't know what grows in those caves. All we know is that this stuff brought about all the diremaws we are now facing. ...</br>
+'''Lardoc Bashsmite:''' This vermin is somehow attracted to this sponge, my guess is they use it as a nourishment, too. We need to get rid of the stuff regularly to reduce their numbers to a manageable level. ...</br>
+'''Lardoc Bashsmite:''' We hauled our explosives down there - and I mean ALL our explosives. Dangerous? Indeed, so we positioned someone down there to actually watch this depot. ...</br>
+'''Lardoc Bashsmite:''' We built an iron fence around it and added a mechanism to quickly get barrel if need be. Then an... accident happened to our guard down there and ...</br>
+'''Lardoc Bashsmite:''' Well, to make a long story short, the barrels are unguarded right now and the diremaws are now too numerous and we are in desperate need of volunteers. ...</br>
+'''Lardoc Bashsmite:''' We need someone to take those barrels to the source of the ever growing sponge and burn it down. All of it. There should be at least five locations. Are you up for that?</br>
+''Jogador:'' '''Yes'''</br>
+'''Lardoc Bashsmite:''' Noted. Now, get down there and rain some fire on them.</br>
+''Jogador:'' '''Worth'''</br>
+'''Lardoc Bashsmite:''' You're already known amongst the gnomes, member of the Bigfoot Brigade. I will make sure that the alliance learns of your deeds but you'll still need to help the dwarves and gnomes of this outpost to show your worth. ...</br>
+'''Lardoc Bashsmite:''' We also found suspicious devices carried by all kinds of creatures down here. Down here, they are of extreme worth to us since they could contain the key to what's happening all around us. ...</br>
+'''Lardoc Bashsmite:''' If you can aquire any, return them to me and I make sure to tell the others of your generosity. Return to me afterwards to check on your current status.</br>
+''Jogador:'' '''Suspicious Devices'''</br>
+'''Lardoc Bashsmite:''' If you bring me any suspicious devices on creatures you slay down here, I'll make it worth your while by telling the others of your generosity. How many do you want to offer?</br>
+''Jogador:'' '''Status'''</br>
+'''Lardoc Bashsmite:''' So you want to know what we all think about your deeds? What leader's opinion are you interested in, the gnomes (Gnomus), the dwarves (Klom Stonecutter) or the scouts (Lardoc Bashsmite)?</br>
+''Jogador:'' '''Gnomes'''</br>
+'''Lardoc Bashsmite:''' The gnomes are still in need of your help, member of Bigfoot's Brigade. Prove your worth by answering their calls! (0/10)</br>
+''Jogador:'' '''Dwarves'''</br>
+'''Lardoc Bashsmite:''' The dwarves are still in need of your help, member of Bigfoot's Brigade. Prove your worth by answering their calls! (0/10)</br>
+''Jogador:'' '''Scouts'''</br>
+'''Lardoc Bashsmite:''' The dwarf scouts are still in need of your help, member of Bigfoot's Brigade. Prove your worth by answering their calls! (0/10)</br>
+''Jogador:'' '''Job'''</br>
+'''Lardoc Bashsmite:''' Leading the charge! It's a war down here. I maintain the outer defences and supplies which are organised back in Kazordoon and also by the gnomes. ...</br>
+'''Lardoc Bashsmite:''' I have sealed some of the areas far too dangerous for anyone to enter. If you can prove you're capable, you'll get an oportunity to help destroying the weird machines, pumping lava into the caves leading to the most dangerous enemies.</br>
+''Jogador:'' '''Name'''</br>
+'''Lardoc Bashsmite:''' Bashsmite. That's all you need to know.</br>
+''Jogador:'' '''Bye'''</br>
+'''Lardoc Bashsmite:''' Hmph.
+}}<noinclude>[[Categoria:NPC em Revisão]]</noinclude>

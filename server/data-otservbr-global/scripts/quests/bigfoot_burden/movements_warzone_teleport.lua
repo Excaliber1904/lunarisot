@@ -27,6 +27,17 @@ function warzoneTeleport.onStepIn(creature, item, position, fromPosition)
 				return true
 			end
 
+			-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): "to be able to enter the second warzone you have to beat the
+			-- first. To enter the third you have to beat the second." (Gnomission, CipSoft's transcript). WarzoneStatus is
+			-- 2 after Deathstrike, 3 after Gnomevil; the value was never read and warzones 2 and 3 were open to all. The
+			-- message is ours (no source records it).
+			if player:getStorageValue(Storage.Quest.U9_60.BigfootsBurden.WarzoneStatus) < teleports[a].value then
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, teleports[a].value == 2 and "You have to beat the first warzone before you can enter the second." or "You have to beat the second warzone before you can enter the third.")
+				player:teleportTo(fromPosition)
+				position:sendMagicEffect(CONST_ME_TELEPORT)
+				return true
+			end
+
 			if player:getStorageValue(teleports[a].storage) < 1 and not player:removeItem(16242, 1) then
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You need a mission crystal or a job done with Gnomission to enter.")
 				player:teleportTo(fromPosition)

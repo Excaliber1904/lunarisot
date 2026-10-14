@@ -12,9 +12,13 @@ function bigfootStone.onUse(player, item, fromPosition, target, toPosition, isHo
 		return true
 	end
 
+	-- LunarisOT (P0-H1, quest lane 1, 2026-10-14): CipSoft's message ("... sinks into the lava.", TibiaWiki's screenshot);
+	-- the whetstone "will crumble within one hour": its decay starts now (`addItem` starts none), and Gnomeral pays a
+	-- late report less (BigfootsBurden.finishTask)
 	player:setStorageValue(Storage.Quest.U9_60.BigfootsBurden.GrindstoneStatus, 1)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your skill allowed you to grab a whetstone before the stone sinks into lava.")
-	player:addItem(15826, 1)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your skill allowed you to grab a whetstone before the stone sinks into the lava.")
+	-- (a full backpack: it falls at the player's feet)
+	BigfootsBurden.give(player, BigfootsBurden.WHETSTONE, true)
 	return true
 end
 

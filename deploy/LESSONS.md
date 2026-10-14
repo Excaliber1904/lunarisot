@@ -114,6 +114,7 @@ Template:
 | L69 | 2026-10-14 | Tests | A test helper's square search took a house's square: the engine refuses a forced teleport there to a player who is not invited, with no log line above debug, and the bot stayed where it was | A square picked for a player skips `tile:getHouse()`; a test checks `teleportTo`'s answer; `km_lib_squares.php` in `tools-suite.ps1`; memory | Open (sweep: 11 searches in other chats' helpers; `rsu_lib` fixed in 2d37ca16, ten listed for their owners) |
 | L70 | 2026-10-08 | Canary, login | A login event called its quest library directly: a Lua error there (a library that failed to load, a nil) would refuse every login on the server; caught by part C's review before the commit | A login event looks its library up when it runs and calls it under `pcall` with a nil guard; a test per login event without its library; QUALITY-STANDARDS 2.2 "Login events" | Open (sweep: three unguarded login events, finding (121)) |
 | L71 | 2026-10-14 | Engine, tests | A fix was judged by three clean runs of a symptom that came once in five: the livestream viewers' "invalid ping" had a second cause, upstream's viewer branch reading the ping bytes the wrong way round | A symptom that depends on a timer's phase is proven by a test that drives the mechanism (the exact bytes in, the exact answers out); read both ends of a protocol before naming a cause; QUALITY-STANDARDS 3.1; memory | Closed (645aa8d2; sweep: the three places in `protocolgame.cpp` that read the ping bytes; two tool traps found: a tracker finding, a memory note) |
+| L72 | 2026-10-14 | NPC Lua | An NPC callback's parameter named `type` hid Lua's `type()`: every token and renown trade of Gnomally failed with a Lua error | A check that blocks: `tools_lua_shadowed_type.php` in `tools-suite.ps1` (a function with a `type` parameter that calls `type(`); the trade's own test (`bb2_tasks`) | Closed (sweep: 8,024 Lua files of both datapacks and the overrides, no other case) |
 
 ## The lessons
 
@@ -1917,3 +1918,21 @@ Template:
   client's `readFrame` drops a frame's length when the body misses a short timeout (Phase 7 finding (7)), and an
   uncommitted fix diff in `deploy\canary\fixes` goes into any chat's engine build (f06's sat there 15:36-15:38 while
   chat C's install build was due; moved out, chat C told; Phase 7 finding (8), memory `tibiaot-project-basics`).
+
+### L72: A callback's parameter named `type` hid Lua's type() (2026-10-14, NPC Lua)
+
+- **What happened:** P0-H1 rewrote Gnomally's token trade. Its callback kept the NPC files' usual signature
+  `creatureSayCallback(npc, creature, type, message)`, whose third parameter is the talk type, a number, and the new
+  code asked `type(chosen[playerId]) == "table"`. Every "yes" after an offer or a token count raised "attempt to call
+  local 'type' (a number value)": no token trade and no renown trade worked, and each further "yes" logged the error
+  again. Nothing moved before the error, so nothing could be duplicated.
+- **Why it got through:** LuaJIT's syntax check and our load check cannot see it (a local may hold anything), and
+  the parameter's name came from the template every NPC file copies; the NPC's own walkthrough test was its first run.
+- **Fixed:** the parameter is `talkType` (`npc/gnomally.lua`, both copies). Test: `bb2_tasks` (the relations count, the
+  tokens taken away before the "yes", the supply package): 139 passed and 21 failed on the first version, 172 passed
+  on the fix; the adversarial review of the batch found the same.
+- **Prevention:** a check that blocks: `deploy/tests/tools_lua_shadowed_type.php` (in `tools-suite.ps1`) reads every
+  Lua file of `server/data`, `server/data-otservbr-global` and `deploy/server-overrides` and fails on a function with a
+  `type` parameter that calls `type(` in its body; it fails on the buggy callback and passes the fix.
+- **Sweep:** 8,024 Lua files: no other case. 491 NPC files name the parameter `type`; outside Gnomally, the two calls
+  of `type()` in NPC files (`blind_orc.lua:52`, `walter_jaeger.lua:166`) sit outside those callbacks.

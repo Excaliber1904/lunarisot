@@ -1,0 +1,28 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+[[Xelvar]]: Greetings. Are you interested in {adventures}?<br />
+''Player'': '''adventures''' ''or'' '''job'''<br />
+Xelvar: Right now I am sort of {recruiting} people.<br />
+''Player'': '''recruiting '''<br />
+Xelvar: Ok, so listen. Your help is needed. That is if you're the hero type. Our ... {partners} need some help in urgent matters.<br />
+''Player'': '''partners'''<br />
+Xelvar: I guess the time of secrecy is over now. Well, we have an old alliance with another underground dwelling race, the {gnomes}.<br />
+''Player'': '''gnomes'''<br />
+Xelvar: The gnomes preferred to keep our alliance and their whole {existence} a secret. They are a bit distrustful of others. ...<br />
+Xelvar: They are quite self-sufficient and the fact that they are actually accepting some help is more than alarming. The gnomes are in real trouble and I am kind of an ambassador to find some people willing to {help}.<br />
+''Player'': '''existence '''<br />
+Xelvar: Gnomes ... ah. You will see for yourself. You will need some good nerves though, I'm warning you. But I have to admit those gnomes are a capable lot and valuable allies. Their incredible self-esteem sometimes is irritating though. ...<br />
+Xelvar: I guess though you'd need such a mindset to survive in an environment as they are living in. Don't underestimate them ever. I have seen some of the things the gnomes have fought and they have fought them for centuries. ...<br />
+Xelvar: I have to admit that even dwarfs would be hard pressed to best such foes and circumstances.<br />
+''Player'': '''help'''<br />
+Xelvar: The gnomes are locked in a war with an enemy that thins out their resources but foremost their manpower. We have suggested that people like you could be just the specialists they are looking for. ...<br />
+Xelvar: If you are interested to {join} the gnomish cause I can arrange a meeting with their recruiter.<br />
+''Player'': '''join'''<br />
+''if your level is less than 80''<br />
+Xelvar: Sorry you are too inexperienced to be of any use for the gnomes right now. Do some more adventuring and then return to me. It surely won't take long for you to become a suitable recruit.<br />
+''if your level is 80 or greater''<br />
+Xelvar: <br />
+
+''Player'': '''bye'''<br />
+Xelvar: Good bye. Come back soon.<br />
+}}

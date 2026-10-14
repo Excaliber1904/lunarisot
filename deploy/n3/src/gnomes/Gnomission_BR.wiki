@@ -1,0 +1,99 @@
+{{Infobox_NPC|List={{{1|}}}|GetValue={{{GetValue|}}} 
+| name        = Gnomission
+| job         = Comerciante
+| job2        = Comerciante de Armas
+| job3        = Comerciante de Equipamentos
+| job4        = Gnome
+| city        = Gnomish Outposts
+| subarea     = Gnomebase Alpha
+| location    = [[Gnomebase Alpha]] ({{mapa|33007,31891,9:2|aqui}}). 
+| implemented = 9.6
+| notes       = 
+<noinclude><p><spoiler>
+* Para negociar com ele você precisa matar 20x os bosses na [[Bigfoot's Burden Quest]].
+* [[Arquivo:Achievement.gif|link=]] Após entregar um [[Deathstrike's Snippet]], um [[Gnomevil's Hat]] e um [[Abyssador's Lash]] para Gnomission, você receberá o achievement '''"{{Achievement|Gnomish Art of War }}"'''.
+</spoiler></p></noinclude>
+<noinclude>[[Categoria:NPCs Liberados por Quest]]</noinclude>
+| buysell     = sim
+| buys        = 
+{{Trades/Buy
+| Arbalest
+| Arcane Staff
+| Baby Seal Doll
+| Bejeweled Ship's Telescope
+| Blade of Corruption
+| Bloody Edge
+| Blue Legs
+| Blue Rose
+| Bright Sword
+| Ceremonial Ankh
+| Claw of 'The Noxious Spawn'
+| Crystal Wand
+| Demon Helmet
+| Dragon Robe
+| Dwarven Axe
+| Dwarven Legs
+| Egg of The Many
+| Executioner
+| Frozen Starlight
+| Golden Amulet
+| Golden Fafnar Trophy
+| Golden Sickle
+| Greenwood Coat 
+| Marlin Trophy
+| Modified Crossbow
+| Mucus Plug
+| Orichalcum Pearl
+| Ornamented Shield
+| Panda Teddy
+| Pet Pig
+| Purple Tome
+| Red Tome
+| Runed Sword
+| Sea Serpent Trophy
+| Silkweaver Bow
+| Silver Fafnar Trophy
+| Silver Rune Emblem (Explosion)
+| Silver Rune Emblem (HMM) 
+| Silver Rune Emblem (Sudden Death)
+| Silver Rune Emblem (UH)
+| Souleater Trophy
+| Star Amulet
+| Statue of Abyssador
+| Statue of Deathstrike
+| Statue of Devovorga
+| Statue of Gnomevil
+| Stuffed Dragon
+| The Avenger
+| The Ironworker
+| Trophy of Jaul
+| Trophy of Obujos
+| Trophy of Tanjis
+| Unholy Book
+| Windborn Colossus Armor}}
+| sells       = 
+{{Trades/Sell
+| Mushroom Pie}}
+| falas       = 
+''Jogador:'' '''Hi'''</br>
+'''Gnomission:''' Hello ''Jogador''. You are probably eager to enter the warzones.</br>
+''Jogador:'' '''Warzones'''</br>
+'''Gnomission:''' There are three warzones. In each warzone you will find fearsome foes. At the end you'll find their mean master. The masters is well protected though. ...</br>
+'''Gnomission:''' Make sure to talk to our gnomish agent in there for specifics of its' protection. ...</br>
+'''Gnomission:''' Oh, and to be able to enter the second warzone you have to beat the first. To enter the third you have to beat the second. ...</br>
+'''Gnomission:''' And you can enter each one only once every twenty hours. Your normal teleport crystals won't work on these teleporters. You will have to get mission crystals from Gnomally.</br>
+''Jogador:'' '''Job'''</br>
+'''Gnomission:''' I am responsible for our war missions. You have to be rank 4 to enter the warzones.</br>
+''Jogador:'' '''Name'''</br>
+'''Gnomission:''' I am Gnomission. I am responsible for our war missions. You have to be rank 4 to enter the warzones.</br>
+''Jogador:'' '''Gnomes'''</br>
+'''Gnomission:''' We gnomes are masters of growing and working crystals and we also mastered the raising of a variety of mushrooms for different purposes.</br>
+''Jogador:'' '''Missions'''</br>
+'''Gnomission:''' You are already allowed to enter the warzones. There is nothing I can do for you. Get a mission crystal from Gnomally and better find some friends to join you.</br>
+''Jogador:'' '''Crystals'''</br>
+'''Gnomission:''' Ah you are amazed by our crystals, aren't you? Well, you have only seen a tiny fraction of what they are able to do.</br>
+''Jogador:'' '''Mushrooms'''</br>
+'''Gnomission:''' In the last century mushrooms have become more and more important for producing raw materials and tools and less important for sustenance.</br>
+''Jogador:'' '''Bye'''</br>
+'''Gnomission:''' Good bye!
+}}<noinclude>[[Categoria:NPC em Revisão]]</noinclude>

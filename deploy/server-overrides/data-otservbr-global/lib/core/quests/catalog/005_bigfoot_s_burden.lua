@@ -32,6 +32,8 @@ local quest = {
 					If you fail to get a high enough score drink a mushroom beer and start again.",
 				[6] = "You have passed the gnomish psychology test and can proceed to the medical exam. \z
 					Talk to Gnomespector about your next examination.",
+				-- LunarisOT (P0-H1): the completed mission's text (ours; the old one kept its last step's "Talk to ...")
+				[7] = "You have passed the gnomish psychology test.",
 			},
 		},
 		[4] = {
@@ -53,6 +55,8 @@ local quest = {
 					ear examination. Walk up to doctor Gnomedix and wait for him to finish your ear examination.",
 				[11] = "You passed the ear examination. Well, at least most of you did. \z
 					Now talk to Gnomaticus about your next test. ",
+				-- LunarisOT (P0-H1): the completed mission's text (ours)
+				[12] = "You passed the ear examination. Well, at least most of you did.",
 			},
 		},
 		[6] = {
@@ -87,6 +91,8 @@ local quest = {
 				[17] = "Enter the lower chamber for your endurance test. Reach the teleporter north of the hall.",
 				[18] = "You have passed the endurance test. Report back to Gnomewart.",
 				[19] = "You passed the endurance test and are ready to talk to Gnomelvis about your soul melody.",
+				-- LunarisOT (P0-H1): the completed mission's text (ours)
+				[20] = "You passed the endurance test.",
 			},
 		},
 		[9] = {
@@ -99,6 +105,8 @@ local quest = {
 				[21] = "Find your personal soul melody by trial and error. \z
 					Create the complete soul melody of seven notes and then report to Gnomelvis. Red notes indicate a failure.",
 				[22] = "You found your very own soul melody. You should talk to Gnomelvis about it!",
+				-- LunarisOT (P0-H1): the completed mission's text (ours; it said "You should talk to Gnomelvis about it!" for good)
+				[23] = "You found your very own soul melody and are now a true recruit of the Bigfoot company.",
 			},
 		},
 		[10] = {
@@ -185,7 +193,8 @@ local quest = {
 			states = {
 				[0] = "You have to enter the crystal caves and find a crystal that is fitting the crystal you got \z
 					from the gnomes. Use the crystal on one of the bigger red crystals in the caves to bond them.",
-				[1] = "You have finished this quest for now.",
+				-- LunarisOT (P0-H1): ours; it said "You have finished this quest for now." while the report was still due
+				[1] = "The crystals seem to have fallen in love. Report back to Gnomeral.",
 			},
 		},
 		[17] = {
@@ -215,9 +224,14 @@ local quest = {
 			name = "Daily Major Advanced: Yet Another Grinding",
 			storageId = Storage.Quest.U9_60.BigfootsBurden.GrindstoneStatus,
 			missionId = 1051,
+			-- LunarisOT (P0-H1): nothing sets 2 (the status is 1 once the whetstone is found); the texts are ours ("en" fixed,
+			-- the found whetstone's hour told)
 			startValue = 0,
-			endValue = 2,
-			description = "Gather a grindstone from the lava area en report back.",
+			endValue = 1,
+			states = {
+				[0] = "Gather a grindstone from the lava area and report back.",
+				[1] = "You found a whetstone. Report back to Gnomeral before it crumbles within the hour.",
+			},
 		},
 		[20] = {
 			name = "Gnomish War Hero (Warzone 1)",
