@@ -61,7 +61,7 @@ Template:
 | L16 | 2026-10-04 | Lua | `a and b() or c()` ran `c()` when `b()` returned false | Rule (a luacheck rule proposed 2026-10-06) | Closed; seen again 2026-10-06 (a test's setup; sweep: finding (55)) |
 | L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open; seen again 2026-10-08 (the login server: a client that left wrote errors, X-06, fixed in 19342bfb) |
 | L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open; seen again 2026-10-14 (quest lane 2: a quest key's meaning changed without a search for its other readers; caught by the adversarial review before the commit) |
-| L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1; engine chat K: double quotes stripped from native arguments); seen again 2026-10-08 (quest lane 1: the runner reads 25 header lines; Set-Location persists; variable names ignore case; quest lane 2: a test header the runner could not read stopped its list, now a check; `Start-Process -Wait` waited for the Canary a restart started) |
+| L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1; engine chat K: double quotes stripped from native arguments); seen again 2026-10-08 (quest lane 1: the runner reads 25 header lines; Set-Location persists; variable names ignore case; quest lane 2: a test header the runner could not read stopped its list, now a check; `Start-Process -Wait` waited for the Canary a restart started); seen again 2026-10-15 (engine chat M: the Grep tool rooted at `server` found nothing again, twice, and a sweep said "no Lua names" the fire portals' ids, m27's review caught it; and engine chat M told playtest chat A that run.ps1 starts a stopped server 2 on its own exe: it syncs server 1's, chat D caught it) |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
 | L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
@@ -119,7 +119,9 @@ Template:
 | L74 | 2026-10-14 | Datapack Lua | Four files defined a global `spellCallback` and each file's combat callback called it by name: the definition loaded last decided the damage of Dangerous Depths' rockfall and three Soul War spells | A check that blocks: `tools_lua_global_helpers.php` in `tools-suite.ps1` (one global helper defined differently in two files and called by name); a script's helper is `local` (L18) | Closed (sweep: 5,440 Lua files, the four `spellCallback` and Rottin Wood's `removeItems`) |
 | L75 | 2026-10-14 | Engine, items | A fix of where an item goes changed one of two places that ask it: m04's first version gave a container's index 0 as the place, a move asks that index again and goes into the bag lying there, so a trade's test (its add) and its real move disagreed and an item could be lost | Before changing what an engine query answers, find every caller that asks it twice (a test, then the act: trades, NPC purchases, `internalAddItem`'s test) and run both in the test (em04 D7, D8) | Open |
 | L76 | 2026-10-14 | Lunaris Client, tests | The Reward Wall's suite checked our own words, never CipSoft's window (the owner: "still doesn't look like real tibia"; 81,145 pixels off); an expected text built as the code builds it agreed with its doubled article; no Helper scene moved a target off the screen | A window modelled on CipSoft's is measured against CipSoft's picture and its numbers go into the test (`checkLayout`, `deploy/ltc/lookcheck/`); expected texts from the reference or the data as sent; scenes cover the moves that change the state; QUALITY-STANDARDS 3.9 | Open (sweep: finding (4) of "Findings (B: Helper and Reward Wall)") |
-| L77 | 2026-10-15 | Engine, saves | The six Exiva flags were saved as booleans and read with `getNumber() != 0`, which is 0 for a boolean: every "allowed" read back as "not allowed", so after one relog nobody could find a player with Exiva on our Optional PvP world | A key-value value is read with the type it was written as (`get<T>()`, or a helper that takes both), and every new value gets a test that writes it, loads the player again and reads it back; memory `canary-engine-pitfalls` |
+| L77 | 2026-10-15 | Engine, saves | The six Exiva flags were saved as booleans and read with `getNumber() != 0`, which is 0 for a boolean: every "allowed" read back as "not allowed", so after one relog nobody could find a player with Exiva on our Optional PvP world | A key-value value is read with the type it was written as (`get<T>()`, or a helper that takes both), and every new value gets a test that writes it, loads the player again and reads it back; memory `canary-engine-pitfalls` | Closed (f8e16d6c; sweep: the engine's readers; the datapack's Lua readers not swept) |
+| L78 | 2026-10-15 | Engine, payments | A finding said "nothing is free today" because each payment has a funds check just before its charge; the check and the charge read the price from two lookups (an item's last shop entry, its first), so at nine NPCs a normal client got items for nothing | A check and its act read the same value from the same lookup (one function gives both), and a payment takes the money before it gives the goods, or takes them back; a review checks what the check reads, not that one exists; QUALITY-STANDARDS (Critical class) | Closed (e95e7ee4; sweep: in the lesson) |
+| L79 | 2026-10-15 | Engine, tests | Engine m04 changed where a new item goes in a full backpack; a quest test written against the old engine (km8's "does not fit") failed for a day unseen, and the 06:00 daily save then cut the run that would have shown it | An engine change to where items go runs the quest groups that fill a backpack (`quest-regression.ps1 -Only km`); long runs avoid 06:00 on both servers (`globalServerSaveShutdown` stops them; nothing starts server 1 again) | Closed (bd4e8746) |
 
 ## The lessons
 
@@ -566,6 +568,7 @@ Template:
   handle); and the Grep tool on the folder `server` with a `*.lua` filter returned nothing, also for code that is
   there (two sweeps said "nothing calls it" wrongly): search `server\data` and `server\data-otservbr-global` apart
   (memory quest-bot-testing).
+- **Seen again (2026-10-15, engine chat M):** the Grep tool rooted at `server` found nothing again, twice (the rat raid's zone "thais.rats"; the fire portals' item ids, so a record said "no Lua names" them until m27's second review read `forgotten_knowledge/movements_entrance_teleport.lua`). The trap is in memory `tibiaot-project-basics`; a memory note was not enough. Proposed to the owner: a hook that refuses a Grep rooted at `server\` (a check that blocks; it changes the session settings, so it is the owner's). The same day I told playtest chat A that `run.ps1 -Server 2` starts a stopped server 2 on its own exe: it runs `setup-server2.ps1 -Sync` at any start (run.ps1 34-45), which copies server 1's exe, so A's quest regression would have tested the build before; chat D read run.ps1 and caught it before any run. Memory `quest-bot-testing` said "-Restart" only (corrected); a start of server 2 that keeps its exe has no script of its own yet (the tests start canary.exe themselves): a candidate check that blocks, `run.ps1 -KeepExe`, for the chat that next changes the test tools.
 - **Seen again (2026-10-08, quest lane 2, P0-F):** two runner traps. K1 (9c58a260) added the `km` row, whose tests'
   headers say `run.ps1 -Server 2 ...`; `quest-regression.ps1`'s header reader did not know `-Server`, so `-List` and
   every `-Only` run stopped at `km1_ogres` until 52ba5247 (the reward wall chat found it at 04:55): the runner itself was
@@ -2113,3 +2116,40 @@ Template:
   reads it back; memory `canary-engine-pitfalls` (`getNumber()` is 0 for a boolean).
 - **Sweep:** the engine's readers with `getNumber() != 0`: only these six (`src/`); its other boolean keys are read
   with `get<bool>()` or by presence (m11's review). Not swept: the datapack's Lua readers of keys other code writes.
+
+### L78: A check and its charge read the price from two lookups (2026-10-15, engine, payments)
+
+- **What happened:** finding (171) said "nothing is free today" after m02's second review: each payment has a funds
+  check just before its charge. At an NPC shop the check (`hasInsufficientFunds`, `Npc::onPlayerBuyItem`) read the
+  item's last shop entry and the charge (`npc:sellItem`) its first, neither by a fluid container's kind, and the charge
+  came after the items and only logged its failure: Bashira lists a vial of oil at 20 and a vial of water at 10, so 10
+  vials of water passed the check at 10 each with 100 gold, failed the charge at 20, and were the player's for nothing
+  (nine NPCs list such pairs). A container bought with "ignore capacity" failed its charge too: the drop path counted
+  it as a shopping bag never made.
+- **Why it got through:** the review checked that a funds check exists before each charge, not that the check reads
+  what the charge takes; no test bought an item with two entries, or with "ignore capacity".
+- **Fixed:** e95e7ee4 (m23: one entry for the sale check, the funds check and the charge; the money checked before any
+  item is made; the drop path counts no bag); test `em23_shop_storage` S3 and S6 fail on 1B9230E9.
+- **Prevention:** a check and its act read the same value from the same lookup (one function gives both), and a
+  payment takes the money before it gives the goods, or takes them back; a review of a payment names what the check
+  reads and what the charge reads (QUALITY-STANDARDS, the Critical class: to add by the owner's review night).
+- **Sweep:** the other payments: the Bosstiary slot (finding (170): no check before its charge, not fixed), the
+  Market's fees (a check of the same total just before), `Player.removeMoneyBank` ((171)), the Store (coins checked in
+  one statement, h01), house rent (Lua). The sale prices: finding (207).
+
+### L79: An engine change to where items go broke a quest test nobody ran (2026-10-15, engine, tests)
+
+- **What happened:** engine m04 (2026-10-14) gives a new item a place in a full main backpack's bags, as real Tibia
+  does. km8_regalia's case "the Regalia that does not fit" had been written against the old engine (it filled only
+  the main backpack), so after m04 the Regalia found room and the case failed; checkpoint 1's quest groups showed it
+  only on 2026-10-15, and its first run was cut by the 06:00 daily save (`globalServerSaveShutdown` stops both local
+  servers; nothing starts server 1 again).
+- **Why it got through:** m04's tests checked the engine's new rule, not the quest tests that rely on the old one; no
+  quest group ran after m04.
+- **Fixed:** bd4e8746 (km8 fills every bag); 43/43 on 1B9230E9.
+- **Prevention:** an engine change to where items go runs the quest groups that fill a backpack (`quest-regression.ps1
+  -Only km`) before its commit; long runs avoid 06:00 on both servers (memory `quest-bot-testing`).
+- **Sweep:** 43 test files speak of a full backpack or no room (a grep of `deploy/tests` for "does not fit", "no room",
+  `getEmptySlots`, `NOTENOUGHROOM`); after m04 the quest groups km, gd, tt and pm and the engine and systems suites
+  passed (checkpoint 1, 2026-10-15); the rest run in playtest chat A's full quest regression on 54293390 the same day,
+  and a failure there that comes from a full backpack goes to the next engine chat with this lesson.
