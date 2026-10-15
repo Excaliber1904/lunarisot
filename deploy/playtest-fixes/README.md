@@ -91,3 +91,17 @@ start (pictures).
 ```text
 You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/D-CLIENT-CIPSOFT-LOOK.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, the reading list, my questions in one round, then the Standard Client pictures while I'm here), then do parts D1 to D3 in order. Check every mapped fact against the code before you build on it, prove each bug with a test that fails on the old build, commit each fix with its test before the next, and book your server windows by message. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
 ```
+
+## After chat A: prompt G (added by playtest chat A, 2026-10-15)
+
+The owner still found NPC answers too fast with A1's 2 s pause (D107). Research found that real Tibia sends every part
+of an answer at once since update 10.36 (2014), and that CipSoft's later NPC dialogue window is already in OTClient 4.1
+and Canary, shut for 15.11. The owner chose D113: the server says every part at once, the Lunaris Client gets a reading
+aid (the window and/or an optional reveal), and OTServBR's lines that join CipSoft's parts are split. Prompt
+`G-NPC-TALK-AT-ONCE.md`; it goes before chat N2 (both change the NPC library) or in an order the two agree. Lesson L82.
+
+**G** (Opus 5.5, extra effort):
+
+```text
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/G-NPC-TALK-AT-ONCE.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, messages to the chats it names, the reading list, then my two questions while I'm here), then do parts G1 to G4 in order. I'm needed again at G3 to try the reading aid, and at the end. Check every mapped fact against the code and the sources before you build on it, prove each change with a test that fails on the old code, commit each part with its tests before the next, and agree every server window and shared file with the chats that hold them. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
+```

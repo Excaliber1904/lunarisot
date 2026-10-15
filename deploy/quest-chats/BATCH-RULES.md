@@ -38,6 +38,9 @@ speed: a quest is done when its walkthrough test passes, not when its code looks
      (`reference/tibiamaps/` if the Q0 chat downloaded it), s2ward transcripts, a video when sources disagree;
    - if TibiaWiki's current page describes a later change (post-15.11), use the page revision from before
      14 Oct 2025 (the API's `rvstart`/`rvlimit` give old revisions) and say so in the sheet.
+   - how the game behaves (a timing, a rule, a mechanic): search TibiaWiki's `Updates/` pages and tibia.com news too
+     (CipSoft's own change history) before writing "no source", and a "no source" line names what was searched (L82:
+     "No source gives CipSoft's pause" missed "Updates/10.36", where NPC answers came at once from 2014 on).
 2. **Static check** with `tools/quest-audit` (Q0 builds it; until then the scripts in
    `deploy/content-research/tools/coverage-harness/`): Quest Log states, storages, action/unique ids on our map,
    creature names, NPC keywords, dead ids. Note every red flag in the truth sheet.
@@ -68,7 +71,8 @@ speed: a quest is done when its walkthrough test passes, not when its code looks
      no Bosstiary step, or unit-test the loot rule;
    - add the test to `deploy/tests/quest-regression.ps1` (Q0's runner);
    - **what the player sees in a talk** (the owner's playtest of 2026-10-14, playtest chat A; memory
-     `tibia-quest-mechanics`): a long answer comes in parts 2 s apart (the NPC library: `NpcTalkPace`, D107; quest code
+     `tibia-quest-mechanics`): a long answer comes in parts 2 s apart (the NPC library: `NpcTalkPace`, D107; *2026-10-15: D113 replaces it, every
+     part at once as in 15.11, built by chat G*; quest code
      that says several parts uses `npcHandler:say({ ... })`, never several says in a row); every word of a line that
      leads on is in `{braces}` (CipSoft's where TibiaWiki records the line, else the words the same NPC answers: D108;
      N3 specs through `tools\php\php.exe tools\npc-audit\n3-marks.php fetch` and `apply`, which `n3-apply` requires; a

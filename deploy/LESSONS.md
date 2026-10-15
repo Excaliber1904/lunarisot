@@ -124,6 +124,7 @@ Template:
 | L79 | 2026-10-15 | Engine, tests | Engine m04 changed where a new item goes in a full backpack; a quest test written against the old engine (km8's "does not fit") failed for a day unseen, and the 06:00 daily save then cut the run that would have shown it | An engine change to where items go runs the quest groups that fill a backpack (`quest-regression.ps1 -Only km`); long runs avoid 06:00 on both servers (`globalServerSaveShutdown` stops them; nothing starts server 1 again) | Closed (bd4e8746) |
 | L80 | 2026-10-15 | NPC Lua, quests, tests | The owner's playtest of The Curse Spreads, a quest all of whose bot tests passed: an NPC's long answer came all at once, no word was highlighted, "Your questlog has been updated." came before the NPC's line, no real client could cleanse the totems, a plant was missing; the tests compared the server with our own lines and design, never with what a player sees or with real Tibia, and the NPC library's refusals and open questions let gold go | The quest audit's five checks (`pitfall-npc-no-highlight`, `pitfall-handin-kept`, `pitfall-kv-progress-no-log`, `pitfall-npc-no-talk-check`, `pitfall-alias-before-answers`) and `n3-apply`'s refusal block it; client-side tests in `npc-regression.ps1`; money in a talk tested on the real NPC files in LuaJIT (`pa5_npc_files`); BATCH-RULES "Test like a player", QUALITY-STANDARDS 2.2; memory `tibia-quest-mechanics` | Open (sweep: the five quests built before the lane process go to chats V1 and V2, the talk class to chat N2) |
 | L81 | 2026-10-15 | Lunaris Client, tests | A window rebuilt to CipSoft's pictures (the Forge) matched them in an offline probe and broke in the real window: HTML flex rows laid out once (the words at the box's left, the icon at its right edge) and an icon placed by eye over a longer count; the window's own suite found both before the commit | The window's suite holds CipSoft's places (`checkCip` in `forge_suite.lua`) and runs before the commit; the probe opens the window a second time with other numbers; no flex row for parts sized by their words (box layouts with measured widths; memory `otclient-ltc`) | Closed (fixed before the Forge's commit; the sweep found no other) |
+| L82 | 2026-10-15 | Research, NPC Lua | Playtest chat A's research wrote "No source gives CipSoft's pause" for NPC answers in parts, and a 2 s pause was built on it (D107); the owner still found the talk wrong, and TibiaWiki's update page 10.36 (2014) says real Tibia sends every part at once. The research read the topic pages and forums, never CipSoft's own change history | A "no source" line about how the game behaves names what was searched, and the search takes in TibiaWiki's `Updates/` pages and tibia.com news (BATCH-RULES "How to work on one quest" step 1; memory `npc-audit-sources`) | Open (the sweep of our other "no source" lines about how the game behaves: chat G, part G4) |
 
 ## The lessons
 
@@ -2229,3 +2230,26 @@ Template:
 - **Sweep:** every `display: flex` in our fix diffs (`deploy/ltc/fixes/*.diff`): no other diff adds a centred flex row;
   in the Forge, the flex rows left hold fixed sizes or fixed words (the tabs, the panels' rows, the footer, the Fusion
   page's (i) lines).
+
+### L82: "No source" said of real Tibia without reading its update history (2026-10-15, research, NPC Lua)
+
+- **What happened:** the owner's playtest of 2026-10-14 said NPC answers came all at once. Playtest chat A's research
+  for A1 (TibiaWiki's NPC and transcript pages, CipSoft's site, OTLand) wrote "No source gives CipSoft's pause", and
+  the owner chose a 2 s pause after a try-out (D107, 759a878b). On 2026-10-15 the owner still found the talk wrong. A
+  search of TibiaWiki's update pages then found "Updates/10.36" (2014-03-06): since then real Tibia sends every part of
+  an answer at once (CipSoft's news id 2694); the pause was Tibia before 2014. So the 0.3 s the playtest saw was close
+  to 15.11, D107 moved us away from it, and what the owner wanted was time to read, not a pause. D113 replaces D107.
+- **Why it got through:** the research looked where the topic lives (the NPC pages, the transcripts, forums), not in
+  CipSoft's change history, where a change of behaviour is announced. "No source" was written as a fact, with nothing
+  on what had been searched, and it went into the code's comment, D107 and the owner's question. The playtest's words
+  ("should be just like real tibia not show up every dialogue at once") were taken as the description of real Tibia,
+  not checked against it.
+- **Fixed:** the records (D113; D107 marked superseded); chat G (`deploy/playtest-fixes/G-NPC-TALK-AT-ONCE.md`) builds
+  D113 and corrects the library's comment.
+- **Prevention:** (1) a rule: BATCH-RULES "How to work on one quest", step 1: how the game behaves (a timing, a rule, a
+  mechanic) is also searched in TibiaWiki's `Updates/` pages and tibia.com news, and a "no source" line names what was
+  searched; (2) memory `npc-audit-sources`: searching the update pages through the API; (3) when a playtest describes
+  real Tibia, the research checks the description before it is built.
+- **Sweep:** "no source gives/says/records/shows/names" occurs 206 times in 134 files of `deploy/`, `server/data*` and
+  `tools/` (2026-10-15; about half are the datapack's two copies), most about quest lines nobody recorded. The ones that
+  state how the game behaves go to chat G, part G4, to be checked against the update pages; G4 writes the result here.
