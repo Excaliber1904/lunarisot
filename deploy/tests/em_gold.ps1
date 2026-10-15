@@ -9,9 +9,10 @@
 #   em04  em04_inner_bags (m04, finding (120)): a full main backpack no longer hides its bags
 #   em05  em05_store_floor (m05, the reward wall chat's finding (11)): a Store item stays in the inbox, the depot and its
 #         owner's house
+#   em07  em07_moved_event (m07, playtest chat C's finding (146)): the moved-item event only after a move that happened
 #   em02  em02_change (m02, finding (110)): a payment's change is given once, what does not fit goes to the bank; then the
 #         tester logs out and in again for em02_relog (the change survives the save)
-param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em02')
+param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em02')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
@@ -82,6 +83,9 @@ try {
 	}
 	if ($wanted -contains 'em05') {
 		Invoke-ServerTest 'em05_store_floor' 60
+	}
+	if ($wanted -contains 'em07') {
+		Invoke-ServerTest 'em07_moved_event' 40
 	}
 	if ($wanted -contains 'em02') {
 		# (its last step logs the tester out: the save the relog checks)

@@ -1,0 +1,29 @@
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index 821b772..a72a1b6 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -2134,7 +2134,8 @@ void Game::playerMoveItem(const std::shared_ptr<Player> &player, const Position
+ 	}
+ 
+ 	const uint32_t moveFlags = isLootPouchStoreInboxReorder ? FLAG_IGNORENOTMOVABLE : 0;
+-	const auto ret = internalMoveItem(fromCylinder, toCylinder, toIndex, item, count, nullptr, moveFlags, player);
++	std::shared_ptr<Item> movedItem = nullptr; // LunarisOT (m07): set only when the item moved (see below)
++	const auto ret = internalMoveItem(fromCylinder, toCylinder, toIndex, item, count, &movedItem, moveFlags, player);
+ 	if (ret != RETURNVALUE_NOERROR) {
+ 		player->sendCancelMessage(ret);
+ 	} else if (toCylinder->getContainer() && fromCylinder->getContainer() && fromCylinder->getContainer()->countsToLootAnalyzerBalance() && toCylinder->getContainer()->getTopParent() == player) {
+@@ -2143,6 +2144,14 @@ void Game::playerMoveItem(const std::shared_ptr<Player> &player, const Position
+ 
+ 	player->cancelPush();
+ 
++	// LunarisOT (m07, playtest chat C's finding (146)): only a move that happened is a moved item. Canary ran these after a
++	// refused move too, so the datapack's handlers acted on a move that never took place (the Secret Library's turtle fed
++	// and its passage opened, the Cults of Tibia boss turned, Rashid's vase broken where it lay). A drop on the item's own
++	// place answers "no error" and moves nothing: internalMoveItem then sets no moved item (m07's review)
++	if (ret != RETURNVALUE_NOERROR || !movedItem) {
++		return;
++	}
++
+ 	item->checkDecayMapItemOnMove();
+ 
+ 	g_events().eventPlayerOnItemMoved(player, item, count, fromPos, toPos, fromCylinder, toCylinder);
