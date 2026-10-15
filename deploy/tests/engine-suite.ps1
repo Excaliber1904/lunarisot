@@ -61,6 +61,7 @@ $tests = @(
 	@{ Name = 'j02_parallel_save'; Bots = 3; Seconds = 30 },
 	@{ Name = 'j02_save_timing'; Bots = 1; Seconds = 30 }
 )
+# (engine chat M's em tests run in its scripts below: they need its tester and scripted client, or restarts)
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line, then "VERDICT PASS" (Verdict) or this
 # many DONE lines of its own run.ps1 tests (Done); [error] lines as above. A "VERDICT UNDECIDED" (exit 2) is skipped
 $scripts = @(
@@ -88,7 +89,11 @@ $scripts = @(
 	# (playtest chat C, 2026-10-14: l02 and the respawn list, a respawn waits while a player is near as in real Tibia; it
 	# restarts server 2 twice, rateSpawn = 2 in server2\config.lua between, its bytes put back; the list's own test needs
 	# no server: tools-suite.ps1, rsp_spawn_list.php)
-	@{ Name = 'rsp_respawn'; Verdict = $true }
+	@{ Name = 'rsp_respawn'; Verdict = $true },
+	# (engine chat M, 2026-10-14: the tests of its gold and item fixes, listed in the script's header; a throwaway
+	# level-25 knight, "Gold Tester", on Bot Tester 3's account, played by a scripted real client, made and removed by the
+	# script)
+	@{ Name = 'em_gold'; Always = $true; Verdict = $true; Args = @('-Server', '2') }
 )
 if ($wanted) {
 	$tests = @($tests | Where-Object { $wanted -contains $_.Name })

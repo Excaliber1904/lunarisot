@@ -1,0 +1,104 @@
+# Engine chat M's gold and item tests (2026-10-14; deploy/ENGINE-NEXT-CHAT-PROMPT.md part A): makes the throwaway
+# level-25 knight "Gold Tester" on Bot Tester 3's account (em_tester.php), logs it in as a real game client
+# (pr_client.php), runs the server tests below, then removes the tester and its keys (also when a test fails), as
+# playtest chat C's eq_moves.ps1 does. Canary must already run with /test enabled. Start it with Start-Process and
+# output files, never piped:
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\em_gold.ps1 [-Server 2] [-Parts em01,em02]
+# The parts (all by default, in this order):
+#   em01  em01_add_stack (m01, finding (101)): a stack that only partly fits never loses its rest
+param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01')
+$ErrorActionPreference = 'Stop'
+$R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$php = "$R\tools\php\php.exe"
+$out = "$R\logs\em-gold-$(Get-Date -Format 'yyyyMMdd-HHmmss')$(if ($Server -eq 2) { '-server2' })"
+New-Item -ItemType Directory -Force $out | Out-Null
+$wanted = @($Parts -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$failed = 0
+function Check([bool]$ok, [string]$what) {
+	if (-not $ok) { $script:failed++ }
+	Write-Host ("{0} {1}" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $what)
+}
+
+$busy = @(Get-CimInstance Win32_Process -Filter "Name = 'php.exe'" | Where-Object { ($_.CommandLine -like '*setup\bot.php*' -or $_.CommandLine -like '*pr_client.php*') -and (($_.CommandLine -match '\s7272(\s|$)|pr_client\.php"?\s+2\s') -eq ($Server -eq 2)) }).Count
+if ($busy -gt 0) { throw "another test's bots are running on server $Server ($busy process(es))" }
+if ($Server -eq 2) {
+	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\server2\setup-server2.ps1" -StartLogin
+	if ($LASTEXITCODE -ne 0) { throw "server 2's login server did not start" }
+	$env:TIBIAOT_LOGIN_URL = 'http://127.0.0.1:8188/login'
+}
+$dir = "$R\logs\pr-client-$Server"
+New-Item -ItemType Directory -Force $dir | Out-Null
+
+# one server test through run.ps1 (never piped: Start-Process with output files); its lines printed, its verdict checked
+function Invoke-ServerTest([string]$name, [int]$seconds) {
+	$runArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\run.ps1`"")
+	if ($Server -eq 2) { $runArgs += '-Server', '2' }
+	$runArgs += '-Seconds', "$seconds", $name
+	$test = Start-Process powershell.exe -ArgumentList $runArgs -WorkingDirectory $R -RedirectStandardOutput "$out\$name.txt" -RedirectStandardError "$out\$name.err.txt" -WindowStyle Hidden -PassThru
+	$test | Wait-Process -Timeout ($seconds + 120) -ErrorAction SilentlyContinue
+	$lines = @(Get-Content "$out\$name.txt" -ErrorAction SilentlyContinue)
+	$lines | Where-Object { $_ -match "\[test $name\]" } | ForEach-Object { Write-Host ($_ -replace '^\[[^\]]+\] \[info\] ', '') }
+	Check (@($lines | Where-Object { $_ -match "\[test $name\] DONE \d+ passed, 0 failed\s*$" }).Count -eq 1) "server test ${name}: DONE, 0 failed"
+	$errors = @($lines | Where-Object { $_ -cmatch '\[error\]|\[critical\]|Lua Script Error' -and $_ -notmatch '\[test ' })
+	Check ($errors.Count -eq 0) "no error in the server log during $name ($($errors.Count))"
+	$errors | Select-Object -First 5 | ForEach-Object { Write-Host "  $_" }
+}
+
+function Start-Client([string]$label, [int]$seconds) {
+	foreach ($f in @('gold-tester.req', 'gold-tester.ack', 'gold-tester.req.tmp', 'gold-tester.ack.tmp')) {
+		if (Test-Path "$dir\$f") { [IO.File]::Delete("$dir\$f") }
+	}
+	$client = Start-Process -FilePath $php -ArgumentList "`"$PSScriptRoot\pr_client.php`"", "$Server", "$seconds", '"@bot3:Gold Tester"' `
+		-WorkingDirectory $R -RedirectStandardOutput "$out\client-$label.txt" -RedirectStandardError "$out\client-$label.err.txt" -WindowStyle Hidden -PassThru
+	for ($i = 0; $i -lt 30 -and -not (Select-String -Path "$out\client-$label.txt" -Pattern 'logged in' -Quiet -ErrorAction SilentlyContinue); $i++) {
+		Start-Sleep -Seconds 1
+	}
+	Check (Select-String -Path "$out\client-$label.txt" -Pattern 'Gold Tester: logged in' -Quiet -ErrorAction SilentlyContinue) "the tester's client logged in ($label)"
+	Start-Sleep -Seconds 3 # (the client waits 2 s after its login before it reads requests)
+	return $client
+}
+
+function Stop-Client($client, [string]$label) {
+	$client | Wait-Process -Timeout 30 -ErrorAction SilentlyContinue
+	if (-not $client.HasExited) { Stop-Process -Id $client.Id -Force }
+	Write-Host "--- client ($label) ---"
+	Get-Content "$out\client-$label.txt" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $_" }
+}
+
+& $php "$PSScriptRoot\em_tester.php" "--server=$Server" make
+if ($LASTEXITCODE -ne 0) { throw 'the tester could not be made' }
+try {
+	$client = Start-Client 'first' 300
+	if ($wanted -contains 'em01') {
+		Invoke-ServerTest 'em01_add_stack' 60
+	}
+	if ($wanted -contains 'em04') {
+		Invoke-ServerTest 'em04_inner_bags' 60
+	}
+	if ($wanted -contains 'em05') {
+		Invoke-ServerTest 'em05_store_floor' 60
+	}
+	if ($wanted -contains 'em02') {
+		# (its last step logs the tester out: the save the relog checks)
+		Invoke-ServerTest 'em02_change' 120
+		Stop-Client $client 'first'
+		Start-Sleep -Seconds 3
+		$client = Start-Client 'relog' 120
+		Invoke-ServerTest 'em02_relog' 40
+		Stop-Client $client 'relog'
+	} else {
+		[IO.File]::WriteAllText("$dir\gold-tester.req", '{"n":1000000,"op":"quit"}')
+		Stop-Client $client 'first'
+	}
+} finally {
+	Start-Sleep -Seconds 5 # the tester's logout save
+	# its keys through the engine first: the running server keeps them in its cache and would write them back at the
+	# next save, after em_tester.php deleted their rows (orphan rows, lesson L06)
+	Invoke-ServerTest 'em_tester_keys' 15
+	& $php "$PSScriptRoot\em_tester.php" "--server=$Server" remove
+	Check ($LASTEXITCODE -eq 0) 'the tester and its keys removed'
+}
+Write-Host "Results in $out"
+if ($failed -eq 0) { Write-Host 'VERDICT PASS'; exit 0 }
+Write-Host "VERDICT FAIL ($failed)"
+exit 1

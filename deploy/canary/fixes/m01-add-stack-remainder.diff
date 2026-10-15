@@ -1,0 +1,219 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 203286e..b6102d5 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -4749,7 +4749,11 @@ ReturnValue Player::queryMaxCount(int32_t index, const std::shared_ptr<Thing> &t
+ 
+ 	if (index == INDEX_WHEREEVER) {
+ 		uint32_t totalSpace = 0;
+-		for (int32_t slotIndex = CONST_SLOT_FIRST; slotIndex <= CONST_SLOT_LAST; ++slotIndex) {
++		// LunarisOT (m01, finding (101)): only the places queryDestination puts an item. CONST_SLOT_LAST is the store
++		// inbox, whose pages answer "room for anything", so every player had room for every stack and a stack only
++		// part of which fitted passed for one that fits. (An add aimed at slot 11 itself would find no room here: nothing
++		// adds there; the Store adds to the inbox container.)
++		for (int32_t slotIndex = CONST_SLOT_FIRST; slotIndex <= CONST_SLOT_AMMO; ++slotIndex) {
+ 			const auto &inventoryItem = inventory[slotIndex];
+ 			if (inventoryItem) {
+ 				if (const auto &subContainer = inventoryItem->getContainer()) {
+@@ -4768,7 +4772,8 @@ ReturnValue Player::queryMaxCount(int32_t index, const std::shared_ptr<Thing> &t
+ 				} else if (inventoryItem->isStackable() && item->equals(inventoryItem) && inventoryItem->getItemCount() < inventoryItem->getStackSize()) {
+ 					const uint32_t remainder = (inventoryItem->getStackSize() - inventoryItem->getItemCount());
+ 
+-					if (queryAdd(slotIndex, item, remainder, flags) == RETURNVALUE_NOERROR) {
++					// LunarisOT (m01): the capacity for what is added, not for the stack's whole room
++					if (queryAdd(slotIndex, item, std::min(remainder, count), flags) == RETURNVALUE_NOERROR) {
+ 						totalSpace += remainder;
+ 					}
+ 				}
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index b6e9f45..4f5abed 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -2576,11 +2576,13 @@ ReturnValue Game::internalMoveItem(std::shared_ptr<Cylinder> fromCylinder, std::
+ 
+ ReturnValue Game::internalAddItem(std::shared_ptr<Cylinder> toCylinder, const std::shared_ptr<Item> &item, int32_t index /*= INDEX_WHEREEVER*/, uint32_t flags /* = 0*/, bool test /* = false*/) {
+ 	uint32_t remainderCount = 0;
+-	return internalAddItem(std::move(toCylinder), item, index, flags, test, remainderCount);
++	// LunarisOT (m01, finding (101)): this form cannot hand a remainder back, so it adds the whole item or nothing
++	return internalAddItem(std::move(toCylinder), item, index, flags, test, remainderCount, false);
+ }
+ 
+-ReturnValue Game::internalAddItem(std::shared_ptr<Cylinder> toCylinder, const std::shared_ptr<Item> &item, int32_t index, uint32_t flags, bool test, uint32_t &remainderCount) {
++ReturnValue Game::internalAddItem(std::shared_ptr<Cylinder> toCylinder, const std::shared_ptr<Item> &item, int32_t index, uint32_t flags, bool test, uint32_t &remainderCount, bool partial /* = true*/) {
+ 	metrics::method_latency measure(__METRICS_METHOD_NAME__);
++	remainderCount = 0;
+ 	if (toCylinder == nullptr) {
+ 		g_logger().error("[{}] fromCylinder is nullptr", __FUNCTION__);
+ 		return RETURNVALUE_NOTPOSSIBLE;
+@@ -2613,24 +2615,65 @@ ReturnValue Game::internalAddItem(std::shared_ptr<Cylinder> toCylinder, const st
+ 		return ret;
+ 	}
+ 
++	// LunarisOT (m01, finding (101)): a player (a cylinder that is no item) with room for only part of the stack. A test,
++	// and a caller that cannot take a remainder, get the whole add refused before anything moves, and so does every caller
++	// when nothing fits (Player::queryMaxCount counts only the places an item can go since m01). Canary went on and
++	// merged what fitted.
++	if (ret != RETURNVALUE_NOERROR && !addedItem && (test || !partial || maxQueryCount == 0)) {
++		return ret;
++	}
++
+ 	if (test) {
+ 		return RETURNVALUE_NOERROR;
+ 	}
+ 
+ 	if (item->isStackable() && item->equals(toItem)) {
+ 		uint32_t m = std::min<uint32_t>(item->getItemCount(), maxQueryCount);
++		// LunarisOT (m01): whole or nothing for a caller that cannot take a remainder (reached when the room counted is short
++		// and the checks above let it through: a reward container)
++		if (!partial && m < item->getItemCount()) {
++			return RETURNVALUE_NOTENOUGHROOM;
++		}
+ 		uint32_t n = std::min<uint32_t>(toItem->getStackSize() - toItem->getItemCount(), m);
++		const uint32_t toItemCount = toItem->getItemCount();
+ 
+ 		toCylinder->updateThing(toItem, toItem->getID(), toItem->getItemCount() + n);
++		// LunarisOT (m01): the part no place holds is reported to the caller, never destroyed
++		remainderCount = item->getItemCount() - m;
+ 
+ 		int32_t count = m - n;
++		// (a full stack in a player's slot: the item goes elsewhere; addThing at the slot replaced the stack worn there)
++		const bool fullStackInSlot = n == 0 && toCylinder->getPlayer() != nullptr;
+ 		if (count > 0) {
+-			if (item->getItemCount() != count) {
+-				std::shared_ptr<Item> remainderItem = item->clone();
+-				remainderItem->setItemCount(count);
+-				if (internalAddItem(destCylinder, remainderItem, INDEX_WHEREEVER, flags, false) != RETURNVALUE_NOERROR) {
+-					remainderCount = count;
++			if (item->getItemCount() != count || fullStackInSlot) {
++				// LunarisOT (m01): the rest goes in by the same rule, so its own rest is reported too (Canary added it with
++				// the form that reports none: a stack spread over two partial stacks lost what fitted in neither)
++				std::shared_ptr<Item> remainderItem = item;
++				if (item->getItemCount() != count) {
++					remainderItem = item->clone();
++					if (remainderItem) {
++						remainderItem->setItemCount(count);
++					}
+ 				}
++				uint32_t notPlaced = 0;
++				const ReturnValue restRet = remainderItem ? internalAddItem(destCylinder, remainderItem, INDEX_WHEREEVER, flags, false, notPlaced, partial) : RETURNVALUE_NOTPOSSIBLE;
++				if (restRet != RETURNVALUE_NOERROR) {
++					if (!partial) {
++						// nothing of it went in: what merged above goes back out of the stack, and nothing has moved
++						if (n > 0) {
++							toCylinder->updateThing(toItem, toItem->getID(), toItemCount);
++						}
++						remainderCount = 0;
++						return restRet;
++					}
++					notPlaced = count;
++					// (the stack grew and nothing else was added: its holder's weight and the client follow)
++					const int32_t toItemIndex = toCylinder->getThingIndex(toItem);
++					if (n > 0 && toItemIndex != -1) {
++						toCylinder->postAddNotification(toItem, nullptr, toItemIndex);
++					}
++				}
++				remainderCount += notPlaced;
+ 			} else {
+ 				toCylinder->addThing(index, item);
+ 
+@@ -2640,7 +2683,8 @@ ReturnValue Game::internalAddItem(std::shared_ptr<Cylinder> toCylinder, const st
+ 				}
+ 			}
+ 		} else {
+-			// fully merged with toItem, item will be destroyed
++			// fully merged with toItem, item will be destroyed (LunarisOT, m01: all that fitted merged; a rest that fits
++			// nowhere was reported above)
+ 			item->onRemoved();
+ 
+ 			int32_t itemIndex = toCylinder->getThingIndex(toItem);
+@@ -2648,6 +2692,10 @@ ReturnValue Game::internalAddItem(std::shared_ptr<Cylinder> toCylinder, const st
+ 				toCylinder->postAddNotification(toItem, nullptr, itemIndex);
+ 			}
+ 		}
++	} else if (toItem && toCylinder->getPlayer()) {
++		// LunarisOT (m01, its review): a stack of the item's kind that is not its equal (another action id, owner, Store mark)
++		// holds the slot, so the item goes elsewhere, by the same rule; addThing at the slot replaced the stack worn there
++		return internalAddItem(destCylinder, item, INDEX_WHEREEVER, flags, false, remainderCount, partial);
+ 	} else {
+ 		toCylinder->addThing(index, item);
+ 
+@@ -2785,9 +2833,12 @@ std::tuple<ReturnValue, uint32_t, uint32_t> Game::addItemBatch(const std::shared
+ 		if (!dropping) {
+ 			uint32_t remainderCount = 0;
+ 			bool addedToAutoContainer = false;
++			// LunarisOT (m01, finding (101)): here dropOnMap is false (with it the batch went onto the square above), so a
++			// stack goes in whole or not at all: an NPC purchase without "ignore capacity" stops there and charges only for
++			// what went in (a stack only part of which fitted was split, and the rest dropped below)
+ 			// First, try adding to the autoContainer, if it is set
+ 			if (autoContainerId != 0) {
+-				ret = internalAddItem(destination, item, CONST_SLOT_WHEREEVER, flags, false, remainderCount);
++				ret = internalAddItem(destination, item, CONST_SLOT_WHEREEVER, flags, false, remainderCount, dropOnMap);
+ 				if (ret == RETURNVALUE_NOERROR) {
+ 					addedToAutoContainer = true;
+ 				}
+@@ -2797,7 +2848,7 @@ std::tuple<ReturnValue, uint32_t, uint32_t> Game::addItemBatch(const std::shared
+ 				ret = internalCollectManagedItems(player, item, g_game().getObjectCategory(item), false);
+ 				// If it can't place in the player's backpacks, add normally
+ 				if (ret != RETURNVALUE_NOERROR) {
+-					ret = internalAddItem(destination, item, CONST_SLOT_WHEREEVER, flags, false, remainderCount);
++					ret = internalAddItem(destination, item, CONST_SLOT_WHEREEVER, flags, false, remainderCount, dropOnMap);
+ 				}
+ 			}
+ 
+@@ -2868,18 +2919,24 @@ ReturnValue Game::internalPlayerAddItem(const std::shared_ptr<Player> &player, c
+ 	metrics::method_latency measure(__METRICS_METHOD_NAME__);
+ 	uint32_t remainderCount = 0;
+ 	ReturnValue ret;
++	// LunarisOT (m01, finding (101)): what does not fit is dropped below only when the caller lets things drop on the map;
++	// otherwise the item goes in whole or not at all (it was split, and the part that did not fit destroyed)
+ 	if (slot == CONST_SLOT_WHEREEVER) {
+ 		ret = internalCollectManagedItems(player, item, getObjectCategory(item), false);
+ 		// If cannot place it in the obtain containers, will add it normally
+ 		if (ret != RETURNVALUE_NOERROR) {
+-			ret = internalAddItem(player, item, slot, 0, false, remainderCount);
++			ret = internalAddItem(player, item, slot, 0, false, remainderCount, dropOnMap);
+ 		}
+ 	} else {
+-		ret = internalAddItem(player, item, slot, 0, false, remainderCount);
++		ret = internalAddItem(player, item, slot, 0, false, remainderCount, dropOnMap);
+ 	}
+ 	if (remainderCount != 0) {
+-		std::shared_ptr<Item> remainderItem = Item::CreateItem(item->getID(), remainderCount);
+-		ReturnValue remaindRet = internalAddItem(player->getTile(), remainderItem, INDEX_WHEREEVER, FLAG_NOLIMIT);
++		// LunarisOT (m01): the rest keeps the item's attributes (a bare item of its id lost them)
++		std::shared_ptr<Item> remainderItem = item->clone();
++		if (remainderItem) {
++			remainderItem->setItemCount(remainderCount);
++		}
++		ReturnValue remaindRet = remainderItem ? internalAddItem(player->getTile(), remainderItem, INDEX_WHEREEVER, FLAG_NOLIMIT) : RETURNVALUE_NOTPOSSIBLE;
+ 		if (remaindRet != RETURNVALUE_NOERROR) {
+ 			player->sendLootStats(item, static_cast<uint8_t>(item->getItemCount()));
+ 		}
+diff --git a/src/game/game.hpp b/src/game/game.hpp
+index 7529f35..7e5c48c 100644
+--- a/src/game/game.hpp
++++ b/src/game/game.hpp
+@@ -220,7 +220,7 @@ public:
+ 	std::tuple<ReturnValue, uint32_t, uint32_t> createItemBatch(const std::shared_ptr<Cylinder> &toCylinder, const std::vector<std::tuple<uint16_t, uint32_t, uint16_t>> &itemCounts, uint32_t flags = 0, bool dropOnMap = true, uint32_t autoContainerId = 0);
+ 	std::tuple<ReturnValue, uint32_t, uint32_t> createItem(const std::shared_ptr<Cylinder> &toCylinder, uint16_t itemId, uint32_t count, uint16_t subType, uint32_t flags = 0, bool dropOnMap = true, uint32_t autoContainerId = 0);
+ 	ReturnValue internalAddItem(std::shared_ptr<Cylinder> toCylinder, const std::shared_ptr<Item> &item, int32_t index = INDEX_WHEREEVER, uint32_t flags = 0, bool test = false);
+-	ReturnValue internalAddItem(std::shared_ptr<Cylinder> toCylinder, const std::shared_ptr<Item> &item, int32_t index, uint32_t flags, bool test, uint32_t &remainderCount);
++	ReturnValue internalAddItem(std::shared_ptr<Cylinder> toCylinder, const std::shared_ptr<Item> &item, int32_t index, uint32_t flags, bool test, uint32_t &remainderCount, bool partial = true);
+ 	ReturnValue internalRemoveItem(const std::shared_ptr<Item> &item, int32_t count = -1, bool test = false, uint32_t flags = 0, bool force = false);
+ 
+ 	ReturnValue internalPlayerAddItem(const std::shared_ptr<Player> &player, const std::shared_ptr<Item> &item, bool dropOnMap = true, Slots_t slot = CONST_SLOT_WHEREEVER);
+diff --git a/src/items/containers/container.cpp b/src/items/containers/container.cpp
+index 2688a2d..642b7e1 100644
+--- a/src/items/containers/container.cpp
++++ b/src/items/containers/container.cpp
+@@ -645,7 +645,9 @@ ReturnValue Container::queryMaxCount(int32_t index, const std::shared_ptr<Thing>
+ 			for (const auto &containerItem : itemlist) {
+ 				if (containerItem != item && containerItem->equals(item) && containerItem->getItemCount() < containerItem->getStackSize()) {
+ 					const uint32_t remainder = (containerItem->getStackSize() - containerItem->getItemCount());
+-					if (queryAdd(slotIndex++, item, remainder, flags) == RETURNVALUE_NOERROR) {
++					// LunarisOT (m01, finding (101)): the capacity for what is added, not for the stack's whole room (a stack
++					// with room for 99 did not count for 5 coins when only 5 could be carried)
++					if (queryAdd(slotIndex++, item, std::min(remainder, count), flags) == RETURNVALUE_NOERROR) {
+ 						n += remainder;
+ 					}
+ 				}
