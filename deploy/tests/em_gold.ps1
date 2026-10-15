@@ -22,12 +22,14 @@
 #         below it (a changed client's buy request)
 #   em25  em25_reflect_cap (m25, engine chat K's finding (5); D110): a creature that reflects both elements of an imbued
 #         hit returns at most the cap, 1% of the attacker's maximum health
+#   em27  em27_teleport_send_back (m27, finding (189)): a send-back gate that is a teleport item with a destination always
+#         sends a fast player back (the teleport guard), still once per step (its T2's refused teleport is allowed)
 #   em09  em09_offline_exiva (m09, C4's finding (15); m11): an offline save keeps a player's Exiva settings and
 #         conditions, and a relog reads the settings as they were written (run while the tester is online, and again
 #         after its last logout)
 #   em02  em02_change (m02, finding (110)): a payment's change is given once, what does not fit goes to the bank; then the
 #         tester logs out and in again for em02_relog (the change survives the save)
-param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em14,em15,em17,em18,em23,em25,em09,em02')
+param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em14,em15,em17,em18,em23,em25,em27,em09,em02')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
@@ -126,6 +128,9 @@ try {
 	}
 	if ($wanted -contains 'em25') {
 		Invoke-ServerTest 'em25_reflect_cap' 60
+	}
+	if ($wanted -contains 'em27') {
+		Invoke-ServerTest 'em27_teleport_send_back' 90 '' @('\[Game::internalTeleport\] - Blocked rate-limited teleport for creature Gold Tester at position')
 	}
 	if ($wanted -contains 'em09') {
 		Invoke-ServerTest 'em09_offline_exiva' 20 '-online' # (its second run, offline, comes after the logout)

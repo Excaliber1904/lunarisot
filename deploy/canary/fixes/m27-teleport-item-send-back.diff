@@ -1,0 +1,45 @@
+diff --git a/src/creatures/creature.hpp b/src/creatures/creature.hpp
+index 38e6bd7..abae4b2 100644
+--- a/src/creatures/creature.hpp
++++ b/src/creatures/creature.hpp
+@@ -666,8 +666,8 @@ public:
+ 
+ 	// LunarisOT (m14): where the creature's last step started and where it ended (Game::internalMoveCreature). A teleport
+ 	// back to the start while it stands on the end (a send-back gate's teleportTo(fromPosition)) is not limited by the
+-	// teleport guard; Game::internalTeleport forgets the step first, so that holds once per step (a teleport item or a
+-	// bed moves the creature off the step's end, which ends the step too)
++	// teleport guard; Game::internalTeleport forgets the step first, so that holds once per step (a bed moves the creature
++	// off the step's end, which ends the step too; a teleport item carries the step's end on: carryStep, m27)
+ 	void rememberStep(const Position &from, const Position &to) {
+ 		stepFrom = from;
+ 		stepTo = to;
+@@ -679,6 +679,14 @@ public:
+ 	bool isBackFromStep(const Position &to) const {
+ 		return stepTo != Position() && to == stepFrom && getPosition() == stepTo;
+ 	}
++	// LunarisOT (m27): a teleport item on the step's end moved the creature on to its destination (Teleport::addThing):
++	// the step ends there, so the item's send-back script (teleportTo(fromPosition), run after that move) is not limited
++	// either (finding (189): the Dream Courts' portals; upstream's #4127)
++	void carryStep(const Position &from, const Position &to) {
++		if (stepTo == from) {
++			stepTo = to;
++		}
++	}
+ 
+ 	static bool canSee(const Position &myPos, const Position &pos, int32_t viewRangeX, int32_t viewRangeY);
+ 
+diff --git a/src/game/movement/teleport.cpp b/src/game/movement/teleport.cpp
+index ada62f1..6de5b11 100644
+--- a/src/game/movement/teleport.cpp
++++ b/src/game/movement/teleport.cpp
+@@ -97,6 +97,10 @@ void Teleport::addThing(int32_t, const std::shared_ptr<Thing> &thing) {
+ 		Position origPos = creature->getPosition();
+ 		g_game().internalCreatureTurn(creature, origPos.x > destPos.x ? DIRECTION_WEST : DIRECTION_EAST);
+ 		g_game().map.moveCreature(creature, destTile);
++		// LunarisOT (m27): only when this move took it there (a zone can refuse it; a teleport there moves it on)
++		if (creature->getTile() == destTile) {
++			creature->carryStep(getPosition(), destTile->getPosition());
++		}
+ 
+ 		if (effect != CONST_ME_NONE) {
+ 			g_game().addMagicEffect(origPos, effect);
