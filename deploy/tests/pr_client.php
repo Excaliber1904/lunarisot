@@ -15,7 +15,8 @@
 // the test opened; deploy/tests/em02_change.lua), lootlist (filter[, item]: the quick loot list;
 // deploy/tests/em04_inner_bags.lua), browse (x, y, z: a square's browse field; deploy/tests/em07_moved_event.lua), walk
 // (dir 0 north, 1 east, 2 south, 3 west; times; every, in ms: a held arrow key; answered a second after its last step;
-// deploy/tests/em14_send_back.lua), trade (x, y, z, id, stack,
+// deploy/tests/em14_send_back.lua), vipgroup (group, name: a VIP group renamed; deploy/tests/u4149_vip_rename.lua), trade
+// (x, y, z, id, stack,
 // partner), accept, closetrade, sell / buy (id, tier, amount, price), acceptoffer (timestamp, counter, amount),
 // canceloffer (timestamp, counter), leavemarket, stow (x, y, z, id, stack, count), withdraw (id, count, stack), fuse
 // (first, tier, second, core, reduce), attack (creature), modes (fight, chase, secure), close (cid), noop, say (text),
@@ -87,6 +88,9 @@ function packet(array $r): ?string
 		// (engine chat M, 2026-10-14) a square's browse field: Canary opens it as container 15 - ((x % 3) * 3 + y % 3), and
 		// while it is open the square's items lie in it (protocolgame.cpp parseBrowseField; deploy/tests/em07_moved_event.lua)
 		case 'browse': return "\xCB" . place($r);
+		// (engine chat M, 2026-10-15) a VIP group renamed: group (its id), name (protocolgame.cpp parseVipGroupActions,
+		// action 2; deploy/tests/u4149_vip_rename.lua)
+		case 'vipgroup': return "\xDF\x02" . u8((int)$r['group']) . u16(strlen((string)($r['name'] ?? 'x'))) . (string)($r['name'] ?? 'x');
 		case 'trade': return "\x7D" . place($r) . u16((int)$r['id']) . u8((int)$r['stack']) . u32((int)$r['partner']);
 		case 'accept': return "\x7F";
 		case 'closetrade': return "\x80";
@@ -121,7 +125,14 @@ foreach ($pairs as $pair) {
 	$slug = slug($name);
 	@unlink("$dir/$slug.ack");
 	$clients[$slug] = ['name' => $name, 'client' => $client, 'last' => 0, 'pending' => null, 'texts' => [], 'walk' => null];
-	echo "$name: logged in\n";
+	// (engine chat M, 2026-10-15) a login counts when the player's own appear came (0x17, its id, the beat 50): world data
+	// alone also came when the server sent a tile update in its place, and the real client then hung on "connecting"
+	// (00-upstream-4150, deploy/tests/u4150_crowded_check.lua)
+	if (!preg_match('/\x17.{4}\x32\x00/s', implode('', $client->loginMessages))) {
+		echo "$name: in the world without its own appear (no 0x17)\n";
+	} else {
+		echo "$name: logged in\n";
+	}
 }
 usleep(2000000);
 

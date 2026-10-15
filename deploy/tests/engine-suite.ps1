@@ -110,6 +110,9 @@ $scripts = @(
 	# kills server 2 with the tester online and starts it again)
 	@{ Name = 'em_kv_held'; Always = $true; Verdict = $true; Args = @('-LostConnection') },
 	@{ Name = 'em_kv_held'; Verdict = $true; Args = @('-Crash') },
+	# (engine chat M, 2026-10-15: the upstream fixes it ported, listed in the script's header; "Gold Tester" played by a
+	# scripted client; on a build without 00-upstream-4149 its first part crashes server 2, which it starts again)
+	@{ Name = 'upstream_ports'; Always = $true; Verdict = $true },
 	# (engine chat M, 2026-10-14: its spawn fixes' tests, listed in the script's header; it restarts server 2 once per
 	# spawn rate and once at the end, on a copy of its data\json folder whose events.json holds one event of the rate,
 	# the folder's link put back and checked)

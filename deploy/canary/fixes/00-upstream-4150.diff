@@ -1,0 +1,16 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 34a7fbb..41008c3 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -8614,7 +8614,10 @@ void Player::sendCreatureAppear(const std::shared_ptr<Creature> &creature, const
+ 	}
+ 
+ 	int32_t stackpos = tile->getClientIndexOfCreature(static_self_cast<Player>(), creature);
+-	if (stackpos < 0 || stackpos >= 10) {
++	// LunarisOT (00-upstream-4150, opentibiabr/canary#4150, open on 2026-10-15): the player's own appear (its login map)
++	// does not use the stack position; replaced by a tile update when 10 or more creatures share its square (a crowded
++	// temple), it left the client "connecting"
++	if (creature != getPlayer() && (stackpos < 0 || stackpos >= 10)) {
+ 		sendUpdateTile(tile, pos);
+ 		return;
+ 	}

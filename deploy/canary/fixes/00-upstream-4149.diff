@@ -1,0 +1,16 @@
+diff --git a/src/creatures/players/components/player_vip.cpp b/src/creatures/players/components/player_vip.cpp
+index ca9f937..79a6df8 100644
+--- a/src/creatures/players/components/player_vip.cpp
++++ b/src/creatures/players/components/player_vip.cpp
+@@ -213,6 +213,11 @@ void PlayerVIP::editGroup(uint8_t groupId, const std::string &newName, bool cust
+ 	}
+ 
+ 	const auto &vipGroup = getGroupByID(groupId);
++	// LunarisOT (00-upstream-4149, opentibiabr/canary#4149, open on 2026-10-15): the group id comes from the client (0xDF,
++	// action 0x02): an id the account does not own is ignored (a null pointer: one packet brought the server down)
++	if (!vipGroup) {
++		return;
++	}
+ 	vipGroup->name = newName;
+ 	vipGroup->customizable = customizable;
+ 
