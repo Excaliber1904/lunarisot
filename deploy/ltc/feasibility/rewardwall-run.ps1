@@ -10,7 +10,8 @@
 # with the bot accounts' password: its hash copied, never read). Its daily reward state is the server half's; nothing
 # else of it changes. The credentials file the client reads exists only during the run (never printed).
 # Never pipe this script (Canary would inherit the pipe if run.ps1 had to start it).
-param([string]$Client = '', [int]$Seconds = 300, [int]$Width = 1280, [int]$Height = 800)
+# (chat D, 2026-10-15: 450 s, the server half's four streak states took 2 minutes more)
+param([string]$Client = '', [int]$Seconds = 450, [int]$Width = 1280, [int]$Height = 800)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\rewardwall\LunarisClient" }
@@ -68,6 +69,14 @@ $helper = $null
 $otc = $null
 $serverStarted = $false
 $failed = 0
+# 0. (chat D, 2026-10-15) the datapack's packet outside the server: the streak's state and the jokers needed
+$luajit = "$R\tools\vcpkg\packages\luajit_x64-windows-static-release\tools\luajit\luajit.exe"
+$packetLines = @(& $luajit "$R\deploy\tests\rw_streak_packet.lua" $R)
+$packetCode = $LASTEXITCODE
+[IO.File]::WriteAllLines("$out\packet.txt", [string[]]$packetLines)
+Write-Host '--- the packet (rw_streak_packet.lua)'
+$packetLines | ForEach-Object { $_ }
+if ($packetCode -ne 0 -or -not ($packetLines -match '^DONE ')) { $failed += [Math]::Max(1, @($packetLines -match '^FAIL ').Count) }
 try {
 	# 1. the server half (GOD runs /test rw_wall_scene on server 2); the client only once it started
 	$log2 = Get-Log2

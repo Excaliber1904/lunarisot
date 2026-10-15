@@ -66,6 +66,12 @@ local DAILY_REWARD_SYSTEM_TYPE_XP_BOOST = 3
 local DAILY_REWARD_STATUS_FREE = 0
 local DAILY_REWARD_STATUS_PREMIUM = 1
 
+-- LunarisOT (chat D, 2026-10-15): the reward streak's states in the Reward Wall packet, as CipSoft's 15.11 client
+-- numbers them (its DailyRewardStreakState; 0 already collected and 3 frozen are never sent here)
+local DAILY_REWARD_STREAK_EXPIRED = 1
+local DAILY_REWARD_STREAK_RUNNING = 2
+local DAILY_REWARD_STREAK_NEVER_COLLECTED = 4
+
 -- LunarisOT (the reward wall chat, 2026-10-07; owner D98 (2); TibiaWiki "Daily Reward System": the runes and potions
 -- the vocation can use): the potions each vocation can drink by data/scripts/actions/items/potions.lua (the rules of
 -- 15.11). Great mana potions (238) were missing for paladins and monks, strong mana potions (237) for knights.
@@ -576,9 +582,21 @@ function Player.sendOpenRewardWall(self, shrine)
 		end
 	else
 		msg:addByte(0)
-		msg:addByte(2)
+		-- LunarisOT (chat D, 2026-10-15): the streak's state and the jokers its next claim takes, as CipSoft's 15.11 client
+		-- reads them (its DailyRewardStreakState: 1 expired, 2 running, 4 never collected; then "jokers needed for
+		-- collecting"). It sent a fixed 2 and the joker count, so no client could show a missed day, and CipSoft's warned
+		-- of one whenever the character owned a joker. The jokers owned go as the resource 0x15 (loadDailyReward).
+		local missed = DailyReward.missedCycles(self)
+		local state = DAILY_REWARD_STREAK_RUNNING
+		-- (a first claim: no mark and no streak; the first marks were the last save's time, 0 or -1 before any save)
+		if self:getStorageValue(DailyReward.storages.avoidDouble) <= 2 * 86400 and self:getStreakLevel() == 0 then
+			state = DAILY_REWARD_STREAK_NEVER_COLLECTED
+		elseif missed > 0 and self:getJokerTokens() < missed then
+			state = DAILY_REWARD_STREAK_EXPIRED
+		end
+		msg:addByte(state)
 		msg:addU32(GetScheduledNextServerSave()) --timeLeft to pickUp reward without loosing streak
-		msg:addU16(self:getJokerTokens())
+		msg:addU16(math.min(missed, 0xFFFF))
 	end
 	msg:addU16(self:getStreakLevel()) -- day strike
 	msg:sendToPlayer(self)

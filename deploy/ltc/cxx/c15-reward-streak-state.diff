@@ -1,0 +1,34 @@
+diff --git a/src/client/protocolgameparse.cpp b/src/client/protocolgameparse.cpp
+index 8b60e02..7f53bf4 100644
+--- a/src/client/protocolgameparse.cpp
++++ b/src/client/protocolgameparse.cpp
+@@ -6281,6 +6281,10 @@ void ProtocolGame::parseOpenRewardWall(const InputMessagePtr& msg)
+     uint16_t tokens = 0;
+     std::string errorMessage = "";
+     uint32_t timeLeft = 0;
++    // LunarisOT (c15): the reward streak's state as CipSoft's 15.11 client names it (its DailyRewardStreakState: 0
++    // already collected, 1 expired, 2 running, 3 frozen, 4 never collected); it was read as "Unknown" and dropped, so
++    // the Reward Wall could never show a missed day. A taken reward sends none: already collected.
++    uint8_t streakState = 0;
+ 
+     if (wasDailyRewardTaken != 0) {// taken (player already took reward?)
+         errorMessage = msg->getString(); // error message
+@@ -6289,15 +6293,15 @@ void ProtocolGame::parseOpenRewardWall(const InputMessagePtr& msg)
+             tokens = msg->getU16(); // Tokens
+         }
+     } else {
+-        msg->getU8(); // Unknown
++        streakState = msg->getU8();
+         timeLeft = msg->getU32(); // time left to pickup reward without loosing streak
+-        tokens = msg->getU16(); // Tokens
++        tokens = msg->getU16(); // Tokens (CipSoft's client: the jokers needed to keep the streak)
+     }
+ 
+     const uint16_t dayStreakLevel = msg->getU16(); // day streak level
+ 
+     g_lua.callGlobalField("g_game", "onOpenRewardWall", bonusShrine, nextRewardTime, dayStreakDay,
+-                          wasDailyRewardTaken, errorMessage, tokens, timeLeft, dayStreakLevel);
++                          wasDailyRewardTaken, errorMessage, tokens, timeLeft, dayStreakLevel, streakState);
+ }
+ 
+ namespace {

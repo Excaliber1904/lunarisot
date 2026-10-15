@@ -61,7 +61,10 @@ local function dump(tag)
 				local text = child:getText()
 				local draw = child.getDrawText and child:getDrawText() or ''
 				local ts = child:getTextSize()
-				log(string.format('%s %s%s [%s] %d,%d %dx%d text="%s" draw="%s" tsize=%dx%d align=%d off=%d,%d', tag, string.rep('  ', depth), child:getId(), child:getClassName(), r.x - base.x, r.y - base.y, r.width, r.height, text:gsub('\n', '|'), tostring(draw):gsub('\n', '|'), ts.width, ts.height, child:getTextAlign(), child:getTextOffset().x, child:getTextOffset().y))
+				-- (chat D, 2026-10-15) the text colour and the opacity too
+				local col = child:getColor()
+				local colText = type(col) == 'table' and string.format('%d,%d,%d,%d', col.r or 0, col.g or 0, col.b or 0, col.a or 0) or tostring(col)
+				log(string.format('%s %s%s [%s] %d,%d %dx%d text="%s" draw="%s" tsize=%dx%d align=%d off=%d,%d color=%s opacity=%.2f', tag, string.rep('  ', depth), child:getId(), child:getClassName(), r.x - base.x, r.y - base.y, r.width, r.height, text:gsub('\n', '|'), tostring(draw):gsub('\n', '|'), ts.width, ts.height, child:getTextAlign(), child:getTextOffset().x, child:getTextOffset().y, colText, child:getOpacity()))
 				walk(child, depth + 1)
 			end
 		end
@@ -76,7 +79,9 @@ function RwProbe.run()
 	g_game.requestOpenRewardHistory = function() end
 	signalcall(g_game.onDailyReward, DATA)
 	local left = 8 * 3600 + 40 * 60 + 30
-	signalcall(g_game.onOpenRewardWall, 0, os.time() + left + 86400, 0, 0, '', 1, os.time() + left, 0)
+	-- (chat D, 2026-10-15) the state CipSoft's client read from the server's packet then: running (2), 1 joker needed (the
+	-- server sent its joker count there), with 1 joker owned
+	signalcall(g_game.onOpenRewardWall, 0, os.time() + left + 86400, 0, 0, '', 1, os.time() + left, 0, 2)
 	modules.game_rewardwall.show()
 	local c = modules.game_rewardwall.rewardWallController
 	local function hover(handler, id)
@@ -97,7 +102,6 @@ function RwProbe.run()
 		hover('onhoverStatusPlayer', 'timeLeft'),
 		function() dump('hover_timer'); g_app.doScreenshot('rwprobe_hover_timer.png') end,
 		unhover('onhoverStatusPlayer', 'timeLeft'),
-		function() c.ui:recursiveGetChildById('streakWarning'):parseColoredText("You did not claim your daily reward in time.\nIf you don't claim your reward now, your [color=#D33C3C]streak will be reset[/color].", '#c0c0c0') end,
 		function() dump('status2'); g_app.doScreenshot('rwprobe_status2.png') end,
 		function() g_window.resize({ width = 1020, height = 644 }) end,
 		function() dump('size_1020'); g_app.doScreenshot('rwprobe_1020.png') end,

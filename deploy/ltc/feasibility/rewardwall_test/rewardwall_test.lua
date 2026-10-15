@@ -224,6 +224,34 @@ local function dayLines(day)
 	end
 	return table.concat(lines, '\n')
 end
+-- (chat D, 2026-10-15) the lines under the bonuses and the time left's words for each state the server half sets, as
+-- CipSoft's 15.11 client words them (its client.en.qm: rewardwall_reward_streak_*; the owner's picture
+-- grab-std-rewardwall-hover-timer.png shows the "missed" state's lines), never built the way the client builds them
+local STATUS = {
+	open = 'Claim your daily reward before server save.',
+	taken = 'You already claimed your daily reward.',
+	first = 'Claim your very first daily reward.\nThere are more waiting for you after each regular server save.',
+	missed = "You did not claim your daily reward in time.\nIf you don't claim your reward now, your streak will be reset.",
+	protected = "You did not claim your daily reward in time.\nThe streak will continue even if you don't claim the reward now.",
+	expired = 'You did not claim your daily reward in time.\nToo bad, you do not have enough Daily Reward Jokers.',
+}
+-- the coloured part of each (CipSoft's red2 and green1)
+local STATUS_COLOUR = {
+	missed = '{streak will be reset, #D33C3C}',
+	protected = '{The streak will continue, #44AD25}',
+}
+local HURRY = 'Hurry! Claim your daily reward at latest in %dh %dmin (before the next regular server save) to raise your reward streak by one.'
+local RAISE = '\nRaise your reward streak to benefit from bonuses in resting areas.'
+local TIMER = {
+	taken = 'Congratulations! You claimed your daily reward in time. Come back after the next regular server save for more rewards.' .. RAISE,
+	first = 'Welcome to the Reward Wall! Here you can collect your daily reward every day after regular server save. Go on and collect your very first daily reward right now.' .. RAISE,
+	missed = HURRY .. '\nTo prevent a reset of your reward streak, 1 Daily Reward Joker will be used.' .. RAISE,
+	protected = HURRY .. '\nTo prevent a reset of your reward streak, 1 Daily Reward Joker will be used.' .. RAISE,
+	expired = 'Oh no! You are too late! You did not claim your daily reward before server save. Your reward streak will be reset to 1 as you do not have at least 1 Daily Reward Joker to keep the streak going.' .. RAISE,
+}
+-- the jokers the server half gives the character in each state (shown beside the timer and in the footer)
+local JOKERS = { open = 2, taken = 2, first = 0, missed = 1, protected = 2, expired = 0 }
+
 local COLLECTED = 'You have already collected this daily reward.\nThe daily rewards follow a specific cycle where each day you claim it, you get another reward. The cycle repeats after 7 claimed rewards. You will be able to claim this daily reward again as soon as you have reached this position in the next cycle.'
 local LOCKED = 'This daily reward is still locked.\nFirst collect the previous daily rewards of this cycle.'
 local function statusText(i)
@@ -252,12 +280,9 @@ end
 -- (rewardwall2-look.diff: CipSoft's words before a claim, "Hurry! Claim your daily reward at latest in 8h 40min ...")
 -- `before`: the words with a minute more left (the hover came just before a minute ended, the check just after)
 local function timerText(before)
-	if taken() then
-		return 'The time left until the next server save.\nThen you can claim your next daily reward.'
-	end
 	local left = secondsLeft() + (before and 60 or 0)
-	return string.format('Hurry! Claim your daily reward at latest in %dh %dmin (before the next regular server save) to raise your reward streak by one.\nRaise your reward streak to benefit from bonuses in resting areas.',
-		math.floor(left / 3600), math.floor(left % 3600 / 60))
+	local words = TIMER[T.phase] or (HURRY .. RAISE)
+	return string.format(words, math.floor(left / 3600), math.floor(left % 3600 / 60))
 end
 local function jokerText()
 	return string.format('Daily Reward Jokers: %d of 3.\nEach character gets one at the first server save of a month. When you claim your daily reward after missing server save cycles, one joker is used up for each, so your reward streak goes on.', jokers())
@@ -527,9 +552,27 @@ local function checkBoxes(label)
 			size.width, size.height, rect.width, rect.height))
 	end
 	local status = find('streakWarning')
-	local statusWant = taken() and 'You already claimed your daily reward.' or ''
+	-- (chat D, 2026-10-15) CipSoft's lines for the server half's state, their coloured part, and the jokers owned
+	local statusWant = norm(STATUS[T.phase] or '?')
 	T.check(status and norm(status:getText()) == statusWant and norm(status:getDrawText()) == statusWant,
-		label .. ': the status line under the bonuses ("' .. (status and norm(status:getText()) or '?') .. '", expected "' .. statusWant .. '")')
+		label .. ': the status lines under the bonuses ("' .. (status and norm(status:getText()) or '?') .. '", expected "' .. statusWant .. '")')
+	if STATUS_COLOUR[T.phase] then
+		local coloured = T.statusColoured or ''
+		T.check(coloured:find(STATUS_COLOUR[T.phase], 1, true) ~= nil,
+			label .. ': the status lines colour "' .. STATUS_COLOUR[T.phase] .. '" as CipSoft does ("' .. coloured .. '")')
+	end
+	if JOKERS[T.phase] then
+		local shown = {}
+		for _, id in ipairs({ 'restingAreaGold', 'footerGold1' }) do
+			local box = find(id)
+			local text = box and box.text and norm(box.text:getText()) or '?'
+			if text ~= tostring(JOKERS[T.phase]) then
+				shown[#shown + 1] = id .. ' ' .. text
+			end
+		end
+		T.check(#shown == 0, string.format('%s: the jokers owned (%d) beside the timer and in the footer (wrong: %s)', label, JOKERS[T.phase],
+			#shown > 0 and table.concat(shown, ', ') or 'none'))
+	end
 	-- the premium line is in the premium panel only
 	local premiumLines = 0
 	for _, id in ipairs({ 'streakWarning', 'premiumMessage' }) do
@@ -573,6 +616,8 @@ local LAYOUT = {
 	{ 'rewardStreakIcon', 23, 51, 66, 44 }, { 'timeLeft', 23, 97, 66, 20 }, { 'restingAreaGold', 23, 122, 66, 20 },
 	{ 'premiumButton', 387, 315, 128, 37 }, { 'footerGold1', 16, 486, 26, 20 }, { 'footerGold2', 47, 486, 52, 20 },
 	{ 'instantRewardButton', 101, 486, 26, 20 }, { 'historyButton', 431, 486, 43, 20 }, { 'closeButton', 479, 486, 43, 20 },
+	-- (chat D, 2026-10-15) the status lines' box: two lines of letters from y 124 and 137, as on the owner's picture
+	{ 'streakWarning', 94, 122, 421, 30 },
 }
 for k = 1, 6 do
 	LAYOUT[#LAYOUT + 1] = { 'bonusIcon' .. k, 94 + 71 * (k - 1), 51, 66, 66 }
@@ -667,6 +712,7 @@ local function waitScene(word, seconds, label)
 			if not ok then
 				return T.finish()
 			end
+			T.phase = word
 			T.nextStep()
 		end)
 	end)
@@ -737,6 +783,25 @@ local function build()
 	addHover('timeLeft', 'taken state: the time left')
 	addHover('bonusIcon3', 'taken state: bonus 3')
 	addClose('taken state')
+	-- (chat D, 2026-10-15) the streak's states before a claim (the server half's "first", "missed", "protected",
+	-- "expired"): the state byte as CipSoft's client numbers it (its DailyRewardStreakState: 1 expired, 2 running, 4
+	-- never collected), CipSoft's lines under the bonuses and their colours, the jokers owned, the time left's words
+	local STATE = { first = 4, missed = 2, protected = 2, expired = 1 }
+	local NEXT = { first = 'missed', missed = 'protected', protected = 'expired', expired = 'shrine' }
+	for _, word in ipairs({ 'first', 'missed', 'protected', 'expired' }) do
+		waitScene(word, 90, 'the server set the state "' .. word .. '" ("[rw-scene] ' .. word .. '")')
+		addOpen(word .. ' state')
+		T.add(function()
+			-- (the server half moves on after 30 s: checks made after that would read the next state's data)
+			T.check(not scene[NEXT[word]], word .. ' state: checked before the server set the next one (' .. NEXT[word] .. ')')
+			T.check(opened.streakState == STATE[word], string.format('%s state: the wall data carries the streak\'s state %d (%s)', word, STATE[word],
+				tostring(opened.streakState)))
+			checkBoxes(word .. ' state')
+			T.nextStep()
+		end)
+		addHover('timeLeft', word .. ' state: the time left')
+		addClose(word .. ' state')
+	end
 	-- (the reward wall chat, 2026-10-08) the wall opened from a reward shrine with day 7 open: a click on today's fixed
 	-- reward claims it at once, with no Instant Reward Access box (the code before asked whether to spend one, though the
 	-- claim it then sent was the shrine's); the server half checks the claim and that no access was spent
@@ -828,6 +893,16 @@ local function onGameStart()
 	end
 	started = true
 	T.log('NOTE entered the world')
+	-- (chat D, 2026-10-15) the coloured parts the status lines are given (OTClient has no getter for a text's colours):
+	-- what the wall's code hands to setColoredText, which draws it
+	local c = controller()
+	local status = c and c.ui and c.ui:recursiveGetChildById('streakWarning')
+	if T.check(status ~= nil, 'the status lines\' part exists') then
+		status.setColoredText = function(self, text, ...)
+			T.statusColoured = text
+			return UIWidget.setColoredText(self, text, ...)
+		end
+	end
 	build()
 	scheduleEvent(T.nextStep, 2000)
 end
@@ -836,11 +911,12 @@ local handlers = {
 	onDailyReward = function(d)
 		data = d
 	end,
-	onOpenRewardWall = function(bonusShrine, nextRewardTime, dayStreakDay, wasDailyRewardTaken, errorMessage, tokens, timeLeft, dayStreakLevel)
+	onOpenRewardWall = function(bonusShrine, nextRewardTime, dayStreakDay, wasDailyRewardTaken, errorMessage, tokens, timeLeft, dayStreakLevel, streakState)
 		opened = { bonusShrine = bonusShrine, nextRewardTime = nextRewardTime, dayStreakDay = dayStreakDay, wasDailyRewardTaken = wasDailyRewardTaken,
-			errorMessage = errorMessage, tokens = tokens, timeLeft = timeLeft, dayStreakLevel = dayStreakLevel }
-		T.log(string.format('NOTE the wall data: shrine %s, next %s, day %s, taken %s, tokens %s, time left %s, streak %s', tostring(bonusShrine),
-			tostring(nextRewardTime), tostring(dayStreakDay), tostring(wasDailyRewardTaken), tostring(tokens), tostring(timeLeft), tostring(dayStreakLevel)))
+			errorMessage = errorMessage, tokens = tokens, timeLeft = timeLeft, dayStreakLevel = dayStreakLevel, streakState = streakState }
+		T.log(string.format('NOTE the wall data: shrine %s, next %s, day %s, taken %s, tokens %s, time left %s, streak %s, state %s', tostring(bonusShrine),
+			tostring(nextRewardTime), tostring(dayStreakDay), tostring(wasDailyRewardTaken), tostring(tokens), tostring(timeLeft), tostring(dayStreakLevel),
+			tostring(streakState)))
 	end,
 	onTextMessage = function(mode, message)
 		local word = type(message) == 'string' and message:match('^%[rw%-scene%] (%a+)')

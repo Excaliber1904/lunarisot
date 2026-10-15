@@ -1,0 +1,149 @@
+diff --git a/modules/game_rewardwall/game_rewardwall.lua b/modules/game_rewardwall/game_rewardwall.lua
+index 6882500..3e88e3f 100644
+--- a/modules/game_rewardwall/game_rewardwall.lua
++++ b/modules/game_rewardwall/game_rewardwall.lua
+@@ -482,12 +482,68 @@ local function refreshTimer()
+     timerEvent = scheduleEvent(refreshTimer, 20000)
+ end
+ 
+--- the line under the bonuses (it showed the premium line, which the premium panel shows too)
++-- Lunaris Client (rewardwall3-streak-state.diff, chat D, 2026-10-15): the reward streak's state as CipSoft's 15.11
++-- client names it (its DailyRewardStreakState), from the Reward Wall packet's byte our exe passes on since c15; and
++-- CipSoft's words for each, from its client.en.qm, with its colours red2 and green1
++local STREAK = {
++    ALREADY_COLLECTED = 0,
++    EXPIRED = 1,
++    RUNNING = 2,
++    FROZEN = 3,
++    NEVER_COLLECTED = 4
++}
++local CIP_RED, CIP_GREEN = "#D33C3C", "#44AD25"
++
++local function jokerWords(count)
++    return count == 1 and "Daily Reward Joker" or "Daily Reward Jokers"
++end
++
++-- the jokers the character owns (the resource 0x15); the wall packet's own count is the jokers its next claim takes
++local function ownedJokers()
++    local player = g_game.getLocalPlayer()
++    return player and player:getResourceBalance(ResourceTypes.DAILYREWARD_JOKERS) or 0
++end
++
++-- the streak's state: an exe before c15 passes none (as running, no day missed)
++local function streakState()
++    if not wallState or wallState.taken then
++        return STREAK.ALREADY_COLLECTED
++    end
++    return wallState.state or STREAK.RUNNING
++end
++
++-- the jokers the next claim takes (none known from an exe before c15)
++local function neededJokers()
++    return wallState and wallState.state and wallState.needed or 0
++end
++
++-- the lines under the bonuses (it showed the premium line, which the premium panel shows too)
+ local function getStatusLine()
+-    if wallState and wallState.taken then
++    if not wallState then
++        return ""
++    end
++    local state = streakState()
++    if state == STREAK.ALREADY_COLLECTED then
+         return "You already claimed your daily reward."
++    elseif state == STREAK.EXPIRED then
++        return "You did not claim your daily reward in time.\nToo bad, you do not have enough Daily Reward Jokers."
++    elseif state == STREAK.FROZEN then
++        return "Your daily reward streak is currently paused.\nIt will continue as soon as you claim your daily reward."
++    elseif state == STREAK.NEVER_COLLECTED then
++        return "Claim your very first daily reward.\nThere are more waiting for you after each regular server save."
++    end
++    local needed = neededJokers()
++    if needed > 0 then
++        -- (ours: CipSoft's rule between its two lines is not known; the streak goes on past another missed day when the
++        -- character owns more jokers than this claim takes, DailyReward.pickedReward)
++        if ownedJokers() > needed then
++            return "You did not claim your daily reward in time.\n[color=" .. CIP_GREEN ..
++                       "]The streak will continue[/color] even if you don't claim the reward now."
++        end
++        return "You did not claim your daily reward in time.\nIf you don't claim your reward now, your [color=" ..
++                   CIP_RED .. "]streak will be reset[/color]."
+     end
+-    return ""
++    return "Claim your daily reward before server save."
+ end
+ 
+ local function checkRewards(data)
+@@ -603,7 +659,7 @@ local function disconnectOnServerError()
+ end
+ 
+ local function onOpenRewardWall(bonusShrines, nextRewardTime, dayStreakDay, wasDailyRewardTaken, errorMessage, tokens,
+-    timeLeft, dayStreakLevel)
++    timeLeft, dayStreakLevel, state)
+     if bonusShrines == OPEN_WINDOWS.SHRINE then
+         rewardWallController.ui:show()
+         rewardWallController.ui:raise()
+@@ -616,7 +672,10 @@ local function onOpenRewardWall(bonusShrines, nextRewardTime, dayStreakDay, wasD
+         day = dayStreakDay,
+         streak = dayStreakLevel,
+         nextRewardTime = nextRewardTime,
+-        timeLeft = timeLeft
++        timeLeft = timeLeft,
++        -- (rewardwall3-streak-state.diff) the streak's state (c15) and the jokers the next claim takes
++        state = state,
++        needed = wasDailyRewardTaken == 0 and tokens or 0
+     }
+     updateDailyRewards(dayStreakDay, wasDailyRewardTaken)
+     rewardWallController.ui.restingAreaPanel.restingAreaInfo.rewardStreakIcon:setText(dayStreakLevel)
+@@ -625,8 +684,9 @@ local function onOpenRewardWall(bonusShrines, nextRewardTime, dayStreakDay, wasD
+     showTimeLeft()
+     rewardWallController.ui.restingAreaPanel:recursiveGetChildById("streakWarning"):parseColoredText(getStatusLine(), "#c0c0c0")
+     updateBonusIcons()
+-    rewardWallController.ui.restingAreaPanel.restingAreaInfo.restingAreaGold.text:setText(tokens)
+-    rewardWallController.ui.footerPanel.footerGold1.text:setText(tokens)
++    -- (rewardwall3-streak-state.diff) the jokers owned (the packet's count is the jokers a claim takes)
++    rewardWallController.ui.restingAreaPanel.restingAreaInfo.restingAreaGold.text:setText(ownedJokers())
++    rewardWallController.ui.footerPanel.footerGold1.text:setText(ownedJokers())
+     rewardWallController.ui.restingAreaPanel.restingAreaInfo.rewardStreakIcon:setImageSource(
+         "/game_rewardwall/images/" .. getDayStreakIcon(dayStreakLevel))
+ 
+@@ -901,16 +961,32 @@ function rewardWallController:onhoverStatusPlayer(event)
+     local player = g_game.getLocalPlayer()
+     local streak = wallState and wallState.streak or 0
+     local jokers = player and player:getResourceBalance(ResourceTypes.DAILYREWARD_JOKERS) or 0
+-    -- (rewardwall2-look.diff, the owner, 2026-10-14: CipSoft's words) the time left before a claim as CipSoft's 15.11
+-    -- client words it (the owner's picture: "Hurry! Claim your daily reward at latest in 8h 40min ..."); its line about a
+-    -- joker being used needs the missed-day state the client does not get (finding), and the words after a claim are
+-    -- ours, no picture shows them
++    -- (rewardwall2-look.diff, the owner, 2026-10-14: CipSoft's words) the time left as CipSoft's 15.11 client words it
++    -- (the owner's picture: "Hurry! Claim your daily reward at latest in 8h 40min ..."); (rewardwall3-streak-state.diff)
++    -- for each state of the streak, from CipSoft's client.en.qm, with the joker line after a missed day
+     local left = getSecondsLeft()
++    local state = streakState()
++    local needed = neededJokers()
++    local stateWords
++    if state == STREAK.ALREADY_COLLECTED then
++        stateWords = "Congratulations! You claimed your daily reward in time. Come back after the next regular server save for more rewards."
++    elseif state == STREAK.EXPIRED then
++        stateWords = string.format("Oh no! You are too late! You did not claim your daily reward before server save. Your reward streak will be reset to 1 as you do not have at least %d %s to keep the streak going.",
++            needed, jokerWords(needed))
++    elseif state == STREAK.FROZEN then
++        stateWords = "Your reward streak is currently paused. It will continue as soon as you claim your daily reward. Remember to claim your rewards on a daily basis."
++    elseif state == STREAK.NEVER_COLLECTED then
++        stateWords = "Welcome to the Reward Wall! Here you can collect your daily reward every day after regular server save. Go on and collect your very first daily reward right now."
++    else
++        stateWords = string.format("Hurry! Claim your daily reward at latest in %dh %dmin (before the next regular server save) to raise your reward streak by one.",
++            math.floor(left / 3600), math.floor(left % 3600 / 60))
++        if needed > 0 then
++            stateWords = stateWords .. string.format("\nTo prevent a reset of your reward streak, %d %s will be used.", needed, jokerWords(needed))
++        end
++    end
+     local playerStatus = {
+         rewardStreakIcon = string.format("Your reward streak: %d.\nClaim your daily reward once between two server saves to raise it by one. With a streak of 2 or more you get bonuses inside resting areas: temples, depots, houses and the Adventurers' Guild. Free accounts get them up to a streak of 3.", streak),
+-        timeLeft = (wallState and wallState.taken) and "The time left until the next server save.\nThen you can claim your next daily reward." or
+-            string.format("Hurry! Claim your daily reward at latest in %dh %dmin (before the next regular server save) to raise your reward streak by one.\nRaise your reward streak to benefit from bonuses in resting areas.",
+-                math.floor(left / 3600), math.floor(left % 3600 / 60)),
++        timeLeft = stateWords .. "\nRaise your reward streak to benefit from bonuses in resting areas.",
+         restingAreaGold = string.format("Daily Reward Jokers: %d of 3.\nEach character gets one at the first server save of a month. When you claim your daily reward after missing server save cycles, one joker is used up for each, so your reward streak goes on.", jokers)
+     }
+ 
