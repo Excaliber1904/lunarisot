@@ -52,12 +52,13 @@ end
 -- a step changed keys the Quest Log reads through its text (the mission's own storage is Title): the engine's message
 -- for a quest storage and the tracked missions refreshed, as Player.updateStorage does for quest keys. A character
 -- OTServBR's code started has no Kilmaresh entry (it never set the Questline key): the entry appears now, and the
--- engine sends the message for it.
+-- engine sends the message for it. (LunarisOT, playtest chat A, A3: through Player.sendQuestLogUpdate, so in an NPC's
+-- answer it comes after the answer's last part, as the engine's own does now.)
 function F.logUpdated(player)
 	if Kilmaresh.startQuestLog(player) then
 		return
 	end
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your questlog has been updated.")
+	player:sendQuestLogUpdate()
 	player:refreshTrackedMissions()
 end
 

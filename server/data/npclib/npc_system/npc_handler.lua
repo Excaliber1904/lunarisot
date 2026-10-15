@@ -17,6 +17,93 @@ NpcTalkPace = {
 	max = 5000,
 }
 
+-- LunarisOT (playtest chat A, part A3; the owner's playtest of 2026-10-14: "make sure it says quest log updated after
+-- accepting a quest or completing"): "Your questlog has been updated." comes right after the NPC's line that moved the
+-- quest, as in real Tibia (TibiaWiki's spoilers). It went out the moment the quest's storage changed: about a second
+-- before the NPC's first part and seconds before its last (deploy/tests/pa3_questlog.lua). While an NPC handles a
+-- player's line (NpcHandler:onSay, from its start to its end), Player.sendQuestLogUpdate
+-- (data/libs/functions/quests.lua) hands the message to NpcTalk.afterAnswer; when the handling ends, the message is
+-- sent just after the last part of the NPC's answer, or at once if the NPC said nothing. If the answer is cut short
+-- (a new answer to the player, the talk's end), the message goes at that moment: its parts will not be said. At any
+-- other moment it is sent at once, as before (several scripts order their own message around it).
+NpcTalk = NpcTalk or {}
+NpcTalk.frames = NpcTalk.frames or {} -- the handlings in progress, the newest last (one NPC's callback can make a player speak to others)
+NpcTalk.pending = NpcTalk.pending or {} -- [playerId] = { send, timer }: a message waiting for an answer being said
+
+-- an NPC handles a line of this player now (NpcHandler:onSay, at its start). A frame left by an error (another moment)
+-- goes first: one moment is one dispatcher cycle, systemTime() is fixed within it
+function NpcTalk.handling(playerId)
+	local now = systemTime()
+	while #NpcTalk.frames > 0 and NpcTalk.frames[#NpcTalk.frames].at ~= now do
+		table.remove(NpcTalk.frames)
+	end
+	NpcTalk.frames[#NpcTalk.frames + 1] = { player = playerId, at = now }
+end
+
+local function frameOf(playerId)
+	local frame = NpcTalk.frames[#NpcTalk.frames]
+	if frame and frame.player == playerId and frame.at == systemTime() then
+		return frame
+	end
+	return nil
+end
+
+-- a message waiting for an earlier answer to this player goes now: that answer is over or cut short
+function NpcTalk.cut(playerId)
+	local entry = NpcTalk.pending[playerId]
+	if entry then
+		NpcTalk.pending[playerId] = nil
+		stopEvent(entry.timer)
+		entry.send(playerId)
+	end
+end
+
+-- the NPC has handled the player's line (NpcHandler:onSay, at its end): a message asked for meanwhile is sent 100 ms
+-- after the last part of the answer, or now when the NPC said nothing
+function NpcTalk.handled(playerId)
+	local frame = frameOf(playerId)
+	if not frame then
+		return
+	end
+	table.remove(NpcTalk.frames)
+	if not frame.send then
+		return
+	end
+	local wait = frame.answerEnd and (frame.answerEnd - systemTime()) or 0
+	if wait <= 0 then
+		frame.send(playerId)
+		return
+	end
+	NpcTalk.cut(playerId)
+	local entry = { send = frame.send }
+	entry.timer = addEvent(function()
+		if NpcTalk.pending[playerId] == entry then
+			NpcTalk.pending[playerId] = nil
+			entry.send(playerId)
+		end
+	end, wait + 100)
+	NpcTalk.pending[playerId] = entry
+end
+
+-- the NPC answers the line it handles: the answer's last part is said `delay` ms from now (NpcHandler:say,
+-- doNPCTalkALot; a later answer replaces the earlier one's parts, so it is the one that counts)
+function NpcTalk.answered(playerId, delay)
+	local frame = frameOf(playerId)
+	if frame then
+		frame.answerEnd = systemTime() + delay
+	end
+end
+
+-- true when an NPC handles this player's line now: `send(playerId)` then runs once the NPC has answered (once,
+-- however often it is asked for while the line is handled)
+function NpcTalk.afterAnswer(playerId, send)
+	local frame = frameOf(playerId)
+	if not frame then
+		return false
+	end
+	frame.send = frame.send or send
+	return true
+end
 if NpcHandler == nil then
 	-- Fallback for load-order issues: npc_handler may be loaded before npc_dialog.
 	NpcDialog = NpcDialog or {}
@@ -219,6 +306,7 @@ if NpcHandler == nil then
 		end
 		if self:getEventDelayedSay(playerId) then
 			self:cancelNPCTalk(self:getEventDelayedSay(playerId))
+			NpcTalk.cut(playerId) -- LunarisOT (A3): a quest log message for the answer cut goes now
 		end
 		return npc:turnToCreature(player, true)
 	end
@@ -251,6 +339,7 @@ if NpcHandler == nil then
 		if self:getEventDelayedSay(playerId) then
 			self:cancelNPCTalk(self:getEventDelayedSay(playerId))
 		end
+		NpcTalk.cut(playerId) -- LunarisOT (A3): the talk ends: a quest log message waiting for its answer goes now
 
 		self:setEventDelayedSay(playerId, nil)
 		self:setEventSay(playerId, nil)
@@ -466,6 +555,8 @@ if NpcHandler == nil then
 	-- Handles onSay events. If you with to handle this yourself, please use the CALLBACK_ON_SAY callback.
 	function NpcHandler:onSay(npc, player, msgtype, msg)
 		local playerId = player:getId()
+		-- LunarisOT (A3): this NPC handles the player's line now: a quest log message waits for its answer (NpcTalk)
+		NpcTalk.handling(playerId)
 		-- TibiaOT: only for clients with the NPC dialog window (15.13+, see npc_dialog.lua). On the 15.11 client "hi" is
 		-- typed, and the king and queen ignore it (TibiaWiki: greet them with their title)
 		if type(msg) == "string" and msg:lower() == "hi" and NpcDialogProfessionByName and NpcDialog and NpcDialog.isSupported and NpcDialog.isSupported(player) then
@@ -480,6 +571,7 @@ if NpcHandler == nil then
 		if callback == nil or callback(npc, player, msgtype, msg) then
 			if self:processModuleCallback(CALLBACK_ON_SAY, npc, player, msgtype, msg) then
 				if not self:isInRange(npc, player) then
+					NpcTalk.handled(playerId)
 					return false
 				end
 
@@ -498,6 +590,7 @@ if NpcHandler == nil then
 				end
 			end
 		end
+		NpcTalk.handled(playerId)
 	end
 
 	-- Handles onCloseChannel events. If you wish to handle this yourself, use the CALLBACK_CLOSE_CHANNEL callback.
@@ -682,6 +775,7 @@ if NpcHandler == nil then
 		if self:getEventDelayedSay(playerId) then
 			self:cancelNPCTalk(self:getEventDelayedSay(playerId))
 		end
+		NpcTalk.cut(playerId) -- LunarisOT (A3): this answer replaces an earlier one; its quest log message goes now
 
 		local playerUniqueId = player.uid
 		if not playerUniqueId then
@@ -713,6 +807,7 @@ if NpcHandler == nil then
 			ret[#ret + 1] = self.eventDelayedSay[playerId][messagesTable]
 			before = parsedMessage
 		end
+		NpcTalk.answered(playerId, at) -- LunarisOT (A3): when the last part is said
 		return ret
 	end
 
@@ -733,7 +828,9 @@ if NpcHandler == nil then
 		end
 
 		stopEvent(self.eventSay[playerId])
+		NpcTalk.cut(playerId) -- LunarisOT (A3): this line replaces an earlier answer; its quest log message goes now
 		self.eventSay[playerId] = addEvent(SayEvent, self.talkDelayTimeForOutgoingMessages * 1000, npc:getId(), player:getId(), message, self, textType)
+		NpcTalk.answered(playerId, self.talkDelayTimeForOutgoingMessages * 1000) -- LunarisOT (A3): when it is said
 	end
 
 	-- sendMessages(msg, messagesTable, npc, player, useDelay(true or false), delay)

@@ -1,7 +1,8 @@
 # The shared NPC tests every NPC change must keep green (N1-N5, deploy/LAUNCH-PLAN.md "NPC completeness"): the audit's
 # npc001-npc023, the live shop windows against CipSoft's data (n1_shops_live + tools/npc-shops.php --received), the
-# spawns (n2_spawns), the parts of a long answer 2 s apart as the clients get them (pa1_talk, pa1_carlos; D107),
-# Hector, Grizzly Adams and Walter, the royal guards and every N3 city test so far.
+# spawns (n2_spawns), the parts of a long answer 2 s apart as the clients get them (pa1_talk, pa1_carlos; D107), the
+# Quest Log message after the NPC's line (pa3_questlog), Hector, Grizzly Adams and Walter, the royal guards and every N3
+# city test so far.
 # Bot tests run one per run.ps1 call (they share "Bot Tester 1"). Never pipe this script's output (run.ps1 hangs):
 # start it with Start-Process and output files. Results: logs\npc-regression-<stamp>\, summary on screen.
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\npc-regression.ps1 [-Restart] [-Only npc0xx,n1_shops_live,n2_spawns,...,n3] [-Server 2]
@@ -54,6 +55,16 @@ if (Test-Wanted 'pa1_talk') {
 }
 # A1: Carlos (Rookgaard's tutorial) ends the talk only after his last part (he cut his own three-part answer)
 Invoke-Test 'pa1_carlos' @('-Bots', '1', '-Seconds', '45', 'pa1_carlos')
+# A3 (playtest chat A, 2026-10-14): "Your questlog has been updated." after the NPC's line that moved the quest (The
+# Curse Spreads' start, a middle step and its end), on the server and at the client (deploy/tests/pa3_questlog_check.php)
+if (Test-Wanted 'pa3_questlog') {
+	$env:TIBIAOT_BOT_TALK = "$out\pa3-questlog.jsonl"
+	Invoke-Test 'pa3_questlog' @('-Bots', '1', '-Seconds', '90', 'pa3_questlog')
+	$env:TIBIAOT_BOT_TALK = $null
+	& $php "$PSScriptRoot\pa3_questlog_check.php" "$out\pa3-questlog.jsonl" "$out\pa3_questlog.txt" *> "$out\pa3-questlog-check.txt"
+	Write-Host ("{0,-22} {1}" -f 'pa3_questlog (clients)', ((Get-Content "$out\pa3-questlog-check.txt" | Select-Object -Last 1) -join ''))
+	Get-Content "$out\pa3-questlog-check.txt" | Select-String '^FAIL ' | ForEach-Object { Write-Host ("  " + $_.Line) }
+}
 foreach ($t in 'n2_spawns', 'p3_hector_flow', 'p4_grizzly_data', 'p4_grizzly_flow', 'p4_walter_flow', 'pp1_royal_guards') {
 	Invoke-Test $t @('-Bots', '1', '-Seconds', '360', $t)
 }

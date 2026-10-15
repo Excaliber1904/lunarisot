@@ -31,6 +31,10 @@ $tests = @(
 	# delay for that answer only, two players at one NPC, "bye" or walking away mid-answer, a part for a player who logged
 	# out said to nobody (LuaJIT, the real npclib, a simulated clock; the live side: npc-regression.ps1's pa1_talk)
 	'deploy\tests\pa1_npc_pacing.php'
+	# "Your questlog has been updated." after the NPC's answer that moved the quest, at once when that answer is cut short
+	# or no NPC talks (playtest chat A, part A3; LuaJIT, the real npclib and quests.lua's updateStorage; the live side:
+	# npc-regression.ps1's pa3_questlog)
+	'deploy\tests\pa3_questlog_logic.php'
 	# whose kill it is by the damage map (Kilmaresh.mostDamagePlayer: Enusat, the Fafnar cultists), the cases one bot
 	# cannot reach, with LuaJIT and stand-ins (quest lane 2, P0-F, 2026-10-08; lesson L61 seen again)
 	'deploy\tests\km_most_damage.php'

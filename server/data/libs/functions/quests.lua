@@ -1279,6 +1279,24 @@ function Player.sendUpdateTrackedQuest(self, mission)
 	return true
 end
 
+-- LunarisOT (playtest chat A, part A3): "Your questlog has been updated." for this player. While an NPC handles the
+-- player's line (the quest moves in its answer) it comes just after the last part of the NPC's answer, as in real
+-- Tibia (NpcTalk.afterAnswer, data/npclib/npc_system/npc_handler.lua); at any other moment at once. A quest that keeps
+-- its progress in KV, which no Quest Log catalog key sees, calls it once when its Quest Log text changes.
+function Player.sendQuestLogUpdate(self)
+	local function send(playerId)
+		local player = Player(playerId)
+		if player then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your questlog has been updated.")
+		end
+	end
+	if NpcTalk and NpcTalk.afterAnswer and NpcTalk.afterAnswer(self:getId(), send) then
+		return true
+	end
+	send(self:getId())
+	return true
+end
+
 function Player.updateStorage(self, key, value, oldValue, currentFrameTime)
 	local playerId = self:getId()
 	local isQuestStorage = Game.isQuestStorage(key, value, oldValue)
@@ -1286,7 +1304,7 @@ function Player.updateStorage(self, key, value, oldValue, currentFrameTime)
 	if LastQuestlogUpdate[playerId] ~= currentFrameTime and isQuestStorage then
 		LastQuestlogUpdate[playerId] = currentFrameTime
 		if value ~= oldValue then
-			self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your questlog has been updated.")
+			self:sendQuestLogUpdate() -- LunarisOT (A3): after the NPC's answer when the quest moves in one
 		end
 	end
 	if isQuestStorageKey then
