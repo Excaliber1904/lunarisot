@@ -67,6 +67,21 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 - **Login events.** Any login event's Lua error refuses that login, on every character (`CreatureEvents::playerLogin`):
   a login event looks its quest library up when it runs and calls it under `pcall` with a nil guard, logging the error,
   and its test removes the library and checks the login still goes through (`rs10_waters`, `rs13_soothe`; L70).
+- **NPC talk (playtest chat A, 2026-10-15).** A greeting callback returns true (the default greeting follows) or false
+  (refused: no talk); one that says its own greeting starts the talk itself (`npcHandler:setInteraction`) before it
+  returns false; never nothing (nil refuses, with a warning). An NPC's own message callback and keyword handlers check
+  the talk first (`npcHandler:checkInteraction`): the library calls them for players who never greeted (Captain
+  Dreadnought took 4500 gold from one; the audit's `pitfall-npc-no-talk-check`). A word that no keyword takes closes
+  a keyword's open question (the library); an NPC that keeps one open itself (`keepsKeywordQuestion`) closes every
+  other one in its own code. A question's "no" ends it: `reset = true` in StdModule.say, `keywordHandler:reset` in a
+  handler of its own (the library looks among an answered question's answers once more). An alias gets its node's
+  answers (it copies only the ones its node has when it is made: `pitfall-alias-before-answers`).
+- **NPC lines (D107, D108).** A long answer as one `npcHandler:say({ ... })` (the parts come 2 s apart); every word
+  that leads on in `{braces}`: CipSoft's where TibiaWiki records the line, else the words the same NPC answers
+  (`tools/npc-audit/n3-marks.php`; `n3-apply` refuses a spec without them; the audit's `pitfall-npc-no-highlight`).
+- **Quest progress.** A hand-in takes the item (`removeItem` with the count, its result checked) before the step
+  (`pitfall-handin-kept`); progress kept in KV sends `player:sendQuestLogUpdate()` when its Quest Log text changes
+  (`pitfall-kv-progress-no-log`); the walkthrough counts "Your questlog has been updated." at every step.
 
 ### 2.3 PHP (the website)
 
@@ -237,6 +252,9 @@ A test that no runner calls stops protecting us: register it in the same commit.
 - **NPC tests:** `deploy/tests/npc-regression.ps1`.
 - **Other server tests:** `deploy/tests/*.lua`, run by name with `deploy/tests/run.ps1`. Add them to the runner of their
   area.
+- **Standalone tests** (LuaJIT with stand-ins, the tools; no server): `deploy/tests/tools-suite.ps1`. The NPC library's
+  (`pa1_npc_pacing`, `pa3_questlog_logic`, `pa5_npc_traps`) and real NPC files' (`pa5_npc_files`: money and items in a
+  talk, with no gold on a bot) are there since playtest chat A (2026-10-15).
 - **Website suites:** `deploy/tests/*.php`. There is no single runner yet: the quality review night's
   `scripts/quality-gate.ps1` will list them.
 - **Client suites:** `deploy/ltc/` (the client chats). A client test of an engine fix goes into

@@ -208,6 +208,12 @@ const QA_FINDING = [
     'sign' => 'LAUNCH-PLAN "Findings (onHealthChange chat)" (1)', // damage read as positive in onHealthChange (L32)
     'posaction' => 'LAUNCH-PLAN Quests finding (113)', // Actions by square on squares players can stand on (L63)
     'usetarget' => 'LAUNCH-PLAN Quests finding (117)', // use handlers that wait for a target their items never get (L66)
+    // the owner's playtest of 2026-10-14 (playtest chat A, part A6): highlights, hand-ins, Quest Log messages (L80)
+    'marks' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)"',
+    'handin' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)"',
+    'qlmsg' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)"',
+    'talk' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)" (1)', // A5's reviews: own code without a talk check
+    'alias' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)" (4)', // aliases made before their answers
 ];
 
 function qaRowsPointer(array $rows): string {
@@ -954,6 +960,331 @@ function qaCheckUseTarget(array $D, array &$P): void {
     }
 }
 
+// ---------------------------------------------------------------- the owner's playtest of 2026-10-14 (A6, lesson L80)
+
+// The words of a Lua source (comments already stripped) that open and close its blocks, with their offsets: strings
+// skipped ("...", '...', [[...]]); a field or method of that name is no word (t.end, x:then).
+function qaLuaTokens(string $src): array {
+    $tokens = [];
+    $n = strlen($src);
+    for ($i = 0; $i < $n;) {
+        $c = $src[$i];
+        if ($c === '"' || $c === "'") {
+            for ($j = $i + 1; $j < $n && $src[$j] !== $c && $src[$j] !== "\n"; $j++) if ($src[$j] === '\\') $j++;
+            $i = $j + 1;
+            continue;
+        }
+        if ($c === '[' && preg_match('/\G\[(=*)\[/', $src, $m, 0, $i)) {
+            $end = strpos($src, ']' . $m[1] . ']', $i);
+            $i = $end === false ? $n : $end + strlen($m[1]) + 2;
+            continue;
+        }
+        if (ctype_alpha($c) || $c === '_') {
+            preg_match('/\G[A-Za-z_]\w*/', $src, $m, 0, $i);
+            $prev = $i > 0 ? $src[$i - 1] : ' ';
+            if (in_array($m[0], ['function', 'if', 'then', 'elseif', 'else', 'end', 'do', 'while', 'for', 'repeat', 'until'], true) && $prev !== '.' && $prev !== ':') $tokens[] = [$m[0], $i];
+            $i += strlen($m[0]);
+            continue;
+        }
+        $i++;
+    }
+    return $tokens;
+}
+
+// The branches of every if in a Lua source (comments already stripped): [condition, body, offset of the `if` or
+// `elseif`, the enclosing function's name]. An else branch has no condition and is not listed.
+function qaLuaBranches(string $src): array {
+    $tokens = qaLuaTokens($src);
+    $out = [];
+    $stack = []; // [kind, name, branch start: [cond, body start, offset]]
+    $fnName = function (int $at) use ($src): string {
+        $before = substr($src, max(0, $at - 120), min(120, $at));
+        if (preg_match('/([\w.:]+)\s*=\s*$/', $before, $m)) return $m[1];
+        if (preg_match('/\G\s*function\s+([\w.:]+)/', $src, $m, 0, $at)) return $m[1];
+        return '(anonymous)';
+    };
+    $close = function (array &$frame, int $at) use (&$out, $src): void {
+        if ($frame[0] === 'if' && $frame[2] !== null) {
+            [$cond, $bodyFrom, $offset] = $frame[2];
+            $out[] = [$cond, substr($src, $bodyFrom, $at - $bodyFrom), $offset, $frame[1]];
+        }
+        $frame[2] = null;
+    };
+    $currentFn = function () use (&$stack): string {
+        for ($k = count($stack) - 1; $k >= 0; $k--) if ($stack[$k][0] === 'function') return $stack[$k][1];
+        return '(file)';
+    };
+    $pendingCond = null; // [offset of if/elseif, condition start]
+    $loopDo = 0; // while/for heads waiting for their do
+    foreach ($tokens as [$w, $at]) {
+        switch ($w) {
+            case 'function': $stack[] = ['function', $fnName($at), null]; break;
+            case 'if': $pendingCond = [$at, $at + 2]; $stack[] = ['if', $currentFn(), null]; break;
+            case 'elseif':
+                if ($stack && end($stack)[0] === 'if') { $close($stack[count($stack) - 1], $at); }
+                $pendingCond = [$at, $at + 6];
+                break;
+            case 'then':
+                if ($pendingCond !== null && $stack && end($stack)[0] === 'if') {
+                    $stack[count($stack) - 1][2] = [trim(substr($src, $pendingCond[1], $at - $pendingCond[1])), $at + 4, $pendingCond[0]];
+                }
+                $pendingCond = null;
+                break;
+            case 'else':
+                if ($stack && end($stack)[0] === 'if') { $close($stack[count($stack) - 1], $at); }
+                break;
+            case 'while': case 'for': $loopDo++; break;
+            case 'do':
+                if ($loopDo > 0) { $loopDo--; }
+                $stack[] = ['do', '', null];
+                break;
+            case 'repeat': $stack[] = ['repeat', '', null]; break;
+            case 'until': if ($stack && end($stack)[0] === 'repeat') array_pop($stack); break;
+            case 'end':
+                if ($stack) {
+                    $frame = array_pop($stack);
+                    $close($frame, $at);
+                }
+                break;
+        }
+    }
+    return $out;
+}
+
+// The body of the function whose `function` word is at `$at`: up to its matching end (qaLuaTokens' reading; a while
+// or for opens its block at its do).
+function qaFunctionBody(string $src, int $at): string {
+    $depth = 0;
+    foreach (qaLuaTokens($src) as [$w, $o]) {
+        if ($o < $at) continue;
+        if (in_array($w, ['function', 'if', 'do', 'repeat'], true)) {
+            $depth++;
+        } elseif ($w === 'until' || $w === 'end') {
+            $depth--;
+            if ($depth === 0) return substr($src, $at, $o - $at);
+        }
+    }
+    return substr($src, $at);
+}
+
+// The marked lines of each NPC's N3 spec entries (every spec): NPC name in lower case -> [the words of a marked part =>
+// its marks as word runs], n3m_mark_lua's index. Every string of the entry counts (texts, greetings, farewells, a
+// dialogue's greetings by vocation and answers) but its name, keywords, sources, words of ours and test lines.
+function qaSpecMarksByNpc(string $root): array {
+    $texts = function ($node) use (&$texts): array {
+        $out = [];
+        if (!is_array($node)) return $out;
+        foreach ($node as $k => $v) {
+            if (in_array($k, ['name', 'file', 'words', 'source', 'ours', 'test', 'testAt', 'testAtWhy', 'template'], true)) continue;
+            if (is_string($v)) {
+                $out[] = $v;
+            } elseif (is_array($v)) {
+                $out = array_merge($out, $texts($v));
+            }
+        }
+        return $out;
+    };
+    $by = [];
+    foreach (glob("$root/deploy/n3/*.json") ?: [] as $f) {
+        $spec = json_decode((string)file_get_contents($f), true);
+        foreach (is_array($spec) ? ($spec['npcs'] ?? []) : [] as $e) {
+            $name = mb_strtolower((string)($e['name'] ?? ''));
+            if ($name === '') continue;
+            foreach ($texts($e) as $t) {
+                foreach (explode("\n", $t) as $part) {
+                    if (!preg_match_all('/\{([^{}]+)\}/', $part, $mm)) continue;
+                    $by[$name][implode(' ', n3m_words(str_replace(['{', '}'], '', $part)))] = array_map('n3m_words', $mm[1]);
+                }
+            }
+        }
+    }
+    return $by;
+}
+
+// (1) An NPC line without the highlights it should carry (owner D108; tools/npc-audit/n3-marks-lib.php): a line
+// TibiaWiki records with marks that lacks them, in an NPC file (outside its N3 block: specs are checked as specs) or a
+// quest library; an NPC's own line outside its N3 block that copies one of the NPC's spec lines without the spec's
+// marks (an own keyword registered before the block answers first: P0-A2 gave such keywords the transcript's text, and
+// the N3 regression of 2026-10-15 heard ten lines unmarked; a copy that answers the very word it would mark keeps it
+// plain, D108's rule: accept it in the baseline with that note); and an N3 spec whose marks are not right
+// (n3m_check_spec: n3-apply.php refuses it as well). Other words of ours in own lines are a person's work.
+function qaCheckNpcHighlights(array $D, array &$P): void {
+    require_once dirname(__DIR__) . '/npc-audit/n3-marks-lib.php';
+    $index = n3m_marked_index(n3m_load($D['root']));
+    foreach ($D['loaded'] as $p) {
+        if (!preg_match('#^data-otservbr-global/(?:npc|lib/quests)/[^/]+\.lua$#', $p)) continue;
+        $src = (string)file_get_contents("{$D['server']}/$p");
+        $src = preg_replace_callback('/-- N3 BEGIN.*?-- N3 END/s', fn($m) => str_repeat("\n", substr_count($m[0], "\n")), $src);
+        [, $changes] = n3m_mark_lua($src, $index);
+        foreach ($changes as [$old, $new]) {
+            qaAdd($P, 'pitfall-npc-no-highlight', "$p | " . qaShort($old, 90), 'TibiaWiki records this line with marks: "' . qaShort($new, 170) . '": tools\php\php.exe tools\npc-audit\n3-marks.php lua <repo> server/' . $p . ' puts them in (D108)', qaFilePointer($D, $p) ?? QA_FINDING['marks']);
+        }
+    }
+    $own = qaSpecMarksByNpc($D['root']);
+    foreach ($D['loaded'] as $p) {
+        if (!preg_match('#^data-otservbr-global/npc/[^/]+\.lua$#', $p)) continue;
+        $src = (string)file_get_contents("{$D['server']}/$p");
+        if (!preg_match('/internalNpcName\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/', $src, $m)) continue;
+        $mine = $own[mb_strtolower(stripcslashes($m[1]))] ?? null;
+        if ($mine === null) continue;
+        // (n3m_mark_lua leaves the N3 block itself alone)
+        [, $changes] = n3m_mark_lua($src, $mine);
+        foreach ($changes as [$old, $new]) {
+            qaAdd($P, 'pitfall-npc-no-highlight', "$p | own | " . qaShort($old, 90), 'the NPC\'s N3 spec has this line with marks: "' . qaShort($new, 170) . '": an own keyword outside the N3 block answers before it, so give this copy the same marks, less the word it answers (D108)', qaFilePointer($D, $p) ?? QA_FINDING['marks']);
+        }
+    }
+    foreach (glob("{$D['root']}/deploy/n3/*.json") ?: [] as $f) {
+        $spec = json_decode((string)file_get_contents($f), true);
+        if (!is_array($spec)) continue;
+        foreach (n3m_check_spec($spec, $D['root'], basename($f)) as $line) {
+            qaAdd($P, 'pitfall-npc-no-highlight', qaShort($line, 160), "$line: n3-marks.php apply (or the spec's build script) puts them right; n3-apply refuses the spec until then (D108)", QA_FINDING['marks']);
+        }
+    }
+}
+
+// (2) Quest code that checks the player's items and moves the quest on or rewards, with none of them taken in that
+// branch (the owner's playtest; memory tibia-quest-mechanics: real Tibia's NPCs take a hand-in). A branch counts when
+// its condition tests that items are there (getItemCount(..) >= n, > n, == n with n > 0, ~= 0, or a has-all helper: a
+// call named has...All or has...Items) without a `not`, and its body sets a storage or a stage, or gives an item,
+// experience, an achievement, an outfit or a mount, with no removeItem, :remove or take/remove helper in it. Kept on
+// purpose (Milos' notes, D-CS8): in the baseline, its note naming the truth sheet.
+function qaCheckHandins(array $D, array &$P): void {
+    $hasAll = '/\bhas\w*(?:All|Items)\w*\s*\(/';
+    foreach ($D['src'] as $p => $src) {
+        if (!str_contains($src, 'getItemCount') && !preg_match($hasAll, $src)) continue;
+        foreach (qaLuaBranches($src) as [$cond, $body, $offset, $fn]) {
+            // a hand-in is an NPC's: the branch of an NPC file or one where an NPC speaks (a tool, a door or a square
+            // that wants an item carried takes nothing in real Tibia either)
+            if (!str_contains($p, '/npc/') && !str_contains($body, 'npcHandler')) continue;
+            // (a count held in a variable is a count to have: getItemCount(id) >= need)
+            $presence = preg_match('/getItemCount\s*\((?:[^()]|\([^()]*\))*\)\s*(?:>=\s*[1-9A-Za-z_]|>\s*\d|==\s*[1-9A-Za-z_]|~=\s*0\b)/', $cond) || preg_match($hasAll, $cond);
+            if (!$presence || preg_match('/\bnot\b/', $cond)) continue;
+            $moves = preg_match('/setStorageValue\s*\(|[.:]setStage\s*\(|\baddItem\s*\(|addExperience\s*\(|addAchievement\s*\(|addOutfit(?:Addon)?\s*\(|addMount\s*\(/', $body);
+            // (taken in the condition itself counts: getItemCount(x) >= n and player:removeItem(x, n))
+            $takes = preg_match('/removeItem\s*\(|:remove\s*\(|\b(?:remove|take)\w*\s*\(/i', $cond . "\n" . $body);
+            if ($moves && !$takes) {
+                qaAdd($P, 'pitfall-handin-kept', "$p | $fn | " . qaShort($cond, 90), 'line ' . qaLine($src, $offset) . ': `if ' . qaShort($cond, 120) . ' then` moves the quest on or rewards and takes none of the items it checked: real Tibia takes a hand-in; take them (removeItem, its result checked) before the step, or say in the baseline\'s note why they stay', qaFilePointer($D, $p) ?? QA_FINDING['handin']);
+            }
+        }
+    }
+}
+
+// (3) A Quest Log text that shows progress kept in KV: Canary says "Your questlog has been updated." only when a quest
+// storage (the catalog's keys) changes (Player.updateStorage), so a KV change shows silently unless its writer sends
+// the message itself (Player:sendQuestLogUpdate, playtest chat A's A3). Every Quest Log function the catalog's
+// descriptions call (and the descriptions themselves) is read for the KV scopes it uses; a file that writes such a
+// scope and never sends the message is listed, and so is a Quest Log function whose scope is not written as text.
+function qaCheckQuestLogProgress(array $D, array &$P): void {
+    $logFns = [];
+    $bodies = []; // [file, function, body]
+    foreach ($D['src'] as $p => $src) {
+        if (!str_contains($p, 'lib/core/quests/')) continue;
+        if (preg_match_all('/description\s*=\s*function\s*\(/', $src, $dm, PREG_OFFSET_CAPTURE)) {
+            foreach ($dm[0] as [$t, $o]) {
+                $body = qaFunctionBody($src, $o + strpos($t, 'function'));
+                $bodies[] = [$p, 'description', $body];
+                if (preg_match_all('/\breturn\s+([A-Za-z_][\w.:]*)\s*\(/', $body, $cm)) foreach ($cm[1] as $fn) $logFns[str_replace(':', '.', $fn)] = true;
+            }
+        }
+    }
+    foreach ($D['src'] as $p => $src) {
+        foreach (array_keys($logFns) as $fn) {
+            if (preg_match('/function\s+' . preg_quote($fn, '/') . '\s*\(/', $src, $m, PREG_OFFSET_CAPTURE)) $bodies[] = [$p, $fn, qaFunctionBody($src, $m[0][1])];
+        }
+    }
+    $scopes = [];
+    foreach ($bodies as [$p, $fn, $body]) {
+        if (!preg_match('/:kv\s*\(/', $body)) continue;
+        if (preg_match_all('/scoped\s*\(\s*"([^"]+)"/', $body, $sm)) {
+            foreach ($sm[1] as $s) $scopes[$s][] = "$p $fn";
+        } else {
+            qaAdd($P, 'pitfall-kv-progress-no-log', "$p | $fn | kv", "the Quest Log text $fn reads KV through a scope the check cannot read as text: its writers must send \"Your questlog has been updated.\" themselves (player:sendQuestLogUpdate()); check them by hand", qaFilePointer($D, $p) ?? QA_FINDING['qlmsg']);
+        }
+    }
+    foreach ($D['src'] as $p => $src) {
+        if (!str_contains($src, ':set') || str_contains($src, 'sendQuestLogUpdate')) continue;
+        foreach ($scopes as $s => $readers) {
+            if (!preg_match('/scoped\s*\(\s*"' . preg_quote($s, '/') . '"\s*\)\s*:\s*(?:set|remove)\s*\(|scoped\s*\(\s*"' . preg_quote($s, '/') . '"/', $src)) continue;
+            if (!preg_match('/:\s*(?:set|remove)\s*\(/', $src)) continue;
+            qaAdd($P, 'pitfall-kv-progress-no-log', "$p | kv $s", "writes the KV scope \"$s\" that the Quest Log shows (" . implode(', ', array_unique($readers)) . ") and never sends \"Your questlog has been updated.\": call player:sendQuestLogUpdate() after the change (A3)", qaFilePointer($D, $p) ?? QA_FINDING['qlmsg']);
+        }
+    }
+}
+
+// (4) An NPC's own code that answers without checking the talk (A5's reviews, 2026-10-15): NpcHandler:onSay runs the
+// keywords for a player in no talk (one who never greeted, or whom the NPC refused) and then, when none matched, the
+// message callback (CALLBACK_MESSAGE_DEFAULT). StdModule's handlers check the talk themselves; a message callback or a
+// keyword handler of the NPC's own must too (npcHandler:checkInteraction, npc:isInteractingWithPlayer), or anyone near
+// the NPC moves its quest (Captain Dreadnought took 4500 gold from a player who never greeted her). A function the file
+// does not define (a library's) is not read. The library guard for all of them is a follow-up's (the baseline holds
+// the ones of 2026-10-15).
+function qaCheckNpcTalkGuard(array $D, array &$P): void {
+    $guarded = fn(string $body): bool => (bool)preg_match('/checkInteraction|isInteractingWithPlayer/', $body);
+    foreach ($D['src'] as $p => $src) {
+        if (!str_starts_with($p, 'data-otservbr-global/npc/')) continue;
+        // [name or "(inline)", offset of its `function`, what it is]
+        $fns = [];
+        if (preg_match_all('/setCallback\s*\(\s*CALLBACK_MESSAGE_DEFAULT\s*,\s*(?:([A-Za-z_]\w*)\s*\)|(function)\b)/', $src, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+            foreach ($m as $hit) {
+                if (isset($hit[2]) && $hit[2][1] >= 0) {
+                    $fns[] = ['(inline)', $hit[2][1], 'message callback'];
+                } else {
+                    $fns[] = [$hit[1][0], null, 'message callback'];
+                }
+            }
+        }
+        if (preg_match_all('/(?:addKeyword|addChildKeyword|KeywordNode:new)\s*\(\s*\{[^{}]*\}\s*,\s*([A-Za-z_]\w*)\s*[,)]/', $src, $m)) {
+            foreach (array_unique($m[1]) as $name) $fns[] = [$name, null, 'keyword handler'];
+        }
+        $seen = [];
+        foreach ($fns as [$name, $at, $what]) {
+            if ($at === null) {
+                if (isset($seen[$name])) continue;
+                $seen[$name] = true;
+                if (!preg_match('/(?:\bfunction\s+' . preg_quote($name, '/') . '|\b' . preg_quote($name, '/') . '\s*=\s*function)\s*\(/', $src, $d, PREG_OFFSET_CAPTURE)) continue;
+                $at = $d[0][1] + strpos($d[0][0], 'function');
+            }
+            if ($guarded(qaFunctionBody($src, $at))) continue;
+            qaAdd($P, 'pitfall-npc-no-talk-check', "$p | $what $name", 'line ' . qaLine($src, $at) . ": the $what $name never checks the talk (npcHandler:checkInteraction): a player who never greeted the NPC, or whom it refused, reaches it; check the talk first (A5)", qaFilePointer($D, $p) ?? QA_FINDING['talk']);
+        }
+    }
+}
+
+// (5) A root alias made before its node's answers (A5's reviews): KeywordNode:addAliasKeyword copies the answers its
+// node has at that moment, so the answers added later belong to the node only; the alias says the question and its
+// "yes" goes to the root (Tom's "mission", "yes" made the offer again; fixed in A5 by giving the alias the answers).
+// Fine: an alias kept in a variable that gets the answers too.
+function qaCheckAliasAnswers(array $D, array &$P): void {
+    foreach ($D['src'] as $p => $src) {
+        if (!str_starts_with($p, 'data-otservbr-global/npc/') || !str_contains($src, 'addAliasKeyword')) continue;
+        $lines = explode("\n", $src);
+        $n = count($lines);
+        for ($i = 0; $i < $n; $i++) {
+            if (!preg_match('/^\s*local\s+([A-Za-z_]\w*)\s*=\s*keywordHandler:addKeyword\s*\(/', $lines[$i], $m)) continue;
+            $node = $m[1];
+            // the root alias made next (before another root keyword)
+            $aliasAt = null;
+            $aliasVar = null;
+            for ($j = $i + 1; $j < $n; $j++) {
+                if (preg_match('/keywordHandler:addKeyword\s*\(/', $lines[$j])) break;
+                if (preg_match('/^\s*(?:local\s+([A-Za-z_]\w*)\s*=\s*)?keywordHandler:addAliasKeyword\s*\(/', $lines[$j], $a)) {
+                    $aliasAt = $j;
+                    $aliasVar = $a[1] ?? null;
+                    break;
+                }
+            }
+            if ($aliasAt === null) continue;
+            for ($k = $aliasAt + 1; $k < $n; $k++) {
+                if (!preg_match('/\b' . preg_quote($node, '/') . ':addChildKeyword(?:Node)?\s*\(/', $lines[$k])) continue;
+                $rest = implode("\n", array_slice($lines, $k));
+                if ($aliasVar !== null && $aliasVar !== '' && preg_match('/\b' . preg_quote($aliasVar, '/') . ':addChildKeyword(?:Node)?\s*\(/', $rest)) break;
+                qaAdd($P, 'pitfall-alias-before-answers', "$p | $node", 'line ' . ($aliasAt + 1) . ": the alias of $node is made before $node gets its answers (line " . ($k + 1) . '): the alias asks the question and the answer goes to the root; give the alias the answers too, or make it after them (A5)', qaFilePointer($D, $p) ?? QA_FINDING['alias']);
+                break;
+            }
+        }
+    }
+}
+
 function qaCheckHarness(array $D, array &$P): void {
     foreach ($D['status'] as $s) {
         if ($s['status'] === 'ok') continue;
@@ -1036,6 +1367,11 @@ const QA_CHECKS = [
     'pitfall-position-action' => 'Pitfall: an Action by square on a square players can stand on (their carried items do nothing there)',
     'pitfall-npc-table-end' => 'Pitfall: an NPC farewell or walk-away line set as a table (never said)',
     'pitfall-use-target' => 'Pitfall: a use handler reads its target, but none of its items has "use with" (the target never comes)',
+    'pitfall-npc-no-highlight' => 'Pitfall: an NPC line without the {highlights} TibiaWiki records for it, or an N3 spec whose marks are not right (D108)',
+    'pitfall-handin-kept' => 'Pitfall: quest code checks the player\'s items, then moves on or rewards without taking them',
+    'pitfall-kv-progress-no-log' => 'Pitfall: Quest Log progress kept in KV changes with no "Your questlog has been updated."',
+    'pitfall-npc-no-talk-check' => 'Pitfall: an NPC\'s message callback or own keyword handler never checks the talk (players who never greeted reach it)',
+    'pitfall-alias-before-answers' => 'Pitfall: an NPC\'s alias made before its node\'s answers (the alias asks, the answer goes elsewhere)',
     'lua-load-error' => 'Lua file that fails while loading',
     'startup-log' => 'Startup log warning or error',
 ];
@@ -1056,6 +1392,11 @@ function questAuditMain(string $ROOT, string $TOOL, string $SERVER, string $OUT,
     qaCheckPositionActions($D, $P);
     qaCheckNpcTableEnds($D, $P);
     qaCheckUseTarget($D, $P);
+    qaCheckNpcHighlights($D, $P);
+    qaCheckHandins($D, $P);
+    qaCheckQuestLogProgress($D, $P);
+    qaCheckNpcTalkGuard($D, $P);
+    qaCheckAliasAnswers($D, $P);
     qaCheckHarness($D, $P);
     $logFile = isset($opts['no-log']) ? null : qaCheckLog($D, $P, $opts);
     ksort($P);

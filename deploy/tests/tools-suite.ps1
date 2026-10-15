@@ -51,6 +51,10 @@ $tests = @(
 	# Menesto, Gamel (LuaJIT, the real npclib and NPC files, no gold on a bot; the live side: npc-regression.ps1's
 	# pa5_greet_gates)
 	'deploy\tests\pa5_npc_files.php'
+	# the quest audit's checks from the owner's playtest (playtest chat A, part A6; lesson L80): pitfall-handin-kept,
+	# pitfall-kv-progress-no-log, pitfall-npc-no-highlight, pitfall-npc-no-talk-check, pitfall-alias-before-answers and
+	# the Lua block reading they rest on, on small sources
+	'deploy\tests\pa6_audit_checks.php'
 	# whose kill it is by the damage map (Kilmaresh.mostDamagePlayer: Enusat, the Fafnar cultists), the cases one bot
 	# cannot reach, with LuaJIT and stand-ins (quest lane 2, P0-F, 2026-10-08; lesson L61 seen again)
 	'deploy\tests\km_most_damage.php'

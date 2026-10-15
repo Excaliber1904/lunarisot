@@ -66,7 +66,29 @@ speed: a quest is done when its walkthrough test passes, not when its code looks
    - endgame quests: raise the bot's level for the test only (`rawset(Player, "getLevel", ...)` for the bot) and put it
      back; real boss kills write permanent Bosstiary/Hall of Fame records, so use the af11 method on a boss that crosses
      no Bosstiary step, or unit-test the loot rule;
-   - add the test to `deploy/tests/quest-regression.ps1` (Q0's runner).
+   - add the test to `deploy/tests/quest-regression.ps1` (Q0's runner);
+   - **what the player sees in a talk** (the owner's playtest of 2026-10-14, playtest chat A; memory
+     `tibia-quest-mechanics`): a long answer comes in parts 2 s apart (the NPC library: `NpcTalkPace`, D107; quest code
+     that says several parts uses `npcHandler:say({ ... })`, never several says in a row); every word of a line that
+     leads on is in `{braces}` (CipSoft's where TibiaWiki records the line, else the words the same NPC answers: D108;
+     N3 specs through `tools\php\php.exe tools\npc-audit\n3-marks.php fetch` and `apply`, which `n3-apply` requires; a
+     library's own lines: `n3-marks.php lua <repo> server/<file>` for TibiaWiki's marks, the rest by hand with the same
+     rule); "Your questlog has been updated." once a change, right after the NPC's line that made it (the library does
+     it for the catalog's keys; progress kept in KV calls `player:sendQuestLogUpdate()`). The walkthrough counts that
+     message at every step (`deploy/tests/cs8_full.lua` shows how);
+   - **a hand-in takes the item**: `removeItem` with the count, its result checked, before the stage moves or the reward
+     comes; an item the next step uses stays, with the reason in the truth sheet and the audit's baseline note;
+   - **every object the spoiler names exists** on our map or from the quest's startup Lua, each square checked with
+     `tools/mapaudit` (NEAR, DUMPBOX): never "not needed" in a design;
+   - **an item used "on" something works with a real client**: the client sends a target only for items with "use
+     with" (the appearance's multiuse flag); one use per quest item by a real client (`"@use 65535,0,0,<id>,0"`:
+     `km6b_wine_*` and `cs9_symbol_*` show how);
+   - **money, items or progress in an NPC's talk also get a standalone test with the real NPC file** (LuaJIT with the
+     real library: `deploy/tests/pa5_npc_files.php`), so the cases a bot cannot safely carry (gold, a stack of paws) and
+     words sent at once are tested too;
+   - the quest audit's `pitfall-npc-no-highlight`, `pitfall-handin-kept`, `pitfall-kv-progress-no-log`,
+     `pitfall-npc-no-talk-check` and `pitfall-alias-before-answers` list what is missing: "0 new problems" before the
+     batch's commit.
 6. **Record** in the same commit as the fix:
    - the register row: Status (VERIFIED only when the walkthrough passes), Test, Commit; correct its tier, effort or
      gap text if the truth turned out different;

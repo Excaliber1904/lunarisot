@@ -282,15 +282,28 @@ From the r/TibiaMMO excerpts and the friction column above:
 - **Highlighted keywords.** Words the NPC will answer are highlighted in the client and can be clicked. In saved
   logs and on TibiaWiki they are written in braces, which is also how our Canary files write them, for example
   `Ask me for a {trade} if you want to buy something.` Highlight only words the NPC really answers; usually one to
-  three per message.
+  three per message. *(2026-10-15, playtest chat A, D108: where our marks come from. CipSoft's where TibiaWiki records
+  the line, from its NPC transcripts and quest spoilers, saved in `deploy/n3/src/tibiawiki/`; elsewhere the words the
+  same NPC answers ("ours", listed in `OURS.tsv` for the owner to confirm), by the rules counted in CipSoft's recorded
+  lines on 2026-10-14: the word the player just said is marked in 2 of 304 lines, so not again; small talk, yes/no and
+  51 other words never; a word once an answer; never two marks side by side; "trade" only in "ask me for a trade".
+  `tools/npc-audit/n3-marks.php` applies them.)*
 - **Keyword matching.** NPCs react to a keyword anywhere inside what the player says; with several keywords in one
   line, the one highest on the NPC's own list wins (TibiaWiki "Transcripts"). So "yes" inside a long sentence can
   count: put guards on dangerous "yes" questions (the Inigo bug we fixed today came from this).
 - **Long speeches.** A long answer is split into several messages; every message except the last ends with " ..."
-  and the next comes after a short pause. Each message is one to three sentences.
+  and the next comes after a short pause. Each message is one to three sentences. *(2026-10-15, playtest chat A,
+  D107: our pause is a fixed 2 s, the owner's pick after trying 2 s, 3 s and a pause by length on Daniel Steelsoul;
+  `NpcTalkPace` in `data/npclib/npc_system/npc_handler.lua`; upstream Canary had 300 ms.)*
+- **"Your questlog has been updated."** comes right after the NPC's line that moved the quest (after its last part;
+  at once when the player cuts the answer short), once a change. *(2026-10-15, playtest chat A, part A3: `NpcTalk`;
+  Canary sent it the moment the storage changed, before the NPC's first part.)*
 - **Yes/no questions.** The NPC asks a question ending with "?" and waits. "yes" does the thing; "no" or
   **anything else** gets one decline line and the topic closes (Captain Bluebear's rule is literally "anything but
-  yes"). Purchase questions name the price in the question.
+  yes"). Purchase questions name the price in the question. *(2026-10-15, playtest chat A, part A5: our NPC library
+  closes a keyword's question at any word no keyword takes, and a refused greeting starts no talk; an NPC's own
+  questions in its code still stay open through a word a keyword answers: tracker "Findings (A: NPC talk, Quest Log,
+  Curse Spreads)" (2).)*
 - **Unknown words.** Most CipSoft NPCs say **nothing** to a word they do not know. A catch-all reply is rare and
   belongs to strong characters only (the Riddler shouting that you are wrong). Do not give every NPC a generic "I
   don't understand".
