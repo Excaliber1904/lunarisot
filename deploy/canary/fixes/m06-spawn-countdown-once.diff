@@ -1,0 +1,40 @@
+diff --git a/src/creatures/monsters/spawns/spawn_monster.cpp b/src/creatures/monsters/spawns/spawn_monster.cpp
+index 1504cb6..8bd598e 100644
+--- a/src/creatures/monsters/spawns/spawn_monster.cpp
++++ b/src/creatures/monsters/spawns/spawn_monster.cpp
+@@ -309,7 +309,13 @@ void SpawnMonster::checkSpawnMonster() {
+ 
+ 		if (mType->info.isBlockable) {
+ 			spawnMonster(spawnMonsterId, sb, mType);
+-		} else {
++		} else if (sb.countdownGeneration != spawnGeneration + 1) {
++			// LunarisOT (m06, found by m03's review): one countdown per block. Each check while the block was due started
++			// another 4.2 s countdown, and one that ended after the monster had been killed placed it again at once, its
++			// spawntime skipped: a boss killed within the countdowns left came back for another kill (Bibby Bloodbath, its
++			// spawn checked every 2 s: up to 3 kills a respawn). A countdown of an older generation (a stopped spawn, a
++			// changed variant) never ends, so it does not count.
++			sb.countdownGeneration = spawnGeneration + 1;
+ 			scheduleSpawn(spawnMonsterId, mType, 3 * NONBLOCKABLE_SPAWN_MONSTER_INTERVAL, false, spawnGeneration);
+ 		}
+ 	}
+@@ -340,6 +346,7 @@ void SpawnMonster::scheduleSpawn(uint32_t spawnMonsterId, const std::shared_ptr<
+ 	spawnBlock_t &sb = spawnIt->second;
+ 
+ 	if (interval <= 0) {
++		sb.countdownGeneration = 0; // LunarisOT (m06): the countdown is over
+ 		spawnMonster(spawnMonsterId, sb, mType, startup);
+ 	} else {
+ 		g_game().addMagicEffect(sb.pos, CONST_ME_TELEPORT);
+diff --git a/src/creatures/monsters/spawns/spawn_monster.hpp b/src/creatures/monsters/spawns/spawn_monster.hpp
+index a60c679..d30ad47 100644
+--- a/src/creatures/monsters/spawns/spawn_monster.hpp
++++ b/src/creatures/monsters/spawns/spawn_monster.hpp
+@@ -22,6 +22,8 @@ struct spawnBlock_t {
+ 	int64_t lastSpawn {};
+ 	uint32_t interval {};
+ 	Direction direction;
++	// LunarisOT (m06): the spawn's generation + 1 while a teleport countdown runs for this block, else 0
++	uint64_t countdownGeneration {};
+ 
+ 	std::shared_ptr<MonsterType> getMonsterType() const;
+ 	bool hasBoss() const;

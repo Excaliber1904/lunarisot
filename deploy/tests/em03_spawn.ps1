@@ -1,8 +1,8 @@
 # A spawn's checks at an event's spawn rate (engine chat M, m03; playtest chat C's findings (153) and (154),
-# 2026-10-14): runs deploy\tests\em03_spawn_interval.lua on SERVER 2 once for the normal rate and once for each spawn
-# rate our events use (100, 150, 200 and 500: deploy\canary\..\server\data\json\eventscheduler\events.json), with an
-# event of that rate active. It RESTARTS SERVER 2 once per rate and once at the end (announce it to the other chats
-# first).
+# 2026-10-14) and one respawn countdown at a time (m06, found by m03's review): runs deploy\tests\em03_spawn_interval.lua
+# and em06_spawn_countdown.lua on SERVER 2 once for the normal rate and once for each spawn rate our events use (100,
+# 150, 200 and 500: deploy\canary\..\server\data\json\eventscheduler\events.json), with an event of that rate active. It
+# RESTARTS SERVER 2 once per rate and once at the end (announce it to the other chats first).
 # The event goes in through server 2 alone: server2\data\json is a link to server 1's folder, so the link is renamed for
 # the run and server 2 gets a copy of the folder whose events.json holds one event, active now, of the rate (Canary reads
 # events.json only at a start). At the end the copy is kept in the run's folder, the link goes back (checked: a link to
@@ -106,7 +106,7 @@ try {
 		[IO.File]::WriteAllText($rateFile, "$rate", (New-Object Text.UTF8Encoding $false))
 		$log = Start-Canary2
 		Write-Host "--- spawn rate $rate ---"
-		foreach ($test in @(@{ Name = 'em03_spawn_interval'; Seconds = 40 })) {
+		foreach ($test in @(@{ Name = 'em03_spawn_interval'; Seconds = 40 }, @{ Name = 'em06_spawn_countdown'; Seconds = 45 })) {
 			$name = $test.Name
 			$runArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\run.ps1`"", '-Server', '2', '-Seconds', "$($test.Seconds)", $name)
 			$proc = Start-Process powershell.exe -ArgumentList $runArgs -WorkingDirectory $R -RedirectStandardOutput "$out\$name-$rate.txt" -RedirectStandardError "$out\$name-$rate.err.txt" -WindowStyle Hidden -PassThru
