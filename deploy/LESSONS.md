@@ -119,6 +119,7 @@ Template:
 | L74 | 2026-10-14 | Datapack Lua | Four files defined a global `spellCallback` and each file's combat callback called it by name: the definition loaded last decided the damage of Dangerous Depths' rockfall and three Soul War spells | A check that blocks: `tools_lua_global_helpers.php` in `tools-suite.ps1` (one global helper defined differently in two files and called by name); a script's helper is `local` (L18) | Closed (sweep: 5,440 Lua files, the four `spellCallback` and Rottin Wood's `removeItems`) |
 | L75 | 2026-10-14 | Engine, items | A fix of where an item goes changed one of two places that ask it: m04's first version gave a container's index 0 as the place, a move asks that index again and goes into the bag lying there, so a trade's test (its add) and its real move disagreed and an item could be lost | Before changing what an engine query answers, find every caller that asks it twice (a test, then the act: trades, NPC purchases, `internalAddItem`'s test) and run both in the test (em04 D7, D8) | Open |
 | L76 | 2026-10-14 | Lunaris Client, tests | The Reward Wall's suite checked our own words, never CipSoft's window (the owner: "still doesn't look like real tibia"; 81,145 pixels off); an expected text built as the code builds it agreed with its doubled article; no Helper scene moved a target off the screen | A window modelled on CipSoft's is measured against CipSoft's picture and its numbers go into the test (`checkLayout`, `deploy/ltc/lookcheck/`); expected texts from the reference or the data as sent; scenes cover the moves that change the state; QUALITY-STANDARDS 3.9 | Open (sweep: finding (4) of "Findings (B: Helper and Reward Wall)") |
+| L77 | 2026-10-15 | Engine, saves | The six Exiva flags were saved as booleans and read with `getNumber() != 0`, which is 0 for a boolean: every "allowed" read back as "not allowed", so after one relog nobody could find a player with Exiva on our Optional PvP world | A key-value value is read with the type it was written as (`get<T>()`, or a helper that takes both), and every new value gets a test that writes it, loads the player again and reads it back; memory `canary-engine-pitfalls` |
 
 ## The lessons
 
@@ -197,6 +198,10 @@ Template:
 - **Fixed:** per-player keys by j02 (`j02_crash.ps1`). House rent is open: "Findings (engine chat J)" (45).
 - **Prevention:** money and its flag change together (`CLAUDE.md` section 3); the crash test
   (`QUALITY-STANDARDS.md` 3.6).
+- **Seen again (2026-10-15, engine chat M):** a save's keys reached the database without its items in two more ways: the
+  server save wrote a failed save's keys (engine chat K's finding (1); m10, 4b1f0ae5, which also drops them when the
+  player is loaded again), and a save went on in autocommit after a lost connection (engine chat J's (46); m12, 7f5dad62).
+  Both have crash or cut-connection tests in `em_kv_held.ps1`.
 
 ### L06: Tests changed the shared server (2026-10-06, tests)
 
@@ -2081,3 +2086,21 @@ Template:
     never compared with CipSoft's pictures: finding (4) of "Findings (B: Helper and Reward Wall)"
     (`deploy/LAUNCH-PLAN.md` Phase 4), for the client chat of `deploy/playtest-fixes/D-CLIENT-CIPSOFT-LOOK.md`.
   - **Helper:** the other Helper scenes (heal, mana, cures, supplies) don't depend on what is on the screen.
+
+### L77: A value saved as one type and read as another (2026-10-15, engine)
+
+- **What happened:** `IOLoginDataSave::savePlayerExivaRestrictions` writes the six Exiva flags as booleans;
+  `IOLoginDataLoad::loadPlayerExivaRestrictions` read them with `getNumber() != 0`, and `ValueWrapper::getNumber()` is 0
+  for anything that is no number: every "allowed" read back as "not allowed", and the next save wrote that. On our
+  Optional PvP world (`Player::canExiva`) nobody, no guild mate, party member or VIP, could find a player with Exiva
+  after one relog. Upstream, since the feature came in; found by m09's own test (E3), not by a player.
+- **Why it got through:** C4's finding (15) and m09 tested the save only; no test wrote the flags, loaded the player
+  again and read them back; a read of the wrong type answers 0 without a word.
+- **Fixed:** f8e16d6c (m11: a boolean read as itself, a number as before); test E3 of `em09_offline_exiva` (after
+  `em02`'s relog) fails on the build before (1FE89F9C). The characters that relogged before keep the flags saved
+  wrong: finding (183).
+- **Prevention:** a key-value value is read with the type it was written as (`get<T>()`, or a helper that takes
+  both), and every new value gets a test that writes it, loads the player again (a relog, `Game.getOfflinePlayer`) and
+  reads it back; memory `canary-engine-pitfalls` (`getNumber()` is 0 for a boolean).
+- **Sweep:** the engine's readers with `getNumber() != 0`: only these six (`src/`); its other boolean keys are read
+  with `get<bool>()` or by presence (m11's review). Not swept: the datapack's Lua readers of keys other code writes.
