@@ -81,8 +81,18 @@ local function greetCallback(npc, creature)
 end
 
 local function creatureSayCallback(npc, creature, type, message)
+	-- LunarisOT (playtest chat A, part A4): only in a talk with her (with no check she answered anyone near her who had
+	-- not greeted her, and changed the helmet's enchantment for them)
+	if not npcHandler:checkInteraction(npc, creature) then
+		return false
+	end
 	local player = Player(creature)
 	local playerId = player:getId()
+
+	-- LunarisOT (A4): The Curse Spreads ("spread"; lib/quests/curse_spreads.lua)
+	if CurseSpreads.onMaeryn(npcHandler, npc, creature, message) then
+		return true
+	end
 
 	if MsgContains(message, "tokens") then
 	elseif table.contains({ "dangerous", "beasts" }, message:lower()) then

@@ -41,10 +41,14 @@ local function heard(line)
 end
 
 -- a stand-in for an offline player (the reward chest may hand one over): it checks that onAlphaKill needs nothing but
--- storages; saving an offline player is the reward chest's own code
+-- storages and the creature id (0: an offline player was never placed, so no questlog message goes anywhere); saving
+-- an offline player is the reward chest's own code
 local function offlineStandIn()
 	local storage = { [S.Questline] = CS.STAGE.ALPHAS }
 	return {
+		getId = function()
+			return 0
+		end,
 		getStorageValue = function(_, key)
 			return storage[key] or -1
 		end,

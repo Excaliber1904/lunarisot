@@ -67,14 +67,25 @@ end
 alchemy:id(CS.ITEM.CRIMSON, CS.ITEM.SILVER_DUST, CS.ITEM.GOLD_DUST, CS.ITEM.BERRIES)
 alchemy:register()
 
+-- the golden symbol of Suon and the stone tablet: plain uses (neither is "use with" in the client), where the player
+-- stands (playtest chat A, A4: the symbol asked for a target the client never sends)
 local symbol = Action()
 
 function symbol.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	return CS.onTotem(player, target, toPosition)
+	return CS.onSymbol(player)
 end
 
 symbol:id(CS.ITEM.SYMBOL)
 symbol:register()
+
+local tablet = Action()
+
+function tablet.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return CS.onTablet(player)
+end
+
+tablet:id(CS.ITEM.TABLET)
+tablet:register()
 
 -- the Moonshadow Temple's five levers
 local levers = Action()

@@ -3,9 +3,12 @@
 -- the bottom back to the top; the V built by pulls; any lever then "*click*", the tiles back on the top row, the ritual
 -- for the puller (the grid put back as it was). The flame, walked onto for real: refused without the ritual (pushed
 -- back, our line), with it into the Last Sanctum with TibiaWiki's line; the way back always open. The basin room on
--- stage 5 -> 6 (TibiaWiki's line), Yoem's Y2 -> 7, Milos' M3 -> 8 and the symbol of Suon; the symbol on the three real
--- totems (the line, the bits, a second use and the wrong stage nothing); the basin with all three -> 9; Yoem's Y3 ->
--- 10. Everything put back. Needs 1 bot (run.ps1 -Bots 1 -Seconds 150 cs4_cormaya).
+-- stage 5 -> 6 (TibiaWiki's line), Yoem's Y2 -> 7, Milos' M3 -> 8 and the symbol of Suon. The symbol used as the real
+-- client uses it (a plain use, no target: playtest chat A, A4), where the bot stands: at home nothing; at each of the
+-- three real totems one square too far nothing, beside it the wrong stage nothing, then TibiaWiki's line, the questlog
+-- message and the bit, a second use nothing; the stone tablet's line within four squares of each, at home nothing. The
+-- basin with all three -> 9; Yoem's Y3 -> 10. Everything put back. Needs 1 bot (run.ps1 -Bots 1 -Seconds 150
+-- cs4_cormaya).
 local CS = CurseSpreads
 local CST = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/cs_lib.lua")
 local L = CS.LINES
@@ -15,7 +18,7 @@ local S = CS.STORAGE
 local BACK_FLAME = Position(33405, 32020, 9)
 local BACK_TO = Position(33399, 32023, 9)
 
-local rec, messages, said, levers, symbol, gridBefore
+local rec, messages, said, levers, symbol, tablet, gridBefore
 
 local function text(value)
 	return type(value) == "table" and table.concat(value, " ") or value
@@ -126,22 +129,55 @@ local function basin(bot)
 	return true
 end
 
-local function totems(bot)
-	local ok, notes = true, {}
-	CS.setStage(bot, CS.STAGE.ASK_MILOS)
-	local first = CST.itemAt(CS.POS.totems[1], { CS.ITEM.TOTEM, CS.ITEM.TOTEM_2 })
-	local wrong = first and symbol.onUse(bot, bot:getItemById(CS.ITEM.SYMBOL, true), bot:getPosition(), first, CS.POS.totems[1], false) == false
-	CS.setStage(bot, CS.STAGE.TOTEMS)
-	for i, pos in ipairs(CS.POS.totems) do
-		local totem = CST.itemAt(pos, { CS.ITEM.TOTEM, CS.ITEM.TOTEM_2 })
-		messages.clear()
-		local used = totem and symbol.onUse(bot, bot:getItemById(CS.ITEM.SYMBOL, true), bot:getPosition(), totem, pos, false) == true
-		local good = used and heard(T["TW:totem"]) and CS.hasBit(bot:getStorageValue(S.Totems), 2 ^ (i - 1))
-		local again = totem and symbol.onUse(bot, bot:getItemById(CS.ITEM.SYMBOL, true), bot:getPosition(), totem, pos, false) == false
-		ok = ok and good and again
-		notes[#notes + 1] = CS.TOTEM_NAMES[i] .. ((good and again) and "" or " !")
+-- the symbol used as a real client uses it: a plain use, no target (the item has no "use with"), where the bot stands
+local function useSymbol(bot)
+	local item = bot:getItemById(CS.ITEM.SYMBOL, true)
+	return item ~= nil and symbol.onUse(bot, item, item:getPosition(), nil, item:getPosition(), false)
+end
+
+local function useTablet(bot)
+	local item = bot:getItemById(CS.ITEM.TABLET, true)
+	messages.clear()
+	return item ~= nil and tablet.onUse(bot, item, item:getPosition(), nil, item:getPosition(), false) == true and CST.messagesAre(messages, { T["S:tablet"] })
+end
+
+-- away from every totem (at home, in Edron): the symbol and the tablet do nothing
+local function awayFromTotems(bot)
+	bot:addItem(CS.ITEM.TABLET, 1)
+	return useSymbol(bot) == false and useTablet(bot) == false, "at home the symbol and the tablet do nothing"
+end
+
+-- totem i (a line of its own: two one-tick visits, as the engine allows 10 teleports a second; Banuta and Vengoth are
+-- hunting grounds): one square too far for the symbol, the tablet's line there; beside it the wrong stage nothing, on
+-- stage 8 TibiaWiki's line, then the questlog message, the bit; a second use nothing
+local function totemAt(i)
+	return function(answers, bot)
+		local home, pos, bit = bot:getPosition(), CS.POS.totems[i], 2 ^ (i - 1)
+		local far, near = CST.squareAt(pos, CS.SYMBOL_RANGE + 1), CST.squareAt(pos, CS.SYMBOL_RANGE)
+		if not far or not near then
+			return false, CS.TOTEM_NAMES[i] .. ": no free square " .. (CS.SYMBOL_RANGE + 1) .. " or " .. CS.SYMBOL_RANGE .. " squares from it"
+		end
+		-- (CST.visit hands back three results: af_lib's AFT.visit)
+		local tooFar, read = CST.visit(bot, far, home, function(b)
+			return b:getPosition() == far and useSymbol(b) == false, useTablet(b)
+		end)
+		tooFar = tooFar and not CS.hasBit(bot:getStorageValue(S.Totems), bit)
+		local wrong, good, got = CST.visit(bot, near, home, function(b)
+			if b:getPosition() ~= near then
+				return false, false, "the teleport beside it did not land"
+			end
+			CS.setStage(b, CS.STAGE.ASK_MILOS)
+			local refused = useSymbol(b) == false
+			CS.setStage(b, CS.STAGE.TOTEMS)
+			messages.clear()
+			local used = useSymbol(b) == true
+			local lines, said = CST.messagesAre(messages, { T["TW:totem"], CST.QUESTLOG })
+			local again = useSymbol(b) == false
+			return refused, used and lines and again and CS.hasBit(b:getStorageValue(S.Totems), bit), said
+		end)
+		local ok = tooFar and read and wrong and good and bot:getItemCount(CS.ITEM.SYMBOL) >= 1
+		return ok, string.format("%s: from %s too far %s, the tablet %s; from %s the wrong stage %s, the symbol once with its messages and a second use refused %s %s; the symbol stays", CS.TOTEM_NAMES[i], far:toString(), tostring(tooFar), tostring(read), near:toString(), tostring(wrong), tostring(good), tostring(got))
 	end
-	return ok and wrong and bot:getItemCount(CS.ITEM.SYMBOL) >= 1, "the wrong stage nothing; the totems: " .. table.concat(notes, ", ") .. "; the symbol stays"
 end
 
 local dialogue = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
@@ -170,13 +206,18 @@ local dialogue = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 		{ "hi", any },
 		{ "curse", one(L.M3, function(bot)
 			local stage = CS.stage(bot) == CS.STAGE.TOTEMS and bot:getItemCount(CS.ITEM.SYMBOL) == rec.items[CS.ITEM.SYMBOL] + 1
-			local good, what = totems(bot)
+			local good, what = awayFromTotems(bot)
 			return stage and good, "stage 8 and the symbol; " .. what
 		end) },
 		{ "curse", one(L.M3[3]) },
-		{ "bye", function(answers, bot)
+		-- (each totem's visits took the bot out of Milos' range and ended his talk: each "hi" may get his greeting or,
+		-- the talk still on, nothing; the checks are the totems')
+		{ "bye", totemAt(1) },
+		{ "hi", totemAt(2), channel = "say" },
+		{ "hi", totemAt(3), channel = "say" },
+		{ "hi", function(answers, bot)
 			return basin(bot), "the basin visited with the three totems"
-		end },
+		end, channel = "say" },
 	} },
 	{ npc = "Yoem", lines = {
 		{ "hi", function(answers, bot)
@@ -203,6 +244,7 @@ return function(t)
 	local first = CS.POS.levers[1]
 	levers = byPos[string.format("%d,%d,%d", first.x, first.y, first.z)]
 	symbol = byId[CS.ITEM.SYMBOL]
+	tablet = byId[CS.ITEM.TABLET]
 	local finish = t.done
 	t.done = function()
 		messages.stop()

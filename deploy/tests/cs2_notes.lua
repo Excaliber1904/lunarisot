@@ -1,9 +1,12 @@
--- The Curse Spreads, Milos' notes (deploy/quests/the-curse-spreads.md, cs2): on stage 1 Milos' M1 moves to stage 2;
--- the bookcases' handler (captured) on real bookcases: nothing on stage 1; on stage 2 a floor +4 bookcase gives the gold
--- parchment, a floor +3 one the silver then the shadow bite one, each with "You have found a piece of parchment.", a
--- second use nothing; the box near Puffels gives the hastily scribbled note once; reading it shows the book text;
--- "notes" with three: M1's last part; with four: M2, the crimson blossoms and the stone tablet, stage 3 (the notes
--- stay). Everything put back. Needs 1 bot (run.ps1 -Bots 1 -Seconds 90 cs2_notes).
+-- The Curse Spreads, Milos' notes (deploy/quests/the-curse-spreads.md, cs2; the truth sheet
+-- deploy/quests/truth/grimvale-quest.md): on stage 1 Milos' M1 moves to stage 2; the bookcases' handler (captured) on
+-- real bookcases: nothing on stage 1; on stage 2 a floor +4 bookcase gives the gold parchment, a floor +3 one the silver
+-- then the shadow bite one, each with "You have found a piece of parchment." and then "Your questlog has been updated."
+-- (the Quest Log lists the notes), a second use nothing; the box near Puffels gives the hastily scribbled note once,
+-- with the questlog message; reading it shows the book text; "notes" with three: M1's last part; "curse" with all four
+-- (the owner's playtest of 2026-10-14: it kept repeating "find my notes") M2, the crimson blossoms and the stone tablet,
+-- stage 3, the notes kept (D-CS8); on stage 3 "curse" his brewing line (TibiaWiki BR), "ingredients" his line (TibiaWiki
+-- BR). Everything put back. Needs 1 bot (run.ps1 -Bots 1 -Seconds 90 cs2_notes).
 local CS = CurseSpreads
 local CST = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/cs_lib.lua")
 local L = CS.LINES
@@ -27,14 +30,15 @@ local function one(expected, extra)
 	end
 end
 
-local function last()
-	return messages.messages[#messages.messages] or "(none)"
-end
-
 local function useBookcase(bot, pos)
 	local item = CST.itemAt(pos, CST.BOOKCASES)
 	messages.clear()
 	return item and bookcases.onUse(bot, item, bot:getPosition(), nil, pos, false)
+end
+
+-- a note found: its line, then the questlog message
+local function found(line)
+	return (CST.messagesAre(messages, { line, CST.QUESTLOG }))
 end
 
 local GOLD, SILVER = CS.POS.bookcasesGold[1], CS.POS.bookcasesSilver[#CS.POS.bookcasesSilver]
@@ -47,18 +51,19 @@ local dialogue = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 		end },
 		{ "curse", one(L.M1, function(bot)
 			local stage2 = CS.stage(bot) == CS.STAGE.NOTES
-			local gold = useBookcase(bot, GOLD) == true and last() == CS.T["S:parchment"] and bot:getItemCount(I.NOTE_GOLD) == 1
-			local goldAgain = useBookcase(bot, GOLD) == false
-			local silver = useBookcase(bot, SILVER) == true and bot:getItemCount(I.NOTE_SILVER) == 1
-			local shadow = useBookcase(bot, SILVER) == true and bot:getItemCount(I.NOTE_SHADOW) == 1
+			local gold = useBookcase(bot, GOLD) == true and found(CS.T["S:parchment"]) and bot:getItemCount(I.NOTE_GOLD) == 1
+			local goldAgain = useBookcase(bot, GOLD) == false and #messages.messages == 0
+			local silver = useBookcase(bot, SILVER) == true and found(CS.T["S:parchment"]) and bot:getItemCount(I.NOTE_SILVER) == 1
+			local shadow = useBookcase(bot, SILVER) == true and found(CS.T["S:parchment"]) and bot:getItemCount(I.NOTE_SHADOW) == 1
 			local silverAgain = useBookcase(bot, SILVER) == false
 			local elsewhere = CS.onBookcase(bot, Position(GOLD.x, GOLD.y, 7)) == false
-			return stage2 and gold and goldAgain and silver and shadow and silverAgain and elsewhere, string.format("stage 2; gold %s, again %s; silver %s, shadow bite %s, again %s; elsewhere %s", tostring(gold), tostring(goldAgain), tostring(silver), tostring(shadow), tostring(silverAgain), tostring(elsewhere))
+			local log = CS.questLog(bot):find("Parchment (shadow bite): yes", 1, true) ~= nil
+			return stage2 and gold and goldAgain and silver and shadow and silverAgain and elsewhere and log, string.format("stage 2; gold %s, again %s; silver %s, shadow bite %s, again %s; elsewhere %s; the Quest Log %s (each with its questlog message)", tostring(gold), tostring(goldAgain), tostring(silver), tostring(shadow), tostring(silverAgain), tostring(elsewhere), tostring(log))
 		end) },
 		{ "notes", one(L.M1[4], function(bot)
 			local boxItem = CST.itemAt(CS.POS.box, I.BOX)
 			messages.clear()
-			local found = boxItem ~= nil and box.onUse(bot, boxItem, bot:getPosition(), nil, CS.POS.box, false) == true and last() == CS.OURS.hasty and bot:getItemCount(I.NOTE_HASTY) == 1
+			local got = boxItem ~= nil and box.onUse(bot, boxItem, bot:getPosition(), nil, CS.POS.box, false) == true and found(CS.OURS.hasty) and bot:getItemCount(I.NOTE_HASTY) == 1
 			box.onUse(bot, boxItem, bot:getPosition(), nil, CS.POS.box, false)
 			local again = bot:getItemCount(I.NOTE_HASTY) == 1 -- a second use: no second note (the box never opens)
 			local shown
@@ -71,12 +76,14 @@ local dialogue = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 			pcall(note.onUse, bot, bot:getItemById(I.NOTE_HASTY, true), bot:getPosition(), nil, bot:getPosition(), false)
 			rawset(Player, "showTextDialog", realShow)
 			local read = shown == CS.NOTE_TEXT and shown:find("Shadow Bite", 1, true) ~= nil
-			return found and again and read, string.format("three notes; the box: the note %s, again nothing %s; reading it shows the book %s", tostring(found), tostring(again), tostring(read))
+			return got and again and read, string.format("three notes; the box at %s: the note and the questlog message %s, again nothing %s; reading it shows the book %s", CS.POS.box:toString(), tostring(got), tostring(again), tostring(read))
 		end) },
-		{ "notes", one(L.M2, function(bot)
+		{ "curse", one(L.M2, function(bot)
 			local kept = CS.hasAllNotes(bot)
-			return CS.stage(bot) == CS.STAGE.BREW and bot:getItemCount(I.CRIMSON) == 1 and bot:getItemCount(I.TABLET) == 1 and kept, "stage 3, the crimson blossoms and the tablet, the notes kept"
+			return CS.stage(bot) == CS.STAGE.BREW and bot:getItemCount(I.CRIMSON) == 1 and bot:getItemCount(I.TABLET) == 1 and kept, "the four notes: stage 3, the crimson blossoms and the tablet, the notes kept"
 		end) },
+		{ "curse", one(L.MBrew) },
+		{ "ingredients", one(L.MNotes) },
 		{ "bye", function(answers)
 			return #answers == 1, table.concat(answers, " | ")
 		end },

@@ -1,0 +1,30 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br>
+Puffels: Yeah, another fool {disturbing} me, what a joy.<br>
+''Player'': '''name'''<br>
+Puffels: I am Magister Puffels, any problem with that?<br>
+''Player'': '''job'''<br>
+Puffels: Well, I used to teach some fools. However these day are now finally over! Where was the cheese wheel again?<br>
+''Player'': '''ferumbras'''<br>
+Puffels: The day will come even he makes a fatal casting mistake... I know what I am talking about.<br>
+''Player'': '''excalibug'''<br>
+Puffels: I have no use for such stuff.<br>
+''Player'': '''edron'''<br>
+Puffels: Sciences are thriving on this isle.<br>
+''Player'': '''army'''<br>
+Puffels: Fine army that is. Half of them have already deserted.<br>
+''Player'': '''news'''<br>
+Puffels:  I heard in Thais the new brand of cheese was... uhm...<br>
+''Player'': '''thais'''<br>
+Puffels: I was there once, almost died. The fools there mistook me for an ordinary rat, can you believe that!?<br>
+''Player'': '''king''' or '''tibianus'''<br>
+Puffels: I give nothing for kings, queens... or other people at all.<br>
+''Player'': '''carlin'''<br>
+Puffels: I don't care about some remote cities.<br>
+''Player'': '''tibia'''<br>
+Puffels: Bah, the whole Tibia can &#&$*# my #$&*!<br>
+''Player'': '''hugo'''<br>
+Puffels: Hugo? I heard it was an accident that created this beast.<br>
+''Player'': '''bye'''<br>
+Puffels: Whatever.<br>
+}}

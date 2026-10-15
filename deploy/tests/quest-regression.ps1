@@ -27,7 +27,7 @@ $Quests = [ordered]@{
 	'iod'   = @{ Name = 'Child of Destiny (Isle of Destiny)'; Tests = @('iod1_oracle', 'iod2_neill_tylius', 'iod3_shanoya_salbra', 'iod4_gate_seer', 'iod5_masters', 'iod6_cellars', 'iod7_kurt', 'iod8_level_ten', 'iod9_full'); Full = @('iod9_full'); AfterRestart = @() }
 	'gm'    = @{ Name = 'Goblin Merchant'; Tests = @('gm1_rafzan', 'gm2_tools', 'gm3_perfume', 'gm4_guards', 'gm5_kills', 'gm6_daily'); Full = @(); AfterRestart = @() }
 	'vdt'   = @{ Name = 'Venore Daily Tasks'; Tests = @('vdt1_norman', 'vdt2_maintenance', 'vdt3_pathfinder', 'vdt4_sabotage', 'vdt5_daily'); Full = @(); AfterRestart = @() }
-	'cs'    = @{ Name = 'The Curse Spreads'; Tests = @('cs7_startup', 'cs1_start', 'cs2_notes', 'cs3_brew', 'cs4_cormaya', 'cs5_alphas', 'cs6_alpha_kill'); Full = @(); AfterRestart = @('cs7_startup') }
+	'cs'    = @{ Name = 'The Curse Spreads'; Tests = @('cs7_startup', 'cs1_start', 'cs2_notes', 'cs3_brew', 'cs4_cormaya', 'cs5_alphas', 'cs6_alpha_kill', 'cs8_full', 'cs9_symbol_setup'); Full = @('cs8_full'); AfterRestart = @('cs7_startup') }
 	'ciq'   = @{ Name = 'Captain Iglues Treasure Quest'; Tests = @('ciq_full'); Full = @('ciq_full'); AfterRestart = @() }
 	'tombs' = @{ Name = 'The Ancient Tombs'; Tests = @('tombs_full', 'p0e2_tombs'); Full = @('tombs_full'); AfterRestart = @() }
 	'isoy'  = @{ Name = 'In Service of Yalahar'; Tests = @('p0e3_yalahar_room', 'p0e3_yalahar_use', 'isoy_palimuth', 'isoy_azerus', 'p0e2_isoy'); Full = @('isoy_palimuth', 'isoy_azerus'); AfterRestart = @() }

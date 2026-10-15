@@ -172,31 +172,40 @@ Each job: 1 running, 2 done (report), 3 paid; `<Job>Done` = when it was paid (se
 ## 5. The Curse Spreads (Grimvale Quest: Edron and Cormaya)
 
 The mission after An Ancient Feud's start (either can come first). The five leaders are strong: a team helps,
-but each leader is fought alone.
+but each leader is fought alone. Played again after your playtest of 2026-10-14 (playtest chat A, A1-A4): the NPCs
+answer in parts 2 s apart, the words to say next are blue (CipSoft's where TibiaWiki records them, ours elsewhere,
+listed in `curse_spreads.lua` for you to confirm), and "Your questlog has been updated." comes after the NPC's line.
+Play it with the Lunaris Client.
 
 ### Steps
 
 1. **Daniel Steelsoul**, Edron castle (33192,31796,7): `hi`, `curse` (or `moon`, `were`), `yes`.
-2. **Milos**, the academy's north-west tower, four floors up (33259,31826,3): `curse`. He asks for his old notes.
+2. **Milos**, the academy's north-west tower, four floors up (33259,31826,3): `curse` (or `moon`, `werewolf`). He asks
+   for his old notes. **Maeryn** (Edron) answers `spread` as well.
 3. **The notes**: a bookcase of the central tower four floors up gives the gold parchment; one three floors up the
-   silver one, then the shadow bite one; the box in the south tower's cellar by Puffels (33270,31849,8) the hastily
-   scribbled note. **Milos**: `notes`. He gives crimson nightshade blossoms and a stone tablet.
+   silver one, then the shadow bite one; the box in the south tower's cellar by Puffels (33269,31844,8) the hastily
+   scribbled note. **Milos**: `notes` (with all four, `curse` gives the same answer). He gives crimson nightshade blossoms
+   and a stone tablet, and he keeps no note: they stay with you (D-CS8).
 4. **The ingredients**:
    - gold and silver nuggets: a pick on the veins in the Corym mines under the Venore swamp
      (gold 33051,32084,12; silver 33039,32036,13), then grind them at the wooden grinder two floors below Milos
      (33259,31826,5);
-   - shadow bite berries: the plant in Edron's lycanthrope cave (for example 33070,31924,9).
+   - shadow bite berries: any of the four plants: three in Edron's lycanthrope cave (for example 33070,31924,9), one in
+     the Earth Elemental cave (33156,31715,9).
+   The Quest Log's brewing step lists each ingredient as added.
    **Brew** on the north weird machine in Sinclair's lab (33268,31830,2), in this order: the blossoms, silver dust,
    gold dust, the berries ("... The cure is complete!").
-5. **Daniel**: `potion`. Then **Yoem** in Cormaya village (33304,31965,7): `curse`.
+5. **Daniel**: `potion`. Then **Yoem** in Cormaya village (33304,31965,7): `curse` (or `lycanthropy`, `were`).
 6. **The Moonshadow Temple** (the Grimvale dungeon, five levers at 33446-33450,31573,11): each lever moves its
    column's white tile one row south (from the bottom back to the top). Form a **V**: the two outer white tiles on
    the top row, the next two on the second row, the middle one on the third row. Then pull any lever: "*click*".
 7. **The Last Sanctum**: the mystic flame in the tunnels east of Cormaya (33399,32025,9) now lets you in. Down the
    ramp (33352,32093,9) to the **basin room**: "The clean water changes ...". **Yoem**: `curse`;
    **Milos**: `curse`. He gives the golden symbol of Suon.
-8. **The three totems**: use the symbol on the dark stone totem at Krailos (33680,31630,7), Banuta (the southernmost
-   building, 32809,32583,7) and Vengoth (west of the castle gate, 32949,31489,6).
+8. **The three totems**: stand at most two squares from the dark stone totem and use the golden symbol of Suon (from
+   the backpack: it needs no target) at Krailos (33675,31627,7), Banuta (the southernmost building, 32809,32583,7) and
+   Vengoth (west of the castle gate, 32949,31489,6). The stone tablet, used within four squares of a totem, says
+   "This location is the source of a ley line."
 9. **The basin room** again: "The water ... stays fresh and clean now". **Yoem**: `curse`; **Daniel**: `curse`.
 10. **The five alpha leaders**, each through its slab, alone, once every 20 hours: Bloodback (33167,31977,8),
     Darkfang (33055,31910,9) and Sharpclaw (33128,31971,9) in Edron's cave; Shadowpelt (33402,32097,9) and

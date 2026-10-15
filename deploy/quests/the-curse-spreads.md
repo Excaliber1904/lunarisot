@@ -127,6 +127,15 @@ W = TibiaWiki EN spoiler transcripts, S = TibiaWiki screenshot, *ours* = written
 
 Between steps the NPCs repeat one part of the current step's line (D-CS12, as D-AF4).
 
+2026-10-15 (playtest chat A, A4; the truth sheet `deploy/quests/truth/grimvale-quest.md`), the rows above that changed:
+the box stands at 33269,31844,8 (row (2)); 2 -> 3 also on Milos' "curse"/"moon"/"werewolf" with the four notes; the
+mining and grinding lines are CipSoft's for silver ("You quarry some silver nuggets.", "You grind the silver nuggets
+into fine, shimmering dust."), ours by analogy for gold; row (8): the symbol is used where the player stands (no "use
+with" in the client), 2 squares or fewer from a totem, the holy effect on the player; the stone tablet says "This
+location is the source of a ley line." within 4 squares of a totem; row (11) and every other flag, bit or item that
+changes the mission's Quest Log text sends "Your questlog has been updated." (after its line); the fourth shadow bite
+plant (33156,31715,9) is created at startup.
+
 ## NPCs
 
 ### Daniel Steelsoul (`npc/daniel_steelsoul.lua`, branches before "mission"; topic 40 for the question)
@@ -160,6 +169,11 @@ comment "curse/moon/were stay N4" lives in `deploy/n3/ancient_feud.json`: update
 | 7 | curse / moon / werewolf | **M3** (W): "This is a very interesting discovery! Somehow, the lycanthropes created tainted statues at the terminal points of the three ley lines intersecting underneath Cormaya. But the most powerful point of a ley line is its point of origin. ..." / "Thus I assume that there is a second statue at the source of each ley line. Those statues cause the evil that is tainting Cormaya's ground water. You have to travel along the three ley lines to find the source of each one. ..." / "Use the map I gave you earlier. It shows the point of origin of each listed ley line. If you reach those points I'm sure you will discover statues there, similar to those in the temple underneath Cormaya. ..." / "As it is a curse related to the moon, you will need a sun artefact to reverse it. A holy symbol of Suon should serve this purpose. Here, take mine for this mission." |
 | 8 | curse / moon / werewolf | M3 part 3 |
 
+2026-10-15 (A4): stage 0 "curse"/"moon"/"werewolf" -> "We scholars call it the were-sickness ..." (TibiaWiki BR's
+Milos); stage 2 with all four notes, "curse"/"moon"/"werewolf" -> M2 too; stage 3 -> TibiaWiki BR's brewing line ("Now
+you can brew a potion ...", two parts); "notes" answers only on stage 2; "ingredients" (N3) -> "Just have a look at my
+notes. ...". The lines' highlights: part A2's rule (`curse_spreads.lua` lists ours).
+
 Plain topics, any stage (C, `deploy/n3/curse_spreads.json`): "dust"/"powder": "If you have some gold or silver
 nuggets, grind them into dust. We have a gem grinder here in the Academy which you can use." - "gold"/"silver":
 "The metal has to be in an unprocessed state. Coins or jewellery won't do it. The best bet is to go to a mine and dig
@@ -192,6 +206,12 @@ keywords (keywords are matched before the callback).
 | 9-12 | curse | **Y3**: "You succeeded! Thank you very much for your help, my friend. Please return to Edron and tell Daniel Steelsoul about it, he will be interested in this outcome, too." (9 -> 10) |
 
 No other NPC changes; no new NPC; no spawn change.
+
+2026-10-15 (A4): Yoem hears "lycanthropy" / "were" / "curse" (CipSoft) and on stages 0-3 says CipSoft's "I guess,
+Daniel Steelsoul in Edron has a graver problem. Please visit him first."; his plain topics (N3) and CipSoft's
+"furniture" line. Changed NPCs besides: Maeryn ("spread": her question before the mission, her pointer once it runs;
+her callback answers only in a talk), Sinclair and Puffels (their lines of the mission, N3; Puffels' "job",
+"disturbing", "king", "tibianus" one keyword each). Still no new NPC, no spawn change.
 
 ## Storages (free range 45163-45179)
 
@@ -233,6 +253,10 @@ No character has An Ancient Feud progress (DB), so moving the Quest Log start ke
 | 27499 | golden symbol of Suon (20 oz) | Milos; on the totems |
 | 25047 / 25048 | death portal | gated |
 | 27565 | foxtail amulet: neck, armor 2, physical +5%, 5 oz, level 100 (matches TibiaWiki) | reward |
+
+2026-10-15 (A4): the box is created at 33269,31844,8; the Krailos totem at 33675,31627,7; 27459, the Earth Elemental
+cave's shadow bite plant, at 33156,31715,9; 27464 (the tablet) is used beside a totem; 27499 is used beside one (no
+target).
 | achievement 437 | Over the Moon (grade 2, 5 points; `register_achievements.lua`) | reward |
 
 Leaders (all `monster/quests/the_curse_spreads/`, reward bosses, archfoe, slab-only, 20 h): Bloodback race 1560,
@@ -263,6 +287,10 @@ Black Vixen 1559, 3,200, 3,200 (race ids = TibiaWiki). Black Bert sells 27370-27
 
 Flags and bits are no quest keys: after changing them call `CurseSpreads.refresh(player)` (sets the stage again:
 the tracker updates without "questlog updated", as `AncientFeud.refresh`).
+
+2026-10-15 (A4): `CurseSpreads.refresh(player, before)` sends "Your questlog has been updated." when the mission's text
+changed from `before` (`CurseSpreads.logNow` before the change; part A3's rule), none for the same text; stage 3's
+text also lists the four ingredients (no / yes / added) instead of "Ingredients added: n of 4".
 
 ## Rewards
 
@@ -296,6 +324,9 @@ identical in both today), one `deploy/PATCHES.md` row per step.
   positions: z3 -> gold; z4 -> silver then shadow bite), the box (position), 27370 (read), 27444/27445 (grinder
   target 21573), 27459 (plant), 27465/27447/27446/27460 (device target at 33268,31830,2), 27499 (totem targets),
   the five levers (positions).
+- 2026-10-15 (A4): `onTotem` became `onSymbol(player)` (the player's square), with `onTablet(player)` (a new Action on
+  27464), `onMaeryn` (`npc/maeryn.lua`), `logNow`; Yoem's, Sinclair's and Puffels' plain topics in
+  `deploy/n3/curse_spreads.json`.
 - `scripts/quests/grimvale/curse_spreads_places.lua` (new): the basin Zone (`afterEnter` -> `onBasin`), MoveEvents
   `stepin` on 33399,32025,9 and 33064,31977,9 / 33429,32083,9, and a startup GlobalEvent: create the grinder, the
   box (`setAttribute(ITEM_ATTRIBUTE_UNIQUEID, 45170)`; Canary refuses to move an item with a unique id, game.cpp
@@ -335,6 +366,13 @@ quest tracker via `AFT.forgetTracker`), achievement (`hasAchievement`/`removeAch
 | `cs7_startup` | right after a restart: grinder, box (unique id 45170), three totems exist; the flame and both portals have destination 0,0,0; the five MonsterTypes exist |
 | `cs8_full` | the whole quest in one run (optional if time is short) |
 
+2026-10-15 (playtest chat A, A4): `cs8_full` written (the whole mission from Maeryn to the reward; the stage, the Quest
+Log's text and "Your questlog has been updated." once at every step); `cs1_start` (Maeryn, Milos', Yoem's new answers,
+the message after Daniel's "yes"), `cs2_notes` (the questlog message for each note, "curse" with four, the brewing
+line, "ingredients"), `cs3_brew` (CipSoft's silver lines, the messages by stage, all four plants), `cs4_cormaya` (the
+symbol as the real client uses it, the tablet), `cs5_alphas` (an offline player has id 0) and `cs7_startup` (the plant,
+the box's and the Krailos totem's squares) changed with the fixes.
+
 Also re-run: `af1_start`, `af7_end`, `af8_full` (AF.setStage and the Quest Log start key changed),
 `af11_boss_kill` and `gv1_minis_timer` (reward chest / slabs), `n3_ancient_feud`, `npc-regression.ps1 -Only n3`.
 
@@ -358,9 +396,17 @@ Each one: *decided for the owner (delegated 2026-10-04), to confirm.*
 - **D-CS7** Missing map objects are created at startup (no .otbm edit): wooden grinder 33259,31826,5; box
   33270,31849,8 (unique id 45170); dark stone totems 27323 at Krailos 33680,31630,7 (TibiaWiki spoiler; the "Ley
   Line" page says 33674,31626), Banuta 32809,32583,7, Vengoth 32949,31489,6.
+  - 2026-10-15 (playtest chat A, A4; the truth sheet `deploy/quests/truth/grimvale-quest.md`): the box stands on
+    CipSoft's square 33269,31844,8 (TibiaWiki BR's "4 nota.png" matched to the room), the Krailos totem on
+    33675,31627,7 (TibiaMaps' marker of the live game; the spoiler's square is "around"), and the shadow bite plant of
+    the Edron Earth Elemental cave, missing from our map, is created at 33156,31715,9 (the owner's playtest of
+    2026-10-14; TibiaWiki "Shadow Bite Plant", TibiaWiki BR's screenshot). Each square checked with `tools/mapaudit`.
 - **D-CS8** Notes are found only while Milos asks for them (stage 2), each only when the player holds none of it:
   any bookcase of the central tower's z3 gives the gold parchment; any bookcase of z4 the silver one, then the shadow
   bite one; the box the hastily scribbled note. Milos checks the four and keeps none.
+  - 2026-10-14, the owner (playtest chat A's decision on the notes): confirmed, the player keeps the notes.
+    2026-10-15 (A4): with all four Milos also answers "curse" / "moon" / "werewolf" with the ingredients (TibiaWiki
+    BR's word; it repeated "find my notes"), as he does "notes".
 - **D-CS9** Nuggets and berries only on stages 1-3 and only when the player holds none of that kind (no farming);
   grinding works any time on any wooden grinder; the device is the north weird machine 33268,31830,2 (TibiaWiki "the
   one in the north", the screenshots), strict order, the distillate can be brewed again.
@@ -370,14 +416,30 @@ Each one: *decided for the owner (delegated 2026-10-04), to confirm.*
   lever pulled while the V stands (TibiaWiki's picture: rows 1,2,3,2,1) clicks, lights the tiles, puts them back on
   the top row and sets the ritual for the player who pulled; at any stage, also before the quest.
 - **D-CS12** Between steps the NPCs repeat one part of the step's line (tables above).
+  - 2026-10-15 (A4): where CipSoft or TibiaWiki BR record an answer, it replaces the repeat: Milos before the mission
+    (BR's "We scholars call it the were-sickness ...") and while brewing (BR's two parts), Yoem before Daniel sends
+    the player (CipSoft's "... Please visit him first.").
 - **D-CS13** Keywords: Daniel "curse"/"moon"/"were" at every step (CipSoft lists all three at the start and the
   end), "potion" only with a distillate on stages 1-3; Milos "curse"/"moon"/"werewolf" (CipSoft) and "notes"; Yoem
   "curse".
+  - 2026-10-15 (A4): Yoem "lycanthropy" / "were" / "curse" (CipSoft's three); Maeryn "spread" (CipSoft; TibiaWiki BR
+    starts the mission with her): her question before the mission, her short pointer once it runs (which comes when
+    is not recorded: ours), and her "yes" starts nothing (Daniel's question does, as on TibiaWiki EN); Milos
+    "ingredients" (N3, TibiaWiki BR).
 - **D-CS14** Daniel's second "yes" message ends "effect. ..." (TibiaWiki) instead of CipSoft's "effect....".
 - **D-CS15** Each basin message once (it moves the stage); each totem once per player; the symbol stays.
+  - 2026-10-15 (A4): the symbol counts where the player stands (it has no "use with" in the client, so no target ever
+    came: the totems could not be cleansed), 2 squares or fewer from a totem on its floor (ours), the holy effect on
+    the player (TibiaWiki BR); the stone tablet says "This location is the source of a ley line." within 4 squares of
+    a totem (TibiaWiki BR's screenshots; the range ours) and is refused elsewhere.
 - **D-CS16** Milos' CipSoft topics that the server lacks (dust, gold/silver, brew, crimson, ley, enhanced/potion,
   yalahar, yalahari, zathroth) are added through N3, available at any stage.
+  - 2026-10-15 (A4): also "ingredients" on "enhanced"/"potion" (TibiaWiki BR), Yoem's plain topics, and Sinclair's
+    and Puffels' lines of the mission (CipSoft), in the same spec; Yoem's own "furniture" says CipSoft's line.
 - **D-CS17** Quest Log texts are ours (CipSoft's are not known).
+  - 2026-10-15 (A4): the brewing step's text also lists the four ingredients (no / yes / added), and "Your questlog has
+    been updated." comes whenever the mission's text changes (the notes, the ingredients, the ritual, the totems, the
+    leaders), not only with a stage: real Tibia sends it when the pick finds the gold (TibiaWiki BR's screenshot).
 - **D-CS18** No requirement is checked by script: TibiaWiki's (Blood Brothers to mission 3 for Vengoth, Hidden
   Threats for the Corym mines) are enforced by the map and those quests already.
 
@@ -393,6 +455,13 @@ Each one: *decided for the owner (delegated 2026-10-04), to confirm.*
 | Quest Log, stages 1-12 | the table above |
 
 No NPC line is ours: every between-step answer is a part of a CipSoft or TibiaWiki line.
+
+2026-10-15 (playtest chat A, A4; the truth sheet `deploy/quests/truth/grimvale-quest.md`): the silver lines are
+CipSoft's now, read from TibiaWiki BR's screenshots ("You quarry some silver nuggets.", "You grind the silver nuggets
+into fine, shimmering dust."), and the gold ones ours by analogy ("You quarry some gold nuggets.", "You grind the gold
+nuggets into fine, shimmering dust."); the box's line stays ours ("a" kept: CipSoft's screenshot reads "You have found
+hastily scribbled note.", and typos are not copied, D-CS14's way). New of ours: the brewing step's ingredient lines,
+the symbol's and the tablet's ranges.
 
 ## Findings (for the tracker)
 

@@ -1,12 +1,15 @@
 -- The Curse Spreads, right after a restart (deploy/quests/the-curse-spreads.md, cs7): the wooden grinder two floors below
--- Milos, the box near Puffels with its unique id, the three dark stone totems exist (created at startup: our map lacks
--- them); the Last Sanctum's flame and both death portals lead nowhere (destination 0,0,0: their step-ins decide); the
--- five alpha leaders' creature types exist. Needs 1 bot (run.ps1 -Bots 1 -Seconds 40 cs7_startup).
+-- Milos, the shadow bite plant of the Edron Earth Elemental cave, the box near Puffels with its unique id, the three dark
+-- stone totems exist (created at startup: our map lacks them; the plant, the box's square and the Krailos totem's square
+-- since playtest chat A, A4); the Last Sanctum's flame and both death portals lead nowhere (destination 0,0,0: their
+-- step-ins decide); the five alpha leaders' creature types exist. Needs 1 bot (run.ps1 -Bots 1 -Seconds 40 cs7_startup).
 local CS = CurseSpreads
 local CST = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/cs_lib.lua")
 
 return function(t)
 	t.check(CST.itemAt(CS.POS.grinder, CS.ITEM.GRINDER) ~= nil, "the wooden grinder at " .. CS.POS.grinder:toString())
+	t.check(CS.POS.plant == Position(33156, 31715, 9) and CST.itemAt(CS.POS.plant, CS.ITEM.PLANT) ~= nil, "the shadow bite plant of the Earth Elemental cave at " .. CS.POS.plant:toString())
+	t.check(CS.POS.box == Position(33269, 31844, 8) and CS.POS.totems[1] == Position(33675, 31627, 7), "the box and the Krailos totem on CipSoft's squares")
 	local box = CST.itemAt(CS.POS.box, CS.ITEM.BOX)
 	t.check(box ~= nil and box:getAttribute(ITEM_ATTRIBUTE_UNIQUEID) == CS.ITEM.BOX_UID, "the box at " .. CS.POS.box:toString() .. " with unique id " .. CS.ITEM.BOX_UID)
 	for i, pos in ipairs(CS.POS.totems) do

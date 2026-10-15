@@ -121,6 +121,35 @@ function CST.stepOnto(bot, target, home)
 	return nil, nil
 end
 
+--- A free walkable square exactly `distance` squares from `pos` on its floor (the larger of the x and y offsets, as
+--- the symbol's and the tablet's ranges count), no house square (a teleport there is refused: L69), or nil.
+function CST.squareAt(pos, distance)
+	for dy = -distance, distance do
+		for dx = -distance, distance do
+			if math.max(math.abs(dx), math.abs(dy)) == distance then
+				local square = Position(pos.x + dx, pos.y + dy, pos.z)
+				if walkable(square) and not Tile(square):getHouse() then
+					return square
+				end
+			end
+		end
+	end
+	return nil
+end
+
+CST.QUESTLOG = "Your questlog has been updated."
+
+--- The messages a capture holds since its last clear: whether they are exactly `lines` in this order (a list; the
+--- questlog message is written CST.QUESTLOG), and all of them for the detail.
+function CST.messagesAre(messages, lines)
+	local got = messages.messages
+	local ok = #got == #lines
+	for i, line in ipairs(lines) do
+		ok = ok and got[i] == line
+	end
+	return ok, "[" .. table.concat(got, " / ") .. "]"
+end
+
 --- A free walkable square inside the box from..to (same floor), nearest to its centre first.
 function CST.squareIn(from, to)
 	local best, bestDistance

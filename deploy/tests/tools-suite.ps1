@@ -39,6 +39,10 @@ $tests = @(
 	# spec edited in place, n3-apply refusing a spec without its marks (a scratch repository; the live side: the N3
 	# regression's word-for-word lines)
 	'deploy\tests\pa2_marks.php'
+	# The Curse Spreads' rules (playtest chat A, part A4): the symbol by the player's square and the tablet, Maeryn's,
+	# Milos' and Yoem's answers, the Quest Log message only when its text changes (LuaJIT, the real curse_spreads.lua;
+	# the live side: quest-regression.ps1's cs row)
+	'deploy\tests\pa4_cs_logic.php'
 	# whose kill it is by the damage map (Kilmaresh.mostDamagePlayer: Enusat, the Fafnar cultists), the cases one bot
 	# cannot reach, with LuaJIT and stand-ins (quest lane 2, P0-F, 2026-10-08; lesson L61 seen again)
 	'deploy\tests\km_most_damage.php'

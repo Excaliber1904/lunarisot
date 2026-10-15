@@ -1,0 +1,119 @@
+{{Infobox Transcript|
+Player: hi<br>
+Oblivis: Greetings, adventurer! How can I help you?<br>
+
+Player: name<br>
+Oblivis: The name's Oblivis, how may I assist you adventurer?<br>
+
+Player: quest<br>
+Oblivis: I don't have a quest for you exactly. Though I could help you '''replay''' certain experiences with the help of my '''spell'''.<br>
+
+Player: replay<br>
+Oblivis: Wouldn't it be nice to go back and do things differently? I might have the right '''spell''' that could help you with that.<br>
+
+Player: spell<br>
+Oblivis: What experience should I let people forget with my spell?<br>
+
+Player: Annihilator<br>
+Oblivis: I'm not able to help you with that. Come back when you're ready for more.<br>
+
+Player: owl<br>
+Oblivis: Do I even own an owl? Maybe I did in '''Edron''', but I'm not quite sure.<br>
+
+Player: Edron<br>
+Oblivis: I once studied at the '''academy''' in Edron, though it not lasted for long, due to my ... well let's call them '''experiments'''.<br>
+
+Player: academy<br>
+Oblivis: In the east of Edron there are seven towers with each having their own floors and topics. I miss my time there, but now it's all past.<br>
+
+Player: experiments<br>
+Oblivis: It all started with just a minor forgetting-spell. But then... well, people started forgetting entire weeks.<br>
+
+Player: library<br>
+Oblivis: The library in the academy houses some very interesting book about '''magic''', runes and manipulation.<br>
+
+Player: magic<br>
+Oblivis: My interest in magic and everything alike spiked when '''gundralph''' first introduced me to the sheer amount it can do.<br>
+
+Player: memory<br>
+Oblivis: Memories are easy to lose, hard to keep, maybe I could assist you in making someone '''forget'''? Did that spark your interest?<br>
+
+Player: forget<br>
+Oblivis: Fortunately for you I specialise in making people forget, such an underrated '''spell'''. Could that be interesting for you?.<br>
+
+Player: banned<br>
+Oblivis: The academy got hold of how dangerous my kinds of spells can get. Soon after my final experiment, I got expelled and banned from ever entering again.<br>
+
+Player: expelled<br>
+Oblivis: I can understand why I got expelled, it didn't stop me from crafting stronger and more potent versions of my spells. Are you interested in making them forget?<br>
+
+Player: return<br>
+Oblivis: I've often thought about returning to the academy ... I doubt they'd even remember me.<br>
+
+Player: school<br>
+Oblivis: I once studied at the academy in Edron, but that didn't last long after one of my experiment went wrong. Now this '''camp''' is what I call home!<br>
+
+Player: camp<br>
+Oblivis: My camp has everything I'd ever wish for. Here I can finally experiment without someone constantly watching my back.<br>
+
+Player: boat<br>
+Oblivis: I sail where ever it pleases me. I can finally feel free and travel all over beautiful Tibia.<br>
+
+Player: Alexander<br>
+Oblivis: He was one off my suppliers, they made all my experiments possible. Though I think one of them might have reported my activities to academy administration.<br>
+
+Player: Arkulius<br>
+Oblivis: Oh yeah, I remember him. He was so obsessed with solving the problem of this frozen mage, is that still what he's doing?<br>
+
+Player: yes<br>
+Oblivis: Why doesn't that suprise me?<br>
+
+Player: Eliza<br>
+Oblivis: She's responsable for the party spells, she's quite the party animal, but don't tell anybody.<br>
+
+Player: Fernlor<br>
+Oblivis: Fernlor always caught us doing magic training outside of the academy, I still don't know how he got us all these times.<br>
+
+Player: Fiona<br>
+Oblivis: If you ever need space in your backpack, she will take care of buying everything you might not need anymore.<br>
+
+Player: Gnomcruiter<br>
+Oblivis: Wasn't he always trying to recruit adventurer for the gnomish expedition corps. If you're into that, you should find him at the entrance of the academy, though.<br>
+
+Player: Gundralph<br>
+Oblivis: Ah, Gundralph my favorite! He sparked my passion for the the mystic arts. I owe him everything, really ... even the part that got me kicked out. I wonder if he still remembers me after everything.<br>
+
+Player: Lailene<br>
+Oblivis: I got my beloved rope from her, I always had a weird feeling about her though. Better not to think about it.<br>
+
+Player: Luna<br>
+Oblivis: Luna provided all sorts of herbs and plants for my experiments. Maybe I would still be part of the academy if my experiments hadn't worked so well...<br>
+
+Player: Milos<br>
+Oblivis: He taught me some things about theories. You know it's all about theories for him - everything, everyone, all the time - theories. Although he's very knowledgable it got nerve racking faster than I initially thought.<br>
+
+Player: Puffels<br>
+Oblivis: When I remember correctly it teaches some useful spells for knights.<br>
+
+Player: Sandra<br>
+Oblivis: She sold me a lot of potions during my time at the academy and I was fortunate enough to win the big prize at my first year of academy.<br>
+
+Player: Sinclair<br>
+Oblivis: I can only remember Sinclair's interest are because they starts with the same letter. He and '''Spectulus''' always had a thing for spirits - not really my thing, to be honest.<br>
+
+Player: Spectulus<br>
+Oblivis: He once told me a few things about astrology at the academy. Though I can't recall what it was about, stars are not really my thing. Sometimes he'd call me Jack for no resason.<br>
+
+Player: Thomas<br>
+Oblivis: He has all the books and parchment you could ever need. He's also great to joke around in the after hours.<br>
+
+Player: Ursula<br>
+Oblivis: Ah, the paladin trainer, I actually don't know if she still teaches them. We never had such pleasure in talking, or did we? I can't recall.<br>
+
+Player: Wyrdin<br>
+Oblivis: If you ever have a question about some research you should ask Wyrdin. He also knows a lot of people, maybe he has some adventures for you.<br>
+
+Player: Zoltan<br>
+Oblivis: He can teach some really strong and valuable spells, he's definitely worth a visit, if you ask me.<br>
+}}
+[[Category:Transcripts]]
