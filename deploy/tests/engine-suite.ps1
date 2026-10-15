@@ -93,7 +93,11 @@ $scripts = @(
 	# (engine chat M, 2026-10-14: the tests of its gold and item fixes, listed in the script's header; a throwaway
 	# level-25 knight, "Gold Tester", on Bot Tester 3's account, played by a scripted real client, made and removed by the
 	# script)
-	@{ Name = 'em_gold'; Always = $true; Verdict = $true; Args = @('-Server', '2') }
+	@{ Name = 'em_gold'; Always = $true; Verdict = $true; Args = @('-Server', '2') },
+	# (engine chat M, 2026-10-14: its spawn fixes' tests, listed in the script's header; it restarts server 2 once per
+	# spawn rate and once at the end, on a copy of its data\json folder whose events.json holds one event of the rate,
+	# the folder's link put back and checked)
+	@{ Name = 'em03_spawn'; Verdict = $true }
 )
 if ($wanted) {
 	$tests = @($tests | Where-Object { $wanted -contains $_.Name })
