@@ -56,7 +56,7 @@ function Invoke-ServerTest([string]$name, [int]$seconds, [string]$label = '', [s
 	Check (@($lines | Where-Object { $_ -match "\[test $name\] DONE \d+ passed, 0 failed\s*$" }).Count -eq 1) "server test ${name}: DONE, 0 failed"
 	$errors = @($lines | Where-Object { $_ -cmatch '\[error\]|\[critical\]|Lua Script Error' -and $_ -notmatch '\[test ' })
 	$meant = @($errors | Where-Object { $line = $_; @($allowed | Where-Object { $line -match $_ }).Count -gt 0 })
-	if ($meant) { Write-Host "  [error] lines it causes on purpose: $($meant.Count)" }
+	if ($meant) { Write-Host "  error lines it causes on purpose: $($meant.Count)" } # (no bracketed level here: the engine suite reads this output and fails on one)
 	$errors = @($errors | Where-Object { $meant -notcontains $_ })
 	Check ($errors.Count -eq 0) "no error in the server log during $name ($($errors.Count))"
 	$errors | Select-Object -First 5 | ForEach-Object { Write-Host "  $_" }
