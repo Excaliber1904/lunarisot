@@ -118,8 +118,10 @@ every weapon must take the hands CipSoft's 15.11 gives it, and nothing else abou
      `deploy/tests/pr12_bow_shot.ps1` does: `deploy/tests/pr_client.php`'s `use` and `move` ops; **do not edit
      `pr_client.php` while another chat has uncommitted changes in it**: on 2026-10-14 it holds playtest chat C's
      uncommitted `equip` op, so check `git status` and the board first): a throwaway level-300
-     knight and a throwaway level-300 monk (model your maker on `deploy/tests/pr12_tester.php`: a players row copied from a
-     test bot, removed afterwards with its `kv_store` keys; never the owner's characters, never Bot Tester 1's items).
+     knight and a throwaway level-300 monk (model your maker on `deploy/tests/pr12_tester.php`, `eq_tester.php` or
+     `em_tester.php`: a players row copied from a test bot, removed afterwards with its `kv_store` keys. Each of those
+     serves only its own names, so write `th_tester.php` with your own two names that no other runner uses; never the
+     owner's characters, never Bot Tester 1's items).
      With a shield in the other hand, the inferniarch greataxe (knight) and the inferniarch claws (monk) are refused,
      with the engine's message; without the shield they go on; a shield is refused beside them; the wrong vocation
      (the monk tries the greataxe) and a level below the weapon's are refused (the moveevent's checks still work after
