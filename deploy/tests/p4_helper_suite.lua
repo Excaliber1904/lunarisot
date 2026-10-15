@@ -686,9 +686,95 @@ return function(t)
 			fresh(p, 100)
 		end)
 
+		-- (B2, the owner 2026-10-14: "have the helper switch to nearest target again when a monster moves off screen") a
+		-- target that leaves the game window (15 x 11 squares) is dropped and the nearest monster on it attacked at once;
+		-- the player's own Escape still pauses. Tough monsters (a kill would give experience); one taken off the window is
+		-- move-locked there (Canary refuses every square to a move-locked creature, so it is locked after its teleport).
+		-- Every step counted from B (the client's timeline uses the same B).
+		local B = 346
+		-- a free square near SPOT + (dx, dy) that is off the game window: 8 or more squares across or 6 or more up or down.
+		-- known: one the client still knows (up to 8 west, 9 east, 6 north, 7 south; Canary's attack holds up to 11)
+		local function squareNear(dx, dy, known)
+			for r = 0, 2 do
+				for ox = -r, r do
+					for oy = -r, r do
+						local x, y = dx + ox, dy + oy
+						local q = Position(SPOT.x + x, SPOT.y + y, SPOT.z)
+						local off = math.abs(x) >= 8 or math.abs(y) >= 6
+						local inView = x >= -8 and x <= 9 and y >= -6 and y <= 7
+						if off and (inView or not known) and walkable(q) and not Tile(q):hasFlag(TILESTATE_PROTECTIONZONE) then
+							return q
+						end
+					end
+				end
+			end
+			return nil
+		end
+		local function offWindow(monster, dx, dy)
+			local q = monster and squareNear(dx, dy, true)
+			if not q or not monster:teleportTo(q) then
+				return false
+			end
+			monster:setMoveLocked(true)
+			return true
+		end
+		local function freeMonster(m)
+			if m and Creature(m:getId()) then
+				m:setMoveLocked(false)
+				m:remove()
+			end
+		end
+		at(B, "outside the temple: a tough rat 2 squares east, a tough cave rat 5 east (both on the window)", function(p)
+			quiet()
+			p:teleportTo(SPOT)
+			fresh(p, 100)
+			made.offA = strongRat(east(2), "Rat")
+			made.offB = strongRat(east(5), "Cave Rat")
+			return made.offA ~= nil and made.offB ~= nil
+		end)
+		at(B + 4, "the rat, attacked, taken just off the window (8 squares east, still in the client's view) and held there", function(p)
+			local targeted = p:getTarget() and p:getTarget():getId() == made.offA:getId()
+			local moved = offWindow(made.offA, 8, 0)
+			return targeted and moved and "the character was attacking it; now at " .. made.offA:getPosition().x - SPOT.x .. "," .. made.offA:getPosition().y - SPOT.y
+		end)
+		at(B + 7, "never the one off the window: the character attacks the cave rat", function(p)
+			local target = p:getTarget()
+			return target and target:getId() == made.offB:getId() and "target the cave rat"
+		end)
+		at(B + 13, "the cave rat hurt and taken off the window (6 squares south); a tough rat 3 squares east", function(p)
+			local targeted = p:getTarget() and p:getTarget():getId() == made.offB:getId()
+			made.offB:addHealth(-math.floor(made.offB:getHealth() / 2))
+			local moved = offWindow(made.offB, 0, 6)
+			made.offD = strongRat(east(3), "Rat")
+			return targeted and moved and made.offD ~= nil and "it was the target; now hurt at " .. made.offB:getPosition().x - SPOT.x .. "," .. made.offB:getPosition().y - SPOT.y
+		end)
+		at(B + 15, "a hurt target off the window is dropped: the character attacks the new rat", function(p)
+			local target = p:getTarget()
+			return target and target:getId() == made.offD:getId() and "target the new rat"
+		end)
+		at(B + 16, "the rat taken out of the server's view (\"Target lost.\"); a tough wolf 2 squares west", function(p)
+			made.offE = strongRat(Position(SPOT.x - 2, SPOT.y, SPOT.z), "Wolf")
+			local q = squareNear(0, -14)
+			local moved = q and made.offD:teleportTo(q)
+			return moved and made.offE ~= nil and "the rat now 14 squares north"
+		end)
+		at(B + 18, "the character attacks the wolf", function(p)
+			local target = p:getTarget()
+			return target and target:getId() == made.offE:getId() and "target the wolf"
+		end)
+		at(B + 20, "the monsters gone; the character in the temple", function(p)
+			for _, key in ipairs({ "offA", "offB", "offD", "offE" }) do
+				freeMonster(made[key])
+				made[key] = nil
+			end
+			quiet()
+			p:teleportTo(p:getTown():getTemplePosition())
+			fresh(p, 100)
+		end)
+
 		-- reconnect: kicked, the client logs in again; kicked after the time away (12 s), it does not. Every step
 		-- counted from R (the client's timeline uses the same R)
-		local R = 346
+		local R = 370
 		-- containers the server opens again at login: a bag with 100 gold, which the client opens before the kick
 		at(R + 0.5, "a bag with 100 gold in the backpack", function(p)
 			local backpack = p:getSlotItem(CONST_SLOT_BACKPACK)

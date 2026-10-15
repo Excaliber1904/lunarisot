@@ -29,6 +29,7 @@ local spellUntil, groupUntil, slotWait = {}, {}, {}
 local lastSent
 local pending = {} -- spells and runes sent that the server has not answered yet, oldest first (see onTextMessage)
 local ourTarget, targetLostAt, cancelledAt
+local serverLostAt -- (B2) the server's "Target lost." (the attacked monster left its view): no pause after it
 local attackedIds = {} -- monsters the player attacked (by hand or by the Helper)
 local watchedTarget, watchedPos -- the monster being attacked, for its corpse
 local killSpots = {} -- "x,y,z" -> until when its corpse may be skinned (monsters the player was attacking)
@@ -601,9 +602,18 @@ local function othersFight(player, creature)
 	return false
 end
 
+-- (B2, the owner 2026-10-14: "switch to nearest target again when a monster moves off screen") on the game window as the
+-- player sees it: the map widget's own range (OTClient's MapView::isInRange: 15 x 11 squares around the character),
+-- never the 18 x 14 squares the client knows. A creature that left the client's view has no position (OTClient wipes it)
+local function onScreen(creature)
+	local pos = creature and creature:getPosition()
+	local map = modules.game_interface and modules.game_interface.getMapPanel()
+	return pos ~= nil and map ~= nil and map:isInRange(pos)
+end
+
 local function candidate(player, creature)
 	local pos = creature:getPosition()
-	return isMonster(creature) and not creature:isDead() and creature:getHealthPercent() > 0 and creature:canBeSeen() and pos and pos.z == player:getPosition().z and not ignored(creature) and not othersFight(player, creature) and reachable(player, creature)
+	return isMonster(creature) and not creature:isDead() and creature:getHealthPercent() > 0 and creature:canBeSeen() and pos and pos.z == player:getPosition().z and onScreen(creature) and not ignored(creature) and not othersFight(player, creature) and reachable(player, creature)
 end
 
 -- the battle list's own order (top first), when its window is open
@@ -710,32 +720,45 @@ local function autoTarget(player, at)
 		return
 	end
 	local attacking = g_game.getAttackingCreature()
+	local offScreen = false
 	if attacking then
 		if attacking:getId() ~= ourTarget then
 			ourTarget = nil -- the player picked this one: it stays
 			return
 		end
-		if candidate(player, attacking) or attacking:getHealthPercent() < 100 then
+		if not onScreen(attacking) then
+			-- (B2) our monster walked off the game window, hurt or not: dropped, and the nearest one on the window attacked
+			-- in this same think
+			offScreen = true
+		elseif candidate(player, attacking) or attacking:getHealthPercent() < 100 then
 			targetLostAt = nil
 			return
-		end
-		targetLostAt = targetLostAt or at
-		if at - targetLostAt < 3000 then
+		else
+			targetLostAt = targetLostAt or at
+			if at - targetLostAt < 3000 then
+				return
+			end
+			g_game.cancelAttack()
+			ourTarget, targetLostAt = nil, nil
 			return
 		end
-		g_game.cancelAttack()
-		ourTarget, targetLostAt = nil, nil
-		return
-	end
-	if ourTarget then
-		-- our monster is gone: dead (pick the next at once) or the attack was cancelled (wait 3 seconds)
+	elseif ourTarget then
+		-- our monster is gone. Dead, off the game window, or lost by the server ("Target lost."): the next one at once. The
+		-- player cancelled the attack on it (Escape, a click; it is still on the window): wait 3 seconds
 		local creature = g_map.getCreatureById(ourTarget)
-		if creature and not creature:isDead() and creature:getHealthPercent() > 0 then
+		if creature and not creature:isDead() and creature:getHealthPercent() > 0 and onScreen(creature) and not (serverLostAt and at - serverLostAt < 1000) then
 			cancelledAt = at
 		end
 		ourTarget = nil
 	end
+	if offScreen then
+		note("target off screen")
+		ourTarget, targetLostAt = nil, nil
+	end
 	if (cancelledAt and at - cancelledAt < 3000) or not free("target", at) then
+		if offScreen then
+			g_game.cancelAttack()
+		end
 		return
 	end
 	local monster = pickMonster(player)
@@ -744,6 +767,8 @@ local function autoTarget(player, at)
 			g_game.attack(monster)
 		end)
 		ourTarget = monster:getId()
+	elseif offScreen then
+		g_game.cancelAttack()
 	end
 end
 
@@ -1025,6 +1050,8 @@ local function onTextMessage(mode, text)
 		local refused = lastSent.spell and oldestPending(at) or lastSent
 		answered(refused)
 		wait(refused.slot, LONG_REFUSAL_WAIT[refused.slot] or REFUSAL_WAIT)
+	elseif text == "Target lost." then
+		serverLostAt = at
 	elseif text == "You are full." then
 		foodWait = at + 60000
 	elseif text:find("say !here", 1, true) then
@@ -1106,7 +1133,7 @@ end
 function engineStart()
 	paused, inPvpZone, teamCheckAt, idleWarnedAt = false, false, nil, nil
 	channelUntil, spellUntil, groupUntil, slotWait, killSpots, attackedIds = {}, {}, {}, {}, {}, {}
-	ourTarget, targetLostAt, cancelledAt, watchedTarget, watchedPos, lastSent = nil, nil, nil, nil, nil, nil
+	ourTarget, targetLostAt, cancelledAt, serverLostAt, watchedTarget, watchedPos, lastSent = nil, nil, nil, nil, nil, nil, nil
 	pending = {}
 	foodWait, goldWait = 0, 0
 	nextSupplyCheck, nextAlarmCheck, lastSupplyText, seenPlayers, alarmWatching = 0, 0, nil, {}, false

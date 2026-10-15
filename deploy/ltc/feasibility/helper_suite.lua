@@ -1059,9 +1059,78 @@ check(345.2, 'layout_text_fits', function()
 	return #layoutPictures >= 9 and #layoutIssues == 0, string.format('%d window pictures, %d texts checked (%s): %s', #layoutPictures, layoutTexts, table.concat(layoutPictures, ', '), shown)
 end)
 
+-- ------------------------------------------------------------------------------------------- off the window (B2)
+-- (the owner, 2026-10-14: "have the helper switch to nearest target again when a monster moves off screen"; playtest
+-- chat B) The server half puts a tough rat 2 squares east and a tough cave rat 5 east at B; at B + 4 it takes the
+-- attacked rat just off the game window (8 east: the client still knows it and Canary's attack holds) and keeps it
+-- there. The Helper drops it and attacks the cave rat in the same think, and never the rat again; Escape still pauses it
+-- 3 s. At B + 13 the attacked cave rat, hurt, goes off the window (6 south) and a tough rat comes 3 east: dropped, the
+-- rat attacked at once. At B + 16 that rat leaves the server's view ("Target lost.") and a wolf stands 2 west: the wolf
+-- at once, no pause.
+local B = 346
+-- the milliseconds from the first entry of `list` containing `fromText` (from second `sinceSecond`) to the Helper's next
+-- action `toText`, or nil
+local function gapTo(list, fromText, toText, sinceSecond)
+	local t0
+	for _, entry in ipairs(list) do
+		if entry.at >= since(sinceSecond) and entry.text:find(fromText, 1, true) then
+			t0 = entry.at
+			break
+		end
+	end
+	if not t0 then
+		return nil
+	end
+	for _, entry in ipairs(actions) do
+		if entry.at >= t0 and entry.text == toText then
+			return entry.at - t0
+		end
+	end
+	return nil
+end
+at(B, function()
+	H().presenceTouch()
+	offAll()
+	H().set('target', { on = true, order = 'nearest', ignore = {} })
+end)
+check(B + 3.5, 'target_nearest', function()
+	return attacking() == 'Rat', 'attacking ' .. attacking() .. ' (a rat 2 squares east, a cave rat 5 east)'
+end)
+check(B + 6.5, 'off_window_switch', function()
+	local ms = gapTo(actions, 'target off screen', 'attack Cave Rat', B + 3.5)
+	return ms ~= nil and ms <= 150 and attacking() == 'Cave Rat', string.format('the rat 8 squares east (off the window, still known): dropped, the cave rat attacked %s ms after (one think is 100); attacking %s', tostring(ms), attacking())
+end)
+check(B + 7.9, 'never_off_window', function()
+	local again = count(actions, 'attack Rat', B + 4)
+	return again == 0 and attacking() == 'Cave Rat', string.format('the rat off the window attacked again x%d; attacking %s', again, attacking())
+end)
+at(B + 8, function()
+	H().presenceTouch()
+	g_game.cancelAttackAndFollow() -- (what Escape does: game_interface)
+end)
+check(B + 10.5, 'escape_still_pauses', function()
+	local n = count(actions, 'attack ', B + 8)
+	return n == 0 and attacking() == 'nobody', string.format('after Escape: attacks x%d in 2.5 s (attacking %s)', n, attacking())
+end)
+check(B + 12.5, 'escape_pause_ends', function()
+	local n = count(actions, 'attack Cave Rat', B + 10.9)
+	return n >= 1 and attacking() == 'Cave Rat', string.format('3 s after Escape: the cave rat attacked again x%d (attacking %s)', n, attacking())
+end)
+check(B + 15.5, 'hurt_target_off_window', function()
+	local ms = gapTo(actions, 'target off screen', 'attack Rat', B + 12.5)
+	return ms ~= nil and ms <= 150 and attacking() == 'Rat', string.format('the hurt cave rat 6 squares south: dropped, the new rat attacked %s ms after; attacking %s', tostring(ms), attacking())
+end)
+check(B + 19, 'target_lost_no_pause', function()
+	local ms = gapTo(texts, 'Target lost.', 'attack Wolf', B + 15.5)
+	return ms ~= nil and ms <= 400 and attacking() == 'Wolf', string.format('"Target lost." (the rat out of the server\'s view): the wolf attacked %s ms after (the pause would be 3000); attacking %s', tostring(ms), attacking())
+end)
+at(B + 20, function()
+	offAll()
+end)
+
 -- settings kept for the character and reconnect: every step counted from R (the server kicks at R + 4 and, after 12 s
 -- away, at R + 29)
-local R = 346
+local R = 370
 at(R, function()
 	H().presenceTouch()
 	offAll()

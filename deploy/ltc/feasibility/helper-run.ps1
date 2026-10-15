@@ -1,6 +1,6 @@
 # The Lunaris Client Helper 2 suite (D43, D46, D47): a test build of the Lunaris Client plays "Bot Tester 9" with the
 # client timeline helper_suite.lua while deploy/tests/p4_helper_suite.lua does the server side (Bot Tester 1 joins for
-# the cases with another player). About 8 minutes. Results: the client's "[HELPER]" lines and the server's checks, in
+# the cases with another player). About 9 minutes. Results: the client's "[HELPER]" lines and the server's checks, in
 # logs\helper-suite-<stamp>\.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\helper-run.ps1 [-Client deploy\out\helper2\LunarisClient]
 # Bot Tester 9 becomes a level 100 Elite Knight for the run; its database rows (character, items, storages) are copied
@@ -160,7 +160,7 @@ $serverStarted = $false
 try {
 	# 3. the server side (GOD runs /test p4_helper_suite; Bot Tester 1 joins); the client only once it started
 	$mark = Get-LogMark
-	$helper = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$R\deploy\tests\run.ps1", '-Bots', '1', '-Seconds', '460', 'p4_helper_suite' `
+	$helper = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$R\deploy\tests\run.ps1", '-Bots', '1', '-Seconds', '500', 'p4_helper_suite' `
 		-RedirectStandardOutput "$out\server.txt" -RedirectStandardError "$out\server.err.txt" -WindowStyle Hidden -PassThru
 	$serverStarted = Wait-TestStart 'p4_helper_suite' $mark $helper
 	if (-not $serverStarted) {
@@ -173,7 +173,7 @@ try {
 	Remove-Item "$client\.lunaris-update\sessions.lua" -Force -ErrorAction SilentlyContinue
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
 	Restore-ClientWindow $otc
-	$deadline = (Get-Date).AddSeconds(470)
+	$deadline = (Get-Date).AddSeconds(520)
 	while ((Get-Date) -lt $deadline) {
 		Start-Sleep 5
 		if ((Test-Path "$client\$logName") -and (Select-String -Path "$client\$logName" -Pattern '\[HELPER\] DONE' -Quiet)) { break }
