@@ -97,14 +97,19 @@ local function farTemple(pos)
 	return nil
 end
 
+-- the creatures already counted as back, by id (engine chat M, 2026-10-15): a chicken that came back on its own square
+-- and then wandered onto a neighbour's (east9 beside east8, south7 beside south6) was counted as the neighbour's return
+-- (the checkpoint run of 04:24: "6 squares south ... came back after 10.9 s", 5.8 s after south7's)
+local claimed = {}
+
 local function present(pos, name)
 	local tile = Tile(pos)
 	for _, creature in ipairs(tile and tile:getCreatures() or {}) do
-		if creature:isMonster() and creature:getName() == name then
-			return true
+		if creature:isMonster() and creature:getName() == name and not claimed[creature:getId()] then
+			return creature
 		end
 	end
-	return false
+	return nil
 end
 
 return function(t)
@@ -156,7 +161,9 @@ return function(t)
 	local function poll(deadline, after)
 		local now = systemTime()
 		for _, w in ipairs(watched) do
-			if not w.seen and present(w.pos, w.name) then
+			local creature = not w.seen and present(w.pos, w.name)
+			if creature then
+				claimed[creature:getId()] = w.key
 				w.seen = now - started
 				w.seenAfterLeft = left and (now - left) or nil
 				t.log(string.format("%s (%s): back after %.1f s%s", w.key, w.name, w.seen / 1000, w.seenAfterLeft and string.format(", %.1f s after the tester left", w.seenAfterLeft / 1000) or ""))
