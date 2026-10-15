@@ -1,0 +1,18 @@
+diff --git a/src/server/network/protocol/protocolgame.cpp b/src/server/network/protocol/protocolgame.cpp
+index d87a415..3227cb0 100644
+--- a/src/server/network/protocol/protocolgame.cpp
++++ b/src/server/network/protocol/protocolgame.cpp
+@@ -10948,6 +10948,13 @@ void ProtocolGame::sendClientLoginPreamble(OperatingSystem_t operatingSystem) {
+ }
+ 
+ void ProtocolGame::castViewerLogin(const std::string &name, const std::string &password, OperatingSystem_t operatingSystem) {
++	// LunarisOT (m24): a viewer whose connection is gone by the time this task runs joins nothing, as connect() checks for
++	// a player. With the dispatcher 30 s or more behind (a long save, a database outage) the connection's release task
++	// had expired unrun, and the viewer stayed in the stream's viewer list, counted against the viewer limits, until the
++	// stream ended (the livestream viewer chat's finding (1); m24's review)
++	if (isConnectionExpired()) {
++		return;
++	}
+ 	sendClientLoginPreamble(operatingSystem);
+ 
+ 	const auto &foundPlayer = g_game().getPlayerByName(name);
