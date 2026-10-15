@@ -1,0 +1,34 @@
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index e1d9b22..40ec01c 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -8021,11 +8021,14 @@ bool Game::combatBlockHit(CombatDamage &damage, const std::shared_ptr<Creature>
+ 			int32_t secondaryReflectPercent = target->getReflectPercent(damage.secondary.type, true);
+ 			int32_t secondaryReflectFlat = target->getReflectFlat(damage.secondary.type, true);
+ 			if (secondaryReflectPercent > 0 || secondaryReflectFlat > 0) {
++				// LunarisOT (m25): the second element's reflection comes from its own part of the hit (it took the first
++				// part's when only the second element reflects), and the cap holds for the hit's whole reflection: when
++				// both elements reflect, the second's percent went past the cap and replaced the first's reflection
++				// (engine chat K's finding (5); owner D110: keep the cap)
++				const int32_t reflectLimit = std::ceil(attacker->getMaxHealth() * 0.01);
++				const auto secondaryReflect = static_cast<int32_t>(-static_cast<int32_t>(secondaryReflectFlat) + std::ceil(damage.secondary.value * secondaryReflectPercent / 100.));
+ 				if (!canReflect) {
+-					int32_t reflectFlat = -static_cast<int32_t>(secondaryReflectFlat);
+-					int32_t reflectPercent = std::ceil(damage.primary.value * secondaryReflectPercent / 100.);
+-					int32_t reflectLimit = std::ceil(attacker->getMaxHealth() * 0.01);
+-					damageReflected.primary.value = std::max(-reflectLimit, reflectFlat + reflectPercent);
++					damageReflected.primary.value = std::max(-reflectLimit, secondaryReflect);
+ 					damageReflected.primary.type = damage.secondary.type;
+ 					if (!damageReflected.exString.empty()) {
+ 						damageReflected.exString += ", ";
+@@ -8036,8 +8039,9 @@ bool Game::combatBlockHit(CombatDamage &damage, const std::shared_ptr<Creature>
+ 					damageReflectedParams.aggressive = true;
+ 					canReflect = true;
+ 				} else {
++					// (within what the first element's reflection left of the cap)
+ 					damageReflected.secondary.type = damage.secondary.type;
+-					damageReflected.primary.value = std::ceil(damage.secondary.value * secondaryReflectPercent / 100.) + std::max(-static_cast<int32_t>(std::ceil(attacker->getMaxHealth() * 0.01)), std::max(damage.secondary.value, -(static_cast<int32_t>(secondaryReflectFlat))));
++					damageReflected.secondary.value = std::max(-reflectLimit - damageReflected.primary.value, secondaryReflect);
+ 				}
+ 			}
+ 		}
