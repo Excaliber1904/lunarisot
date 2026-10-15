@@ -70,6 +70,9 @@ local function greetCallback(npc, creature)
 			Game.createMonster("Bandit", npc:getPosition())
 		end
 		npcHandler:setTopic(playerId, 0)
+		-- LunarisOT (playtest chat A, A5): no talk, only his call to the bandits; true made the library greet the player as
+		-- well, and its greeting replaced this line
+		return false
 	else
 		npcHandler:setMessage(MESSAGE_GREET, "Pssst! Be silent. Do you wish to {buy} something?")
 	end

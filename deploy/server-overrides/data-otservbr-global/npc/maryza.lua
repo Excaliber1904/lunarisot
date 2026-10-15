@@ -52,18 +52,13 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
-local function endConversationWithDelay(npcHandler, npc, creature)
-	addEvent(function()
-		npcHandler:unGreet(npc, creature)
-	end, 1000)
-end
-
 local function greetCallback(npc, creature, message)
 	local player = Player(creature)
 	local playerId = player:getId()
 
 	if not MsgContains(message, "hi maryza") then
-		endConversationWithDelay(npcHandler, npc, creature)
+		-- LunarisOT (playtest chat A, A5): no goodbye a second later: a refused greeting starts no talk now, and that
+		-- delayed unGreet could only end a talk begun within the second (it also kept the npc and player across addEvent)
 		return false
 	end
 

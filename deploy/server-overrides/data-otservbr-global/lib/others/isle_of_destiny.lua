@@ -84,7 +84,8 @@ function IsleOfDestiny.dialogue(npcHandler, def)
 	local usualGreeting = npcHandler:getMessage(MESSAGE_GREET)
 	local asked = {} -- player id -> the question the NPC asked last (a name in def.states or route.states)
 
-	-- ends the talk once NpcHandler:greet has set it up (it does even when the greeting callback refuses)
+	-- ends the talk once NpcHandler:greet has set it up (it did even when the greeting callback refused; since
+	-- 2026-10-15, playtest chat A's A5, a refusal starts no talk, and this finds none)
 	local function endAfterGreeting(npc, player)
 		addEvent(function(npcId, playerId)
 			local n, p = Npc(npcId), Player(playerId)

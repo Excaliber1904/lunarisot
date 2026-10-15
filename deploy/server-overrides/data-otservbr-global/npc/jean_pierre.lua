@@ -83,12 +83,6 @@ local function playerHasIngredients(creature)
 	return true
 end
 
-local function endConversationWithDelay(npcHandler, npc, creature)
-	addEvent(function()
-		npcHandler:unGreet(npc, creature)
-	end, 1000)
-end
-
 local function canCookToday(player, lastInteractionKey)
 	local currentDate = os.time()
 	local lastInteractionDate = player:getStorageValue(lastInteractionKey)
@@ -117,7 +111,10 @@ local function greetCallback(npc, creature)
 	if currentDateTable.month == 8 then
 		npcHandler:setMessage(MESSAGE_GREET, "Greetings, |PLAYERNAME|. What are you doing out here?")
 	else
-		endConversationWithDelay(npcHandler, npc, creature)
+		-- LunarisOT (playtest chat A, A5): a refusal (outside August he does not talk): it returned true, so he greeted and
+		-- took his words for a second before the talk ended. No goodbye a second later either: a refused greeting starts
+		-- no talk now, and that delayed unGreet could only end a talk begun within the second
+		return false
 	end
 
 	return true

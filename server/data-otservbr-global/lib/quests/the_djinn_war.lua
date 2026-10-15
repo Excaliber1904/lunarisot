@@ -24,7 +24,8 @@ end
 -- and starts the talk itself (npcHandler:setInteraction) only when it accepts. "djanni'hah" reaches it as a greeting
 -- keyword, "hi" through this NPC's greet. The handler's own greet would start the talk whatever the callback decided,
 -- so a refused human could still talk to the djinn (and take its missions) until the refusal ended the talk a second
--- later (P0-C1 review H1): this djinn's greet only runs the callback.
+-- later (P0-C1 review H1): this djinn's greet only runs the callback. (2026-10-15, playtest chat A's A5: the library's
+-- greet now starts the talk only when the callback accepts, for every NPC; this greet stays as it is.)
 function DjinnWar.greeting(keywordHandler, npcHandler, greetCallback)
 	keywordHandler:addCustomGreetKeyword({ "djanni'hah" }, greetCallback, { npcHandler = npcHandler })
 	npcHandler.greet = function(self, npc, creature, message)

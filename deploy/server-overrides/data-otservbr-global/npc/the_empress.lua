@@ -72,8 +72,8 @@ local KICK_DELAY = 1100 -- ms: after her words reach the player (NpcHandler:say 
 -- the event's 1.1 seconds
 local kickTokens, kickCount = {}, 0
 
--- no talk: her words, then the talk ends (the greeting has already set it) and the player is moved out of the palace,
--- unless the player has left her sight by then
+-- no talk: her words, then the talk ends (if the greeting set one: since 2026-10-15, playtest chat A's A5, a refused
+-- greeting starts none) and the player is moved out of the palace, unless the player has left her sight by then
 local function kickOut(npc, player)
 	npcHandler:say(KICK_OUT, npc, player)
 	local npcId, playerId = npc:getId(), player:getId()

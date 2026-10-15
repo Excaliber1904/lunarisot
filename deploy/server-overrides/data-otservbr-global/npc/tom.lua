@@ -91,6 +91,13 @@ local function farewellCallback(creature)
 	return true
 end
 
+-- LunarisOT (playtest chat A, A5): while his paws question is open (topic 1, creatureSayCallback below) his mission's root
+-- "yes" keywords wait: keywords answer before the callback, so in those mission steps the paws' "yes" never reached it
+-- (N1's sweep). Any other word drops the question before the keywords run (onSayCallback below), "no" too.
+local function pawsAsked(player)
+	return npcHandler:getTopic(player:getId()) == 1
+end
+
 -- The Rookie Guard Quest - Mission 06: Run Like a Wolf
 
 -- Mission 6: Start
@@ -104,9 +111,9 @@ local mission6 = keywordHandler:addKeyword({ "yes" }, StdModule.say, {
 		"That's why I wouldn't call it 'stealing', what an ugly word... anyway, if you bring the skin back to me, I'll make some great war wolf boots from them. What do you say?",
 	},
 }, function(player)
-	return player:getStorageValue(Storage.Quest.U9_1.TheRookieGuard.Mission06) == 1
+	return player:getStorageValue(Storage.Quest.U9_1.TheRookieGuard.Mission06) == 1 and not pawsAsked(player)
 end)
-keywordHandler:addAliasKeyword({ "mission" })
+local mission6Alias = keywordHandler:addAliasKeyword({ "mission" })
 
 -- Mission 6: Decline start
 keywordHandler:addKeyword({ "no" }, StdModule.say, {
@@ -138,6 +145,11 @@ mission6:addChildKeyword({ "no" }, StdModule.say, {
 	text = "Well, then walk Rookgaard barefoot. It's up to you!",
 	reset = true,
 })
+-- LunarisOT (playtest chat A, A5): "mission" gets the offer's answers too (an alias copies the answers its node has when
+-- it is made, and these came after: "mission", "yes" repeated the offer, "mission", "no" declined the start)
+for _, answer in ipairs(mission6.children) do
+	mission6Alias:addChildKeywordNode(answer)
+end
 
 -- Mission 6: Finish - Confirm (Give skin)
 keywordHandler:addKeyword({ "yes" }, StdModule.say, {
@@ -150,7 +162,7 @@ keywordHandler:addKeyword({ "yes" }, StdModule.say, {
 		"You can also tame creatures to ride on that will also increase your speed. So don't worry if you're out of breath now - you won't always be that slow. Now off with you and back to Vascalir, I have work to do.",
 	},
 }, function(player)
-	return player:getStorageValue(Storage.Quest.U9_1.TheRookieGuard.Mission06) == 6 and player:getItemCount(12740) >= 1
+	return player:getStorageValue(Storage.Quest.U9_1.TheRookieGuard.Mission06) == 6 and player:getItemCount(12740) >= 1 and not pawsAsked(player)
 end, function(player)
 	player:setStorageValue(Storage.Quest.U9_1.TheRookieGuard.Mission06, 7)
 	player:removeItem(12740, 1)
@@ -261,9 +273,20 @@ local function creatureSayCallback(npc, creature, type, message)
 	return true
 end
 
+-- LunarisOT (playtest chat A, A5): any other word in the talk drops his paws question before the keywords answer it
+-- (CipSoft's way, as the library does for a keyword's question): "paws", then "mission" gets the mission's offer, and
+-- "paws", "how are you", "yes" hands in nothing
+local function onSayCallback(npc, creature, msgType, message)
+	if msgType == TALKTYPE_PRIVATE_PN and npcHandler:checkInteraction(npc, creature) and pawsAsked(creature) and not MsgContains(message, "yes") then
+		npcHandler:setTopic(creature:getId(), 0)
+	end
+	return true
+end
+
 npcHandler:setCallback(CALLBACK_GREET, greetCallback)
 npcHandler:setCallback(CALLBACK_FAREWELL, farewellCallback)
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+npcHandler:setCallback(CALLBACK_ON_SAY, onSayCallback)
 npcHandler:setMessage(MESSAGE_WALKAWAY, "D'oh?")
 npcHandler:setMessage(MESSAGE_SENDTRADE, "Sure, check what I buy.")
 

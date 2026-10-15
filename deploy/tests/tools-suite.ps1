@@ -43,6 +43,14 @@ $tests = @(
 	# Milos' and Yoem's answers, the Quest Log message only when its text changes (LuaJIT, the real curse_spreads.lua;
 	# the live side: quest-regression.ps1's cs row)
 	'deploy\tests\pa4_cs_logic.php'
+	# chat N1's two traps in the NPC library (playtest chat A, part A5): a refused greeting starts no talk, a keyword's
+	# open question ends at a word no keyword takes, a player gone from the game leaves nothing behind (LuaJIT, the real
+	# npclib and npc_dialog.lua, NPCs made for the test)
+	'deploy\tests\pa5_npc_traps.php'
+	# ... and the real files of the NPCs they reach: the refusals, Captain Dreadnought's donation, Tom's paws, Carlos,
+	# Menesto, Gamel (LuaJIT, the real npclib and NPC files, no gold on a bot; the live side: npc-regression.ps1's
+	# pa5_greet_gates)
+	'deploy\tests\pa5_npc_files.php'
 	# whose kill it is by the damage map (Kilmaresh.mostDamagePlayer: Enusat, the Fafnar cultists), the cases one bot
 	# cannot reach, with LuaJIT and stand-ins (quest lane 2, P0-F, 2026-10-08; lesson L61 seen again)
 	'deploy\tests\km_most_damage.php'

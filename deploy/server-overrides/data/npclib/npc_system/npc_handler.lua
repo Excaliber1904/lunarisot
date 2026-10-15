@@ -519,8 +519,21 @@ if NpcHandler == nil then
 			return
 		end
 
+		-- LunarisOT (chat N1's trap 1, playtest chat A's A5): the talk starts only when the greeting callback accepts
+		-- (returns true: the default greeting is said). A callback that returns false refuses, and the player is not in a
+		-- talk (it used to start whatever the callback said: a djinn's refused human could still take its missions). A
+		-- callback that says a greeting of its own and goes on starts the talk itself (setInteraction, as the djinns'
+		-- DjinnWar.greeting does) before it returns false. A callback that returns nothing refuses too, with a warning
+		-- (a forgotten return would otherwise send everyone away without a trace).
 		local callback = self:getCallback(CALLBACK_GREET)
-		if callback == nil or callback(npc, player, message) then
+		local accepted = true
+		if callback ~= nil then
+			accepted = callback(npc, player, message)
+			if accepted == nil then
+				logger.warn("[NpcHandler:greet] - the greeting callback of npc '{}' returned nothing: the player is not greeted", npc:getName())
+			end
+		end
+		if accepted then
 			if self:processModuleCallback(CALLBACK_GREET, npc, player) then
 				local msg = self:getMessage(MESSAGE_GREET)
 				local playerName = player:getName() or -1
@@ -528,8 +541,8 @@ if NpcHandler == nil then
 				msg = self:parseMessage(msg, parseInfo)
 				self:say(msg, npc, player)
 			end
+			self:setInteraction(npc, player)
 		end
-		self:setInteraction(npc, player)
 	end
 
 	-- Handles onAppear events. If you with to handle this yourself, please use the CALLBACK_ON_APPEAR callback.
@@ -550,6 +563,36 @@ if NpcHandler == nil then
 				self:onWalkAway(npc, player)
 			end
 		end
+		self:forgetPlayer(player)
+	end
+
+	-- LunarisOT (chat N1's trap 1, playtest chat A's A5): a player gone from the game (Canary calls onDisappear when a
+	-- creature is removed: a logout, a kick, a death; not when it walks out of sight) leaves nothing in this NPC's
+	-- tables, also when they were in no talk: a refused greeting's line (eventSay), a word said without a greeting
+	-- (talkStart), a topic or an open keyword question. A talk is ended by onWalkAway first; this clears what no talk's
+	-- end clears.
+	function NpcHandler:forgetPlayer(player)
+		if not player or (player.isPlayer and not player:isPlayer()) then
+			return
+		end
+		local playerId = player:getId()
+		if self.eventDelayedSay[playerId] then
+			self:cancelNPCTalk(self.eventDelayedSay[playerId])
+		end
+		if self.eventSay[playerId] then
+			stopEvent(self.eventSay[playerId])
+		end
+		self.eventDelayedSay[playerId] = nil
+		self.eventSay[playerId] = nil
+		self.talkStart[playerId] = nil
+		self.topic[playerId] = nil
+		if self.keywordHandler then
+			self.keywordHandler:reset(player)
+		end
+		-- the dialog window's list of NPCs in a talk with the player (a talk ended by removeInteraction alone keeps its
+		-- entry; N1's item 5): emptied when the player leaves the game in an NPC's sight. A logout no NPC sees keeps it,
+		-- one entry a character at most (a player keeps its creature id across logins)
+		NpcDialog.clear(player)
 	end
 
 	-- Handles onSay events. If you with to handle this yourself, please use the CALLBACK_ON_SAY callback.
@@ -582,6 +625,17 @@ if NpcHandler == nil then
 							callback = self:getCallback(CALLBACK_MESSAGE_DEFAULT)
 							if callback ~= nil and callback(npc, player, msgtype, msg) then
 								self:setTalkStart(playerId, os.time())
+							end
+							-- LunarisOT (chat N1's trap 2, playtest chat A's A5): a word that is not an answer of a keyword's open
+							-- question closes it, as in Tibia ("yes" does the thing, anything else closes the topic: TibiaWiki
+							-- "Transcripts", deploy/content-research/D-quest-design.md 3.1). It stayed open, so after a word only
+							-- the NPC's own code answers, the next "yes" answered the old question (King Tibianus: "promotion", a
+							-- quest word, then "yes" promoted the player instead of answering the quest). An NPC whose code
+							-- re-asks the open question itself (Captain Dreadnought) sets keepsKeywordQuestion. Only the NPC
+							-- in the talk closes it: every NPC of one kind shares this handler, and another one in sight hears
+							-- the line too.
+							if not self.keepsKeywordQuestion and self:checkInteraction(npc, player) then
+								self.keywordHandler:reset(player)
 							end
 						else
 							self:setTalkStart(playerId, os.time())
@@ -655,8 +709,12 @@ if NpcHandler == nil then
 			if not self:checkInteraction(npc, player) then
 				self:greet(npc, player, message)
 			end
-			NpcDialog.add(player, npc:getId())
-			NpcDialog.sendWindow(player)
+			-- LunarisOT (N1, A5): a refused greeting starts no talk, so no dialog window entry either (nothing would
+			-- remove it: the walk-away and the farewell only end talks)
+			if self:checkInteraction(npc, player) then
+				NpcDialog.add(player, npc:getId())
+				NpcDialog.sendWindow(player)
+			end
 			return true
 		end
 	end

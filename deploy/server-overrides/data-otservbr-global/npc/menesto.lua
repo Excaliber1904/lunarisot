@@ -68,6 +68,10 @@ local function greetCallback(npc, creature)
 		}, npc, creature, 10)
 		player:addItem(3577, 1)
 		player:setStorageValue(Storage.Dawnport.Tutorial, 1)
+		-- LunarisOT (playtest chat A, A5): his own greeting starts the talk; true made the library say its default greeting
+		-- too, which replaced these four parts
+		npcHandler:setInteraction(npc, creature)
+		return false
 	end
 	return true
 end

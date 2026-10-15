@@ -1,8 +1,8 @@
 # The shared NPC tests every NPC change must keep green (N1-N5, deploy/LAUNCH-PLAN.md "NPC completeness"): the audit's
 # npc001-npc023, the live shop windows against CipSoft's data (n1_shops_live + tools/npc-shops.php --received), the
 # spawns (n2_spawns), the parts of a long answer 2 s apart as the clients get them (pa1_talk, pa1_carlos; D107), the
-# Quest Log message after the NPC's line (pa3_questlog), Hector, Grizzly Adams and Walter, the royal guards and every N3
-# city test so far.
+# Quest Log message after the NPC's line (pa3_questlog), a refused greeting and a keyword's question (pa5_greet_gates),
+# Hector, Grizzly Adams and Walter, the royal guards and every N3 city test so far.
 # Bot tests run one per run.ps1 call (they share "Bot Tester 1"). Never pipe this script's output (run.ps1 hangs):
 # start it with Start-Process and output files. Results: logs\npc-regression-<stamp>\, summary on screen.
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\npc-regression.ps1 [-Restart] [-Only npc0xx,n1_shops_live,n2_spawns,...,n3] [-Server 2]
@@ -65,6 +65,9 @@ if (Test-Wanted 'pa3_questlog') {
 	Write-Host ("{0,-22} {1}" -f 'pa3_questlog (clients)', ((Get-Content "$out\pa3-questlog-check.txt" | Select-Object -Last 1) -join ''))
 	Get-Content "$out\pa3-questlog-check.txt" | Select-String '^FAIL ' | ForEach-Object { Write-Host ("  " + $_.Line) }
 }
+# A5 (playtest chat A, 2026-10-15; chat N1's two traps): a refused greeting starts no talk, an NPC's own greeting keeps
+# its line and its talk, a keyword's open question ends at a word no keyword takes (deploy/tests/pa5_greet_gates.lua)
+Invoke-Test 'pa5_greet_gates' @('-Bots', '1', '-Seconds', '150', 'pa5_greet_gates')
 foreach ($t in 'n2_spawns', 'p3_hector_flow', 'p4_grizzly_data', 'p4_grizzly_flow', 'p4_walter_flow', 'pp1_royal_guards') {
 	Invoke-Test $t @('-Bots', '1', '-Seconds', '360', $t)
 }

@@ -94,12 +94,6 @@ local config = {
 	},
 }
 
-local function endConversationWithDelay(npcHandler, npc, creature)
-	addEvent(function()
-		npcHandler:unGreet(npc, creature)
-	end, 1000)
-end
-
 local function greetCallback(npc, creature)
 	local player = Player(creature)
 	local drunk = player:getCondition(CONDITION_DRUNK)
@@ -112,7 +106,8 @@ local function greetCallback(npc, creature)
 			return true
 		else
 			npcHandler:say("Oh, two t-trolls. Hellooo, wittle twolls. <hicks>", npc, creature)
-			endConversationWithDelay(npcHandler, npc, creature)
+			-- LunarisOT (playtest chat A, A5): no goodbye a second later: a refused greeting starts no talk now, and that
+			-- delayed unGreet could only end a talk begun within the second (it also kept the npc and player across addEvent)
 			return false
 		end
 	end

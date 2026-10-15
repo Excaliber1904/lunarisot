@@ -52,12 +52,6 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
-local function endConversationWithDelay(npcHandler, npc, creature)
-	addEvent(function()
-		npcHandler:unGreet(npc, creature)
-	end, 1000)
-end
-
 local function greetCallback(npc, creature)
 	local player = Player(creature)
 	local fire = player:getCondition(CONDITION_FIRE)
@@ -66,11 +60,17 @@ local function greetCallback(npc, creature)
 		return true
 	end
 
-	endConversationWithDelay(npcHandler, npc, creature)
+	-- LunarisOT (playtest chat A, A5): no goodbye a second later: a refused greeting starts no talk now, and that
+	-- delayed unGreet could only end a talk begun within the second (it also kept the npc and player across addEvent)
 	return false
 end
 
 local function creatureSayCallback(npc, creature, type, message)
+	-- LunarisOT (playtest chat A, A5): only in a talk with him (he answered, and started his addon task, for players he
+	-- had refused or who never greeted him: N1's trap 1)
+	if not npcHandler:checkInteraction(npc, creature) then
+		return false
+	end
 	local player = Player(creature)
 	local playerId = player:getId()
 

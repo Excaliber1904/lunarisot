@@ -107,23 +107,23 @@ local function greetCallback(npc, creature)
 		storeTalkCid[playerId] = 5
 	elseif player:getStorageValue(Storage.Quest.U8_2.TheBeginningQuest.CarlosNpcGreetStorage) == 6 then
 		if player:getItemCount(3577) > 0 or player:getItemCount(3582) > 0 then
-			npcHandler:setMessage(MESSAGE_GREET, "Welcome back, Isleth Eagonst! Do you still have that piece of meat or ham? If so, please ask me for a {trade} and I'll give you some gold for it.")
+			-- LunarisOT (playtest chat A, A5): the player's name (OTServBR had a character's name written in)
+			npcHandler:setMessage(MESSAGE_GREET, "Welcome back, |PLAYERNAME|! Do you still have that piece of meat or ham? If so, please ask me for a {trade} and I'll give you some gold for it.")
 			storeTalkCid[playerId] = 6
 		else
-			npcHandler:setMessage(MESSAGE_GREET, "Welcome back, |PLAYERNAME|! Where did you put that delicious piece of food? Did you eat it yourself? Well, if you find another one, please come back.")
-			npcHandler:removeInteraction(npc, creature)
-			npcHandler:resetNpc(npc, creature)
+			-- LunarisOT (A5, here and in the two branches below): his line, and no talk (he sends the player on): the library
+			-- started one when the callback returned true, whatever it removed before (N1's trap 1)
+			npcHandler:say("Welcome back, |PLAYERNAME|! Where did you put that delicious piece of food? Did you eat it yourself? Well, if you find another one, please come back.", npc, creature)
+			return false
 		end
 	elseif player:getStorageValue(Storage.Quest.U8_2.TheBeginningQuest.CarlosNpcGreetStorage) == 7 then
-		npcHandler:setMessage(MESSAGE_GREET, "Hey there, |PLAYERNAME|! Well, that's how trading with NPCs like me works. I think you are ready now to cross the bridge to Rookgaard! Take care!")
+		npcHandler:say("Hey there, |PLAYERNAME|! Well, that's how trading with NPCs like me works. I think you are ready now to cross the bridge to Rookgaard! Take care!", npc, creature)
 		player:setStorageValue(Storage.Quest.U8_2.TheBeginningQuest.CarlosQuestLog, 7)
 		player:setStorageValue(Storage.Quest.U8_2.TheBeginningQuest.CarlosNpcGreetStorage, 8)
-		npcHandler:removeInteraction(npc, creature)
-		npcHandler:resetNpc(npc, creature)
+		return false
 	elseif player:getStorageValue(Storage.Quest.U8_2.TheBeginningQuest.CarlosNpcGreetStorage) == 8 then
-		npcHandler:setMessage(MESSAGE_GREET, "Hello again, |PLAYERNAME|! What are you still doing here? You should head over the bridge to Rookgaard village now!")
-		npcHandler:removeInteraction(npc, creature)
-		npcHandler:resetNpc(npc, creature)
+		npcHandler:say("Hello again, |PLAYERNAME|! What are you still doing here? You should head over the bridge to Rookgaard village now!", npc, creature)
+		return false
 	end
 	return true
 end

@@ -53,12 +53,6 @@ npcType.onCloseChannel = function(npc, creature)
 	npcHandler:onCloseChannel(npc, creature)
 end
 
-local function endConversationWithDelay(npcHandler, npc, creature)
-	addEvent(function()
-		npcHandler:unGreet(npc, creature)
-	end, 1000)
-end
-
 local function greetCallback(npc, creature, message)
 	local player = Player(creature)
 	local playerId = player:getId()
@@ -66,14 +60,17 @@ local function greetCallback(npc, creature, message)
 	if player:getStorageValue(Storage.Quest.U8_1.WhatAFoolishQuest.Questline) == 35 and player:getStorageValue(Storage.Quest.U8_1.WhatAFoolishQuest.ScaredKazzan) ~= 1 and player:getOutfit().lookType == 65 then
 		player:setStorageValue(Storage.Quest.U8_1.WhatAFoolishQuest.ScaredKazzan, 1)
 		npcHandler:say("WAAAAAHHH!!!", npc, creature)
-		endConversationWithDelay(npcHandler, npc, creature)
+		-- LunarisOT (playtest chat A, A5): no goodbye a second later: a refused greeting starts no talk now, and that
+		-- delayed unGreet could only end a talk begun within the second (it also kept the npc and player across addEvent)
 		return false
 	end
 
 	npcHandler:say("Feel welcome in the lands of the children of the enlightened Daraman, |PLAYERNAME|.", npc, creature)
 	npcHandler:setInteraction(npc, creature)
 
-	return true
+	-- LunarisOT (playtest chat A, A5): his own greeting starts the talk (above); true made the library say its default
+	-- greeting too, which replaced this one
+	return false
 end
 
 local function creatureSayCallback(npc, creature, type, message)

@@ -55,7 +55,8 @@ end
 local T = ChildOfDestiny.T
 local TOPIC_PREPARED, TOPIC_SURE = 1, 2
 
--- the talk ends right after the greeting (NpcHandler:greet sets the talk up even when the greeting is refused)
+-- the talk ends right after the greeting (NpcHandler:greet set the talk up even when the greeting was refused; since
+-- 2026-10-15, playtest chat A's A5, a refusal starts no talk, and this finds none)
 local function endTalk(npc, player)
 	addEvent(function(npcId, playerId)
 		local n, p = Npc(npcId), Player(playerId)

@@ -72,8 +72,10 @@ function NpcDialog.remove(player, npcId)
 		return
 	end
 
-	local list = NpcDialog._getList(player)
-	if not list or #list == 0 then
+	-- LunarisOT (playtest chat A, A5): read without making an entry (a farewell, which removes twice, left an empty list
+	-- behind for every player who ever said bye)
+	local list = NpcDialog._stateByPlayerId[player:getId()]
+	if not list then
 		return
 	end
 

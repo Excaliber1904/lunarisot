@@ -83,14 +83,16 @@ function Npc:sayWithDelay(npcId, text, messageType, delay, eventDelay, player)
 end
 
 function SayEvent(npcId, playerId, messageDelayed, npcHandler, textType)
+	-- LunarisOT (playtest chat A, A5; L17 seen again, as sayFunction's in A1): an NPC removed or a player gone (logged out
+	-- out of the NPC's sight in the second before the line) says no line and logs no error: nothing went wrong
 	local npc = Npc(npcId)
 	if not npc then
-		return logger.error("[NpcHandler:say] - Npc parameter for npc id '{}' is missing, nil or not found", npcId)
+		return
 	end
 
 	local player = Player(playerId)
 	if not player then
-		return logger.error("[{} NpcHandler:say] - Player parameter for npc '{}' is missing, nil or not found", npc:getName(), npc:getName())
+		return
 	end
 
 	local parseInfo = {
