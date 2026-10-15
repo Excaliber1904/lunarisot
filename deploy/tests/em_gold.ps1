@@ -10,12 +10,14 @@
 #   em05  em05_store_floor (m05, the reward wall chat's finding (11)): a Store item stays in the inbox, the depot and its
 #         owner's house
 #   em07  em07_moved_event (m07, playtest chat C's finding (146)): the moved-item event only after a move that happened
+#   em14  em14_send_back (m14, quest lane 2's finding (145)): a player who holds an arrow key against a send-back gate
+#         is always sent back (the teleport guard), at three walking speeds
 #   em09  em09_offline_exiva (m09, C4's finding (15); m11): an offline save keeps a player's Exiva settings and
 #         conditions, and a relog reads the settings as they were written (run while the tester is online, and again
 #         after its last logout)
 #   em02  em02_change (m02, finding (110)): a payment's change is given once, what does not fit goes to the bank; then the
 #         tester logs out and in again for em02_relog (the change survives the save)
-param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em09,em02')
+param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em14,em09,em02')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
@@ -38,8 +40,9 @@ if ($Server -eq 2) {
 $dir = "$R\logs\pr-client-$Server"
 New-Item -ItemType Directory -Force $dir | Out-Null
 
-# one server test through run.ps1 (never piped: Start-Process with output files); its lines printed, its verdict checked
-function Invoke-ServerTest([string]$name, [int]$seconds, [string]$label = '') {
+# one server test through run.ps1 (never piped: Start-Process with output files); its lines printed, its verdict checked;
+# $allowed: the [error] lines the test causes on purpose (patterns)
+function Invoke-ServerTest([string]$name, [int]$seconds, [string]$label = '', [string[]]$allowed = @()) {
 	$runArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\run.ps1`"")
 	if ($Server -eq 2) { $runArgs += '-Server', '2' }
 	$runArgs += '-Seconds', "$seconds", $name
@@ -50,6 +53,9 @@ function Invoke-ServerTest([string]$name, [int]$seconds, [string]$label = '') {
 	$lines | Where-Object { $_ -match "\[test $name\]" } | ForEach-Object { Write-Host ($_ -replace '^\[[^\]]+\] \[info\] ', '') }
 	Check (@($lines | Where-Object { $_ -match "\[test $name\] DONE \d+ passed, 0 failed\s*$" }).Count -eq 1) "server test ${name}: DONE, 0 failed"
 	$errors = @($lines | Where-Object { $_ -cmatch '\[error\]|\[critical\]|Lua Script Error' -and $_ -notmatch '\[test ' })
+	$meant = @($errors | Where-Object { $line = $_; @($allowed | Where-Object { $line -match $_ }).Count -gt 0 })
+	if ($meant) { Write-Host "  [error] lines it causes on purpose: $($meant.Count)" }
+	$errors = @($errors | Where-Object { $meant -notcontains $_ })
 	Check ($errors.Count -eq 0) "no error in the server log during $name ($($errors.Count))"
 	$errors | Select-Object -First 5 | ForEach-Object { Write-Host "  $_" }
 }
@@ -90,6 +96,10 @@ try {
 	}
 	if ($wanted -contains 'em07') {
 		Invoke-ServerTest 'em07_moved_event' 40
+	}
+	if ($wanted -contains 'em14') {
+		# (G4 and G5 make the guard refuse a teleport each, on purpose)
+		Invoke-ServerTest 'em14_send_back' 150 '' @('\[Game::internalTeleport\] - Blocked rate-limited teleport for creature Gold Tester at position')
 	}
 	if ($wanted -contains 'em09') {
 		Invoke-ServerTest 'em09_offline_exiva' 20 '-online' # (its second run, offline, comes after the logout)

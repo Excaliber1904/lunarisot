@@ -1,0 +1,81 @@
+diff --git a/src/creatures/creature.hpp b/src/creatures/creature.hpp
+index 9c09b1a..38e6bd7 100644
+--- a/src/creatures/creature.hpp
++++ b/src/creatures/creature.hpp
+@@ -664,6 +664,22 @@ public:
+ 		lastPosition = newLastPos;
+ 	}
+ 
++	// LunarisOT (m14): where the creature's last step started and where it ended (Game::internalMoveCreature). A teleport
++	// back to the start while it stands on the end (a send-back gate's teleportTo(fromPosition)) is not limited by the
++	// teleport guard; Game::internalTeleport forgets the step first, so that holds once per step (a teleport item or a
++	// bed moves the creature off the step's end, which ends the step too)
++	void rememberStep(const Position &from, const Position &to) {
++		stepFrom = from;
++		stepTo = to;
++	}
++	void forgetStep() {
++		stepFrom = Position();
++		stepTo = Position();
++	}
++	bool isBackFromStep(const Position &to) const {
++		return stepTo != Position() && to == stepFrom && getPosition() == stepTo;
++	}
++
+ 	static bool canSee(const Position &myPos, const Position &pos, int32_t viewRangeX, int32_t viewRangeY);
+ 
+ 	double getDamageRatio(const std::shared_ptr<Creature> &attacker) const;
+@@ -868,6 +884,8 @@ protected:
+ 	Outfit_t defaultOutfit;
+ 
+ 	Position lastPosition;
++	Position stepFrom; // LunarisOT (m14)
++	Position stepTo; // LunarisOT (m14)
+ 	LightInfo internalLight;
+ 
+ 	Direction direction = DIRECTION_SOUTH;
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index fcb70e2..6c536ba 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -1845,6 +1845,9 @@ ReturnValue Game::internalMoveCreature(const std::shared_ptr<Creature> &creature
+ 		}
+ 	}
+ 
++	// LunarisOT (m14): the step, before the move (its step-in scripts run inside it); a floor change below keeps its start
++	const Position stepFrom = creature->getPosition();
++	creature->rememberStep(stepFrom, toTile->getPosition());
+ 	map.moveCreature(creature, toTile);
+ 	if (creature->getParent() != toTile) {
+ 		return RETURNVALUE_NOERROR;
+@@ -1862,6 +1865,7 @@ ReturnValue Game::internalMoveCreature(const std::shared_ptr<Creature> &creature
+ 			break;
+ 		}
+ 
++		creature->rememberStep(stepFrom, subCylinder->getPosition()); // LunarisOT (m14)
+ 		map.moveCreature(creature, subCylinder);
+ 
+ 		if (creature->getParent() != subCylinder) {
+@@ -3538,7 +3542,13 @@ ReturnValue Game::internalTeleport(const std::shared_ptr<Thing> &thing, const Po
+ 
+ 	[[maybe_unused]] auto teleportStackGuard = std::unique_ptr<const Thing, InternalGame::TeleportStackCleaner>(teleportThing);
+ 
+-	if (InternalGame::shouldBlockTeleportRate(teleportKey, now)) {
++	// LunarisOT (m14): a creature sent back to where its last step started, while it stands where that step ended (a
++	// send-back gate's teleportTo(fromPosition)), is neither refused nor counted by the rate guard: once per step, so never
++	// faster than walking (quest lane 2's finding (145): a held arrow key against a gate got the 31st send-back refused,
++	// and the player stood on the gate). The recursion guard above still applies.
++	const auto steppingCreature = thing->getCreature();
++	const bool sentBack = steppingCreature && steppingCreature->isBackFromStep(newPos);
++	if (!sentBack && InternalGame::shouldBlockTeleportRate(teleportKey, now)) {
+ 		InternalGame::logTeleportGuardBlock(
+ 			thing,
+ 			InternalGame::TeleportGuardReason::RateLimit,
+@@ -3564,6 +3574,7 @@ ReturnValue Game::internalTeleport(const std::shared_ptr<Thing> &thing, const Po
+ 			return ret;
+ 		}
+ 
++		creature->forgetStep(); // LunarisOT (m14): a teleport is no step (forgotten first: its arrival's scripts may step)
+ 		map.moveCreature(creature, toTile, !pushMove);
+ 
+ 		return RETURNVALUE_NOERROR;

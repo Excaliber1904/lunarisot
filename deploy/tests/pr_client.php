@@ -13,8 +13,9 @@
 // Ops: use (x, y, z, id, stack, index), move (from x/y/z/id/stack, to x/y/z, count), equip (id[, tier]: the equip
 // hotkey; deploy/tests/eq_moves.lua), npcbuy (id, count, amount[, ignorecap, bags]: a purchase from the NPC shop window
 // the test opened; deploy/tests/em02_change.lua), lootlist (filter[, item]: the quick loot list;
-// deploy/tests/em04_inner_bags.lua), browse (x, y, z: a square's browse field; deploy/tests/em07_moved_event.lua), trade
-// (x, y, z, id, stack,
+// deploy/tests/em04_inner_bags.lua), browse (x, y, z: a square's browse field; deploy/tests/em07_moved_event.lua), walk
+// (dir 0 north, 1 east, 2 south, 3 west; times; every, in ms: a held arrow key; answered a second after its last step;
+// deploy/tests/em14_send_back.lua), trade (x, y, z, id, stack,
 // partner), accept, closetrade, sell / buy (id, tier, amount, price), acceptoffer (timestamp, counter, amount),
 // canceloffer (timestamp, counter), leavemarket, stow (x, y, z, id, stack, count), withdraw (id, count, stack), fuse
 // (first, tier, second, core, reduce), attack (creature), modes (fight, chase, secure), close (cid), noop, say (text),
@@ -119,7 +120,7 @@ foreach ($pairs as $pair) {
 	}
 	$slug = slug($name);
 	@unlink("$dir/$slug.ack");
-	$clients[$slug] = ['name' => $name, 'client' => $client, 'last' => 0, 'pending' => null, 'texts' => []];
+	$clients[$slug] = ['name' => $name, 'client' => $client, 'last' => 0, 'pending' => null, 'texts' => [], 'walk' => null];
 	echo "$name: logged in\n";
 }
 usleep(2000000);
@@ -151,6 +152,14 @@ try {
 					$c['texts'][] = $text;
 				}
 			}
+			// (engine chat M, 2026-10-15) a walk under way: its next step packet when its time has come
+			if ($c['walk'] !== null && microtime(true) >= $c['walk']['next']) {
+				$c['client']->send($c['walk']['packet']);
+				$c['walk']['next'] += $c['walk']['every'];
+				if (--$c['walk']['left'] <= 0) {
+					$c['walk'] = null;
+				}
+			}
 			// a request answered one second after it was sent: the texts the server sent meanwhile
 			if ($c['pending'] !== null && microtime(true) >= $c['pending']['at'] + 1.0) {
 				$ack = json_encode(['n' => $c['pending']['n'], 'op' => $c['pending']['op'], 'texts' => $c['texts']]);
@@ -171,12 +180,21 @@ try {
 				if (is_array($r) && isset($r['n']) && (int)$r['n'] > $c['last']) {
 					$c['last'] = (int)$r['n'];
 					$c['texts'] = [];
+					$at = microtime(true);
 					if ($r['op'] === 'quit') {
 						// the test's own containers (12 and 13) closed first: Canary saves an open container as open, and the
 						// next login opens it again
 						$c['client']->send("\x87" . u8(12));
 						$c['client']->send("\x87" . u8(13));
 						$c['client']->logout();
+					} elseif ($r['op'] === 'walk') {
+						// (engine chat M, 2026-10-15) what a client sends while an arrow key is held: one step packet after
+						// another (protocolgame.cpp parsePacket 0x65-0x68, Game::playerMove); the server walks them at the
+						// player's own speed. The answer comes a second after the last step.
+						$times = max(1, (int)($r['times'] ?? 1));
+						$every = max(50, (int)($r['every'] ?? 50)) / 1000;
+						$c['walk'] = ['packet' => u8(0x65 + ((int)($r['dir'] ?? 0) & 3)), 'left' => $times, 'every' => $every, 'next' => $at];
+						$at += $times * $every;
 					} else {
 						$p = packet($r);
 						if ($p === null) {
@@ -185,7 +203,7 @@ try {
 							$c['client']->send($p);
 						}
 					}
-					$c['pending'] = ['n' => (int)$r['n'], 'op' => (string)$r['op'], 'at' => microtime(true)];
+					$c['pending'] = ['n' => (int)$r['n'], 'op' => (string)$r['op'], 'at' => $at];
 				}
 			}
 		}
