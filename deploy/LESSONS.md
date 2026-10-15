@@ -117,6 +117,7 @@ Template:
 | L72 | 2026-10-14 | NPC Lua | An NPC callback's parameter named `type` hid Lua's `type()`: every token and renown trade of Gnomally failed with a Lua error | A check that blocks: `tools_lua_shadowed_type.php` in `tools-suite.ps1` (a function with a `type` parameter that calls `type(`); the trade's own test (`bb2_tasks`) | Closed (sweep: 8,024 Lua files of both datapacks and the overrides, no other case) |
 | L73 | 2026-10-14 | Engine, items, tests | An upstream move took the worn item off for an equip it then refused, and never put it back: gear above the character's level, dragged onto a worn slot, left the worn item on the floor; no test had moved gear a character may not wear, and the staff's tests ran as GOD, who wears anything | A move or exchange that takes something out first puts it back when a later step fails, in the engine too (L67's rule); a test of a refusal uses a normal character; the item-move cases run with every engine build (`eq_moves`, `engine-suite.ps1`) | Closed (6ac04447; sweep: the engine's other two-step moves, findings (146), (147), (149)) |
 | L74 | 2026-10-14 | Datapack Lua | Four files defined a global `spellCallback` and each file's combat callback called it by name: the definition loaded last decided the damage of Dangerous Depths' rockfall and three Soul War spells | A check that blocks: `tools_lua_global_helpers.php` in `tools-suite.ps1` (one global helper defined differently in two files and called by name); a script's helper is `local` (L18) | Closed (sweep: 5,440 Lua files, the four `spellCallback` and Rottin Wood's `removeItems`) |
+| L75 | 2026-10-14 | Engine, items | A fix of where an item goes changed one of two places that ask it: m04's first version gave a container's index 0 as the place, a move asks that index again and goes into the bag lying there, so a trade's test (its add) and its real move disagreed and an item could be lost | Before changing what an engine query answers, find every caller that asks it twice (a test, then the act: trades, NPC purchases, `internalAddItem`'s test) and run both in the test (em04 D7, D8) | Open |
 
 ## The lessons
 
@@ -379,6 +380,12 @@ Template:
 - **Fixed:** nothing needed fixing; the finding was corrected.
 - **Prevention:** prove a bug with a test before fixing it. The failing-first rule works both ways (`CLAUDE.md`
   section 4).
+- **Seen again** (2026-10-14, engine chat M): finding (120) said `player:addItem` drops the item on the floor, and
+  this chat read the NPC purchase's check as "the main backpack only"; the test on the exe before (79C7FE86) showed
+  both wrong (the obtain containers search the bags; `Container::getFreeSlots` counts them), and m04's first version
+  held an NPC change no test could fail: taken out. m01's first trace (the room count) was wrong for real players too
+  (the store inbox). Strengthened: every case of an engine test runs on the exe before first, and a case that passes
+  there is named a "must not change" case in the test's header.
 
 ### L11: Editing flattened mixed line endings (2026-10-02, tooling)
 
@@ -840,6 +847,11 @@ Template:
   (`Wait-Settle`), never a poll; the old build then failed 6. Strengthened: a poll can only wait for something to
   happen; before a check that nothing happened, give the last request its time. (Also A-15's review: a check failed on
   the old pages because the browser had been logged out, not for the reason it named: a re-login before it, dbc0f0d0.)
+- **Seen again** (2026-10-14, engine chat M): `em01_add_stack`'s first version passed only because its cleanup took
+  the store inbox away (the engine then had no "room for anything" to count), A9 and A10 passed on the exe before
+  because the second stack merged into the first while the test built it, and D5's "everything full" bag had a free
+  slot. Found by the adversarial review and by running each case on the exe before. Strengthened: the test helpers
+  keep the store inbox (`EM.clear`), build stacks with FLAG_IGNOREAUTOSTACK, and each setup checks its own state.
 
 ### L32: A test fed the code values the engine never sends (2026-10-07, tests and Canary)
 
@@ -1999,3 +2011,24 @@ Template:
   above its first use (L18).
 - **Sweep:** 5,440 Lua files: the four `spellCallback` and Rottin Wood's `removeItems`; `setFlag` (two definitions with
   the same result, `bit.lua` and `bitwise_flags.lua`) is listed as equivalent.
+
+### L75: A fix of where an item goes changed one of the two places that ask (2026-10-14, engine)
+
+- **What happened:** m04 (finding (120)) let `Player::queryDestination` look into the bags of a full backpack. Its
+  first version kept upstream's answer, the container's index 0, which is an item's index; `Game::internalMoveItem`
+  asks that index again (`Container::queryDestination`) and goes into the bag lying there. A trade tests the add with
+  `internalAddItem` (one step), then moves with `internalMoveItem` (every step): the test said yes, the move went into
+  a full inner bag and failed, and a trade's second move is not checked (finding (147)), so an item could be lost. The
+  same step-in was Canary's own when the backpack itself had room and its first item was a full bag (a pick-up
+  refused). Found by m04's adversarial review before any commit.
+- **Why it got through:** the test checked the add (`addItemEx`), not the move; nobody listed the callers that ask the
+  same query twice.
+- **Fixed:** e039bf19 (m04: the place is the container's first free slot); `em04_inner_bags` D7 and D8 (`item:moveTo`;
+  both fail on the exe before).
+- **Prevention:** before changing what an engine query answers (`queryDestination`, `queryAdd`, `queryMaxCount`), find
+  every caller that asks it twice, a test and then the act (trades, NPC purchases, `internalAddItem`'s test,
+  `internalMoveItem`'s loop), and run both in the test; memory `canary-engine-pitfalls` (the index a destination
+  answers is asked again).
+- **Sweep:** the callers of `Player::queryDestination` and `Container::queryDestination` in `src/` (`internalAddItem`,
+  `internalMoveItem`, m05's check): the trade's unchecked second move is finding (147), for part A5; the stackable
+  search's skipped index is finding (176).
