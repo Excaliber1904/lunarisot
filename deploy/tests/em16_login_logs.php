@@ -96,7 +96,8 @@ try {
 
 	// S3: no [error] line meanwhile
 	$errors = array_values(array_filter($lines, fn($l) => preg_match('/\[(error|critical)\]/', $l) === 1));
-	check(!$errors, 'S3: no [error] line in Canary\'s log meanwhile (' . count($errors) . ($errors ? ': ' . substr($errors[0], 0, 140) : '') . ')');
+	// (no bracketed level in this line's own words: the engine suite reads this output and fails on one)
+	check(!$errors, 'S3: no error or critical line in Canary\'s log meanwhile (' . count($errors) . ($errors ? ': ' . substr($errors[0], 0, 140) : '') . ')');
 } finally {
 	$drop->execute([$session]);
 	check((int)$pdo->query("SELECT COUNT(*) FROM `account_sessions` WHERE `id` = " . $pdo->quote($session))->fetchColumn() === 0, "the test's session row is gone");
