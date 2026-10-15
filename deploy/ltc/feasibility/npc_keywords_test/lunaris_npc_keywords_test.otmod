@@ -1,0 +1,9 @@
+Module
+  name: lunaris_npc_keywords_test
+  description: An NPC's keywords over its head, blue as CipSoft's client draws them (test only, never shipped)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ npc_keywords_test ]
+  @onLoad: NpcKeywordsTest.init()

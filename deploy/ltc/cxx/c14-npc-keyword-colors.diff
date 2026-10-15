@@ -1,0 +1,198 @@
+diff --git a/src/client/luafunctions.cpp b/src/client/luafunctions.cpp
+index bf4c1b8..fb62e5f 100644
+--- a/src/client/luafunctions.cpp
++++ b/src/client/luafunctions.cpp
+@@ -962,6 +962,9 @@ void Client::registerLuaFunctions()
+     g_lua.bindClassMemberFunction<StaticText>("setFont", &StaticText::setFont);
+     g_lua.bindClassMemberFunction<StaticText>("setColor", &StaticText::setColor);
+     g_lua.bindClassMemberFunction<StaticText>("getColor", &StaticText::getColor);
++    // LunarisOT (c14): an NPC's keywords over its head, the words and their colours (tests)
++    g_lua.bindClassMemberFunction<StaticText>("getText", &StaticText::getText);
++    g_lua.bindClassMemberFunction<StaticText>("getTextColors", &StaticText::getTextColors);
+ 
+     g_lua.registerClass<AnimatedText>();
+     g_lua.bindClassMemberFunction<AnimatedText>("getText", &AnimatedText::getText);
+diff --git a/src/client/statictext.cpp b/src/client/statictext.cpp
+index dd65a9c..74d9174 100644
+--- a/src/client/statictext.cpp
++++ b/src/client/statictext.cpp
+@@ -142,13 +142,68 @@ void StaticText::compose()
+         g_logger.warning("Unknown speak type: {}", static_cast<uint8_t>(m_mode));
+     }
+ 
++    // LunarisOT (c14, playtest chat B, 2026-10-14): an NPC's keywords as CipSoft's 15.11 client draws them over its head
++    // (the owner's picture: Willard's "trade"): without their braces and in the console's keyword blue (#1f9ffe), the rest
++    // in the NPC's colour. The word is the console's (game_console getHighlightedText): the text before a comma, trimmed
++    const bool npc = m_mode == Otc::MessageNpcFrom || m_mode == Otc::MessageNpcFromStartBlock;
++    static constexpr Color KEYWORD_COLOR(31, 159, 254);
++    std::vector<std::pair<int, Color>> colors;
+     for (uint32_t i = 0; i < m_messages.size(); ++i) {
+-        text += m_messages[i].first;
++        if (npc)
++            appendNpcText(text, colors, m_messages[i].first, KEYWORD_COLOR);
++        else
++            text += m_messages[i].first;
+ 
+         if (i < m_messages.size() - 1)
+             text += "\n";
+     }
+ 
+     m_cachedText.setText(text);
++    if (!colors.empty()) {
++        // (an NPC's text starts with its name, so its first keyword never starts at letter 0)
++        colors.insert(colors.begin(), { 0, m_color });
++        m_cachedText.setTextColors(colors);
++    }
+     m_cachedText.wrapText(275);
++}
++
++void StaticText::appendNpcText(std::string& text, std::vector<std::pair<int, Color>>& colors, const std::string_view message, const Color& keywordColor) const
++{
++    // (two keywords side by side: the second's colour starts where the first's part ends, never two parts at one letter)
++    const auto mark = [&colors](const int first, const Color& color) {
++        if (!colors.empty() && colors.back().first == first)
++            colors.back().second = color;
++        else
++            colors.emplace_back(first, color);
++    };
++    size_t pos = 0;
++    while (pos < message.size()) {
++        const size_t open = message.find('{', pos);
++        const size_t close = open == std::string_view::npos ? std::string_view::npos : message.find('}', open + 1);
++        if (close == std::string_view::npos) {
++            // no keyword left (a "{" without its "}" stays as it is, as in the console)
++            text.append(message.substr(pos));
++            return;
++        }
++        text.append(message.substr(pos, open - pos));
++        auto word = message.substr(open + 1, close - open - 1);
++        word = word.substr(0, word.find(','));
++        const size_t first = word.find_first_not_of(" \t");
++        const size_t last = word.find_last_not_of(" \t");
++        word = first == std::string_view::npos ? std::string_view{} : word.substr(first, last - first + 1);
++        if (!word.empty()) {
++            mark(static_cast<int>(text.size()), keywordColor);
++            text.append(word);
++            mark(static_cast<int>(text.size()), m_color);
++        }
++        pos = close + 1;
++    }
++}
++
++std::map<int, Color> StaticText::getTextColors() const
++{
++    std::map<int, Color> colors;
++    for (const auto& [first, color] : m_cachedText.getTextColors())
++        colors[first] = color;
++    return colors;
+ }
+\ No newline at end of file
+diff --git a/src/client/statictext.h b/src/client/statictext.h
+index 8426fb5..7991b9e 100644
+--- a/src/client/statictext.h
++++ b/src/client/statictext.h
+@@ -22,6 +22,8 @@
+ 
+ #pragma once
+ 
++#include <map>
++
+ #include <framework/graphics/cachedtext.h>
+ 
+ #include "declarations.h"
+@@ -54,6 +56,9 @@ public:
+ 
+     void setColor(const Color& color) { m_color = color; }
+     Color getColor() { return m_color; }
++    // LunarisOT (c14): the coloured parts of the text, {first letter (from 0): colour} (an NPC's keywords); empty when
++    // the whole text has one colour
++    std::map<int, Color> getTextColors() const;
+ 
+     Position getPosition() const { return m_position; }
+     void setPosition(const Position& position) { m_position = position; }
+@@ -62,6 +67,8 @@ private:
+     void update();
+     void scheduleUpdate();
+     void compose();
++    // LunarisOT (c14)
++    void appendNpcText(std::string& text, std::vector<std::pair<int, Color>>& colors, std::string_view message, const Color& keywordColor) const;
+ 
+     std::deque<std::pair<std::string, ticks_t>> m_messages;
+     std::string m_name;
+diff --git a/src/framework/graphics/cachedtext.cpp b/src/framework/graphics/cachedtext.cpp
+index 120fae9..65d516a 100644
+--- a/src/framework/graphics/cachedtext.cpp
++++ b/src/framework/graphics/cachedtext.cpp
+@@ -41,10 +41,27 @@ void CachedText::draw(const Rect& rect, const Color& color)
+ 
+     if (m_textScreenCoords != rect) {
+         m_textScreenCoords = rect;
+-        m_font->fillTextCoords(m_coordsBuffer, m_text, m_textSize, m_align, rect, m_glyphsPositions);
++        // LunarisOT (c14): a text with coloured parts fills one buffer per colour
++        if (m_textColors.empty())
++            m_font->fillTextCoords(m_coordsBuffer, m_text, m_textSize, m_align, rect, m_glyphsPositions);
++        else
++            m_font->fillTextColorCoords(m_colorCoordsBuffer, m_text, m_textColors, m_textSize, m_align, rect, m_glyphsPositions);
+     }
+ 
+-    g_drawPool.addTexturedCoordsBuffer(m_font->getTexture(), m_coordsBuffer, color);
++    if (m_textColors.empty()) {
++        g_drawPool.addTexturedCoordsBuffer(m_font->getTexture(), m_coordsBuffer, color);
++        return;
++    }
++    const auto& texture = m_font->getTexture();
++    for (const auto& [partColor, coordsBuffer] : m_colorCoordsBuffer)
++        g_drawPool.addTexturedCoordsBuffer(texture, coordsBuffer, partColor);
++}
++
++void CachedText::setTextColors(const std::vector<std::pair<int, Color>>& colors)
++{
++    m_textColors = colors;
++    m_colorCoordsBuffer.clear();
++    m_textScreenCoords = {};
+ }
+ 
+ void CachedText::update()
+@@ -61,7 +78,8 @@ void CachedText::wrapText(const int maxWidth)
+     if (!m_font)
+         return;
+ 
+-    m_text = m_font->wrapText(m_text, maxWidth);
++    // LunarisOT (c14): the coloured parts move with the line breaks wrapping adds
++    m_text = m_font->wrapText(m_text, maxWidth, {}, m_textColors.empty() ? nullptr : &m_textColors);
+     update();
+ }
+ 
+@@ -79,6 +97,9 @@ void CachedText::setText(const std::string_view text)
+         return;
+ 
+     m_text = text;
++    // LunarisOT (c14): coloured parts belong to the text they were set for
++    m_textColors.clear();
++    m_colorCoordsBuffer.clear();
+     update();
+ }
+ void CachedText::setAlign(const Fw::AlignmentFlag align)
+diff --git a/src/framework/graphics/cachedtext.h b/src/framework/graphics/cachedtext.h
+index baad5d5..4533aeb 100644
+--- a/src/framework/graphics/cachedtext.h
++++ b/src/framework/graphics/cachedtext.h
+@@ -35,6 +35,10 @@ public:
+     void setFont(const BitmapFontPtr& font);
+     void setText(std::string_view text);
+     void setAlign(Fw::AlignmentFlag align);
++    // LunarisOT (c14): parts of the text in colours of their own, {first letter, colour} as UIWidget's coloured text
++    // (set after setText, which clears them; wrapText moves them with the letters); none: all of it in draw()'s colour
++    void setTextColors(const std::vector<std::pair<int, Color>>& colors);
++    const std::vector<std::pair<int, Color>>& getTextColors() const { return m_textColors; }
+ 
+     Size getTextSize() const { return m_textSize; }
+     std::string getText() const { return m_text; }
+@@ -57,4 +61,7 @@ private:
+     const AtlasRegion* m_atlasRegion = nullptr;
+ 
+     CoordsBufferPtr m_coordsBuffer;
++    // LunarisOT (c14)
++    std::vector<std::pair<int, Color>> m_textColors;
++    std::vector<std::pair<Color, CoordsBufferPtr>> m_colorCoordsBuffer;
+ };

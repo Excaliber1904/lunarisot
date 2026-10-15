@@ -1,8 +1,8 @@
 diff --git a/modules/game_console/console.lua b/modules/game_console/console.lua
-index 239b3b2..64ed804 100644
+index 239b3b2..f10c333 100644
 --- a/modules/game_console/console.lua
 +++ b/modules/game_console/console.lua
-@@ -1837,20 +1837,15 @@ function onTalk(name, level, mode, message, channelId, creaturePos)
+@@ -1837,20 +1837,19 @@ function onTalk(name, level, mode, message, channelId, creaturePos)
          local staticText = StaticText.create()
          local staticMessage = message
          if isNpcMode then
@@ -17,18 +17,21 @@ index 239b3b2..64ed804 100644
 -                    plainText = plainText:sub(2)
 -                end
 -                processedText = processedText:gsub("{" .. textContent .. "}", plainText)
--            end
--            processedText = processedText:gsub("{([^}]+)}", "%1")
--            staticMessage = processedText
 +            -- Lunaris Client (deploy/ltc/fixes/npc-text-keywords.diff): each keyword without its braces ("{sail}" ->
 +            -- "sail"), the same word the console highlights (the text before a comma, trimmed). OTClient 4.1 used pieces
 +            -- of the message as Lua patterns: "or {Edron}?" showed "or {Edron??" (the piece "?" became "{?}", which
 +            -- matches every "}"), and a ")" after a keyword ("{A}) ...") threw an error: the message was lost, also in
 +            -- the console
-+            staticMessage = staticMessage:gsub("{([^}]*)}", function(content)
-+                local textPart = content:match("([^,]+)") or content
-+                return textPart:match("^%s*(.-)%s*$")
-+            end)
++            -- (playtest chat B, 2026-10-14: our exe takes the braces off itself and draws each keyword blue, as CipSoft's
++            -- client does over the NPC's head: deploy/ltc/cxx/c14-npc-keyword-colors.diff; this is for an exe without it)
++            if not StaticText.getTextColors then
++                staticMessage = staticMessage:gsub("{([^}]*)}", function(content)
++                    local textPart = content:match("([^,]+)") or content
++                    return textPart:match("^%s*(.-)%s*$")
++                end)
+             end
+-            processedText = processedText:gsub("{([^}]+)}", "%1")
+-            staticMessage = processedText
              staticText:setColor(speaktype.color)
          end
  
