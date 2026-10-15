@@ -1,5 +1,22 @@
 -- Advanced NPC System by Jiddo
 
+-- LunarisOT (playtest chat A, part A1; the owner's playtest of 2026-10-14: NPC answers "should be just like real tibia
+-- not show up every dialogue at once"): the pause before each part of a long answer after its first part. Outside the
+-- block below, so `/reload npcs` (which runs this file again) or a test can change it on a running server: every answer
+-- reads it when it is said. No source gives CipSoft's pause (research of 2026-10-14: TibiaWiki, CipSoft and OTLand say
+-- nothing); upstream Canary waits 300 ms, TFS 6 s (forgottenserver npchandler.lua, NpcHandler:say). The owner tried
+-- 2 s, 3 s and a pause by length on Daniel Steelsoul in the Lunaris Client and chose a fixed 2 s (D107, 2026-10-14).
+--   mode "fixed": `gap` ms after the part before;
+--   mode "length": `base` ms plus `perChar` ms for each letter of the part before, at least `min`, at most `max`.
+NpcTalkPace = {
+	mode = "fixed",
+	gap = 2000,
+	base = 1000,
+	perChar = 15,
+	min = 2000,
+	max = 5000,
+}
+
 if NpcHandler == nil then
 	-- Fallback for load-order issues: npc_handler may be loaded before npc_dialog.
 	NpcDialog = NpcDialog or {}
@@ -73,7 +90,7 @@ if NpcHandler == nil then
 	NpcHandler = {
 		keywordHandler = nil,
 		talkStart = nil,
-		talkDelay = 300, -- Delay from each messages
+		talkDelay = 300, -- Delay of the walk-away line (LunarisOT, A1: the parts of an answer follow NpcTalkPace)
 		talkDelayTimeForOutgoingMessages = 1, -- Seconds to delay outgoing messages
 		callbackFunctions = nil,
 		modules = nil,
@@ -342,11 +359,13 @@ if NpcHandler == nil then
 	end
 
 	-- Changes the default response message with the specified id to newMessage
+	-- LunarisOT (A1): a `delay` is this NPC's own pause between the parts of its answers, taken when longer than
+	-- NpcTalkPace's (upstream changed talkDelay, which is also the walk-away line's delay)
 	function NpcHandler:setMessage(id, newMessage, delay)
 		if self.messages ~= nil then
 			self.messages[id] = newMessage
-			if delay ~= nil and delay > 1 then
-				self.talkDelay = delay
+			if type(delay) == "number" and delay > 1 then
+				self.partGap = delay
 			end
 		end
 	end
@@ -620,6 +639,43 @@ if NpcHandler == nil then
 		events = nil
 	end
 
+	-- LunarisOT (A1): NpcTalkPace's pause after the part `previousText`, its values read with care (a test or a reload
+	-- may set anything): a number from 100 ms to 10 s, else 2 s
+	local function paceGap(previousText)
+		local pace = type(NpcTalkPace) == "table" and NpcTalkPace or {}
+		local gap
+		if pace.mode == "length" then
+			-- the letters the player reads: the client draws {keyword} without its braces
+			local plain = ""
+			if type(previousText) == "string" then
+				plain = previousText:gsub("[{}]", "")
+			end
+			local ms = (tonumber(pace.base) or 1000) + (tonumber(pace.perChar) or 15) * #plain
+			gap = math.max(tonumber(pace.min) or 2000, math.min(tonumber(pace.max) or 5000, ms))
+		else
+			gap = tonumber(pace.gap) or 2000
+		end
+		if gap ~= gap or gap < 100 or gap > 10000 then
+			return 2000
+		end
+		return gap
+	end
+
+	-- LunarisOT (A1): the pause in ms before the part of an answer that follows `previousText`: NpcTalkPace's, or a
+	-- longer one of the NPC's own (setMessage) or of the caller's for this answer only (Lynda's wedding, 10 s; the
+	-- bankers' 3 s). A shorter one is not taken: OTServBR's NPC files pass 10 ms or 100 ms to many answers (Inigo's),
+	-- which came all at once; and upstream kept a caller's delay for every later answer of the NPC, to every player.
+	function NpcHandler:talkGap(previousText, delay)
+		local gap = paceGap(previousText)
+		if type(self.partGap) == "number" and self.partGap > gap then
+			gap = self.partGap
+		end
+		if type(delay) == "number" and delay > gap then
+			gap = delay
+		end
+		return gap
+	end
+
 	-- From now on, when you have several messages and inside brackets, use the tag |PLAYERNAME| recognition will be possible.
 	function NpcHandler:doNPCTalkALot(msgs, delay, npc, player)
 		local playerId = player:getId()
@@ -643,15 +699,19 @@ if NpcHandler == nil then
 			[TAG_PLAYERNAME] = player:getName(),
 		}
 
-		for messagesTable, messageString in pairs(msgs) do
+		-- LunarisOT (A1): the first part "self.talkDelayTimeForOutgoingMessages * 1000" after the player's line, each next
+		-- part talkGap after the part before it (upstream: 300 ms apart, all at once to the reader)
+		local at, before = self.talkDelayTimeForOutgoingMessages * 1000, nil
+		for messagesTable = 1, #msgs do
+			local messageString = msgs[messagesTable]
 			self.eventDelayedSay[playerId][messagesTable] = {}
-			if delay ~= nil and delay > 1 then
-				self.talkDelay = delay
+			local parsedMessage = self:parseMessage(messageString, parseInfo, player, messageString)
+			if messagesTable > 1 then
+				at = at + self:talkGap(before, delay)
 			end
-			-- The "self.talkDelayTimeForOutgoingMessages * 1000" = Interval for sending subsequent messages from the first
-			local parsedMessage = self:parseMessage(msgs[messagesTable], parseInfo, player, messageString)
-			npc:sayWithDelay(npcUniqueId, parsedMessage, TALKTYPE_PRIVATE_NP, ((messagesTable - 1) * self.talkDelay + self.talkDelayTimeForOutgoingMessages * 1000), self.eventDelayedSay[playerId][messagesTable], playerUniqueId)
+			npc:sayWithDelay(npcUniqueId, parsedMessage, TALKTYPE_PRIVATE_NP, at, self.eventDelayedSay[playerId][messagesTable], playerUniqueId)
 			ret[#ret + 1] = self.eventDelayedSay[playerId][messagesTable]
+			before = parsedMessage
 		end
 		return ret
 	end

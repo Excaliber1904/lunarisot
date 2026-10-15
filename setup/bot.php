@@ -14,6 +14,8 @@
 // a creature with one of these names (what the client shows above it), e.g. to check a boss's form change.
 // TIBIAOT_BOT_SHOPS=<file>: write every NPC trade window received to <file> (JSON lines; see $shopSeen).
 // TIBIAOT_BOT_RESTING=<file>: write every Resting Area status received to <file> (JSON lines; see $restingSeen).
+// TIBIAOT_BOT_TALK=<file>: write every line said to this client and every server text message to <file>, with the time
+// it arrived (JSON lines; see $talkSeen).
 
 declare(strict_types=1);
 require __DIR__ . '/tibia-protocol.php';
@@ -136,6 +138,73 @@ $restingSeen = function (string $m) use ($restingFile, $character): void {
 	}
 };
 
+// TIBIAOT_BOT_TALK=<file>: append what this client is told, as it arrives (playtest chat A, 2026-10-14: when each part of
+// an NPC's answer comes, its {keyword} braces, and whether "Your questlog has been updated." comes after the NPC's line):
+//   a creature's speech (0xAA: u32 statement, the speaker's name, u8 traded, u16 level, u8 type, a position for the say
+//   types 1-3 and an NPC's line to the player 10, the text): {"kind": "speech", "name", "type", "text"};
+//   a server text message of the plain kind (0xB4: u8 type, the text): {"kind": "message", "type", "text"};
+// each with the character and the time it arrived (Unix seconds, ms). A frame can hold several packets, so both are
+// looked for anywhere in it; the speaker's name, the type and the lengths must fit, the texts hold no control bytes.
+$talkFile = (string)getenv('TIBIAOT_BOT_TALK');
+$talkSeen = function (string $m) use ($talkFile, $character): void {
+	if ($talkFile === '') {
+		return;
+	}
+	$now = round(microtime(true), 3);
+	$size = strlen($m);
+	$lines = [];
+	$offset = 0;
+	while (($pos = strpos($m, "\xAA", $offset)) !== false) {
+		$offset = $pos + 1;
+		$i = $pos + 5;
+		if ($i + 2 > $size) {
+			break;
+		}
+		$nameLen = unpack('v', substr($m, $i, 2))[1];
+		$i += 2;
+		if ($nameLen < 1 || $nameLen > 40 || $i + $nameLen + 4 > $size) {
+			continue;
+		}
+		$name = substr($m, $i, $nameLen);
+		$i += $nameLen + 3; // the name, the traded byte, the level
+		$type = ord($m[$i]);
+		$i += 6; // the type and the position (x, y: u16; z: u8)
+		if (!preg_match('/^[\x20-\x7E]+$/', $name) || !in_array($type, [1, 2, 3, 10], true) || $i + 2 > $size) {
+			continue;
+		}
+		$textLen = unpack('v', substr($m, $i, 2))[1];
+		$i += 2;
+		$text = substr($m, $i, $textLen);
+		if ($textLen < 1 || strlen($text) !== $textLen || preg_match('/[\x00-\x1F\x7F]/', $text)) {
+			continue;
+		}
+		$lines[] = ['character' => $character, 'time' => $now, 'kind' => 'speech', 'name' => $name, 'type' => $type, 'text' => $text];
+		$offset = $i + $textLen;
+	}
+	$offset = 0;
+	while (($pos = strpos($m, "\xB4", $offset)) !== false) {
+		$offset = $pos + 1;
+		if ($pos + 4 > $size) {
+			break;
+		}
+		$len = unpack('v', substr($m, $pos + 2, 2))[1];
+		$text = substr($m, $pos + 4, $len);
+		if ($len >= 4 && strlen($text) === $len && preg_match('/^[\x20-\x7E]+$/', $text)) {
+			$lines[] = ['character' => $character, 'time' => $now, 'kind' => 'message', 'type' => ord($m[$pos + 1]), 'text' => $text];
+			$offset = $pos + 4 + $len;
+		}
+	}
+	// one write a frame, locked: run.ps1's bots (GOD's too) append to one file at once, and unlocked appends from two
+	// processes interleaved and broke lines
+	$out = '';
+	foreach ($lines as $line) {
+		$out .= json_encode($line, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
+	}
+	if ($out !== '') {
+		file_put_contents($talkFile, $out, FILE_APPEND | LOCK_EX);
+	}
+};
+
 try {
 	if (!$client->login($email, $password, $character)) {
 		echo "{$tag} REFUSED: {$client->refusal}\n";
@@ -143,6 +212,7 @@ try {
 	}
 	array_map($premiumSeen, $client->loginMessages);
 	array_map($restingSeen, $client->loginMessages);
+		array_map($talkSeen, $client->loginMessages);
 	$end = $start + (float)$seconds;
 	$nextMove = $nextPing = $nextSay = microtime(true);
 	if (getenv('TIBIAOT_BOT_STILL') === '1') {
@@ -153,7 +223,7 @@ try {
 	// Canary drops chat that arrives while it is still finishing the login (a real client takes seconds
 	// to load), so settle first, then send each command and wait for the server to answer.
 	usleep(2000000);
-	foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); $restingSeen($m); }
+	foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); $restingSeen($m); $talkSeen($m); }
 	if (getenv('TIBIAOT_BOT_SECURE') === '0') {
 		$client->setFightModes(2, false, false);
 	}
@@ -161,7 +231,7 @@ try {
 		// "@wait <seconds>": say nothing for a while (lines a bot's commands up with a test's timeline)
 		if (preg_match('/^@wait (\d+(?:\.\d+)?)$/', $cmd, $a)) {
 			usleep((int)((float)$a[1] * 1000000));
-			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); $restingSeen($m); }
+			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); $restingSeen($m); $talkSeen($m); }
 			continue;
 		}
 		// "@use x,y,z,itemId,stackpos" / "@rotate x,y,z,itemId,stackpos": client actions on a map square (for tests)
@@ -169,7 +239,7 @@ try {
 			[, $what, $x, $y, $z, $id, $stack] = $a;
 			$what === 'use' ? $client->useItem((int)$x, (int)$y, (int)$z, (int)$id, (int)$stack) : $client->rotateItem((int)$x, (int)$y, (int)$z, (int)$id, (int)$stack);
 			usleep(1000000);
-			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); $restingSeen($m); }
+			foreach ($client->drain() as $m) { $watchCreatures($m); $premiumSeen($m); $shopSeen($m); $restingSeen($m); $talkSeen($m); }
 			continue;
 		}
 		$client->say($cmd);
@@ -180,6 +250,7 @@ try {
 			$premiumSeen($m);
 			$shopSeen($m);
 			$restingSeen($m);
+			$talkSeen($m);
 			// server text messages (0xB4: type byte, u16 length, text); a frame can hold several messages,
 			// e.g. creature updates first, so look for them anywhere in it
 			$offset = 0;
@@ -204,6 +275,7 @@ try {
 			$premiumSeen($m);
 			$shopSeen($m);
 			$restingSeen($m);
+			$talkSeen($m);
 			$stats['messages']++;
 			$stats['bytes'] += strlen($m);
 			if ($m === "\x1D") { // server ping -> answer

@@ -1,6 +1,7 @@
 # The shared NPC tests every NPC change must keep green (N1-N5, deploy/LAUNCH-PLAN.md "NPC completeness"): the audit's
 # npc001-npc023, the live shop windows against CipSoft's data (n1_shops_live + tools/npc-shops.php --received), the
-# spawns (n2_spawns), Hector, Grizzly Adams and Walter, the royal guards and every N3 city test so far.
+# spawns (n2_spawns), the parts of a long answer 2 s apart as the clients get them (pa1_talk, pa1_carlos; D107),
+# Hector, Grizzly Adams and Walter, the royal guards and every N3 city test so far.
 # Bot tests run one per run.ps1 call (they share "Bot Tester 1"). Never pipe this script's output (run.ps1 hangs):
 # start it with Start-Process and output files. Results: logs\npc-regression-<stamp>\, summary on screen.
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\npc-regression.ps1 [-Restart] [-Only npc0xx,n1_shops_live,n2_spawns,...,n3] [-Server 2]
@@ -41,6 +42,18 @@ if (Test-Wanted 'n1_shops_live') {
 	& $php "$R\tools\npc-shops.php" $R --received "$out\shops-received.txt" *> "$out\shops-compare.txt"
 	Write-Host ("{0,-22} {1}" -f 'npc-shops --received', ((Get-Content "$out\shops-compare.txt" | Select-Object -Last 3) -join ' / '))
 }
+# A1 (playtest chat A, 2026-10-14; owner D107): the parts of a long answer as the server sends them (the test's own
+# checks) and as two clients get them, 2 s apart (setup/bot.php TIBIAOT_BOT_TALK, deploy/tests/pa1_talk_check.php)
+if (Test-Wanted 'pa1_talk') {
+	$env:TIBIAOT_BOT_TALK = "$out\pa1-talk.jsonl"
+	Invoke-Test 'pa1_talk' @('-Bots', '1', '-Seconds', '45', 'pa1_talk')
+	$env:TIBIAOT_BOT_TALK = $null
+	& $php "$PSScriptRoot\pa1_talk_check.php" "$out\pa1-talk.jsonl" "$out\pa1_talk.txt" *> "$out\pa1-talk-check.txt"
+	Write-Host ("{0,-22} {1}" -f 'pa1_talk (clients)', ((Get-Content "$out\pa1-talk-check.txt" | Select-Object -Last 1) -join ''))
+	Get-Content "$out\pa1-talk-check.txt" | Select-String '^FAIL ' | ForEach-Object { Write-Host ("  " + $_.Line) }
+}
+# A1: Carlos (Rookgaard's tutorial) ends the talk only after his last part (he cut his own three-part answer)
+Invoke-Test 'pa1_carlos' @('-Bots', '1', '-Seconds', '45', 'pa1_carlos')
 foreach ($t in 'n2_spawns', 'p3_hector_flow', 'p4_grizzly_data', 'p4_grizzly_flow', 'p4_walter_flow', 'pp1_royal_guards') {
 	Invoke-Test $t @('-Bots', '1', '-Seconds', '360', $t)
 }

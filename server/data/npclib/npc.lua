@@ -2,7 +2,17 @@
 local sayFunction = function(npcId, text, type, eventDelay, playerId)
 	local npc = Npc(npcId)
 	if not npc then
-		logger.error("[sayFunction] - Npc not is valid")
+		-- LunarisOT (playtest chat A, A1): an NPC removed while its parts came (a hireling sent away) says no more, without
+		-- an error per part: nothing went wrong (L17)
+		eventDelay.done = true
+		return false
+	end
+
+	-- LunarisOT (playtest chat A, A1): a part of an answer for a player who is gone (logged out while the parts came, 2 s
+	-- apart since D107) is said to nobody: with no player to say it to, the engine says an NPC's line to everyone in view
+	-- (Game::internalCreatureSay, an empty spectator list)
+	if playerId ~= nil and not Player(playerId) then
+		eventDelay.done = true
 		return false
 	end
 

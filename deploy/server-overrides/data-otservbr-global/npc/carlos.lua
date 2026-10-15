@@ -128,13 +128,41 @@ local function greetCallback(npc, creature)
 	return true
 end
 
-local function releasePlayer(npc, creature)
-	if not Player(creature) then
+-- his last words in the tutorial (three branches say them)
+local READY_LINES = {
+	"Well, that's how trading with NPCs like me works. I think you are ready now to cross the bridge to Rookgaard, just follow the path to the northwest. Good luck, |PLAYERNAME|! ...",
+	"And by the way: if you thought all of this was boring and you'd rather skip the tutorial with your next character, just say 'skip tutorial' to Santiago. ...",
+	"Then you'll miss out on those nice items and experience though. Hehehe! It's your choice. Well, take care for now!",
+}
+
+-- LunarisOT (playtest chat A, A1): the talk ends once Carlos' last part is said (ending it cancels the parts not yet
+-- said, NpcHandler:removeInteraction): the first part 1 s after the player's line, then the library's pause after each
+-- part (NpcHandler:talkGap, NpcTalkPace), and half a second to read. By ids (no object kept across addEvent), and with a
+-- token, so that an older release never ends a newer talk (L54).
+local releaseTokens = {}
+
+local function releasePlayer(npcId, playerId, token)
+	if releaseTokens[playerId] ~= token then
+		return
+	end
+	releaseTokens[playerId] = nil
+	local npc, player = Npc(npcId), Player(playerId)
+	if not npc or not player then
 		return
 	end
 
-	npcHandler:removeInteraction(npc, creature)
-	npcHandler:resetNpc(npc, creature)
+	npcHandler:removeInteraction(npc, player)
+	npcHandler:resetNpc(npc, player)
+end
+
+local function releaseAfter(npc, player, lines)
+	local wait = 1000
+	for i = 2, #lines do
+		wait = wait + npcHandler:talkGap(lines[i - 1])
+	end
+	local playerId = player:getId()
+	releaseTokens[playerId] = (releaseTokens[playerId] or 0) + 1
+	addEvent(releasePlayer, wait + 500, npc:getId(), playerId, releaseTokens[playerId])
 end
 
 local function creatureSayCallback(npc, creature, type, message)
@@ -182,41 +210,24 @@ local function creatureSayCallback(npc, creature, type, message)
 				npcHandler:resetNpc(npc, creature)
 			end
 		elseif storeTalkCid[playerId] == 7 then
-			npcHandler:say({
-				"Well, that's how trading with NPCs like me works. I think you are ready now to cross the bridge to Rookgaard, just follow the path to the northwest. Good luck, |PLAYERNAME|! ...",
-				"And by the way: if you thought all of this was boring and you'd rather skip the tutorial with your next character, just say 'skip tutorial' to Santiago. ...",
-				"Then you'll miss out on those nice items and experience though. Hehehe! It's your choice. Well, take care for now!",
-			}, npc, creature)
+			npcHandler:say(READY_LINES, npc, creature)
 			player:setStorageValue(Storage.Quest.U8_2.TheBeginningQuest.CarlosQuestLog, 7)
 			player:setStorageValue(Storage.Quest.U8_2.TheBeginningQuest.CarlosNpcGreetStorage, 8)
-			npcHandler:removeInteraction(npc, creature)
-			npcHandler:resetNpc(npc, creature)
+			releaseAfter(npc, player, READY_LINES) -- LunarisOT (A1): it ended the talk at once, and none of the three parts was said
 		end
 	elseif MsgContains(message, "outfit") then
 		if storeTalkCid[playerId] == 1 then
-			npcHandler:say({
-				"Well, that's how trading with NPCs like me works. I think you are ready now to cross the bridge to Rookgaard, just follow the path to the northwest. Good luck, |PLAYERNAME|! ...",
-				"And by the way: if you thought all of this was boring and you'd rather skip the tutorial with your next character, just say 'skip tutorial' to Santiago. ...",
-				"Then you'll miss out on those nice items and experience though. Hehehe! It's your choice. Well, take care for now!",
-			}, npc, creature)
+			npcHandler:say(READY_LINES, npc, creature)
 			player:setStorageValue(Storage.Quest.U8_2.TheBeginningQuest.CarlosQuestLog, 7)
 			player:setStorageValue(Storage.Quest.U8_2.TheBeginningQuest.CarlosNpcGreetStorage, 8)
-			addEvent(function()
-				releasePlayer(npc, creature)
-			end, 1000)
+			releaseAfter(npc, player, READY_LINES) -- LunarisOT (A1): it ended the talk after 1 s, with only the first part said
 		end
 	elseif MsgContains(message, "ready") then
 		if storeTalkCid[playerId] == 7 then
-			npcHandler:say({
-				"Well, that's how trading with NPCs like me works. I think you are ready now to cross the bridge to Rookgaard, just follow the path to the northwest. Good luck, |PLAYERNAME|! ...",
-				"And by the way: if you thought all of this was boring and you'd rather skip the tutorial with your next character, just say 'skip tutorial' to Santiago. ...",
-				"Then you'll miss out on those nice items and experience though. Hehehe! It's your choice. Well, take care for now!",
-			}, npc, creature)
+			npcHandler:say(READY_LINES, npc, creature)
 			player:setStorageValue(Storage.Quest.U8_2.TheBeginningQuest.CarlosQuestLog, 7)
 			player:setStorageValue(Storage.Quest.U8_2.TheBeginningQuest.CarlosNpcGreetStorage, 8)
-			addEvent(function()
-				releasePlayer(npc, creature)
-			end, 5000)
+			releaseAfter(npc, player, READY_LINES) -- LunarisOT (A1): it ended the talk 5 s on, the moment the third part was due
 		end
 	end
 	return true
