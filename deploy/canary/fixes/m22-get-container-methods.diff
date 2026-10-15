@@ -1,0 +1,16 @@
+diff --git a/src/lua/functions/items/item_functions.cpp b/src/lua/functions/items/item_functions.cpp
+index 852d2c1..03f2b0a 100644
+--- a/src/lua/functions/items/item_functions.cpp
++++ b/src/lua/functions/items/item_functions.cpp
+@@ -139,7 +139,10 @@ int ItemFunctions::luaItemGetContainer(lua_State* L) {
+ 		return 1;
+ 	}
+ 
+-	Lua::pushUserdata(L, container);
++	// LunarisOT (m22): with the Container metatable, as Game.createContainer and Player:getContainerById push one: without
++	// it the result had no methods and no __gc, so each call kept the container alive (the reward wall chat's finding (10))
++	Lua::pushUserdata<Container>(L, container);
++	Lua::setMetatable(L, -1, "Container");
+ 	return 1;
+ }
+ 
