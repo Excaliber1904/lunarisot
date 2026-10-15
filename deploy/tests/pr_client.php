@@ -91,6 +91,9 @@ function packet(array $r): ?string
 		// (engine chat M, 2026-10-15) a VIP group renamed: group (its id), name (protocolgame.cpp parseVipGroupActions,
 		// action 2; deploy/tests/u4149_vip_rename.lua)
 		case 'vipgroup': return "\xDF\x02" . u8((int)$r['group']) . u16(strlen((string)($r['name'] ?? 'x'))) . (string)($r['name'] ?? 'x');
+		// (engine chat M, 2026-10-15) the Market's browse of one item (browse type 3); the tier byte only for an item with a
+		// forge classification (protocolgame.cpp parseMarketBrowse; deploy/tests/em17_market_refusal.lua)
+		case 'marketbrowse': return "\xF5" . u8(3) . u16((int)$r['item']) . (isset($r['tier']) ? u8((int)$r['tier']) : '');
 		case 'trade': return "\x7D" . place($r) . u16((int)$r['id']) . u8((int)$r['stack']) . u32((int)$r['partner']);
 		case 'accept': return "\x7F";
 		case 'closetrade': return "\x80";

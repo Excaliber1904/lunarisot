@@ -1,0 +1,75 @@
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index e919494..d1ea2ed 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -10310,6 +10310,9 @@ void Game::playerBrowseMarket(uint32_t playerId, uint16_t itemId, uint8_t tier)
+ 	}
+ 
+ 	if (it.wareId == 0) {
++		// LunarisOT (m17): the client may list an item the server does not trade (S2's finding (9)): say so, the browse
++		// gets no answer
++		player->sendTextMessage(MESSAGE_MARKET, "This item cannot be traded on the Market.");
+ 		return;
+ 	}
+ 
+@@ -10674,12 +10677,14 @@ bool checkCanInitCreateMarketOffer(const std::shared_ptr<Player> &player, uint8_
+ 	}
+ 
+ 	if (!player->getAccount()) {
+-		offerStatus << "Failed to load player account";
++		// LunarisOT (m17): a server fault, still an error (the caller's line is a warning now)
++		g_logger().error("{} - Player {} had an error on init offer on the market: failed to load player account", __FUNCTION__, player->getName());
+ 		return false;
+ 	}
+ 
+ 	if (!player->isInMarket()) {
+-		offerStatus << "Failed to load market for player " << player->getName();
++		// LunarisOT (m17): nothing logged: a player pushed or teleported away from the depot leaves the Market without its
++		// client knowing (Player::onCreatureMove), and the next offer comes here (m17's review; L17)
+ 		return false;
+ 	}
+ 
+@@ -10694,7 +10699,7 @@ bool checkCanInitCreateMarketOffer(const std::shared_ptr<Player> &player, uint8_
+ 	}
+ 
+ 	if (type != MARKETACTION_BUY && type != MARKETACTION_SELL) {
+-		offerStatus << "Failed to process type " << type << "for player " << player->getName();
++		offerStatus << "Failed to process type " << static_cast<int>(type) << " for player " << player->getName(); // LunarisOT (m17): a number, not a character
+ 		return false;
+ 	}
+ 
+@@ -10704,7 +10709,9 @@ bool checkCanInitCreateMarketOffer(const std::shared_ptr<Player> &player, uint8_
+ 	}
+ 
+ 	if (it.id == 0 || it.wareId == 0) {
+-		offerStatus << "Failed to load offer or item id";
++		// LunarisOT (m17): the player is told, and nothing is logged: the clients list items the server does not trade
++		// (S2's finding (9); L17)
++		player->sendTextMessage(MESSAGE_MARKET, "This item cannot be traded on the Market.");
+ 		return false;
+ 	}
+ 
+@@ -10722,7 +10729,8 @@ bool checkCanInitCreateMarketOffer(const std::shared_ptr<Player> &player, uint8_
+ 
+ 	const uint32_t maxOfferCount = g_configManager().getNumber(MAX_MARKET_OFFERS_AT_A_TIME_PER_PLAYER);
+ 	if (maxOfferCount != 0 && IOMarket::getPlayerOfferCount(player->getGUID()) >= maxOfferCount) {
+-		offerStatus << "Player " << player->getName() << "excedeed max offer count " << maxOfferCount;
++		// LunarisOT (m17): nothing logged: a player at the offer limit is a normal case (no word to the player yet: a
++		// finding, real Tibia's words not known here; L17)
+ 		return false;
+ 	}
+ 
+@@ -10738,7 +10746,12 @@ void Game::playerCreateMarketOffer(uint32_t playerId, uint8_t type, uint16_t ite
+ 
+ 	// Make sure everything is ok before the create market offer starts
+ 	if (!checkCanInitCreateMarketOffer(player, type, it, amount, price, offerStatus)) {
+-		g_logger().error("{} - Player {} had an error on init offer on the market, error code: {}", __FUNCTION__, player->getName(), offerStatus.str());
++		// LunarisOT (m17): what is left is a value a client never sends (a price, a type, an amount): a warning; the
++		// player's own cases log nothing (exhausted, premium, an item the Market does not trade, away from the depot, at
++		// the offer limit: no reason given); no player is no name (it was read without a check)
++		if (player && !offerStatus.str().empty()) {
++			g_logger().warn("{} - Player {} had an error on init offer on the market, error code: {}", __FUNCTION__, player->getName(), offerStatus.str());
++		}
+ 		return;
+ 	}
+ 
