@@ -12,6 +12,9 @@ $tests = @(
 	'deploy\tests\tools_item_gleam.php'
 	# tools/git-stage-rows.php: a file's staged rows byte for byte, a CRLF file's every CR kept (client chat 3, 2026-10-07)
 	'deploy\tests\tools_git_stage_rows.php'
+	# tools/records-check.php reads a struck finding in every form the tracker uses: a strike it could not read made
+	# clashes that were not there and let a struck number be taken again (engine chat M, 2026-10-15; lesson L25)
+	'deploy\tests\tools_records_check.php'
 	# deploy/assets/drafts/phase-regalia/make_items.php: the Phase Regalia's in-between tones and detail pass (S2, 2026-10-07)
 	'deploy\tests\tools_make_items.php'
 	# tools/npc-audit/n3-apply.php keeps an NPC's own trade flag (quest lane 1, P0-G, 2026-10-07)

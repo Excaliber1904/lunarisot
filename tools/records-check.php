@@ -6,10 +6,12 @@
 // Checks:
 //   - deploy/LAUNCH-PLAN.md, the Decisions table: every D number once;
 //   - deploy/LESSONS.md: every L number once in the index and once as an entry, and each index row has its entry;
-//   - deploy/LAUNCH-PLAN.md, the "Findings" rows: a finding starts as "(N) **...". A row whose first finding number is
-//     above 1 continues its section's shared series (the Quests section's "(26)", "(49)", ...), and two such rows in one
-//     section never use the same number; within any row, a number starts at most one finding. Rows that count from (1)
-//     are their own lists and may repeat other rows' numbers.
+//   - deploy/LAUNCH-PLAN.md, the "Findings" rows: a finding starts as "(N) **...", struck as "(N) **~~...",
+//     "~~(N) **..." or "(N) ~~**..." (lesson L25, seen again 2026-10-15: the last form was not read, so a struck number
+//     left the check). A row whose first finding number is above 1 continues its section's shared series (the Quests
+//     section's "(26)", "(49)", ...), and two such rows in one section never use the same number; within any row, a
+//     number starts at most one finding. Rows that count from (1) are their own lists and may repeat other rows' numbers.
+//   tools\php\php.exe deploy\tests\tools_records_check.php tests it (tools-suite.ps1).
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
@@ -86,7 +88,7 @@ foreach ($plan as $i => $line) {
 	$rows++;
 	$row = trim($m[1]);
 	$short = mb_strlen($row) > 60 ? mb_substr($row, 0, 57) . '...' : $row;
-	preg_match_all('/\((\d{1,3})\) \*\*/', $line, $mm);
+	preg_match_all('/\((\d{1,3})\) (?:~~)?\*\*/', $line, $mm);
 	$numbers = array_map('intval', $mm[1]);
 	if (!$numbers) {
 		continue;

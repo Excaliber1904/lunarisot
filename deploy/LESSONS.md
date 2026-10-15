@@ -67,7 +67,7 @@ Template:
 | L22 | 2026-10-05 | Records | A records edit merged two tracker rows into one line | Read your own records diff; keep the next row's `\n| ` | Closed (repaired with the j-series records) |
 | L23 | 2026-10-06 | Git tooling | A split commit put code inside another function (`git-stage-hunks.php` offsets) | The tool fixed; compare a split commit with the working file | Closed |
 | L24 | 2026-10-06 | Tests, Canary | A walk test went through walls: `Creature:move(direction)` moves with FLAG_NOLIMIT | Ask `Tile:queryAdd` before each step; memory | Closed (sweep: 5 other tests, none wrong; finding (56)) |
-| L25 | 2026-10-06 | Records | Two chats took the same lesson or finding number (three times in one night) | `tools/records-check.php`; rule in CLAUDE.md 2; the quality gate | Closed; seen again 2026-10-07 (engine chat K: a strike written "(N) ~~**" hides its number from the check) |
+| L25 | 2026-10-06 | Records | Two chats took the same lesson or finding number (three times in one night) | `tools/records-check.php`; rule in CLAUDE.md 2; the quality gate; `deploy/tests/tools_records_check.php` (2026-10-15) | Closed; seen again 2026-10-07 (engine chat K: a strike written "(N) ~~**" hides its number from the check) and 2026-10-15 (engine chat M: the same strike; the check now reads that form) |
 | L26 | 2026-10-05 | Lunaris Client | Nobody could type into our new login screen: the screens were `focusable: false` and every test signed in by script | Real-input tests (`keys-run.ps1`, `deep-run.ps1`); memory `otclient-ltc` | Closed (sweep: every `focusable: false` and every text field a player types in) |
 | L27 | 2026-10-06 | Lunaris Client | Enter cancelled the login it started (key down vs press, held keys' repeats, OTClient's windows), and froze the client (c8) | Act on the press, ignore repeats; test with a real login that never answers; memory | Closed (sweep: every Enter and Escape handler; the Helper's Change Key fixed) |
 | L28 | 2026-10-05 | Lunaris Client | A button called another module's local function: it never did anything | Click every control and check its effect (deep-run); call only a module's globals | Closed (sweep: every cross-module call) |
@@ -713,6 +713,15 @@ Template:
   `(N) **~~head~~** ~~rest~~`, the same text). Other rows strike the same way (Astra 04's (3) and (16), among others).
   Prevention: strike a numbered finding as `(N) **~~head~~** ~~rest~~`; stronger: `records-check.php` also reads
   `(N) ~~**` as a finding (the review night, or the next chat that changes the tool).
+- **Seen again (2026-10-15, engine chat M):** the same strike. Engine chat M's records commit b2f0ee33 struck engine
+  chat K's (1) as `(N) ~~**head**~~`: K's row seemed to start at (2), joined Phase 6's shared series, and the check
+  reported 11 clashes with the quality review's row that were not there; five more of its strikes left the check's
+  view. Why it got through: the form was a rule in this lesson, not a check, and the check ran before the edits and
+  after the commit, never on the edited files before the commit. Fixed in da5b9d0e (the six strikes written
+  `(N) **~~head~~**`, the same text). Prevention, now a check: `records-check.php` reads `(N) ~~**` as a finding too
+  (test `deploy/tests/tools_records_check.php` in `tools-suite.ps1`; on the old check 3 of its 6 checks fail). The
+  check runs on the edited files right before the commit, and again after it. Sweep: 23 more strikes in the tracker
+  are written `(N) ~~**`; the check now reads them all, and no number is used twice.
 
 ### L26: Nobody could type into our new login screen (2026-10-05, Lunaris Client)
 
