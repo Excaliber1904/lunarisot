@@ -1,0 +1,42 @@
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index fb07d1f..821b772 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -2265,7 +2265,36 @@ ReturnValue Game::checkMoveItemToCylinder(const std::shared_ptr<Player> &player,
+ 	} else if (toCylinder->getTile()) {
+ 		const auto toHouseTile = toCylinder->getTile();
+ 		auto house = toHouseTile ? toHouseTile->getHouse() : nullptr;
+-		if (fromCylinder->getContainer()) {
++		// LunarisOT (m05, the reward wall chat's finding (11)): wherever the item comes from. Canary checked only a move out
++		// of a container, so a Store item carried out of its owner's house in a slot went onto any square, and anyone could
++		// pick it up there ("cannot be traded" bypassed). As from a container, a Store item now goes onto a square or into a
++		// player's slots (the player's square counts) only in a house its mover owns, and a container holding one not at
++		// all. A move onto a player's inventory goes where Player::queryDestination sends it (asked with the index the move
++		// uses, playerMoveItem's byte): into the store inbox (its slot) from anywhere but the floor of a house the mover does
++		// not own; into any other container (the backpack's slot, the inventory itself) never, the house too, as the
++		// container rule above says.
++		if (item->isStoreItem() && toCylinder->getPlayer()) {
++			int32_t destIndex = toPos.x == 0xFFFF && !(toPos.y & 0x40) ? static_cast<int32_t>(static_cast<uint8_t>(toPos.y)) : INDEX_WHEREEVER;
++			std::shared_ptr<Item> destItem = nullptr;
++			uint32_t destFlags = 0;
++			const auto &destination = toCylinder->queryDestination(destIndex, item, destItem, destFlags);
++			if (const auto &destContainer = destination ? destination->getContainer() : nullptr) {
++				if (!destContainer->isStoreInbox()) {
++					return RETURNVALUE_ITEMCANNOTBEMOVEDTHERE;
++				}
++				// (the item's own square: dragged from it or from its browse field)
++				const auto &fromTile = std::dynamic_pointer_cast<Tile>(item->getParent());
++				const auto &fromHouse = fromTile ? fromTile->getHouse() : nullptr;
++				if (fromHouse && fromHouse->getHouseAccessLevel(player) < HOUSE_OWNER) {
++					return RETURNVALUE_NOTPOSSIBLE;
++				}
++				if (item->hasOwner() && !item->isOwner(player)) {
++					return RETURNVALUE_ITEMISNOTYOURS;
++				}
++				return RETURNVALUE_NOERROR;
++			}
++		}
++		{
+ 			if (item->isStoreItem()) {
+ 				if (house && house->getHouseAccessLevel(player) < HOUSE_OWNER) {
+ 					return RETURNVALUE_NOTPOSSIBLE;

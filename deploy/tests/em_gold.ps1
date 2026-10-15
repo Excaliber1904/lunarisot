@@ -7,9 +7,11 @@
 # The parts (all by default, in this order):
 #   em01  em01_add_stack (m01, finding (101)): a stack that only partly fits never loses its rest
 #   em04  em04_inner_bags (m04, finding (120)): a full main backpack no longer hides its bags
+#   em05  em05_store_floor (m05, the reward wall chat's finding (11)): a Store item stays in the inbox, the depot and its
+#         owner's house
 #   em02  em02_change (m02, finding (110)): a payment's change is given once, what does not fit goes to the bank; then the
 #         tester logs out and in again for em02_relog (the change survives the save)
-param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em02')
+param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em02')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
