@@ -82,6 +82,9 @@ function packet(array $r): ?string
 		// (engine chat M, 2026-10-14) an NPC purchase from the open shop window: id, count (the item's count or subtype),
 		// amount, ignorecap, bags (protocolgame.cpp parsePlayerBuyOnShop; deploy/tests/em02_change.lua)
 		case 'npcbuy': return "\x7A" . u16((int)$r['id']) . u8((int)($r['count'] ?? 1)) . u16((int)$r['amount']) . u8((int)($r['ignorecap'] ?? 0)) . u8((int)($r['bags'] ?? 0));
+		// (engine chat M, 2026-10-15) a sale to the open shop window: id, count (the item's count or subtype), amount,
+		// ignoreequipped (protocolgame.cpp parsePlayerSellOnShop; deploy/tests/em23_shop_storage.lua)
+		case 'npcsell': return "\x7B" . u16((int)$r['id']) . u8((int)($r['count'] ?? 1)) . u16((int)$r['amount']) . u8((int)($r['ignoreequipped'] ?? 0));
 		// (engine chat M, 2026-10-14) the quick loot list a client sends at login and after each change: filter (0 skipped
 		// loot, 1 accepted loot) and one item, or none (protocolgame.cpp parseQuickLootBlackWhitelist; deploy/tests/em04_inner_bags.lua)
 		case 'lootlist': return "\x91" . u8((int)$r['filter']) . (empty($r['item']) ? u16(0) : u16(1) . u16((int)$r['item']));

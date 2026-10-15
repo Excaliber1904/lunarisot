@@ -1,0 +1,198 @@
+diff --git a/src/creatures/npcs/npc.cpp b/src/creatures/npcs/npc.cpp
+index 0468c4d..fceebf6 100644
+--- a/src/creatures/npcs/npc.cpp
++++ b/src/creatures/npcs/npc.cpp
+@@ -141,9 +141,11 @@ namespace {
+ 		return count;
+ 	}
+ 
+-	[[nodiscard]] uint32_t getSellPriceForItem(const std::vector<ShopBlock> &shopVector, uint16_t itemId) {
++	// LunarisOT (m23): an entry the shop window hides from the player buys nothing either (its storage not reached: a
++	// changed client sold to it, e.g. Grizzly Adams' demon trophy at 40,000 without the rank; the review of m23)
++	[[nodiscard]] uint32_t getSellPriceForItem(const std::vector<ShopBlock> &shopVector, uint16_t itemId, const Player &player) {
+ 		for (const ShopBlock &shopBlock : shopVector) {
+-			if (itemId == shopBlock.itemId && shopBlock.itemSellPrice != 0) {
++			if (itemId == shopBlock.itemId && shopBlock.itemSellPrice != 0 && Npc::isShopEntryShown(player, shopBlock)) {
+ 				return shopBlock.itemSellPrice;
+ 			}
+ 		}
+@@ -520,6 +522,44 @@ const std::vector<ShopBlock> &Npc::getShopItemVector(uint32_t playerGUID) const
+ 	return npcType->info.shopItemVector;
+ }
+ 
++// LunarisOT (m23): one entry for a purchase. The funds check took the item's last entry and the charge (npc:sellItem)
++// its first, neither by a fluid's kind: Bashira lists a vial of oil at 20 and a vial of water at 10, so 20 vials of water
++// passed the check at 10 each, failed the charge at 20, and the vials were the player's for nothing (the review of
++// m23; finding (171) said nothing was free)
++const ShopBlock* Npc::getShopBuyEntry(const Player &player, uint16_t itemId, uint8_t subType) const {
++	const ItemType &itemType = Item::items[itemId];
++	const ShopBlock* hidden = nullptr;
++	for (const ShopBlock &shopBlock : getShopItemVector(player.getGUID())) {
++		if (shopBlock.itemId != itemId || shopBlock.itemBuyPrice == 0 || (itemType.isFluidContainer() && shopBlock.itemSubType != subType)) {
++			continue;
++		}
++		if (isShopEntryShown(player, shopBlock)) {
++			return &shopBlock;
++		}
++		if (!hidden) {
++			hidden = &shopBlock;
++		}
++	}
++	return hidden;
++}
++
++bool Npc::isShopEntryShown(const Player &player, const ShopBlock &shopBlock) {
++	return shopBlock.itemStorageKey == 0 || player.getStorageValue(shopBlock.itemStorageKey) >= shopBlock.itemStorageValue;
++}
++
++uint64_t Npc::getShopBagsCost(uint16_t itemId, uint16_t amount, bool inBackpacks) {
++	return calculateBagsCost(Item::items[itemId], amount, inBackpacks);
++}
++
++bool Npc::canPayShopPurchase(const std::shared_ptr<Player> &player, uint64_t itemsCost, uint64_t bagsCost) const {
++	const uint64_t gold = player->getMoney() + player->getBankBalance();
++	if (getCurrency() == ITEM_GOLD_COIN) {
++		return gold >= itemsCost + bagsCost;
++	}
++	const Cylinder* cylinder = player.get();
++	return cylinder->getItemTypeCount(getCurrency()) >= itemsCost && gold >= bagsCost;
++}
++
+ bool Npc::isPushable() {
+ 	return npcType->info.pushable;
+ }
+@@ -753,13 +793,9 @@ void Npc::onPlayerBuyItem(const std::shared_ptr<Player> &player, uint16_t itemId
+ 		return;
+ 	}
+ 
+-	uint32_t buyPrice = 0;
+-	const auto &shopVector = getShopItemVector(player->getGUID());
+-	for (const ShopBlock &shopBlock : shopVector) {
+-		if (itemType.id == shopBlock.itemId && shopBlock.itemBuyPrice != 0) {
+-			buyPrice = shopBlock.itemBuyPrice;
+-		}
+-	}
++	// LunarisOT (m23): the price of the entry the charge reads (getShopBuyEntry)
++	const auto* shopEntry = getShopBuyEntry(*player, itemType.id, subType);
++	const uint32_t buyPrice = shopEntry ? shopEntry->itemBuyPrice : 0;
+ 
+ 	const uint64_t totalCost = static_cast<uint64_t>(buyPrice) * amount;
+ 	const uint64_t bagsCost = calculateBagsCost(itemType, amount, inBackpacks);
+@@ -814,7 +850,8 @@ void Npc::onPlayerSellAllLoot(const std::shared_ptr<Player> &player, bool ignore
+ 	phmap::flat_hash_map<uint16_t, LootSaleData> saleData;
+ 	saleData.reserve(shopVector.size());
+ 	for (const ShopBlock &shopBlock : shopVector) {
+-		if (shopBlock.itemSellPrice == 0) {
++		// LunarisOT (m23): not an entry the shop window hides from the player
++		if (shopBlock.itemSellPrice == 0 || !isShopEntryShown(*player, shopBlock)) {
+ 			continue;
+ 		}
+ 
+@@ -943,7 +980,7 @@ void Npc::onPlayerSellItem(const std::shared_ptr<Player> &player, uint16_t itemI
+ 
+ 	const auto &itemType = Item::items[itemId];
+ 	const auto &shopVector = getShopItemVector(player->getGUID());
+-	const auto sellPrice = getSellPriceForItem(shopVector, itemType.id);
++	const auto sellPrice = getSellPriceForItem(shopVector, itemType.id, *player);
+ 	if (sellPrice == 0) {
+ 		return;
+ 	}
+diff --git a/src/creatures/npcs/npc.hpp b/src/creatures/npcs/npc.hpp
+index 284b449..f183bba 100644
+--- a/src/creatures/npcs/npc.hpp
++++ b/src/creatures/npcs/npc.hpp
+@@ -70,6 +70,15 @@ public:
+ 	void setCurrency(uint16_t currency);
+ 
+ 	const std::vector<ShopBlock> &getShopItemVector(uint32_t playerGUID) const;
++	// LunarisOT (m23): the shop's entry a purchase of an item (of a fluid container: of its kind) is priced by: the first
++	// the shop window shows the player, else the first it hides. The checks and the charge read this one entry
++	const ShopBlock* getShopBuyEntry(const Player &player, uint16_t itemId, uint8_t subType) const;
++	// whether the shop window shows the player an entry (ProtocolGame::AddShopItem's rule: its storage reached)
++	static bool isShopEntryShown(const Player &player, const ShopBlock &shopBlock);
++	// the gold the shopping bags of a purchase cost, and whether the player has what a purchase costs (the shop's
++	// currency for the items, gold for the bags)
++	static uint64_t getShopBagsCost(uint16_t itemId, uint16_t amount, bool inBackpacks);
++	bool canPayShopPurchase(const std::shared_ptr<Player> &player, uint64_t itemsCost, uint64_t bagsCost) const;
+ 
+ 	bool isPushable() override;
+ 
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index a13efd0..e1c0b82 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -6038,11 +6038,10 @@ bool Player::hasShopItemForSale(uint16_t itemId, uint8_t subType) const {
+ 		return false;
+ 	}
+ 
+-	const ItemType &itemType = Item::items[itemId];
+-	const auto &shoplist = shopOwner->getShopItemVector(getGUID());
+-	return std::ranges::any_of(shoplist, [&](const ShopBlock &shopBlock) {
+-		return shopBlock.itemId == itemId && shopBlock.itemBuyPrice != 0 && (!itemType.isFluidContainer() || shopBlock.itemSubType == subType);
+-	});
++	// LunarisOT (m23): the entry the purchase is priced by (Npc::getShopBuyEntry), and one the shop window shows this
++	// player: an entry it hides (its storage not reached) was for sale to a changed client (P0-D's finding (79))
++	const auto* shopEntry = shopOwner->getShopBuyEntry(*this, itemId, subType);
++	return shopEntry && Npc::isShopEntryShown(*this, *shopEntry);
+ }
+ 
+ void Player::internalAddThing(const std::shared_ptr<Thing> &thing) {
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index 96cc819..e1d9b22 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -2841,12 +2841,12 @@ std::tuple<ReturnValue, uint32_t, uint32_t> Game::addItemBatch(const std::shared
+ 	uint32_t containersCreated = 0;
+ 	ReturnValue ret = RETURNVALUE_NOTPOSSIBLE;
+ 	if (dropOnMap) {
++		// LunarisOT (m23): no shopping bag is made on this path, so none is counted: each bought item that is a container
++		// was counted as one, and npc:sellItem charged 20 gold more for it than its checks had asked (a purchase with
++		// "ignore capacity" then failed its charge and kept the items: the review of m23)
+ 		for (const auto &item : items) {
+ 			auto returnError = internalAddItem(toCylinder->getTile(), item, INDEX_WHEREEVER, FLAG_NOLIMIT);
+ 			if (returnError == RETURNVALUE_NOERROR) {
+-				if (item->getContainer()) {
+-					containersCreated++;
+-				}
+ 				totalAdded += item->getItemCount();
+ 			}
+ 
+diff --git a/src/lua/functions/creatures/npc/npc_functions.cpp b/src/lua/functions/creatures/npc/npc_functions.cpp
+index 2799303..62dffc7 100644
+--- a/src/lua/functions/creatures/npc/npc_functions.cpp
++++ b/src/lua/functions/creatures/npc/npc_functions.cpp
+@@ -612,16 +612,26 @@ int NpcFunctions::luaNpcSellItem(lua_State* L) {
+ 		}
+ 	}
+ 
+-	uint64_t pricePerUnit = 0;
+-	const auto &shopVector = npc->getShopItemVector(player->getGUID());
+-	for (const ShopBlock &shopBlock : shopVector) {
+-		if (itemId == shopBlock.itemId && shopBlock.itemBuyPrice != 0) {
+-			pricePerUnit = shopBlock.itemBuyPrice;
+-			break;
+-		}
++	// LunarisOT (m23): the price of the entry the funds check read (Npc::getShopBuyEntry: the item's first entry here, its
++	// last there, neither by a fluid's kind), and the money checked before any item is made: the items came first, and a
++	// charge that failed only logged, the player keeping them
++	const auto* shopEntry = npc->getShopBuyEntry(*player, itemId, static_cast<uint8_t>(subType));
++	const uint64_t pricePerUnit = shopEntry ? shopEntry->itemBuyPrice : 0;
++	if (amount < 1) {
++		Lua::pushBoolean(L, false);
++		return 1;
++	}
++	const auto wanted = static_cast<uint16_t>(std::min<double>(amount, std::numeric_limits<uint16_t>::max()));
++	if (!npc->canPayShopPurchase(player, pricePerUnit * wanted, Npc::getShopBagsCost(itemId, wanted, inBackpacks))) {
++		// (Npc::onPlayerBuyItem checked the same before the shop's script: only a script that sells without it gets here)
++		g_logger().warn("[NpcFunctions::luaNpcSellItem] - Player {} cannot pay for {}x item {} at npc {}: nothing sold", player->getName(), wanted, itemId, npc->getName());
++		Lua::pushBoolean(L, false);
++		return 1;
+ 	}
+ 
+-	const auto &[_, itemsPurchased, backpacksPurchased] = g_game().createItem(player, itemId, amount, subType, actionId, ignoreCap, inBackpacks ? ITEM_SHOPPING_BAG : 0);
++	// (what was checked is what is made; with "ignore capacity" everything drops below and no shopping bag is made or
++	// charged: Game::addItemBatch)
++	const auto &[_, itemsPurchased, backpacksPurchased] = g_game().createItem(player, itemId, wanted, subType, actionId, ignoreCap, inBackpacks ? ITEM_SHOPPING_BAG : 0);
+ 
+ 	std::stringstream ss;
+ 	const uint64_t itemCost = itemsPurchased * pricePerUnit;
