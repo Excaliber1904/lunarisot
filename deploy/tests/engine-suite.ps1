@@ -61,6 +61,8 @@ $tests = @(
 	@{ Name = 'k04_kv_removed_keys'; Bots = 1; Seconds = 40 },
 	# (engine chat M, m13: a scope's keys() from the database, its prefix matched as written: J's finding (47))
 	@{ Name = 'em13_kv_prefix'; Bots = 0; Seconds = 15 },
+	# (engine chat M, 2026-10-15: m21, a creature search answers its own range from the spectators' cache: C3's finding (5))
+	@{ Name = 'em21_spectators_range'; Bots = 0; Seconds = 15 },
 	@{ Name = 'up4080_respawn'; Bots = 0; Seconds = 230 },
 	# (rw01, the reward wall chat: a summon gone 2 floors from its master; Bot Tester 3, put back by the test)
 	@{ Name = 'sz_summon_floors'; Bots = 3; Seconds = 20 },

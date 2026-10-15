@@ -1,0 +1,113 @@
+diff --git a/src/map/spectators.cpp b/src/map/spectators.cpp
+index 3391a78..1399ad2 100644
+--- a/src/map/spectators.cpp
++++ b/src/map/spectators.cpp
+@@ -14,6 +14,19 @@
+ 
+ phmap::flat_hash_map<Position, SpectatorsCache> Spectators::spectatorsCache;
+ 
++namespace {
++	// LunarisOT (m21): getSpectators' own test of the x and y range, for a list made for a wider one: from the centre to
++	// the creature, a creature on another floor shifted as the client draws it (Position::getOffsetZ). The floors need no
++	// test: a list at one centre was made for the same floors
++	bool inRange(const std::shared_ptr<Creature> &creature, const Position &centerPos, int32_t minRangeX, int32_t maxRangeX, int32_t minRangeY, int32_t maxRangeY) {
++		const auto &specPos = creature->getPosition();
++		const int32_t offsetZ = Position::getOffsetZ(centerPos, specPos);
++		const int32_t dx = specPos.x - offsetZ - centerPos.x;
++		const int32_t dy = specPos.y - offsetZ - centerPos.y;
++		return dx >= minRangeX && dx <= maxRangeX && dy >= minRangeY && dy <= maxRangeY;
++	}
++}
++
+ void Spectators::clearCache() {
+ 	spectatorsCache.clear();
+ }
+@@ -57,16 +70,16 @@ bool Spectators::checkCache(const SpectatorsCache::FloorData &specData, bool onl
+ 		CreatureVector spectators;
+ 		spectators.reserve(creatures.size());
+ 		for (const auto &creature : *list) {
+-			const auto &specPos = creature->getPosition();
+-			if ((centerPos.x - specPos.x >= minRangeX
+-			     && centerPos.y - specPos.y >= minRangeY
+-			     && centerPos.x - specPos.x <= maxRangeX
+-			     && centerPos.y - specPos.y <= maxRangeY
+-			     && (multifloor || specPos.z == centerPos.z)
+-			     && ((onlyPlayers && creature->getPlayerRaw())
+-			         || (onlyMonsters && creature->getMonsterRaw())
+-			         || (onlyNpcs && creature->getNpcRaw())))
+-			    || (!onlyPlayers && !onlyMonsters && !onlyNpcs)) {
++			// LunarisOT (m21): the range holds for every query; "every kind of creature" only drops the kind filter (it
++			// took every cached creature, in range or not: C3's finding (5), a range-1 search found creatures 5 squares away);
++			// and the range is read as getSpectators reads it (it was mirrored: a query reaching further east than west
++			// missed what lay east)
++			if (inRange(creature, centerPos, minRangeX, maxRangeX, minRangeY, maxRangeY)
++			    && (multifloor || creature->getPosition().z == centerPos.z)
++			    && ((onlyPlayers && creature->getPlayerRaw())
++			        || (onlyMonsters && creature->getMonsterRaw())
++			        || (onlyNpcs && creature->getNpcRaw())
++			        || (!onlyPlayers && !onlyMonsters && !onlyNpcs))) {
+ 				spectators.emplace_back(creature);
+ 			}
+ 		}
+@@ -170,6 +183,14 @@ Spectators Spectators::find(const Position &centerPos, bool multifloor, bool onl
+ 		return *this;
+ 	}
+ 
++	// LunarisOT (m21): the range asked for. A list is made for its cache's whole range, and the answer is what lies in the
++	// asked range: a widened cache answered with all of its new range, a list made for a smaller range than its cache's
++	// was kept as the whole cache's, and the lists made before a widening stayed as they were (the review of m21)
++	const int32_t askedMinX = minRangeX;
++	const int32_t askedMaxX = maxRangeX;
++	const int32_t askedMinY = minRangeY;
++	const int32_t askedMaxY = maxRangeY;
++
+ 	const auto &it = spectatorsCache.find(centerPos);
+ 	const bool cacheFound = it != spectatorsCache.end();
+ 	if (cacheFound) {
+@@ -180,6 +201,11 @@ Spectators Spectators::find(const Position &centerPos, bool multifloor, bool onl
+ 			cache.minRangeY = minRangeY = std::min<int32_t>(minRangeY, cache.minRangeY);
+ 			cache.maxRangeX = maxRangeX = std::max<int32_t>(maxRangeX, cache.maxRangeX);
+ 			cache.maxRangeY = maxRangeY = std::max<int32_t>(maxRangeY, cache.maxRangeY);
++			// (every list was made for the old range: each is made again for the new one when asked for)
++			cache.creatures = {};
++			cache.monsters = {};
++			cache.npcs = {};
++			cache.players = {};
+ 		} else {
+ 			const bool checkDistance = minRangeX != cache.minRangeX || maxRangeX != cache.maxRangeX || minRangeY != cache.minRangeY || maxRangeY != cache.maxRangeY;
+ 
+@@ -204,6 +230,11 @@ Spectators Spectators::find(const Position &centerPos, bool multifloor, bool onl
+ 			} else if (checkCache(cache.creatures, false, false, false, centerPos, checkDistance, multifloor, minRangeX, maxRangeX, minRangeY, maxRangeY)) {
+ 				return *this;
+ 			}
++			// (no list of this kind yet: made for the cache's range)
++			minRangeX = cache.minRangeX;
++			maxRangeX = cache.maxRangeX;
++			minRangeY = cache.minRangeY;
++			maxRangeY = cache.maxRangeY;
+ 		}
+ 	}
+ 
+@@ -223,9 +254,20 @@ Spectators Spectators::find(const Position &centerPos, bool multifloor, bool onl
+ 	}
+ 
+ 	if (!spectators.empty()) {
+-		insertAll(spectators);
+-
+ 		creatureList->insert(creatureList->end(), spectators.begin(), spectators.end());
++
++		if (minRangeX == askedMinX && maxRangeX == askedMaxX && minRangeY == askedMinY && maxRangeY == askedMaxY) {
++			insertAll(spectators);
++		} else {
++			CreatureVector asked;
++			asked.reserve(spectators.size());
++			for (const auto &creature : spectators) {
++				if (inRange(creature, centerPos, askedMinX, askedMaxX, askedMinY, askedMaxY)) {
++					asked.emplace_back(creature);
++				}
++			}
++			insertAll(asked);
++		}
+ 	}
+ 
+ 	return *this;
