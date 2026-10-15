@@ -12,12 +12,14 @@
 #   em07  em07_moved_event (m07, playtest chat C's finding (146)): the moved-item event only after a move that happened
 #   em14  em14_send_back (m14, quest lane 2's finding (145)): a player who holds an arrow key against a send-back gate
 #         is always sent back (the teleport guard), at three walking speeds
+#   em15  em15_from_position (m15, m14's review): a gate sends a player back to the square it came from, also when the
+#         player dragged its own character onto it or levitated onto it
 #   em09  em09_offline_exiva (m09, C4's finding (15); m11): an offline save keeps a player's Exiva settings and
 #         conditions, and a relog reads the settings as they were written (run while the tester is online, and again
 #         after its last logout)
 #   em02  em02_change (m02, finding (110)): a payment's change is given once, what does not fit goes to the bank; then the
 #         tester logs out and in again for em02_relog (the change survives the save)
-param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em14,em09,em02')
+param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em14,em15,em09,em02')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
@@ -84,7 +86,8 @@ function Stop-Client($client, [string]$label) {
 & $php "$PSScriptRoot\em_tester.php" "--server=$Server" make
 if ($LASTEXITCODE -ne 0) { throw 'the tester could not be made' }
 try {
-	$client = Start-Client 'first' 300
+	# (the client's lifetime covers every part: 300 s ended mid-em14 once em14 and em15 were added, 2026-10-15)
+	$client = Start-Client 'first' 900
 	if ($wanted -contains 'em01') {
 		Invoke-ServerTest 'em01_add_stack' 60
 	}
@@ -100,6 +103,9 @@ try {
 	if ($wanted -contains 'em14') {
 		# (G4 and G5 make the guard refuse a teleport each, on purpose)
 		Invoke-ServerTest 'em14_send_back' 150 '' @('\[Game::internalTeleport\] - Blocked rate-limited teleport for creature Gold Tester at position')
+	}
+	if ($wanted -contains 'em15') {
+		Invoke-ServerTest 'em15_from_position' 60
 	}
 	if ($wanted -contains 'em09') {
 		Invoke-ServerTest 'em09_offline_exiva' 20 '-online' # (its second run, offline, comes after the logout)

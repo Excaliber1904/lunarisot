@@ -1,0 +1,32 @@
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index 6c536ba..e919494 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -1848,6 +1848,10 @@ ReturnValue Game::internalMoveCreature(const std::shared_ptr<Creature> &creature
+ 	// LunarisOT (m14): the step, before the move (its step-in scripts run inside it); a floor change below keeps its start
+ 	const Position stepFrom = creature->getPosition();
+ 	creature->rememberStep(stepFrom, toTile->getPosition());
++	// LunarisOT (m15): and the square it came from is its step events' fromPosition, for every move: a walk and a push
++	// set it already, Creature:move(tile) (levitate) and a player moving itself did not (a gate sent a levitating player
++	// to wherever it had last walked from: m14's review); Map::moveCreature keeps it for step events it runs later
++	creature->setLastPosition(stepFrom);
+ 	map.moveCreature(creature, toTile);
+ 	if (creature->getParent() != toTile) {
+ 		return RETURNVALUE_NOERROR;
+diff --git a/src/map/map.cpp b/src/map/map.cpp
+index 703ccd3..d243d92 100644
+--- a/src/map/map.cpp
++++ b/src/map/map.cpp
+@@ -465,7 +465,12 @@ void Map::moveCreature(const std::shared_ptr<Creature> &creature, const std::sha
+ 		spectator->onCreatureMove(creature, newTile, newPos, oldTile, oldPos, teleport);
+ 	}
+ 
++	// LunarisOT (m15): the step events see the square this move came from, also when they run later (a walk task defers
++	// them): by then another move of the creature, or a push it made (Game::playerMoveCreature sets the pusher's), may
++	// have set another, and a gate sent the player back onto the gate itself (m14's and m15's reviews)
++	const Position eventFrom = creature->getLastPosition();
+ 	auto events = [=] {
++		creature->setLastPosition(eventFrom);
+ 		oldTile->postRemoveNotification(creature, newTile, 0);
+ 		newTile->postAddNotification(creature, oldTile, 0);
+ 		g_game().afterCreatureZoneChange(creature, fromZones, toZones);
