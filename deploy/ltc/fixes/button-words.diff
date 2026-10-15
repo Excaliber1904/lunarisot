@@ -1,0 +1,40 @@
+diff --git a/data/styles/10-buttons.otui b/data/styles/10-buttons.otui
+index 4623116..7d8c9ec 100644
+--- a/data/styles/10-buttons.otui
++++ b/data/styles/10-buttons.otui
+@@ -2,12 +2,17 @@ Button < UIButton
+   font: cipsoftFont
+   color: #dfdfdfff
+   size: 43 20
+-  text-offset: 0 2
++  // Lunaris Client (button-words.diff, chat D, 2026-10-15): the words where CipSoft's 15.11 client draws them, 1 px
++  // higher than OTClient's 0 2 (measured on the Reward Wall's History: letters from 7 rows below the button's top)
++  text-offset: 0 1
+   image-source: /images/ui/buttons
+   image-clip: 0 0 43 20
+   image-border: 1
+   padding: 10
+   opacity: 1.0
++  // (button-words.diff) the value its disabled state changes, so the state's end puts it back (check-styles.ps1;
++  // only text fields read it)
++  change-cursor-image: true
+ 
+   $hover !disabled:
+     image-clip: 0 0 43 20
+@@ -234,12 +239,15 @@ BigPremiumButton < UIButton
+   image-source: /images/ui/getpremium
+   image-clip: 0 0 128 37
+   image-border: 3
++  // (button-words.diff) the opacity its disabled state changes, so the state's end puts it back (check-styles.ps1)
++  opacity: 1.0
+   $pressed:
+     image-clip: 0 37 128 37
+   $!on:
+     image-clip: 0 74 128 37
++  // (button-words.diff) no colour: the button has no words of its own, and a colour set here would stay after the
++  // state (it is never disabled: the Reward Wall's premium button)
+   $disabled:
+-    color: #dfdfdf88
+     opacity: 0.8
+ 
+ MiniPremiumButton < UIButton

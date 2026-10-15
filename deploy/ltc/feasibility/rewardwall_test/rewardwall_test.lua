@@ -649,6 +649,22 @@ local function checkLayout(label)
 		end
 	end
 	T.check(#off == 0, label .. ': every part sits where CipSoft\'s does, within 1 px (' .. (#off > 0 and table.concat(off, '; ') or 'all ' .. #LAYOUT) .. ')')
+	-- (chat D, 2026-10-15, button-words.diff) the words of the client-wide Button style where CipSoft's are: History's and
+	-- Close's letters from y 493 of the window (the owner's picture; OTClient's text offset 0 2 drew them from 494)
+	local words = {}
+	for _, id in ipairs({ 'historyButton', 'closeButton' }) do
+		local b = find(id)
+		if b then
+			local r, size, offset = b:getRect(), b:getTextSize(), b:getTextOffset()
+			local top = r.y - base.y + math.floor((r.height - size.height) / 2) + offset.y
+			if top ~= 493 then
+				words[#words + 1] = string.format('%s from %d', id, top)
+			end
+		else
+			words[#words + 1] = id .. ' missing'
+		end
+	end
+	T.check(#words == 0, label .. ': the buttons\' words from y 493, as CipSoft\'s (' .. (#words > 0 and table.concat(words, '; ') or 'yes') .. ')')
 	-- the timer's words centred in their box, and the longest countdown fits it
 	local timer = find('timeLeft')
 	if timer then
