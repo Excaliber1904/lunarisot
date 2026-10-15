@@ -1,25 +1,31 @@
 <?php
-// The throwaway "Gold Tester" of deploy/tests/em_gold.ps1 (engine chat M, 2026-10-14): a level-25 knight on Bot Tester
-// 3's test account, made from Bot Tester 3's players row with no items and an empty bank (the test gives it what each
-// case needs), and removed again with everything that belongs to it: the players row, whose tables follow it by their
-// foreign keys, and its kv_store keys, which have none (lesson L06; the runner removes them through the engine first,
-// em_tester_keys.lua). The same as playtest chat C's deploy/tests/eq_tester.php, with its own name, so the two never
-// meet. Only a test server's test account; never run while the character is online.
-//   tools\php\php.exe deploy\tests\em_tester.php [--server=2] make|remove
+// The throwaway testers of engine chat M's runners (2026-10-14): "Gold Tester" (deploy/tests/em_gold.ps1, on Bot Tester
+// 3's test account) and "Trade Tester" (deploy/tests/em_trade.ps1, on Bot Tester 4's), level-25 knights made from their
+// bot's players row with no items and an empty bank (the test gives each what its cases need), and removed again with
+// everything that belongs to them: the players row, whose tables follow it by their foreign keys, and the kv_store
+// keys, which have none (lesson L06; the runners remove them through the engine first, em_tester_keys.lua). The same as
+// playtest chat C's deploy/tests/eq_tester.php, with their own names, so they never meet. Only these two names; only a
+// test server's test accounts; never run while the character is online.
+//   tools\php\php.exe deploy\tests\em_tester.php [--server=2] [--name="Trade Tester"] make|remove
 declare(strict_types=1);
 
 $R = dirname(__DIR__, 2);
 $server = 1;
 $mode = '';
+$name = 'Gold Tester';
 foreach (array_slice($argv, 1) as $a) {
 	if (preg_match('/^--server=([12])$/', $a, $sm)) {
 		$server = (int)$sm[1];
+	} elseif (preg_match('/^--name=(.+)$/', $a, $nm)) {
+		$name = $nm[1];
 	} else {
 		$mode = $a;
 	}
 }
-if (!in_array($mode, ['make', 'remove'], true)) {
-	fwrite(STDERR, "usage: em_tester.php [--server=2] make|remove\n");
+// (the bot whose account and row each tester is made from)
+$SOURCES = ['Gold Tester' => 'Bot Tester 3', 'Trade Tester' => 'Bot Tester 4'];
+if (!in_array($mode, ['make', 'remove'], true) || !isset($SOURCES[$name])) {
+	fwrite(STDERR, "usage: em_tester.php [--server=2] [--name=\"Gold Tester\"|\"Trade Tester\"] make|remove\n");
 	exit(2);
 }
 $config = (string)file_get_contents($server === 2 ? "$R/server2/config.lua" : "$R/server/config.lua");
@@ -27,8 +33,8 @@ preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', $config, $m);
 $setting = fn(string $key, string $default) => preg_match('/^' . $key . '\s*=\s*"([^"]*)"/m', $config, $sv) ? $sv[1] : $default;
 $pdo = new PDO('mysql:host=' . $setting('mysqlHost', '127.0.0.1') . ';dbname=' . $setting('mysqlDatabase', 'canary') . ';charset=utf8mb4', $setting('mysqlUser', 'canary'), $m[1] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
 
-const NAME = 'Gold Tester';
-const SOURCE = 'Bot Tester 3';
+define('NAME', $name);
+define('SOURCE', $SOURCES[$name]);
 
 function one(PDO $pdo, string $sql, array $args = []): ?array
 {

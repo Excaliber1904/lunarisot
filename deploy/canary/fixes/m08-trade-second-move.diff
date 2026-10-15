@@ -1,0 +1,159 @@
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index ba12070..b5eb174 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -5746,6 +5746,14 @@ void Game::playerRequestTrade(uint32_t playerId, const Position &pos, uint8_t st
+ 		return;
+ 	}
+ 
++	// LunarisOT (m08, its review): what cannot be moved cannot be handed over (the gold pouch, a hireling lamp: untradeable
++	// in real Tibia). The trade's test of it ignored that (FLAG_IGNORENOTMOVABLE), its move did not: the other player's
++	// item moved first, this one never followed
++	if (!tradeItem->isMovable()) {
++		player->sendCancelMessage(RETURNVALUE_ITEMUNTRADEABLE);
++		return;
++	}
++
+ 	if (g_configManager().getBoolean(ONLY_INVITED_CAN_MOVE_HOUSE_ITEMS)) {
+ 		if (std::shared_ptr<HouseTile> houseTile = std::dynamic_pointer_cast<HouseTile>(tradeItem->getTile())) {
+ 			const auto &house = houseTile->getHouse();
+@@ -5932,9 +5940,64 @@ void Game::playerAcceptTrade(uint32_t playerId) {
+ 
+ 		bool isSuccess = false;
+ 
+-		ReturnValue ret1 = internalAddItem(tradePartner, tradeItem1, INDEX_WHEREEVER, 0, true);
+-		ReturnValue ret2 = internalAddItem(player, tradeItem2, INDEX_WHEREEVER, 0, true);
+-		if (ret1 == RETURNVALUE_NOERROR && ret2 == RETURNVALUE_NOERROR) {
++		// LunarisOT (m08, playtest chat C's finding (147)): a trade moves both items or neither. Canary tested where each item
++		// could go (merging into a stack the player carried), moved the first, then the second without reading its answer:
++		// when the second failed, the first was gone and the second never came (a worn ring traded for coins). Now each item
++		// goes to a place found by the rule of its move, the first free one (FLAG_IGNOREAUTOSTACK, the flag of Canary's
++		// moves), and the second is read: if it cannot go, the first comes back. The first is moved to its place itself, so
++		// it merges into no stack there and arrives as one known object (a stack moves as a copy of itself: an undo by the
++		// old pointer finds nothing, m08's review). The second's place is found again after the first has left: the room
++		// and the weight that frees count, as in Canary's moves.
++		const auto findPlace = [](const std::shared_ptr<Player> &receiver, const std::shared_ptr<Item> &item, std::shared_ptr<Cylinder> &place, int32_t &placeIndex) {
++			placeIndex = INDEX_WHEREEVER;
++			// (a player can accept before the other has offered anything: Canary's test add answered "not possible")
++			if (!item) {
++				place = receiver;
++				return RETURNVALUE_NOTPOSSIBLE;
++			}
++			uint32_t placeFlags = FLAG_IGNOREAUTOSTACK;
++			std::shared_ptr<Item> placeItem = nullptr;
++			place = receiver->queryDestination(placeIndex, item, placeItem, placeFlags);
++			ReturnValue placeRet = place->queryAdd(placeIndex, item, item->getItemCount(), placeFlags);
++			if (placeRet == RETURNVALUE_NOERROR) {
++				uint32_t maxQueryCount = 0;
++				placeRet = place->queryMaxCount(placeIndex, item, item->getItemCount(), maxQueryCount, placeFlags);
++			}
++			return placeRet;
++		};
++		std::shared_ptr<Cylinder> place1 = nullptr;
++		std::shared_ptr<Cylinder> place2 = nullptr;
++		int32_t placeIndex1 = INDEX_WHEREEVER;
++		int32_t placeIndex2 = INDEX_WHEREEVER;
++		ReturnValue ret1 = findPlace(tradePartner, tradeItem1, place1, placeIndex1);
++		ReturnValue ret2 = findPlace(player, tradeItem2, place2, placeIndex2);
++		// (an item that cannot be moved cannot be handed over: refused at the request, see there)
++		if (tradeItem1 && !tradeItem1->isMovable()) {
++			ret1 = RETURNVALUE_NOTMOVABLE;
++		}
++		if (tradeItem2 && !tradeItem2->isMovable()) {
++			ret2 = RETURNVALUE_NOTMOVABLE;
++		}
++		// (no room or weight for the second item yet, but the first frees them when it leaves: it lies in a bag this player
++		// wears (the store inbox and a house's transfer box are no place the search uses), that bag would take the second
++		// item, and the capacity left once the first has gone carries it (free capacity stops at 0: a player already over
++		// it passed). Only then is the first moved before the second's place is known: a move that cannot help and comes
++		// back ran equip scripts and dropped quick loot containers for nothing, m08's second and third reviews)
++		bool firstMakesRoom = false;
++		if ((ret2 == RETURNVALUE_NOTENOUGHROOM || ret2 == RETURNVALUE_CONTAINERNOTENOUGHROOM || ret2 == RETURNVALUE_NOTENOUGHCAPACITY) && tradeItem1 && tradeItem2 && tradeItem1->getHoldingPlayer() == player) {
++			const auto &bag1 = std::dynamic_pointer_cast<Container>(tradeItem1->getParent());
++			std::shared_ptr<Cylinder> worn = bag1;
++			while (worn && worn->getParent() && worn->getParent() != player) {
++				worn = worn->getParent();
++			}
++			const int32_t wornSlot = worn ? player->getThingIndex(worn) : -1;
++			const bool carries = !player->hasFlag(PlayerFlags_t::CannotPickupItem)
++				&& (player->hasFlag(PlayerFlags_t::HasInfiniteCapacity) || static_cast<int64_t>(player->getCapacity()) - player->inventoryWeight + tradeItem1->getWeight() >= tradeItem2->getWeight());
++			// (a bag filled past its capacity by a script gets no free place from it)
++			firstMakesRoom = bag1 && wornSlot >= CONST_SLOT_FIRST && wornSlot <= CONST_SLOT_AMMO && carries && bag1->size() <= bag1->capacity()
++				&& bag1->queryAdd(0, tradeItem2, tradeItem2->getItemCount(), FLAG_NOLIMIT) == RETURNVALUE_NOERROR;
++		}
++		if (ret1 == RETURNVALUE_NOERROR && (ret2 == RETURNVALUE_NOERROR || firstMakesRoom)) {
+ 			ret1 = internalRemoveItem(tradeItem1, tradeItem1->getItemCount(), true);
+ 			ret2 = internalRemoveItem(tradeItem2, tradeItem2->getItemCount(), true);
+ 			if (ret1 == RETURNVALUE_NOERROR && ret2 == RETURNVALUE_NOERROR) {
+@@ -5943,15 +6006,63 @@ void Game::playerAcceptTrade(uint32_t playerId) {
+ 
+ 				uint32_t count1 = tradeItem1->getItemCount();
+ 				uint32_t count2 = tradeItem2->getItemCount();
++				// the first item's place, to come back to (the items of a square with a browse field open lie on the square)
++				std::shared_ptr<Cylinder> origin1 = cylinder1;
++				if (const auto &tile1 = cylinder1->getTile(); tile1 && browseFields.contains(tile1) && browseFields[tile1].lock() == cylinder1) {
++					origin1 = tile1;
++				}
++				const int32_t originIndex1 = origin1->getThingIndex(tradeItem1);
++
++				std::shared_ptr<Item> moved1 = nullptr;
++				ret1 = internalMoveItem(cylinder1, place1, placeIndex1, tradeItem1, count1, &moved1, FLAG_IGNOREAUTOSTACK, nullptr, tradeItem2);
++				if (ret1 == RETURNVALUE_NOERROR && moved1) {
++					ret2 = findPlace(player, tradeItem2, place2, placeIndex2);
++					if (ret2 == RETURNVALUE_NOERROR) {
++						ret2 = internalMoveItem(cylinder2, player, INDEX_WHEREEVER, tradeItem2, count2, nullptr, FLAG_IGNOREAUTOSTACK);
++						if (ret2 != RETURNVALUE_NOERROR) {
++							g_logger().error("[{}] - {}'s traded item {} did not move to {} although its place was found", __FUNCTION__, tradePartner->getName(), tradeItem2->getID(), player->getName());
++						}
++					}
++					if (ret2 == RETURNVALUE_NOERROR) {
++						tradeItem1->onTradeEvent(ON_TRADE_TRANSFER, tradePartner);
++						tradeItem2->onTradeEvent(ON_TRADE_TRANSFER, player);
+ 
+-				ret1 = internalMoveItem(cylinder1, tradePartner, INDEX_WHEREEVER, tradeItem1, count1, nullptr, FLAG_IGNOREAUTOSTACK, nullptr, tradeItem2);
+-				if (ret1 == RETURNVALUE_NOERROR) {
+-					internalMoveItem(cylinder2, player, INDEX_WHEREEVER, tradeItem2, count2, nullptr, FLAG_IGNOREAUTOSTACK);
+-
+-					tradeItem1->onTradeEvent(ON_TRADE_TRANSFER, tradePartner);
+-					tradeItem2->onTradeEvent(ON_TRADE_TRANSFER, player);
+-
+-					isSuccess = true;
++						isSuccess = true;
++					} else {
++						// the first item back to its place, as an exchange that fails goes back (l01): with no check of room
++						// or weight, since it lay there a moment ago (a worn backpack's capacity bonus left with it: m08's
++						// review). A container takes it at the front; a square anywhere on it
++						const auto &at = moved1->getParent();
++						const auto &originPlayer = origin1->getPlayer();
++						if (at && originIndex1 != -1 && !(originPlayer && originPlayer->getInventoryItem(static_cast<Slots_t>(originIndex1)))) {
++							const int32_t atIndex = at->getThingIndex(moved1);
++							at->removeThing(moved1, moved1->getItemCount());
++							origin1->addThing(originPlayer ? originIndex1 : 0, moved1);
++							if (atIndex != -1) {
++								at->postRemoveNotification(moved1, origin1, atIndex);
++							}
++							const int32_t backIndex = origin1->getThingIndex(moved1);
++							if (backIndex != -1) {
++								origin1->postAddNotification(moved1, at, backIndex);
++							}
++							if (!moved1->isRemoved()) {
++								moved1->startDecaying();
++							}
++							// (a worn quiver's slot shows its count, as after any move: internalMoveItem)
++							for (const auto &cylinder : { at, origin1 }) {
++								const auto &quiver = cylinder->getItem();
++								if (quiver && quiver->isQuiver() && quiver->getHoldingPlayer() && quiver->getHoldingPlayer()->getThing(CONST_SLOT_RIGHT) == quiver) {
++									quiver->getHoldingPlayer()->sendInventoryItem(CONST_SLOT_RIGHT, quiver);
++								}
++							}
++						} else {
++							// (its slot taken meanwhile: only a script could do that) into the player's bags, or at its feet
++							g_logger().error("[{}] - {}'s traded item {} could not go back to its place after {}'s part of the trade failed", __FUNCTION__, player->getName(), moved1->getID(), tradePartner->getName());
++							if (at && internalMoveItem(at, player, INDEX_WHEREEVER, moved1, moved1->getItemCount(), nullptr, FLAG_NOLIMIT) != RETURNVALUE_NOERROR) {
++								internalMoveItem(at, player->getTile(), INDEX_WHEREEVER, moved1, moved1->getItemCount(), nullptr, FLAG_NOLIMIT);
++							}
++						}
++					}
+ 				}
+ 			}
+ 		}

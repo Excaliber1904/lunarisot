@@ -21,11 +21,17 @@ function EM.bankText(amount)
 	return amount == 1 and "1 gold coin transferred to your bank." or string.format(EM.BANK_TEXT, amount)
 end
 
--- ------------------------------------------------------------------------ the scripted client (as eq_moves.lua's)
+-- ------------------------------------------------------------------------ the scripted clients (as eq_moves.lua's)
 EM.CLIENT_DIR = os.getenv("TIBIAOT_TEST_DIR") .. "/../../logs/pr-client-" .. (configManager.getNumber(configKeys.GAME_PORT) == 7272 and "2" or "1")
 
-function EM.readAck()
-	local file = io.open(EM.CLIENT_DIR .. "/" .. EM.SLUG .. ".ack", "r")
+-- a character's request and answer files are named by its slug ("Gold Tester": gold-tester.req, as pr_client.php does)
+local function slugOf(name)
+	return (name:lower():gsub("[^a-z0-9]+", "-"))
+end
+
+--- The last answer of the client playing `name`: its request number and the server's texts of that second.
+function EM.readAckOf(name)
+	local file = io.open(EM.CLIENT_DIR .. "/" .. slugOf(name) .. ".ack", "r")
 	if not file then
 		return nil, {}
 	end
@@ -39,35 +45,48 @@ function EM.readAck()
 	return tonumber(text:match('"n":(%d+)')), texts
 end
 
--- requests are numbered on from the last answer, so several tests can share one client session
-local sent = EM.readAck() or 0
+function EM.readAck()
+	return EM.readAckOf(EM.NAME)
+end
 
-function EM.send(op, fields)
-	sent = sent + 1
-	local parts = { string.format('"n":%d', sent), string.format('"op":"%s"', op) }
+-- requests are numbered on from each client's last answer, so several tests can share one client session
+local sent = {}
+
+--- Sends `op` with `fields` (numbers) to the client playing `name`; returns the request's number.
+function EM.sendAs(name, op, fields)
+	sent[name] = (sent[name] or EM.readAckOf(name) or 0) + 1
+	local parts = { string.format('"n":%d', sent[name]), string.format('"op":"%s"', op) }
 	for key, value in pairs(fields or {}) do
 		parts[#parts + 1] = string.format('"%s":%.0f', key, value)
 	end
-	local path = EM.CLIENT_DIR .. "/" .. EM.SLUG .. ".req"
+	local path = EM.CLIENT_DIR .. "/" .. slugOf(name) .. ".req"
 	local file = assert(io.open(path .. ".tmp", "w"))
 	file:write("{" .. table.concat(parts, ",") .. "}")
 	file:close()
 	for _ = 1, 20 do
 		os.remove(path)
 		if os.rename(path .. ".tmp", path) then
-			return sent
+			return sent[name]
 		end
 	end
 	error("the request could not be written")
 end
 
---- The texts the client got for request n (nil when it has not answered yet).
-function EM.textsOf(n)
-	local acked, texts = EM.readAck()
+function EM.send(op, fields)
+	return EM.sendAs(EM.NAME, op, fields)
+end
+
+--- The texts the client playing `name` got for request n (nil when it has not answered yet).
+function EM.textsOfAs(name, n)
+	local acked, texts = EM.readAckOf(name)
 	if acked ~= n then
 		return nil
 	end
 	return texts
+end
+
+function EM.textsOf(n)
+	return EM.textsOfAs(EM.NAME, n)
 end
 
 function EM.hasText(texts, wanted)
