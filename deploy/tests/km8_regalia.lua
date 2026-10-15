@@ -2,8 +2,8 @@
 -- deploy/quests/truth/kilmaresh-quest.md; lib/quests/kilmaresh_regalia.lua). Bot Tester 1:
 --   * Yonan in the spoiler's lines: "the regalia of suon" and "regalia" without the four parts (ours), with them (both
 --     lines), a "no", the "yes" (the Regalia into the bags, the four parts taken), a part lost before the "yes" (nothing
---     taken), the Regalia that does not fit: a full main backpack with the parts in a bag inside it (the engine gives a
---     new item no place in a full container's bags; nothing taken); the Regalia's weight (TibiaWiki: 34.00 oz);
+--     taken), the Regalia that does not fit: a full main backpack and full bags, the parts in a bag inside it (no bag
+--     has a place for it; nothing taken); the Regalia's weight (TibiaWiki: 34.00 oz);
 --   * the gryphon tamed through the mounts' own Action with the engine's call (the Regalia used on a gryphon made far
 --     from the bot; the dice stubbed for the one call): without the gryphon mask it rejects the gift (the Regalia
 --     kept), with the mask and a failed try it flies off (the Regalia kept), with the mask and a good try the Gryphon
@@ -238,20 +238,30 @@ return function(t)
 		end
 		return false
 	end
-	-- the main backpack filled to the last place with labels (the parts stay in the test's bag inside it): the engine
-	-- gives a new item no place in a full container's bags; emptyMain takes exactly those labels away again
+	-- the main backpack and every bag in it filled to the last place with labels (the parts stay in the test's bag inside
+	-- it): no bag has a place for a new item; emptyMain takes exactly those labels away again. (Engine chat M,
+	-- 2026-10-15: since engine m04 a new item goes into a full main backpack's bags, as in real Tibia, finding (120);
+	-- this case filled only the main backpack, which the old engine took for no place at all)
 	local function fillMain(b)
 		local main = b:getSlotItem(CONST_SLOT_BACKPACK)
-		local n = main and main:getEmptySlots(false) or 0
-		for _ = 1, n do
-			local label = Game.createItem(FILLER, 1)
-			if label and main:addItemEx(label) == RETURNVALUE_NOERROR then
-				fillers[#fillers + 1] = label
-			else
-				removeQuietly(label)
+		local containers, full = { main }, true
+		for _, item in ipairs(main and main:getItems(true) or {}) do
+			if item:isContainer() then
+				containers[#containers + 1] = item
 			end
 		end
-		return main ~= nil and main:getEmptySlots(false) == 0
+		for _, container in ipairs(containers) do
+			for _ = 1, container:getEmptySlots(false) do
+				local label = Game.createItem(FILLER, 1)
+				if label and container:addItemEx(label) == RETURNVALUE_NOERROR then
+					fillers[#fillers + 1] = label
+				else
+					removeQuietly(label)
+				end
+			end
+			full = full and container:getEmptySlots(false) == 0
+		end
+		return main ~= nil and full
 	end
 	local function emptyMain()
 		for _, label in ipairs(fillers) do
@@ -327,7 +337,7 @@ return function(t)
 				act = function(t, b)
 					t.check(count(b, ITEM.REGALIA) == savedItems[ITEM.REGALIA] and count(b, 31572) == savedItems[31572] + 1, "three parts kept, no Regalia")
 					giveTest(31573)
-					t.check(fillMain(b), "the main backpack full (the parts in the test's bag inside it)")
+					t.check(fillMain(b), "the main backpack and its bags full (the parts in the test's bag inside it)")
 				end,
 			},
 			{ npc = "Yonan", say = "the regalia of suon", expect = saysAll(line("yonan", "regaliaOffer", "all")) },
@@ -335,7 +345,7 @@ return function(t)
 			{
 				label = "the Regalia that does not fit",
 				act = function(t, b)
-					t.check(partsGiven(b) and count(b, ITEM.REGALIA) == savedItems[ITEM.REGALIA], "the Regalia did not fit (a full main backpack): nothing taken, no Regalia")
+					t.check(partsGiven(b) and count(b, ITEM.REGALIA) == savedItems[ITEM.REGALIA], "the Regalia did not fit (full bags): nothing taken, no Regalia")
 					emptyMain()
 				end,
 			},
