@@ -16,12 +16,14 @@
 #         player dragged its own character onto it or levitated onto it
 #   em17  em17_market_refusal (m17, S2's finding (9)): the Market says "This item cannot be traded on the Market." to a
 #         browse and an offer of an item it does not trade, and logs no [error]
+#   em18  em18_no_weapon_stats (m18, the quality review's (15)): the Cyclopedia's character stats of a player without a
+#         weapon log no [error]
 #   em09  em09_offline_exiva (m09, C4's finding (15); m11): an offline save keeps a player's Exiva settings and
 #         conditions, and a relog reads the settings as they were written (run while the tester is online, and again
 #         after its last logout)
 #   em02  em02_change (m02, finding (110)): a payment's change is given once, what does not fit goes to the bank; then the
 #         tester logs out and in again for em02_relog (the change survives the save)
-param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em14,em15,em17,em09,em02')
+param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em14,em15,em17,em18,em09,em02')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
@@ -111,6 +113,9 @@ try {
 	}
 	if ($wanted -contains 'em17') {
 		Invoke-ServerTest 'em17_market_refusal' 30
+	}
+	if ($wanted -contains 'em18') {
+		Invoke-ServerTest 'em18_no_weapon_stats' 20
 	}
 	if ($wanted -contains 'em09') {
 		Invoke-ServerTest 'em09_offline_exiva' 20 '-online' # (its second run, offline, comes after the logout)

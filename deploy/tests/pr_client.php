@@ -94,6 +94,10 @@ function packet(array $r): ?string
 		// (engine chat M, 2026-10-15) the Market's browse of one item (browse type 3); the tier byte only for an item with a
 		// forge classification (protocolgame.cpp parseMarketBrowse; deploy/tests/em17_market_refusal.lua)
 		case 'marketbrowse': return "\xF5" . u8(3) . u16((int)$r['item']) . (isset($r['tier']) ? u8((int)$r['tier']) : '');
+		// (engine chat M, 2026-10-15) the Cyclopedia's character info of the player itself (id 0) of one type; recent
+		// deaths and kills also send entries per page and the page (protocolgame.cpp parseCyclopediaCharacterInfo;
+		// deploy/tests/em18_no_weapon_stats.lua)
+		case 'cyclopedia': return "\xE5" . u32(0) . u8((int)$r['type']) . (isset($r['page']) ? u16((int)($r['perpage'] ?? 5)) . u16((int)$r['page']) : '');
 		case 'trade': return "\x7D" . place($r) . u16((int)$r['id']) . u8((int)$r['stack']) . u32((int)$r['partner']);
 		case 'accept': return "\x7F";
 		case 'closetrade': return "\x80";

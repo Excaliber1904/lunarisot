@@ -1,0 +1,15 @@
+diff --git a/src/creatures/players/components/weapon_proficiency.cpp b/src/creatures/players/components/weapon_proficiency.cpp
+index 461b00a..974f808 100644
+--- a/src/creatures/players/components/weapon_proficiency.cpp
++++ b/src/creatures/players/components/weapon_proficiency.cpp
+@@ -649,8 +649,9 @@ std::unordered_map<std::pair<uint16_t, uint8_t>, double, PairHash, PairEqual> We
+ 
+ 	weaponId = weaponId == 0 ? m_player.getWeaponId(true) : weaponId;
+ 
++	// LunarisOT (m18): no weapon is no augment, not an error: the Cyclopedia's character stats of a player without one
++	// asked here and logged an [error] each time (the quality review's finding (15), lesson L17)
+ 	if (weaponId == 0) {
+-		g_logger().error("{} - Invalid weapon ID: {}", __FUNCTION__, weaponId);
+ 		return augments;
+ 	}
+ 
