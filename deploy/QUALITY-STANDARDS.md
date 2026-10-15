@@ -189,6 +189,14 @@ YYYY-DD-MM). Any new `[error]` or Lua script error fails the run, even when ever
   (`findWidgets` and `isVisible`; `findWidget` gives the first in OTClient's class index, which lists copies backwards).
 - **Offline first:** a test mod in a scratch build can open an HTML window with no login (enable the game feature,
   stand in for what needs a player) and measure it in a minute, before a run on a shared server.
+- **Against the reference (lesson L76):** a window modelled on CipSoft's client is measured against a picture of
+  CipSoft's window, part by part (`deploy/ltc/lookcheck/`: an offline probe, the two side by side, a pixel heat map,
+  text boxes and colours), and every number goes into the window's suite as a layout check within 1 px
+  (`rewardwall_test.lua` `checkLayout`). An expected text comes from the reference or from the data as the server sends
+  it, never from the code's own steps (the Reward Wall's test once agreed with "a a training sword"). A box's own words
+  (not a child's) are drawn from its corner plus its text offset and wrap at its width less that offset: measure them
+  against the inside of its frame. A scene covers the moves a player makes that change the state (a target walks off
+  the screen, a relog), not only the states it sets up.
 
 ## 4. Review
 

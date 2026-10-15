@@ -1,0 +1,10 @@
+Module
+  name: rwprobe
+  description: scratch probe (playtest chat B): the Reward Wall offline with test data, pictures and rects
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ rwprobe ]
+  @onLoad: RwProbe.init()
+end

@@ -77,3 +77,17 @@ You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/pl
 ```text
 You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/B-CLIENT-HELPER-REWARD-WALL.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, the reading list, my questions in one round, then the Standard Client pictures while I'm here), then do parts B1 to B5 in order. Check every mapped fact against the code before you build on it, prove each bug with a test that fails on the old build, commit each fix with its test before the next, and book your server windows with the quest lanes by message. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
 ```
+
+## After the three chats: prompt D (added by playtest chat B, 2026-10-15)
+
+Playtest chat B finished B1-B5 (8e7d2cdb, d8e1d88f, 3ef3865e and c0d84c52, f8c32140, e2c18a19). Its findings
+need one more client chat: `D-CLIENT-CIPSOFT-LOOK.md` (the Reward Wall's missed-day lines, the other
+CipSoft-modelled windows compared with CipSoft's pictures, three small points). It can run beside chat A (other
+files); it needs server 2 for short runs, agreed with the chat that holds it, and the owner for about 15 minutes at the
+start (pictures).
+
+**D** (Opus 5.5, high effort):
+
+```text
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/D-CLIENT-CIPSOFT-LOOK.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, the reading list, my questions in one round, then the Standard Client pictures while I'm here), then do parts D1 to D3 in order. Check every mapped fact against the code before you build on it, prove each bug with a test that fails on the old build, commit each fix with its test before the next, and book your server windows by message. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
+```

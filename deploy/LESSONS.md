@@ -118,6 +118,7 @@ Template:
 | L73 | 2026-10-14 | Engine, items, tests | An upstream move took the worn item off for an equip it then refused, and never put it back: gear above the character's level, dragged onto a worn slot, left the worn item on the floor; no test had moved gear a character may not wear, and the staff's tests ran as GOD, who wears anything | A move or exchange that takes something out first puts it back when a later step fails, in the engine too (L67's rule); a test of a refusal uses a normal character; the item-move cases run with every engine build (`eq_moves`, `engine-suite.ps1`) | Closed (6ac04447; sweep: the engine's other two-step moves, findings (146), (147), (149)) |
 | L74 | 2026-10-14 | Datapack Lua | Four files defined a global `spellCallback` and each file's combat callback called it by name: the definition loaded last decided the damage of Dangerous Depths' rockfall and three Soul War spells | A check that blocks: `tools_lua_global_helpers.php` in `tools-suite.ps1` (one global helper defined differently in two files and called by name); a script's helper is `local` (L18) | Closed (sweep: 5,440 Lua files, the four `spellCallback` and Rottin Wood's `removeItems`) |
 | L75 | 2026-10-14 | Engine, items | A fix of where an item goes changed one of two places that ask it: m04's first version gave a container's index 0 as the place, a move asks that index again and goes into the bag lying there, so a trade's test (its add) and its real move disagreed and an item could be lost | Before changing what an engine query answers, find every caller that asks it twice (a test, then the act: trades, NPC purchases, `internalAddItem`'s test) and run both in the test (em04 D7, D8) | Open |
+| L76 | 2026-10-14 | Lunaris Client, tests | The Reward Wall's suite checked our own words, never CipSoft's window (the owner: "still doesn't look like real tibia"; 81,145 pixels off); an expected text built as the code builds it agreed with its doubled article; no Helper scene moved a target off the screen | A window modelled on CipSoft's is measured against CipSoft's picture and its numbers go into the test (`checkLayout`, `deploy/ltc/lookcheck/`); expected texts from the reference or the data as sent; scenes cover the moves that change the state; QUALITY-STANDARDS 3.9 | Open (sweep: finding (4) of "Findings (B: Helper and Reward Wall)") |
 
 ## The lessons
 
@@ -2032,3 +2033,51 @@ Template:
 - **Sweep:** the callers of `Player::queryDestination` and `Container::queryDestination` in `src/` (`internalAddItem`,
   `internalMoveItem`, m05's check): the trade's unchecked second move is finding (147), for part A5; the stackable
   search's skipped index is finding (176).
+
+### L76: A window judged by its own words, and a move no scene ever made (2026-10-14, Lunaris Client, tests)
+
+- **What happened:**
+  - **The Reward Wall:** its suite (`deploy/ltc/feasibility/rewardwall_test/`, the reward wall chat, 2026-10-07) checked
+    every hover's words, the timer's text and the buttons' sizes against their words, and all passed. It never
+    compared the window with CipSoft's, which is what the owner judges by. The owner's playtest (2026-10-14): "reward
+    wall still doesn't look like real tibia". Measured against the owner's Standard Client:
+    - the window was 573 x 547 (CipSoft's: 538 x 522), and every panel was off by up to 17 px;
+    - black and grey lines were drawn over CipSoft's boxes;
+    - the buttons were 63 px wide (43);
+    - a reward's two columns were cut to one line each and overlapped;
+    - 81,145 pixels differed.
+  - **Two more cases from the same root:**
+    - rewardwall.diff's mapped fact "are Premium and for days 4 to 7" was wrong for a premium player (the owner's
+      picture of day 2 shows it);
+    - B3's own first new words said "a a training sword". The server sends names with their article, and the test
+      built its expected words the way the code did, so the two agreed. Only the new check "the words stay inside the
+      box" caught it (a 250 px line in a 240 px column).
+  - **The Helper:** its targeting scenes (`helper_suite.lua`, `p4_helper_suite.lua`) kept every monster on the game
+    window. A target walking off it stays known to OTClient (its aware range is 18 x 14), so the Helper kept attacking
+    it or waited 3 s. No scene ever moved a target off the screen (the owner's playtest).
+- **Why it got through:**
+  - The tests compared the window with our own idea of it, never with the reference (CipSoft's window, the owner's
+    picture).
+  - An expected value built by the same logic as the code agrees with the code's mistakes.
+  - A scene tests only the states it sets up, and nobody set up "the target leaves the screen".
+- **Fixed:**
+  - the Helper: d8e1d88f (the scene at B = 346: `off_window_switch`, `never_off_window`, `hurt_target_off_window`);
+  - the Reward Wall: 3ef3865e and c0d84c52. `checkLayout` checks every part's place and size against CipSoft's measured
+    numbers within 1 px, at 1280 x 800 and 1020 x 644, plus "no article twice" and the words inside the box's frame.
+    The build before fails 23 checks.
+- **Prevention:**
+  1. **The checks above**, in the runners `rewardwall-run.ps1` and `helper-run.ps1`.
+  2. **A rule** (`QUALITY-STANDARDS.md`):
+     - a look fix modelled on CipSoft's client is measured against a picture of CipSoft's window, part by part, with a
+       pixel heat map;
+     - its numbers go into the test;
+     - an expected text comes from the reference or the data as sent, never from the code's own steps;
+     - a scene covers the moves a player makes that change the state (leaving the screen, a relog).
+  3. **A memory note** (`otclient-ltc`): the HTML engine traps met on the way.
+- **Sweep:**
+  - **Searched:** `deploy/ltc/feasibility/*_test/` for a comparison with a picture of CipSoft's window.
+  - **Found:** only the Reward Wall's, now. The forge suite measures texts inside their boxes (L50); the wheel suite
+    checks our own drawing. The other windows modelled on CipSoft's (the Forge, Prey, the Store, the Cyclopedia) were
+    never compared with CipSoft's pictures: finding (4) of "Findings (B: Helper and Reward Wall)"
+    (`deploy/LAUNCH-PLAN.md` Phase 4), for the client chat of `deploy/playtest-fixes/D-CLIENT-CIPSOFT-LOOK.md`.
+  - **Helper:** the other Helper scenes (heal, mana, cures, supplies) don't depend on what is on the screen.
