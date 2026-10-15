@@ -285,6 +285,16 @@ The plan's datapack half (D list, and C9's quest side), in `deploy/server-overri
 removed before the source is copied and written only after every diff applied, so a build that fails or is stopped
 half-way can no longer pass `p4_wheel_data`'s stage check with a half-patched source.
 
+`deploy/canary/build-canary.ps1` and `make-fix.ps1` (engine chat M, part E, 2026-10-15): a build carries the diffs
+as committed: one that is not (new, changed, staged, renamed or deleted: `git status --no-optional-locks`) stops it
+before anything is copied, unless `-WithUncommitted`, which names it; `-Install` refuses such a build. The diffs built
+are copies taken at the start (`<Out>\fixes-used`), and the folder is read again after them. A stage file the copy
+writes gets the build's time, one still with its release file's own time gets it too (a cut copy, the script
+before), and one whose text the build left as it was gets its old time back, after a failure too: only what changed
+is compiled again (the livestream viewer chat's (8), engine chat K's (8)). `make-fix.ps1` builds its bases with
+`-WithUncommitted` and keeps its temporary files per process. Test `deploy/tests/em_build_script.ps1` (in
+`engine-suite.ps1`): a scratch git repository of its own under `%TEMP%`, B1-B7 (19 checks; 14 fail on the scripts before).
+
 The Exaltation Forge's fixes (owner D60, 2026-10-04; the map is `deploy/FORGE-ENGINE-AUDIT.md`, whose numbers E1-E15
 the rows use). They apply in name order with the wheel's: Canary's own fixes (`00-`) first, then the wheel's lists, then
 the forge's own (`e`). Installed 2026-10-04 with the wheel's 35 (49 in all). Tests: the forge suite

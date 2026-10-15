@@ -43,8 +43,9 @@ if ($Start) {
 	} else { $existing = '' }
 	$fileList = @($fileList | Select-Object -Unique)
 	if (-not $fileList) { throw '-Files src\...,src\... (the files to change)' }
-	# the base: only the fixes the build applies before this one (with no -Name: all of them, the new fix sorts last)
-	$buildArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\build-canary.ps1", '-Out', $baseOut, '-StageOnly')
+	# the base: only the fixes the build applies before this one (with no -Name: all of them, the new fix sorts last);
+	# fixes still under work count (-WithUncommitted: the build names them)
+	$buildArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\build-canary.ps1", '-Out', $baseOut, '-StageOnly', '-WithUncommitted')
 	if ($Name) { $buildArgs += @('-Until', $Name) }
 	& powershell @buildArgs
 	if ($LASTEXITCODE -ne 0) { throw 'building the fix base failed' }
@@ -69,7 +70,7 @@ if (-not $Name) { throw '-Name <fix> (or -Start to begin one)' }
 if (-not (Test-Path "$Work\base")) { throw 'no work copies: run with -Start first' }
 # --no-index compares the two folders; the headers name base/... and new/..., which become a/... and b/... (the output
 # goes through a file and is read as UTF-8)
-$raw = "$env:TEMP\canary-fix.diff.tmp"
+$raw = "$env:TEMP\canary-fix-$PID.diff.tmp" # (one of its own: another chat's make-fix may run meanwhile)
 $p = Start-Process -FilePath $git -ArgumentList '-c', 'core.autocrlf=false', 'diff', '--no-index', '--no-color', 'base', 'new' -WorkingDirectory $Work -RedirectStandardOutput $raw -NoNewWindow -Wait -PassThru
 if ($p.ExitCode -gt 1) { throw 'git diff failed' }
 $diff = [IO.File]::ReadAllText($raw, (New-Object Text.UTF8Encoding $false))
@@ -82,7 +83,7 @@ $out = "$PSScriptRoot\fixes\$Name.diff"
 New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
 [IO.File]::WriteAllText($out, $text, (New-Object Text.UTF8Encoding $false))
 # it must apply to the originals it was made against
-$check = "$env:TEMP\canary-fix-check"
+$check = "$env:TEMP\canary-fix-check-$PID"
 if (Test-Path $check) { Remove-Item $check -Recurse -Force }
 Copy-Item "$Work\base" $check -Recurse
 try {
@@ -90,7 +91,8 @@ try {
 } finally {
 	Remove-Item $check -Recurse -Force
 }
-# and every fix must still apply in name order (a fix sorting before others may change their context)
-& powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\build-canary.ps1" -Out $baseOut -StageOnly
+# and every fix must still apply in name order (a fix sorting before others may change their context; this one is not
+# committed yet: -WithUncommitted)
+& powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\build-canary.ps1" -Out $baseOut -StageOnly -WithUncommitted
 if ($LASTEXITCODE -ne 0) { throw "the fixes no longer apply in order after $Name (see above)" }
 "written $out ($((Get-Item $out).Length) bytes), applies to the originals and in order with the other fixes"

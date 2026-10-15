@@ -129,6 +129,9 @@ $scripts = @(
 	# (engine chat M, 2026-10-15: m20, the daily save at its local time on the days the clocks change; compiled alone
 	# against the build stage's src\lua\global\daily_time.hpp, no server)
 	@{ Name = 'em20_daily_time'; Always = $true; Verdict = $true },
+	# (engine chat M, 2026-10-15: part E, build-canary.ps1 builds the committed diffs only and keeps the time of a file
+	# whose text did not change; make-fix.ps1 still works; in a scratch repository of its own under %TEMP%, no server)
+	@{ Name = 'em_build_script'; Always = $true; Verdict = $true },
 	# (engine chat M, 2026-10-14: its spawn fixes' tests, listed in the script's header; it restarts server 2 once per
 	# spawn rate and once at the end, on a copy of its data\json folder whose events.json holds one event of the rate,
 	# the folder's link put back and checked)
