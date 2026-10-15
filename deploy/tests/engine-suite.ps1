@@ -59,6 +59,8 @@ $tests = @(
 			'Error occurred saving player',
 			'Failed to save player Bot Tester 1\.') },
 	@{ Name = 'k04_kv_removed_keys'; Bots = 1; Seconds = 40 },
+	# (engine chat M, m13: a scope's keys() from the database, its prefix matched as written: J's finding (47))
+	@{ Name = 'em13_kv_prefix'; Bots = 0; Seconds = 15 },
 	@{ Name = 'up4080_respawn'; Bots = 0; Seconds = 230 },
 	# (rw01, the reward wall chat: a summon gone 2 floors from its master; Bot Tester 3, put back by the test)
 	@{ Name = 'sz_summon_floors'; Bots = 3; Seconds = 20 },
@@ -67,7 +69,7 @@ $tests = @(
 	@{ Name = 'j02_parallel_save'; Bots = 3; Seconds = 30 },
 	@{ Name = 'j02_save_timing'; Bots = 1; Seconds = 30 }
 )
-# (engine chat M's em tests run in its scripts below: they need its tester and scripted client, or restarts)
+# (engine chat M's other em tests run in its scripts below: they need its tester and scripted client, or restarts)
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line, then "VERDICT PASS" (Verdict) or this
 # many DONE lines of its own run.ps1 tests (Done); [error] lines as above. A "VERDICT UNDECIDED" (exit 2) is skipped
 $scripts = @(

@@ -1,0 +1,40 @@
+diff --git a/src/kv/kv_sql.cpp b/src/kv/kv_sql.cpp
+index 7a2da93..46aeb68 100644
+--- a/src/kv/kv_sql.cpp
++++ b/src/kv/kv_sql.cpp
+@@ -44,8 +44,19 @@ std::optional<ValueWrapper> KVSQL::load(const std::string &key) {
+ 
+ std::vector<std::string> KVSQL::loadPrefix(const std::string &prefix /* = ""*/) {
+ 	std::vector<std::string> keys;
+-	std::string keySearch = db.escapeString(prefix + "%");
+-	const auto query = fmt::format("SELECT `key_name` FROM `kv_store` WHERE `key_name` LIKE {}", keySearch);
++	// LunarisOT (m13): the prefix is matched as it is written (engine chat J's finding (47)): LIKE's own letters in it,
++	// "%" and "_", are escaped with "!" (and "!" itself), so a "\" is a plain letter too (LIKE's default escape took it)
++	std::string pattern;
++	pattern.reserve(prefix.size() + 1);
++	for (const char c : prefix) {
++		if (c == '!' || c == '%' || c == '_') {
++			pattern.push_back('!');
++		}
++		pattern.push_back(c);
++	}
++	pattern.push_back('%');
++	std::string keySearch = db.escapeString(pattern);
++	const auto query = fmt::format("SELECT `key_name` FROM `kv_store` WHERE `key_name` LIKE {} ESCAPE '!'", keySearch);
+ 	const auto result = db.storeQuery(query);
+ 	if (result == nullptr) {
+ 		return keys;
+@@ -53,8 +64,11 @@ std::vector<std::string> KVSQL::loadPrefix(const std::string &prefix /* = ""*/)
+ 
+ 	do {
+ 		std::string key = result->getString("key_name");
+-		replaceString(key, prefix, "");
+-		keys.push_back(key);
++		// LunarisOT (m13): only a key that starts with the prefix as written (the table compares without case), and only
++		// that start taken out (replaceString took the prefix out wherever it stood)
++		if (key.starts_with(prefix)) {
++			keys.push_back(key.substr(prefix.size()));
++		}
+ 	} while (result->next());
+ 
+ 	return keys;
