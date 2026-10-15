@@ -119,6 +119,9 @@ $scripts = @(
 	# (engine chat M, 2026-10-15: m19, a start that fails before its world loaded saves nothing; a copy of server 2's exe
 	# in a folder of its own under %TEMP% with a throwaway database, never server 1 or 2)
 	@{ Name = 'em19_failed_start'; Always = $true; Verdict = $true },
+	# (engine chat M, 2026-10-15: m20, the daily save at its local time on the days the clocks change; compiled alone
+	# against the build stage's src\lua\global\daily_time.hpp, no server)
+	@{ Name = 'em20_daily_time'; Always = $true; Verdict = $true },
 	# (engine chat M, 2026-10-14: its spawn fixes' tests, listed in the script's header; it restarts server 2 once per
 	# spawn rate and once at the end, on a copy of its data\json folder whose events.json holds one event of the rate,
 	# the folder's link put back and checked)

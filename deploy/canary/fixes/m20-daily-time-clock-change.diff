@@ -1,0 +1,139 @@
+diff --git a/src/lua/functions/events/global_event_functions.cpp b/src/lua/functions/events/global_event_functions.cpp
+index 3721a5b..9cc7684 100644
+--- a/src/lua/functions/events/global_event_functions.cpp
++++ b/src/lua/functions/events/global_event_functions.cpp
+@@ -11,6 +11,7 @@
+ 
+ #include "game/game.hpp"
+ #include "lua/global/globalevent.hpp"
++#include "lua/global/daily_time.hpp" // LunarisOT (m20)
+ #include "utils/tools.hpp"
+ #include "lua/functions/lua_functions_loader.hpp"
+ 
+@@ -183,19 +184,10 @@ int GlobalEventFunctions::luaGlobalEventTime(lua_State* L) {
+ 			}
+ 		}
+ 
++		// LunarisOT (m20): today's or tomorrow's hour:min:sec in local time, with that day's daylight-saving state (it
++		// added 86,400 s to today's, with today's: an hour off when the clocks change in between)
+ 		const time_t current_time = time(nullptr);
+-		tm* timeinfo = localtime(&current_time);
+-		timeinfo->tm_hour = hour;
+-		timeinfo->tm_min = min;
+-		timeinfo->tm_sec = sec;
+-
+-		auto difference = static_cast<time_t>(difftime(mktime(timeinfo), current_time));
+-		// If the difference is negative, add 86400 seconds (1 day) to it
+-		if (difference < 0) {
+-			difference += 86400;
+-		}
+-
+-		globalevent->setNextExecution(current_time + difference);
++		globalevent->setNextExecution(LunarisDailyTime::firstRun(current_time, hour, min, sec));
+ 		globalevent->setEventType(GLOBALEVENT_TIMER);
+ 		Lua::pushBoolean(L, true);
+ 	} else {
+diff --git a/src/lua/global/daily_time.hpp b/src/lua/global/daily_time.hpp
+new file mode 100644
+index 0000000..7576f00
+--- /dev/null
++++ b/src/lua/global/daily_time.hpp
+@@ -0,0 +1,68 @@
++/**
++ * LunarisOT (m20): when a daily timed global event (GlobalEvent:time("06:00"), the server save) runs, in the
++ * server's local time, also on the days the clocks change (the reward wall chat's finding (1)). Canary armed a run
++ * that falls tomorrow 86,400 seconds after today's time, with today's daylight-saving state, and re-armed each run
++ * 86,400 seconds later: an hour off on those days. With our daily restart (the save at 06:00, then a shutdown), the
++ * server restarted on 31 October 2026 would save at 05:00 on 1 November and, restarted, again at 06:00; on 14 March
++ * 2027 at 07:00. No Canary header here: deploy/tests/em20_daily_time.cpp compiles this file alone, with a stubbed time
++ * zone. A limit: a time inside the hour the clocks skip in spring (02:00-03:00) is moved by mktime that day (Linux:
++ * 02:30 to 03:30), and the runs after it keep the moved time until the next start or reload; ours run at the save
++ * time, 06:00.
++ */
++
++#pragma once
++
++#include <ctime>
++
++namespace LunarisDailyTime {
++	// the server's local time of a moment
++	inline std::tm localOf(time_t moment) {
++		std::tm local {};
++#ifdef _WIN32
++		localtime_s(&local, &moment);
++#else
++		localtime_r(&moment, &local);
++#endif
++		return local;
++	}
++
++	// the first run at hour:minute:second local time from now on: today's when it is not past yet, else tomorrow's
++	inline time_t firstRun(time_t now, int hour, int minute, int second) {
++		std::tm day = localOf(now);
++		day.tm_hour = hour;
++		day.tm_min = minute;
++		day.tm_sec = second;
++		day.tm_isdst = -1; // (the target's own daylight-saving state, not now's)
++		time_t run = std::mktime(&day);
++		if (run < now) {
++			day = localOf(now);
++			day.tm_mday += 1;
++			day.tm_hour = hour;
++			day.tm_min = minute;
++			day.tm_sec = second;
++			day.tm_isdst = -1;
++			run = std::mktime(&day);
++		}
++		return run;
++	}
++
++	// the run after one planned at `previous`: the same local time the next day (23 or 25 hours later when the clocks
++	// change between them)
++	inline time_t nextRun(time_t previous) {
++		std::tm day = localOf(previous);
++		day.tm_mday += 1;
++		day.tm_isdst = -1;
++		return std::mktime(&day);
++	}
++
++	// the next run after `now`: a run late by a day or more comes once, at its time of day after now, not once for each
++	// day it missed
++	inline time_t nextRunAfter(time_t previous, time_t now) {
++		const time_t run = nextRun(previous);
++		if (run > now) {
++			return run;
++		}
++		const std::tm at = localOf(previous);
++		return firstRun(now + 1, at.tm_hour, at.tm_min, at.tm_sec);
++	}
++}
+diff --git a/src/lua/global/globalevent.cpp b/src/lua/global/globalevent.cpp
+index 4c4578d..82b1fbb 100644
+--- a/src/lua/global/globalevent.cpp
++++ b/src/lua/global/globalevent.cpp
+@@ -9,6 +9,7 @@
+ 
+ #include "lua/global/globalevent.hpp"
+ 
++#include "lua/global/daily_time.hpp" // LunarisOT (m20)
+ #include "utils/tools.hpp"
+ #include "game/game.hpp"
+ #include "game/scheduling/dispatcher.hpp"
+@@ -103,12 +104,15 @@ void GlobalEvents::timer() {
+ 			continue;
+ 		}
+ 
+-		nextExecutionTime = 86400;
++		// LunarisOT (m20): the same local time the next day, after now (it added 86,400 s: an hour off when the clocks
++		// change)
++		const time_t nextRun = LunarisDailyTime::nextRunAfter(static_cast<time_t>(globalEvent->getNextExecution()), now);
++		nextExecutionTime = static_cast<int64_t>(nextRun) - now;
+ 		if (nextExecutionTime < nextScheduledTime) {
+ 			nextScheduledTime = nextExecutionTime;
+ 		}
+ 
+-		globalEvent->setNextExecution(globalEvent->getNextExecution() + nextExecutionTime);
++		globalEvent->setNextExecution(nextRun);
+ 
+ 		++it;
+ 	}
