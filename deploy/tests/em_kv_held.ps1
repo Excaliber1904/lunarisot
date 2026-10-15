@@ -7,12 +7,15 @@
 # key is the database's again; a later change is written as before), then removes the tester and its keys (also when a
 # test fails). SERVER 2 ONLY: the tests add triggers to its database (on the tester's row and on its test keys only)
 # and save the whole server.
+# -LostConnection (m12, engine chat J's finding (46)): then another login and em12_lost_connection, with
+# em12_kill_slow_save.php (a second database connection) cutting Canary's during the save's first statement: the save
+# writes nothing, the next one writes it all.
 # -Crash: then a second login, em10_kv_crash_a (a failed save and a server save), server 2 KILLED with the tester online
 # (Stop-Process -Force by its full path, never another canary.exe) and started again with the exe it has (no sync), and
 # em10_kv_crash_b (the database kept neither the key nor the balance). Announce -Crash to the other chats first.
 # Canary must already run with /test enabled. Start it with Start-Process and output files, never piped:
-#   powershell -ExecutionPolicy Bypass -File deploy\tests\em_kv_held.ps1 [-Crash]
-param([switch]$Crash)
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\em_kv_held.ps1 [-LostConnection] [-Crash]
+param([switch]$LostConnection, [switch]$Crash)
 $ErrorActionPreference = 'Stop'
 $Server = 2
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -36,7 +39,16 @@ $allowed = @(
 	'Error occurred saving player',
 	'Failed to save player Gold Tester\.',
 	'Writing the keys failed \(MySQL error 1114\)',
-	'Failed to save key-value store\.'
+	'Failed to save key-value store\.',
+	# (em12_lost_connection: the cut connection; before m12 the refused reconnect and k02's savepoint)
+	'MySQL error \[2013\]',
+	'MySQL error \[2006\]',
+	'MySQL error \[1305\]',
+	'\[error\] Message: ',
+	'\[error\] Query: (SAVEPOINT|RELEASE SAVEPOINT|ROLLBACK TO SAVEPOINT)',
+	'The connection was lost inside a transaction',
+	"The keys' savepoint (is gone|could not be set)",
+	'Writing the keys failed \(MySQL error (2013|2006)\)'
 )
 
 $busy = @(Get-CimInstance Win32_Process -Filter "Name = 'php.exe'" | Where-Object { ($_.CommandLine -like '*setup\bot.php*' -or $_.CommandLine -like '*pr_client.php*') -and $_.CommandLine -match '\s7272(\s|$)|pr_client\.php"?\s+2\s' }).Count
@@ -120,6 +132,19 @@ try {
 	$client = $null
 	Start-Sleep -Seconds 5 # the tester's logout save (it fails: em10_kv_held left the trigger for it)
 	Invoke-ServerTest 'em10_kv_reload' 30
+	if ($LostConnection) {
+		Start-Sleep -Seconds 5 # the tester's logout save
+		$client = Start-Client 'lost' 200
+		$killer = Start-Process -FilePath $php -ArgumentList "`"$PSScriptRoot\em12_kill_slow_save.php`"", '120' -WorkingDirectory $R `
+			-RedirectStandardOutput "$out\killer.txt" -RedirectStandardError "$out\killer.err.txt" -WindowStyle Hidden -PassThru
+		$null = $killer.Handle # (PowerShell 5.1 reads a started process's exit code only if its handle was opened before it ended)
+		Invoke-ServerTest 'em12_lost_connection' 60
+		$killer | Wait-Process -Timeout 130 -ErrorAction SilentlyContinue
+		if (-not $killer.HasExited) { Stop-Process -Id $killer.Id -Force }
+		Check ($killer.ExitCode -eq 0) "the second connection cut Canary's during the save ($((Get-Content "$out\killer.txt" -ErrorAction SilentlyContinue) -join ' '))"
+		Stop-Client $client 'lost'
+		$client = $null
+	}
 	if ($Crash) {
 		Start-Sleep -Seconds 5 # the tester's logout save
 		$client = Start-Client 'crash' 200

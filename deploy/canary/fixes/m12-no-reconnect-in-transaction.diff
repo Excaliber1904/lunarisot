@@ -1,0 +1,100 @@
+diff --git a/src/database/database.cpp b/src/database/database.cpp
+index 8280a93..8a1e595 100644
+--- a/src/database/database.cpp
++++ b/src/database/database.cpp
+@@ -188,7 +188,24 @@ std::unique_lock<std::recursive_mutex> Database::lockForTransaction() {
+ 
+ bool Database::beginTransaction() {
+ 	// (the caller holds the connection's lock: lockForTransaction)
+-	return executeQuery("BEGIN");
++	// LunarisOT (m12, engine chat J's finding (46)): a connection lost while no transaction is open reconnects at this
++	// "BEGIN"; from here to the commit or the rollback it never does (retryQuery, storeQuery): a reconnect inside a
++	// transaction ran the rest of it on a new connection in autocommit, piece by piece, and its rollback undid nothing
++	// (a save's player row lost with the old connection, its items written; MariaDB's client refuses the first reconnect
++	// inside a transaction, and Canary's retry a second later made the second)
++	if (!executeQuery("BEGIN")) {
++		return false;
++	}
++	inTransaction = true;
++	bool reconnect = false;
++	mysql_options(handle, MYSQL_OPT_RECONNECT, &reconnect);
++	return true;
++}
++
++void Database::endTransaction() {
++	inTransaction = false;
++	bool reconnect = true;
++	mysql_options(handle, MYSQL_OPT_RECONNECT, &reconnect);
+ }
+ 
+ bool Database::rollback() {
+@@ -199,9 +216,11 @@ bool Database::rollback() {
+ 
+ 	if (mysql_rollback(handle) != 0) {
+ 		g_logger().error("Message: {}", mysql_error(handle));
++		endTransaction(); // LunarisOT (m12)
+ 		return false;
+ 	}
+ 
++	endTransaction(); // LunarisOT (m12)
+ 	return true;
+ }
+ 
+@@ -212,9 +231,11 @@ bool Database::commit() {
+ 	}
+ 	if (mysql_commit(handle) != 0) {
+ 		g_logger().error("Message: {}", mysql_error(handle));
++		endTransaction(); // LunarisOT (m12)
+ 		return false;
+ 	}
+ 
++	endTransaction(); // LunarisOT (m12)
+ 	return true;
+ }
+ 
+@@ -229,6 +250,12 @@ bool Database::retryQuery(std::string_view query, int retries) {
+ 		if (!isRecoverableError(mysql_errno(handle))) {
+ 			return false;
+ 		}
++		// LunarisOT (m12): a transaction whose connection is lost is gone (the server rolled it back): no retry, the
++		// statement fails, and so does what the transaction does (a save is tried again whole at the next one)
++		if (inTransaction) {
++			g_logger().error("[Database] The connection was lost inside a transaction: it is rolled back, and whatever runs it fails (a save is tried again at the next one)");
++			return false;
++		}
+ 		std::this_thread::sleep_for(std::chrono::seconds(1));
+ 		retries--;
+ 	}
+@@ -278,6 +305,11 @@ retry:
+ 		if (!isRecoverableError(mysql_errno(handle))) {
+ 			return nullptr;
+ 		}
++		// LunarisOT (m12): as in retryQuery, no retry inside a transaction
++		if (inTransaction) {
++			g_logger().error("[Database] The connection was lost inside a transaction: it is rolled back, and whatever runs it fails (a save is tried again at the next one)");
++			return nullptr;
++		}
+ 		std::this_thread::sleep_for(std::chrono::seconds(1));
+ 		goto retry;
+ 	}
+diff --git a/src/database/database.hpp b/src/database/database.hpp
+index 216a318..290a03a 100644
+--- a/src/database/database.hpp
++++ b/src/database/database.hpp
+@@ -91,10 +91,16 @@ private:
+ 	std::unique_lock<std::recursive_mutex> lockForTransaction();
+ 
+ 	static bool isRecoverableError(unsigned int error);
++	// LunarisOT (m12, engine chat J's finding (46)): the transaction's end (a commit or a rollback, done or not): the
++	// connection reconnects again when it is lost
++	void endTransaction();
+ 
+ 	MYSQL* handle = nullptr;
+ 	mutable std::recursive_mutex databaseLock;
+ 	uint64_t maxPacketSize = 1048576;
++	// LunarisOT (m12): a transaction is open on the connection, from its "BEGIN" to its commit or rollback; accessed
++	// under databaseLock (the transaction holds it throughout: j01)
++	bool inTransaction = false;
+ 
+ 	friend class DBTransaction;
+ };

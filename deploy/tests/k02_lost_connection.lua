@@ -16,6 +16,9 @@
 -- connection), "[2006]" (the reconnect refused once inside a transaction), "[1305]" (RELEASE without its savepoint);
 -- then "The keys' savepoint is gone" through "Error occurred during transaction", "Error occurred saving player" and
 -- "Failed to save player Bot Tester 1.".
+-- (Engine chat M, 2026-10-15, m12: Canary no longer reconnects inside a transaction. At the cut the INSERT fails, and the
+-- save with it ("The connection was lost inside a transaction", "Writing the keys failed (MySQL error 2013)", the
+-- rollback's "Message:" line); the next query outside it reconnects. The checks are the same.)
 dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/k_kv_lib.lua")
 
 local SCOPE = "lunaris-k02-test"

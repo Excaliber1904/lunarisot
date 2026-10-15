@@ -50,6 +50,12 @@ $tests = @(
 			'MySQL error \[2006\]',
 			'MySQL error \[1305\]',
 			"The keys' savepoint is gone",
+			# (engine chat M, m12: no reconnect inside a transaction; the cut INSERT fails, and the rollback finds no
+			# connection)
+			'The connection was lost inside a transaction',
+			'Writing the keys failed \(MySQL error 2013\)',
+			'\[error\] Message: ',
+			'Error occurred during transaction',
 			'Error occurred saving player',
 			'Failed to save player Bot Tester 1\.') },
 	@{ Name = 'k04_kv_removed_keys'; Bots = 1; Seconds = 40 },
@@ -97,10 +103,10 @@ $scripts = @(
 	# (engine chat M, 2026-10-14: m08, a trade moves both items or neither; two throwaway knights, "Gold Tester" and
 	# "Trade Tester", on Bot Tester 3's and 4's accounts, played by one scripted client, made and removed by the script)
 	@{ Name = 'em_trade'; Always = $true; Verdict = $true; Args = @('-Server', '2') },
-	# (engine chat M, 2026-10-15: m10, a failed save never leaves its keys without its items; a throwaway knight, "Gold
-	# Tester", played by a scripted client; triggers on its own row and test keys only; -Crash kills server 2 with the
-	# tester online and starts it again)
-	@{ Name = 'em_kv_held'; Always = $true; Verdict = $true },
+	# (engine chat M, 2026-10-15: m10 and m12, a failed or cut save never leaves its keys or rows without the rest; a
+	# throwaway knight, "Gold Tester", played by a scripted client; triggers on its own row and test keys only; -Crash
+	# kills server 2 with the tester online and starts it again)
+	@{ Name = 'em_kv_held'; Always = $true; Verdict = $true; Args = @('-LostConnection') },
 	@{ Name = 'em_kv_held'; Verdict = $true; Args = @('-Crash') },
 	# (engine chat M, 2026-10-14: its spawn fixes' tests, listed in the script's header; it restarts server 2 once per
 	# spawn rate and once at the end, on a copy of its data\json folder whose events.json holds one event of the rate,
