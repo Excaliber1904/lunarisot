@@ -1,0 +1,9 @@
+// Lunaris Client (playtest chat B, 2026-10-14): Verdana Bold-11px with the 13 px line pitch CipSoft's 15.11 client
+// gives its lines of several words (the Reward Wall's premium line); the same letters as Verdana Bold-11px
+Font
+  name: Verdana Bold-11px-lines13
+  texture: Verdana Bold-11px
+  height: 15
+  glyph-size: 22 15
+  spacing: 0 -2
+  space-width: 3

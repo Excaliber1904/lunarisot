@@ -1,0 +1,1178 @@
+diff --git a/modules/game_rewardwall/game_rewardwall.css b/modules/game_rewardwall/game_rewardwall.css
+index 12907e5..6eff133 100644
+--- a/modules/game_rewardwall/game_rewardwall.css
++++ b/modules/game_rewardwall/game_rewardwall.css
+@@ -1,247 +1,333 @@
++/* Lunaris Client (rewardwall2-look.diff, playtest chat B, 2026-10-14; the owner: "reward wall still doesn't look like
++   real tibia"): the Reward Wall as CipSoft's 15.11 client draws it, measured on the owner's Standard Client (the numbers
++   and the method: deploy/PATCHES.md, "The Reward Wall as CipSoft draws it"). The window is 538 x 522 and every part sits
++   where CipSoft's does (window coordinates in the comments). The parts are laid out by box layouts with margins: the
++   window's content box starts at 16, 36. (This HTML engine adds a positive left or top of an absolute part twice.) */
+ .reward-wall-window {
+   position: relative;
+-  width: 541px;
+-  height: 495px;
++  width: 506px;
++  height: 470px;
+   display: block;
+-  color: #929292;
++  font: Verdana Bold-11px;
++  color: #909090;
++  --text-offset: 0 1;
++}
++
++/* the panels: a 2 px raised frame with a dark title band 14 rows high, the title centred in the band (the picture is
++   made by the build from CipSoft's panel art as CipSoft draws it: deploy/ltc/rewardwall-art.ps1) */
++.content-panel,
++.daily-rewards-panel,
++.history-panel {
++  width: 506px;
++  padding: 0px;
++  --image-source: /images/lunaris/rewardwall/panel;
++  --image-border: 2;
++  --image-border-top: 17;
++  position: relative;
++  padding-left: 7px;
++  padding-top: 22px;
++  --text-align: top;
++  --text-offset: -1 1;
++  font: Verdana Bold-11px;
++  color: #909090;
+ }
+ 
++/* window 16,29: 506 x 126; its parts from 23,51 */
++.content-panel {
++  margin-top: -7px;
++  height: 126px;
++}
++
++/* the history list in place of the panels (window 16,29 to 521,473) */
+ .history-panel {
++  margin-top: -7px;
+   height: 445px;
+ }
+ 
+ .history-list {
++  width: 492px;
++  height: 416px;
+   background-color: #363636;
+   display: block;
+   border-color: #00000077;
+   border-width: 1px;
+-  width: 98%;
+-}
+-
+-.content-panel {
+-  width: 529px;
+-  height: 136px;
+-  margin-left: 5px;
+-  margin-top: -5px;
+ }
+ 
++/* the streak column, 66 wide: the streak at 23,51 (66 x 44), the time left at 23,97 and the jokers at 23,122
++   (66 x 20 each) */
+ .resting-area-info {
+-  margin-left: -10px;
+-  height: 108px;
+-  width: 108px;
++  width: 66px;
++  height: 91px;
+ }
+ 
+ .resting-area-icon {
+-  margin-left: 44px;
+-  width: 22px;
+-  height: 55px;
++  width: 66px;
++  height: 44px;
++  text-align: center;
+   --image-size: 66 44;
+-  --image-fixed-ratio: true;
+-  --text-offset: 25 -7;
++  --text-offset: 0 -2;
++  color: #c0c0c0;
+ }
+ 
++/* the time left: a sunken box, centred over a gold bar as long as the share of the day that is left (the box's icon,
++   sized by game_rewardwall.lua) */
+ .resting-area-time {
+-  width: 22px;
+-  height: 28px;
+-  margin-left: 30;
+-  --image-border: 3;
++  margin-top: 2px;
++  width: 66px;
++  height: 20px;
++  text-align: center;
++  color: #ffffff;
+   --image-source: /images/ui/test/button-verydarkgrey-down;
++  --image-border: 1;
++  --icon-source: /game_rewardwall/images/lunaris-time-fill;
++}
++
++.resting-area-gold {
++  margin: 0px;
++  margin-top: 5px;
++  width: 66px;
++  height: 20px;
++}
++
++/* the bonuses at 94,51 (66 x 66 each, 5 apart), the status lines under them from 94,122 */
++.bonus-area {
++  margin-left: 5px;
++  width: 421px;
++  height: 101px;
++}
++
++.bonus-icons-container {
++  width: 421px;
++  height: 66px;
++  --phantom: true;
++}
++
++.imgBonusesCss {
++  width: 66px;
++  height: 66px;
+ }
+ 
+ #bonusIcon1 {
+   --icon-clip: 0 0 64 64;
+-  width: 100%;
+ }
+ 
+ #bonusIcon2 {
+   --icon-clip: 64 0 64 64;
+-  width: 100%;
+ }
+ 
+ #bonusIcon3 {
+   --icon-clip: 128 0 64 64;
+-  width: 100%;
+ }
+ 
+ #bonusIcon4 {
+   --icon-clip: 192 0 64 64;
+-  width: 100%;
+ }
+ 
+ #bonusIcon5 {
+   --icon-clip: 256 0 64 64;
+-  width: 100%;
+ }
+ 
+ #bonusIcon6 {
+   --icon-clip: 320 0 64 64;
+-  width: 100%;
+-}
+-
+-.resting-area-gold {
+-  size: 22 20;
+-  margin-left: 27;
+-}
+-
+-.bonus-icons-container {
+-  margin-left: 90px;
+-  border-color: #00000077;
+-  height: 71px;
+-  --phantom: true;
+ }
+ 
++/* the status lines under the bonuses: two lines' letters from y 124 and 137 (13 apart), as CipSoft's */
+ .premium-message {
+-  border-color: #00000077;
+-  height: 38px;
+-  width: 400px;
+-  margin-top: 70px;
+-  margin-left: 111px;
++  margin-top: 5px;
++  width: 421px;
++  height: 30px;
++  text-align: center;
++  --text-offset: 0 -2;
+   --text-auto-resize: false;
++  font: Verdana Bold-11px-lines13;
++  color: #c0c0c0;
+ }
+ 
++/* window 16,165: 506 x 133; the rewards from 23,187 */
+ .daily-rewards-panel {
+-  height: 139px;
+-  padding-left: 25px;
++  margin-top: 10px;
++  height: 133px;
++}
++
++/* the seven rewards, 66 x 66 with their status bar 5 below (66 x 20), an arrow (5 x 7) between two: 71 apart */
++.reward-row {
++  width: 492px;
++  height: 91px;
+ }
+ 
+ .reward-item {
+-  width: 68px;
+-  height: 95px;
+-  margin-top: -9px;
++  width: 66px;
++  height: 91px;
+ }
+ 
+ .reward-button {
+-  width: 68px;
+-  height: 68px;
++  width: 66px;
++  height: 66px;
+ }
+ 
+ .reward-label {
+-  width: 68px;
+-  height: 22px;
++  width: 66px;
++  height: 20px;
+ }
+ 
++/* the arrows at 89,216 */
+ .reward-arrow {
+-  --image-offset: 1 25;
+-  --image-clip: 0 0 5 7;
+   width: 5px;
+-  height: 7px;
+-  --image-auto-resize: false;
+-  --image-size: 5 7;
++  height: 91px;
++  --image-source: /game_rewardwall/images/icon-rewardarrow;
++  --image-clip: 0 0 5 7;
++  --image-rect: 0 29 5 7;
++  --phantom: true;
+ }
+ 
++/* the track under the status bars at 52,278 (the panel's box layout centres a narrower part, so the part is as wide as
++   the panel's inside and its picture sits 29 in) */
+ .reward-arrow-loop {
+-  --image-offset: -466 90;
+-  --image-size: 435 13;
++  width: 499px;
++  height: 13px;
++  --image-rect: 29 0 435 13;
++  --image-source: /game_rewardwall/images/icon-rewardarrow-loop-inactive;
+   --phantom: true;
+ }
+ 
++/* the premium line: window 16,308, 506 x 51; its words centred left of the button, the button at 387,315 (128 x 37) */
+ .premium-panel {
+-  height: 55px;
+-  width: 22px;
+-  --image-source: /images/ui/2pixel_up_frame_borderimage; 
+-  --image-border: 3; 
+-  --text-offset: 15 -15;
+-  text-wrap: true; 
+-  padding: 10 10 10 10;
+-  display: block; 
++  margin-top: 10px;
++  width: 506px;
++  height: 51px;
++  padding: 0px;
++  --image-source: /images/ui/2pixel_up_frame_borderimage;
++  --image-border: 2;
+ }
+ 
+ .info-label {
+   white-space: pre-wrap;
+ }
+ 
++/* its two lines' letters at 27,323 and 82,336 (13 apart, as CipSoft's; the box layout centres the box at 16,319) */
+ .premium-info2 {
+-  height: 38px;
+-  width: 350px;
+-  margin-left: -0px;
+-  margin-top: -5px;
++  margin-top: 13px;
++  margin-bottom: 10px;
++  width: 371px;
++  height: 28px;
++  text-align: center;
++  font: Verdana Bold-11px-lines13;
++  --text-offset: 1 1;
++  color: #c0c0c0;
+ }
+ 
+ .premium-button {
+-  float: right;
++  margin-top: 7px;
++  margin-bottom: 7px;
++  width: 128px;
++  height: 37px;
+ }
+ 
+-.infoPanel {
+-  height: 92px;
+-  text-align: left
++/* the description: window 16,369, 506 x 105: the words from its top left (letters from 24,378, 13 apart, wrapped at
++   490 px) or a reward's two columns (letters from 26,380 and 277,380, 240 wide each), as CipSoft's. The words have a
++   label of their own: OTClient wraps a part's text at its width less its text offset, never its padding, so the box's
++   own text ran to its right edge */
++.bottom-panel {
++  margin-top: 10px;
++  width: 506px;
++  height: 105px;
++  padding-top: 7px;
++  padding-left: 8px;
++  padding-right: 8px;
++  padding-bottom: 7px;
++  --image-source: /images/ui/2pixel_up_frame_borderimage;
++  --image-border: 2;
++}
++
++.main-info {
++  margin-left: -2px;
++  --text-offset: 0 -1;
++  width: 490px;
++  height: 91px;
++  text-align: top-left;
++  text-wrap: true;
++  font: Verdana Bold-11px-lines13;
+ }
+ 
+ .free-info {
++  margin-left: 0px;
++  --text-offset: 0 1;
++  width: 240px;
++  height: 91px;
+   text-align: top-left;
+   text-wrap: true;
+-  width: 255px;
+-  color: #808080;
++  font: Verdana Bold-11px-lines13;
+ }
+ 
+ .premium-info {
+-  margin-left: 58px;
++  margin-left: 11px;
++  --text-offset: 0 1;
++  width: 240px;
++  height: 91px;
+   text-align: top-left;
+   text-wrap: true;
+-  width: 255px;
++  font: Verdana Bold-11px-lines13;
+ }
+ 
+-.footer-panel {
++/* the line over the footer: window 16,479 */
++.footer-separator {
++  margin-top: 5px;
++  --margin-bottom: 0;
+   width: 506px;
+-  height: 126px;
+-  margin-left: 5px;
++  height: 2px;
+ }
+ 
+-.footer-separator {
+-  width: 540px;
+-  height: 2px;
++/* the footer at 16,486, 20 high: the jokers (26), the Instant Reward Access at 47 (52), the Store at 101 (26),
++   History at 431 and Close at 479 (43 each) */
++.footer-panel {
++  margin-top: 5px;
++  width: 506px;
++  height: 20px;
+ }
+ 
+ .footer-gold-1 {
+-  width: 30px;
+-  height: 22px;
+-  margin-top: 120px;
++  margin: 0px;
++  width: 26px;
++  height: 20px;
+ }
+ 
+ .footer-gold-2 {
+-  height: 22px;
+-  width: 50px;
++  margin: 0px;
+   margin-left: 5px;
+-  margin-top: 10px;
++  width: 52px;
++  height: 20px;
+ }
+ 
+ .instant-reward-button {
+-  margin-top: 10px;
+-  margin-left: 5px;
++  margin-left: 2px;
++  width: 26px;
++  height: 20px;
++  --image-clip: 0 1 26 20;
+ }
+ 
+ .action-button {
+   font: cipsoftFont;
+   --text-auto-resize: true;
+ }
+-/* Lunaris Client (rewardwall.diff): the buttons were laid out 20 x 10 px, their words squeezed out of them */
+-.close-button {
+-  margin-left: 5px;
+-  float: right;
+-  text-align: center;
+-  vertical-align: center;
+-  width: 64px;
+-  height: 20px;
+-}
++
+ .history-button {
+-  float: right;
+-  margin-right: 10px;
+-  width: 64px;
++  margin-left: 304px;
++  padding: 0px;
++  min-width: 43px;
++  max-width: 43px;
++  width: 43px;
+   height: 20px;
++  text-align: center;
++  font: cipsoftFont;
+ }
+ 
+-.imgBonusesCss {
+-  width: 60px;
+-  height: 70px;
++.close-button {
++  margin-left: 5px;
++  padding: 0px;
++  min-width: 43px;
++  max-width: 43px;
++  width: 43px;
++  height: 20px;
++  text-align: center;
++  font: cipsoftFont;
+ }
+-
+-
+-.bottom-panel { 
+-  text-wrap: true; 
+-  --image-source: /images/ui/2pixel_up_frame_borderimage; 
+-  --image-border: 3; 
+-  display: block; 
+-  margin-top: 10px; 
+-  height: 95px; 
+-  width: 100%; 
+-  --text-offset: 10 2;
+- }
+\ No newline at end of file
+diff --git a/modules/game_rewardwall/game_rewardwall.html b/modules/game_rewardwall/game_rewardwall.html
+index 1566c27..05fa610 100644
+--- a/modules/game_rewardwall/game_rewardwall.html
++++ b/modules/game_rewardwall/game_rewardwall.html
+@@ -1,111 +1,120 @@
+ <link href="game_rewardwall.css" />
+ <html>
++<!-- Lunaris Client (rewardwall2-look.diff, playtest chat B, 2026-10-14): the window as CipSoft's 15.11 client draws it,
++     every part placed where the owner's Standard Client has it (game_rewardwall.css) -->
+ <window id="rewardWallWindow" placement="center" class="reward-wall-window" title="Reward Wall"
+-  onescape="self:onClickToggle()" layout="type: verticalBox;spacing:5">
++  onescape="self:onClickToggle()" layout="type: verticalBox;spacing:0">
+   <!-- History Panel -->
+-  <div id="historyPanel" title="History" class="history-panel minipanel" *visible="false">
++  <div id="historyPanel" title="History" class="history-panel" *visible="false">
+     <TextListWithScroll id="historyList" class="history-list" ></TextListWithScroll>
+   </div>
+ 
+   <!-- Resting Area Bonuses Panel -->
+-  <div id="restingAreaPanel" title="Resting Area Bonuses" class="content-panel minipanel" focusable="false">
+-    <div id="restingAreaInfo" layout="type: verticalBox;spacing:5" class="resting-area-info">
++  <div id="restingAreaPanel" title="Resting Area Bonuses" class="content-panel" focusable="false" layout="type: horizontalBox;spacing:0">
++    <div id="restingAreaInfo" class="resting-area-info" layout="type: verticalBox;spacing:0">
+       <img src="/game_rewardwall/images/icon-rewardstreak-default" id="rewardStreakIcon" class="resting-area-icon"
+-        onhover="self:onhoverStatusPlayer(event)" text="2" style="text-offset:30 -7" />
+-      <div id="timeLeft" class="resting-area-time" onhover="self:onhoverStatusPlayer(event)" ></div>
++        onhover="self:onhoverStatusPlayer(event)" text="2" />
++      <!-- the time left over a gold bar as long as the share of the day that is left (the box's icon: game_rewardwall.lua) -->
++      <div id="timeLeft" class="resting-area-time" onhover="self:onhoverStatusPlayer(event)"></div>
+       <GoldLabel2 id="restingAreaGold" class="resting-area-gold" onhover="self:onhoverStatusPlayer(event)"></GoldLabel2>
+     </div>
+ 
+-    <div id="bonusIcons" placement="top-left" layout="type: horizontalBox;spacing:4" class="bonus-icons-container" focusable="false">
+-      <div class="imgBonuses imgBonusesCss" id="bonusIcon1" onhover="self:onhoverBonus(event)"></div>
+-      <div class="imgBonuses imgBonusesCss" id="bonusIcon2" onhover="self:onhoverBonus(event)"></div>
+-      <div class="imgBonuses imgBonusesCss" id="bonusIcon3" onhover="self:onhoverBonus(event)"></div>
+-      <div class="imgBonuses imgBonusesCss" id="bonusIcon4" onhover="self:onhoverBonus(event)"></div>
+-      <div class="imgBonuses imgBonusesCss" id="bonusIcon5" onhover="self:onhoverBonus(event)"></div>
+-      <div class="imgBonuses imgBonusesCss" id="bonusIcon6" onhover="self:onhoverBonus(event)"></div>
++    <div id="bonusArea" class="bonus-area" layout="type: verticalBox;spacing:0" focusable="false">
++    <div id="bonusIcons" layout="type: horizontalBox;spacing:5" class="bonus-icons-container" focusable="false">
++      <imgBonuses class="imgBonusesCss" id="bonusIcon1" onhover="self:onhoverBonus(event)"></imgBonuses>
++      <imgBonuses class="imgBonusesCss" id="bonusIcon2" onhover="self:onhoverBonus(event)"></imgBonuses>
++      <imgBonuses class="imgBonusesCss" id="bonusIcon3" onhover="self:onhoverBonus(event)"></imgBonuses>
++      <imgBonuses class="imgBonusesCss" id="bonusIcon4" onhover="self:onhoverBonus(event)"></imgBonuses>
++      <imgBonuses class="imgBonusesCss" id="bonusIcon5" onhover="self:onhoverBonus(event)"></imgBonuses>
++      <imgBonuses class="imgBonusesCss" id="bonusIcon6" onhover="self:onhoverBonus(event)"></imgBonuses>
+     </div>
+ 
+     <!-- Lunaris Client (rewardwall.diff): the status line ("You already claimed your daily reward."), set from the server's
+          state; it held the premium line, which the premium panel below shows too -->
+     <label id="streakWarning" class="info-label premium-message"></label>
++    </div>
+   </div>
+ 
+   <!-- Daily Rewards Panel -->
+-  <div id="dailyRewardsPanel" title="Daily Rewards" focusable="false" class="daily-rewards-panel minipanel"
+-    layout="type: horizontalBox;spacing:-1;">
++  <div id="dailyRewardsPanel" title="Daily Rewards" focusable="false" class="daily-rewards-panel" layout="type: verticalBox;spacing:0">
++    <div id="rewardRow" class="reward-row" layout="type: horizontalBox;spacing:0" focusable="false">
+     <div id="reward1" layout="type: verticalBox;spacing:5" class="reward-item" focusable="false">
+       <RewardButton3 id="rewardButton1" class="reward-button" onhover="self:onhoverRewardType(event)"
+         onclick="self:onClickDisplayWindowsPickRewardWindow(event)"></RewardButton3>
+       <div id="rewardGold1" class="reward-label" onhover="self:onhoverStatusReward(event)" focusable="false"></div>
+     </div>
+-    <img src="/game_rewardwall/images/icon-rewardarrow" id="arrow1" class="reward-arrow" />
++    <UIWidget id="arrow1" class="reward-arrow"></UIWidget>
+ 
+     <div id="reward2" layout="type: verticalBox;spacing:5" class="reward-item" focusable="false">
+       <RewardButton3 id="rewardButton2" class="reward-button" onhover="self:onhoverRewardType(event)"
+         onclick="self:onClickDisplayWindowsPickRewardWindow(event)"></RewardButton3>
+       <div id="rewardGold2" class="reward-label" onhover="self:onhoverStatusReward(event)"></div>
+     </div>
+-    <img src="/game_rewardwall/images/icon-rewardarrow" id="arrow2" class="reward-arrow" />
++    <UIWidget id="arrow2" class="reward-arrow"></UIWidget>
+ 
+     <div id="reward3" layout="type: verticalBox;spacing:5" class="reward-item" focusable="false">
+       <RewardButton3 id="rewardButton3" class="reward-button" onhover="self:onhoverRewardType(event)"
+         onclick="self:onClickDisplayWindowsPickRewardWindow(event)"></RewardButton3>
+       <div id="rewardGold3" class="reward-label" onhover="self:onhoverStatusReward(event)"></div>
+     </div>
+-    <img src="/game_rewardwall/images/icon-rewardarrow" id="arrow3" class="reward-arrow" />
++    <UIWidget id="arrow3" class="reward-arrow"></UIWidget>
+ 
+     <div id="reward4" layout="type: verticalBox;spacing:5" class="reward-item" focusable="false">
+       <RewardButton3 id="rewardButton4" class="reward-button" onhover="self:onhoverRewardType(event)"
+         onclick="self:onClickDisplayWindowsPickRewardWindow(event)"></RewardButton3>
+       <div id="rewardGold4" class="reward-label" onhover="self:onhoverStatusReward(event)"></div>
+     </div>
+-    <img src="/game_rewardwall/images/icon-rewardarrow" id="arrow4" class="reward-arrow" />
++    <UIWidget id="arrow4" class="reward-arrow"></UIWidget>
+ 
+     <div id="reward5" layout="type: verticalBox;spacing:5" class="reward-item" focusable="false">
+       <RewardButton3 id="rewardButton5" class="reward-button" onhover="self:onhoverRewardType(event)"
+         onclick="self:onClickDisplayWindowsPickRewardWindow(event)"></RewardButton3>
+       <div id="rewardGold5" class="reward-label" onhover="self:onhoverStatusReward(event)"></div>
+     </div>
+-    <img src="/game_rewardwall/images/icon-rewardarrow" id="arrow5" class="reward-arrow" />
++    <UIWidget id="arrow5" class="reward-arrow"></UIWidget>
+ 
+     <div id="reward6" layout="type: verticalBox;spacing:5" class="reward-item" focusable="false">
+       <RewardButton3 id="rewardButton6" class="reward-button" onhover="self:onhoverRewardType(event)"
+         onclick="self:onClickDisplayWindowsPickRewardWindow(event)"></RewardButton3>
+       <div id="rewardGold6" class="reward-label" onhover="self:onhoverStatusReward(event)"></div>
+     </div>
+-    <img src="/game_rewardwall/images/icon-rewardarrow" id="arrow6" class="reward-arrow" />
++    <UIWidget id="arrow6" class="reward-arrow"></UIWidget>
+ 
+     <div id="reward7" layout="type: verticalBox;spacing:5" class="reward-item" focusable="false">
+       <RewardButton3 id="rewardButton7" class="reward-button" onhover="self:onhoverRewardType(event)"
+         onclick="self:onClickDisplayWindowsPickRewardWindow(event)"></RewardButton3>
+       <div id="rewardGold7" class="reward-label" onhover="self:onhoverStatusReward(event)"></div>
+     </div>
+-    <img src="/game_rewardwall/images/icon-rewardarrow-loop-inactive" id="arrowLoop" class="reward-arrow-loop" focusable="false"/>
++    </div>
++    <UIWidget id="arrowLoop" class="reward-arrow-loop" focusable="false"></UIWidget>
+   </div>
+ 
+   <!-- Premium Status Panel -->
+-  <div id="premiumStatus" class="premium-panel">
++  <div id="premiumStatus" class="premium-panel" layout="type: horizontalBox;spacing:0">
+     <pre id="premiumMessage" placement="top-left" class="info-label premium-info2" text="Great! You benefit from the best possible rewards and bonuses due to your premium status."></pre>
+     <BigPremiumButton id="premiumButton" class="premium-button" onclick="self:onClickSendStoreRewardWall()">
+     </BigPremiumButton>
+   </div>
+ 
+   <!-- Info Hover Panel -->
+-  <div id="infoPanel" class="bottom-panel">
+-    <label id="free" placement="top-left" class="free-info"></label>
++  <!-- (rewardwall2-look.diff) one text across the box (main), or a reward's two columns (free, premium): game_rewardwall.lua
++       setInfo shows the one that has words -->
++  <div id="infoPanel" class="bottom-panel" layout="type: horizontalBox;spacing:0">
++    <label id="main" class="main-info"></label>
++    <label id="free" class="free-info"></label>
+     <label id="premium" class="premium-info"></label>
+   </div>
+   <hr id="footerSeparator" class="footer-separator"/>
+ 
+   <!-- Footer Panel -->
+-  <div id="footerPanel" class="footer-panel" placement="top-left" focusable="false">
++  <div id="footerPanel" class="footer-panel" focusable="false" layout="type: horizontalBox;spacing:0">
+     <GoldLabel2 id="footerGold1" placement="top-left" class="footer-gold-1"></GoldLabel2>
+     <GoldLabel2 id="footerGold2" class="footer-gold-2"> </GoldLabel2>
+     <MiniPremiumButton id="instantRewardButton" class="instant-reward-button"
+       onclick="self:onClickbuyInstantRewardAccess()"></MiniPremiumButton>
+-    <button id="closeButton" class="close-button" onclick="self:onClickToggle()" text="Close"></button>
+-    <button id="historyButton" class="history-button" onclick="self:onClickshowHistory()" text="History"></button>
++    <Button id="historyButton" class="history-button" onclick="self:onClickshowHistory()" text="History"></Button>
++    <Button id="closeButton" class="close-button" onclick="self:onClickToggle()" text="Close"></Button>
+   </div>
+ </window>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/modules/game_rewardwall/game_rewardwall.lua b/modules/game_rewardwall/game_rewardwall.lua
+index 813c85f..6882500 100644
+--- a/modules/game_rewardwall/game_rewardwall.lua
++++ b/modules/game_rewardwall/game_rewardwall.lua
+@@ -131,6 +131,17 @@ local function destroyWindows(windows)
+     return nil
+ end
+ 
++-- Lunaris Client (rewardwall2-look.diff): CipSoft's own pictures for the wall (its window frame, the day ribbon, the
++-- crown after "Premium"), when the build took them from the Standard Client (deploy/ltc/build-ltc.ps1 step 5c; the
++-- owner, 2026-10-14: "Yes, like the wheel"), else nil
++local CIP_ART = "/images/lunaris/rewardwall/cip/"
++local function cipArt(name)
++    if g_resources.fileExists(CIP_ART .. name .. ".png") then
++        return CIP_ART .. name
++    end
++    return nil
++end
++
+ -- Lunaris Client (rewardwall.diff): one text path for the info box. Every hover writes all three of its parts (the box's
+ -- own words, the free and the premium column) through parseColoredText, which draws at once, an empty text too.
+ -- setText("") on an HTML widget never redrew: OTClient's UIWidget::updateSize skips updateText for an empty text
+@@ -142,9 +153,73 @@ local function setInfo(main, free, premium)
+     end
+     local player = g_game.getLocalPlayer()
+     local isPremium = player and player:isPremium()
+-    panel:parseColoredText(main or "")
+-    panel.free:parseColoredText(free or "", isPremium and "#909090" or "#FFFFFF")
+-    panel.premium:parseColoredText(premium or "", isPremium and "#FFFFFF" or "#909090")
++    -- (rewardwall2-look.diff) the words in a label of their own across the box, or the reward's two columns: the box
++    -- lays out the one shown; CipSoft's colours: the words #c0c0c0, the other account type's column #707070
++    panel.main:parseColoredText(main or "", "#c0c0c0")
++    panel.free:parseColoredText(free or "", isPremium and "#707070" or "#c0c0c0")
++    panel.premium:parseColoredText(premium or "", isPremium and "#c0c0c0" or "#707070")
++    local wide = main ~= nil and main ~= ""
++    panel.main:setVisible(wide)
++    panel.free:setVisible(not wide)
++    panel.premium:setVisible(not wide)
++    local crown = panel.main:getChildById("crown")
++    if crown then
++        crown:hide()
++    end
++end
++
++-- Lunaris Client (rewardwall2-look.diff): CipSoft's crown (pic-premium, 12 x 12) after "Premium" in a bonus's words, on
++-- their second line, which starts with CROWN_PREFIX: 6 px after the word, 6 px before "and" (CROWN_ROOM holds its place
++-- in the words). The info box's lines are 13 apart (the font Verdana Bold-11px-lines13)
++local CROWN_PREFIX = "This bonus is active if you are Premium"
++local CROWN_ROOM = "      "
++local function showCrown()
++    local image = cipArt("pic-premium")
++    local panel = rewardWallController.ui and rewardWallController.ui.infoPanel
++    if not image or not panel then
++        return
++    end
++    local words = panel.main
++    local crown = words:getChildById("crown")
++    if not crown then
++        local measure = g_ui.createWidget("UILabel", words)
++        measure:setFont(words:getFont())
++        measure:setText(CROWN_PREFIX)
++        local prefixWidth = measure:getTextSize().width
++        measure:destroy()
++        crown = g_ui.createWidget("UIWidget", words)
++        crown:setId("crown")
++        crown:setPhantom(true)
++        crown:setSize({ width = 12, height = 12 })
++        crown:setImageSource(image)
++        crown:addAnchor(AnchorLeft, "parent", AnchorLeft)
++        crown:addAnchor(AnchorTop, "parent", AnchorTop)
++        local offset = words:getTextOffset()
++        crown:setMarginLeft(offset.x + prefixWidth + 6)
++        crown:setMarginTop(offset.y + 13 + 1)
++    end
++    crown:show()
++end
++
++-- Lunaris Client (rewardwall2-look.diff): a count beside its icon as CipSoft draws it: the icon in its own size (11 x 11)
++-- at iconX, 5 px down, the number right-aligned gap px before it (a GoldLabel2 box: children "gold" and "text")
++local function placeCount(box, image, iconX, gap)
++    box.gold:setImageSource(image)
++    box.gold:setImageSize("11 11")
++    box.gold:setImageOffset("0 0")
++    box.gold:setSize({ width = 11, height = 11 })
++    box.gold:breakAnchors()
++    box.gold:addAnchor(AnchorLeft, "parent", AnchorLeft)
++    box.gold:addAnchor(AnchorTop, "parent", AnchorTop)
++    box.gold:setMarginLeft(iconX)
++    box.gold:setMarginTop(5)
++    box.text:breakAnchors()
++    box.text:addAnchor(AnchorLeft, "parent", AnchorLeft)
++    box.text:addAnchor(AnchorRight, "gold", AnchorLeft)
++    box.text:addAnchor(AnchorVerticalCenter, "parent", AnchorVerticalCenter)
++    box.text:setMarginRight(gap)
++    box.text:setTextAlign(AlignRight)
++    box.text:setColor("#c0c0c0")
+ end
+ 
+ -- a bonus is active (unlocked) from its streak day on; days 4 to 7 for premium accounts only
+@@ -154,11 +229,24 @@ local function bonusActive(id)
+     return streak >= id and (id <= 3 or (player ~= nil and player:isPremium()))
+ end
+ 
+--- the lit bonuses are the active ones (all six were lit for every premium account)
++-- the ribbon a locked bonus shows its day on: CipSoft's, else ours (deploy/ltc/rewardwall-art.ps1)
++local function bannerDays()
++    return cipArt("icon-banner-days") or "/images/lunaris/rewardwall/banner-days"
++end
++
++-- the lit bonuses are the active ones (all six were lit for every premium account). (rewardwall2-look.diff) A locked one
++-- as CipSoft draws it: the dither pattern over its picture, its day on the ribbon in the corner; an active one bright
+ local function updateBonusIcons()
+-    for index, widget in ipairs(rewardWallController.ui.restingAreaPanel.bonusIcons:getChildren()) do
++    local banner = bannerDays()
++    for index, widget in ipairs(rewardWallController.ui.restingAreaPanel:recursiveGetChildById("bonusIcons"):getChildren()) do
+         local bonus = bonuses[index]
+-        widget:setOn(bonus ~= nil and bonusActive(bonus.id))
++        local active = bonus ~= nil and bonusActive(bonus.id)
++        widget:setOn(active)
++        widget.dither:setVisible(not active)
++        widget.banner:setImageSource(banner)
++        widget.banner:setVisible(not active)
++        widget.day:setText(bonus and bonus.id or index + 1)
++        widget.day:setVisible(not active)
+     end
+ end
+ 
+@@ -209,8 +297,8 @@ local function updateDailyRewards(dayStreakDay, wasDailyRewardTaken)
+         end
+     end
+     for i = 1, dayStreakDay do
+-        local rewardWidget = dailyRewardsPanel:getChildById("reward" .. i)
+-        local rewardArrow = dailyRewardsPanel:getChildById("arrow" .. i)
++        local rewardWidget = dailyRewardsPanel:recursiveGetChildById("reward" .. i)
++        local rewardArrow = dailyRewardsPanel:recursiveGetChildById("arrow" .. i)
+         if rewardWidget then
+             local test = g_ui.createWidget("RewardButton", rewardWidget:getChildById("rewardGold" .. i))
+             test:setOn(true)
+@@ -223,11 +311,13 @@ local function updateDailyRewards(dayStreakDay, wasDailyRewardTaken)
+         end
+     end
+ 
+-    local currentReward = dailyRewardsPanel:getChildById("reward" .. dayStreakDay + 1)
++    local currentReward = dailyRewardsPanel:recursiveGetChildById("reward" .. dayStreakDay + 1)
+     if currentReward then
+         local test = g_ui.createWidget("GoldLabel2", currentReward:getChildById("rewardGold" .. dayStreakDay + 1))
+         test:setOn(true)
+         test:fill("parent")
++        -- (rewardwall2-look.diff) the whole 66 x 20 under the reward, as CipSoft's (the style's margin left 1 px around it)
++        test:setMargin(0)
+         test:setPhantom(true)
+         -- Lunaris Client (rewardwall.diff): what claiming today's reward costs: nothing at a shrine, one Instant
+         -- Reward Access from the button, red when the player owns none (it showed the "taken" flag, 0 or 1, with the
+@@ -235,10 +325,9 @@ local function updateDailyRewards(dayStreakDay, wasDailyRewardTaken)
+         local cost = bonusShrine == OPEN_WINDOWS.SHRINE and 0 or 1
+         local owned = g_game.getLocalPlayer():getResourceBalance(ResourceTypes.DAILYREWARD_STREAK)
+         test.text:setText(cost)
+-        test.text:setColor((wasDailyRewardTaken == 0 and owned < cost) and "red" or "white")
+-        test.gold:setImageSource("/game_rewardwall/images/instant-reward-access-icon")
+-        test.gold:setImageSize("12 12")
+-        test.gold:setImageOffset("-20 0")
++        placeCount(test, "/game_rewardwall/images/instant-reward-access-icon", 32, 3)
++        -- (rewardwall2-look.diff) after placeCount, which gives every count CipSoft's grey
++        test.text:setColor((wasDailyRewardTaken == 0 and owned < cost) and "#d33c3c" or "#c0c0c0")
+         currentReward:getChildById("rewardGold" .. dayStreakDay + 1).status = 2
+         currentReward:setOn(false)
+         currentReward:getChildById("rewardButton" .. dayStreakDay + 1).ditherpattern:setVisible(false)
+@@ -246,7 +335,7 @@ local function updateDailyRewards(dayStreakDay, wasDailyRewardTaken)
+     end
+ 
+     for i = dayStreakDay + 2, 7 do
+-        local rewardWidget = dailyRewardsPanel:getChildById("reward" .. i)
++        local rewardWidget = dailyRewardsPanel:recursiveGetChildById("reward" .. i)
+         if rewardWidget then
+             local test = g_ui.createWidget("RewardButton", rewardWidget:getChildById("rewardGold" .. i))
+             test:setOn(false)
+@@ -281,34 +370,54 @@ end
+ -- name (the server's), "(Locked)" in red while it is not active, the streak it needs (green once reached, red before),
+ -- "are Premium and" for days 4 to 7, then the active bonuses. It said "Allow Allow ...", "is active because you are
+ -- Premium" whatever the state, and listed all six as active
++-- (rewardwall2-look.diff, playtest chat B, 2026-10-14: CipSoft's 15.11 client, the owner's picture of a premium
++-- player's day 2 bonus at streak 0: "are Premium and" for that bonus too, CipSoft's red #d33c3c, and no "Active
++-- bonuses" line while none is active. A free account still reads "are Premium and" for days 4 to 7 only, since it gets
++-- the bonuses of days 2 and 3; the line stays when some bonuses are active: no picture shows those cases)
+ local function getBonusDescription(bonus)
+     local player = g_game.getLocalPlayer()
+     local isPremium = player and player:isPremium()
+     local streak = wallState and wallState.streak or 0
++    local active = getBonusStrings(bonuses)
+     return string.format(
+-        "%s%s\nThis bonus is active if you %sreached a reward streak of at least [color=%s]%d[/color].\n\nActive bonuses: [color=#909090]%s[/color].",
+-        bonus.name, bonusActive(bonus.id) and "" or " [color=#ff0000](Locked)[/color]",
+-        bonus.id >= 4 and string.format("are [color=%s]Premium[/color] and ", isPremium and "#44AD25" or "#ff0000") or "",
+-        streak >= bonus.id and "#44AD25" or "#ff0000", bonus.id, getBonusStrings(bonuses))
++        "%s%s\nThis bonus is active if you %sreached a reward streak of at least [color=%s]%d[/color].%s",
++        bonus.name, bonusActive(bonus.id) and "" or " [color=#d33c3c](Locked)[/color]",
++        (isPremium or bonus.id >= 4) and string.format("are [color=%s]Premium[/color]%s and ", isPremium and "#44AD25" or "#d33c3c", cipArt("pic-premium") and CROWN_ROOM or "") or "",
++        streak >= bonus.id and "#44AD25" or "#d33c3c", bonus.id,
++        active ~= "none" and string.format("\n\nActive bonuses: [color=#909090]%s[/color].", active) or "")
+ end
+ 
+--- what a reward of the lane gives, line by line, in TibiaWiki's words ("Choose 10 runes or potions.")
++-- an item's name with "a" or "an" before it ("an explosion rune"); the server sends most names with theirs already
++-- ("a training sword": daily_reward.lua, ItemType's article and name; " name" when an item has none), which stays
++local function withArticle(name)
++    name = tostring(name):match("^%s*(.-)%s*$")
++    if name:match("^[Aa]n? ") then
++        return name
++    end
++    return (name:match("^[aeiouAEIOU]") and "an " or "a ") .. name
++end
++
++-- what a reward of the lane gives, line by line. (rewardwall2-look.diff, the owner, 2026-10-14: CipSoft's words) A pick
++-- from a list as CipSoft's 15.11 client words it (the owner's picture of day 1: "Pick 10 items from the list. Among other
++-- items it contains: a health potion, an explosion rune, a thunderstorm rune"): here the list's first three, as the
++-- server sends it (which three CipSoft names is not known); the other rewards in our words, no picture shows them
+ local function getRewardLines(day)
+     if not day then
+         return ""
+     end
+     if day.redeemMode == 1 then
+-        local training = day.selectableItems ~= nil and #day.selectableItems > 0
+-        for _, item in ipairs(day.selectableItems or {}) do
+-            if not tostring(item.name):find("training") then
+-                training = false
+-            end
+-        end
+         local count = day.itemsToSelect or 0
+-        if training then
+-            return string.format("Choose %d training %s.", count, count == 1 and "weapon" or "weapons")
++        local items = day.selectableItems or {}
++        local names = {}
++        for i = 1, math.min(3, #items) do
++            names[#names + 1] = withArticle(items[i].name)
+         end
+-        return string.format("Choose %d runes or potions.", count)
++        local text = string.format("Pick %d %s from the list.", count, count == 1 and "item" or "items")
++        if #names > 0 then
++            text = text .. string.format(" %s: %s", #items > #names and "Among other items it contains" or "It contains",
++                table.concat(names, ", "))
++        end
++        return text
+     end
+     local lines = {}
+     for _, bundle in ipairs(day.bundleItems or {}) do
+@@ -323,17 +432,37 @@ local function getRewardLines(day)
+     return table.concat(lines, "\n")
+ end
+ 
+--- the time left until the server's next save (it showed the raw time stamp), as hours:minutes
++-- the seconds left until the server's next save (the reward day's end)
++local function getSecondsLeft()
++    if not wallState then
++        return 0
++    end
++    local value = wallState.taken and wallState.nextRewardTime or wallState.timeLeft
++    return math.max(0, (value or 0) - os.time())
++end
++
++-- the time left until the server's next save (it showed the raw time stamp), as hours:minutes ("08:40", as CipSoft's
++-- client writes it: rewardwall2-look.diff)
+ local function getTimeLeftText()
+     if not wallState then
+         return ""
+     end
+-    local value = wallState.taken and wallState.nextRewardTime or wallState.timeLeft
+-    local left = (value or 0) - os.time()
++    local left = getSecondsLeft()
+     if left <= 0 then
+         return "Expired"
+     end
+-    return string.format("%d:%02d", math.floor(left / 3600), math.floor(left % 3600 / 60))
++    return string.format("%02d:%02d", math.floor(left / 3600), math.floor(left % 3600 / 60))
++end
++
++-- Lunaris Client (rewardwall2-look.diff): the time left as CipSoft draws it: centred in its box over a gold bar as long
++-- as the share of the day that is left
++local function showTimeLeft()
++    local box = rewardWallController.ui.restingAreaPanel.restingAreaInfo.timeLeft
++    box:setText(getTimeLeftText())
++    local inner = math.max(0, box:getWidth() - 2)
++    local fill = math.floor(inner * math.min(1, getSecondsLeft() / 86400) + 0.5)
++    box:setIconRect({ x = 1, y = 1, width = fill, height = math.max(0, box:getHeight() - 2) })
++    box:setIconColor(fill > 0 and "#ffffff" or "alpha")
+ end
+ 
+ local function stopTimer()
+@@ -349,7 +478,7 @@ local function refreshTimer()
+     if not ui or ui:isDestroyed() or not ui:isVisible() then
+         return
+     end
+-    ui.restingAreaPanel.restingAreaInfo.timeLeft:setText(getTimeLeftText())
++    showTimeLeft()
+     timerEvent = scheduleEvent(refreshTimer, 20000)
+ end
+ 
+@@ -371,9 +500,9 @@ local function checkRewards(data)
+         local altReward = altType[index]
+ 
+         local hasSelectableItems = reward.selectableItems and next(reward.selectableItems) ~= nil
+-        local rewardButton = rewardWallController.ui.dailyRewardsPanel:getChildById("reward" .. index):getChildById(
++        local rewardButton = rewardWallController.ui.dailyRewardsPanel:recursiveGetChildById("reward" .. index):getChildById(
+             "rewardButton" .. index)
+-        local iconWidget = rewardWallController.ui.dailyRewardsPanel:getChildById("reward" .. index):getChildByIndex(1)
++        local iconWidget = rewardWallController.ui.dailyRewardsPanel:recursiveGetChildById("reward" .. index):getChildByIndex(1)
+ 
+         if hasSelectableItems then
+             iconWidget:setIcon("game_rewardwall/images/icon-reward-pickitems")
+@@ -408,7 +537,7 @@ local function onDailyRewardCollectionState(state)
+         [DailyRewardStatus.DAILY_REWARD_NOTCOLLECTED] = "You did not claim your daily reward in time. If you don't claim your reward now, your [color=#D33C3C]streak will be reset.[/color]",
+         [DailyRewardStatus.DAILY_REWARD_NOTAVAILABLE] ="idk",
+     }
+-    rewardWallController.ui.restingAreaPanel.streakWarning:parseColoredText(text[state],"#c0c0c0")
++    rewardWallController.ui.restingAreaPanel:recursiveGetChildById("streakWarning"):parseColoredText(text[state],"#c0c0c0")
+ end 
+ ]]
+ 
+@@ -493,8 +622,8 @@ local function onOpenRewardWall(bonusShrines, nextRewardTime, dayStreakDay, wasD
+     rewardWallController.ui.restingAreaPanel.restingAreaInfo.rewardStreakIcon:setText(dayStreakLevel)
+     stopTimer()
+     refreshTimer()
+-    rewardWallController.ui.restingAreaPanel.restingAreaInfo.timeLeft:setText(getTimeLeftText())
+-    rewardWallController.ui.restingAreaPanel.streakWarning:parseColoredText(getStatusLine(), "#c0c0c0")
++    showTimeLeft()
++    rewardWallController.ui.restingAreaPanel:recursiveGetChildById("streakWarning"):parseColoredText(getStatusLine(), "#c0c0c0")
+     updateBonusIcons()
+     rewardWallController.ui.restingAreaPanel.restingAreaInfo.restingAreaGold.text:setText(tokens)
+     rewardWallController.ui.footerPanel.footerGold1.text:setText(tokens)
+@@ -578,21 +707,34 @@ local function fixCssIncompatibility() -- temp
+     rewardWallController.ui.historyPanel.historyList:fill('parent')
+ 
+     -- note: I don't know how to edit children in css
+-    local restingAreaGold = rewardWallController.ui.restingAreaPanel.restingAreaInfo.restingAreaGold
+-    restingAreaGold.gold:setImageSource("/game_rewardwall/images/icon-daily-reward-joker")
+-    restingAreaGold.gold:setImageSize("12 12")
+-    restingAreaGold.gold:setImageOffset("-30 0")
+-
+-    local footerGold1 = rewardWallController.ui.footerPanel.footerGold1
+-    footerGold1.gold:setImageSource("/game_rewardwall/images/icon-daily-reward-joker")
+-    footerGold1.gold:setImageSize("11 11")
+-    footerGold1.gold:setImageOffset("-3 0")
+-    footerGold1.text:setTextAlign(AlignRightCenter)
+-
+-    local footerGold2 = rewardWallController.ui.footerPanel.footerGold2
+-    footerGold2.gold:setImageSource("/game_rewardwall/images/instant-reward-access-icon")
+-    footerGold2.gold:setImageSize("12 12")
+-    footerGold2.gold:setImageOffset("-5 0")
++    -- (rewardwall2-look.diff) the jokers under the time left, the jokers and the Instant Reward Access in the footer, as
++    -- CipSoft places them
++    placeCount(rewardWallController.ui.restingAreaPanel.restingAreaInfo.restingAreaGold, "/game_rewardwall/images/icon-daily-reward-joker", 32, 3)
++    placeCount(rewardWallController.ui.footerPanel.footerGold1, "/game_rewardwall/images/icon-daily-reward-joker", 12, 2)
++    placeCount(rewardWallController.ui.footerPanel.footerGold2, "/game_rewardwall/images/instant-reward-access-icon", 38, 1)
++    -- (rewardwall2-look.diff) CipSoft's window frame when the build has it: a 2 px light edge, a 14-row title band and
++    -- its line, a 2 px dark edge (borders 4, top 17); else OTClient's window
++    local frame = cipArt("dialog-frame-borderimage")
++    if frame then
++        rewardWallController.ui:setImageSource(frame)
++        rewardWallController.ui:setImageBorder(4)
++        rewardWallController.ui:setImageBorderTop(17)
++    end
++end
++
++-- (rewardwall2-look.diff) CipSoft's colours for the titles (#909090; a title attribute sets #c0c0c0) and the button words
++-- (white: cipsoftFont's letters are drawn #c0c0c0 already, as CipSoft's; the window's grey is inherited over them after
++-- the load), set each time the window shows
++local function cipColors(widget, visible)
++    if not visible then
++        return
++    end
++    local ui = rewardWallController.ui
++    for _, titled in ipairs({ ui, ui.restingAreaPanel, ui.dailyRewardsPanel, ui.historyPanel }) do
++        titled:setColor("#909090")
++    end
++    ui.footerPanel.historyButton:setColor("#ffffff")
++    ui.footerPanel.closeButton:setColor("#ffffff")
+ end
+ -- /*=============================================
+ -- =            Controller                  =
+@@ -610,6 +752,7 @@ function rewardWallController:onInit()
+         -- onDailyRewardCollectionState
+     })
+     fixCssIncompatibility()
++    connect(rewardWallController.ui, { onVisibilityChange = cipColors })
+ end
+ 
+ function rewardWallController:onTerminate()
+@@ -648,8 +791,9 @@ function rewardWallController:onClickshowHistory()
+     if rewardWallController.ui.historyPanel:isVisible() then
+         g_game.requestOpenRewardHistory()
+     end
++    -- (rewardwall2-look.diff) the button's word as it was at the start ("History"), not in small letters
+     rewardWallController.ui.footerPanel.historyButton:setText(
+-    rewardWallController.ui.historyPanel:isVisible() and "back" or "history")
++    rewardWallController.ui.historyPanel:isVisible() and "Back" or "History")
+ end
+ 
+ function rewardWallController:onClickToggle()
+@@ -742,6 +886,10 @@ function rewardWallController:onhoverBonus(event)
+     end
+ 
+     setInfo(getBonusDescription(bonus))
++    local player = g_game.getLocalPlayer()
++    if (player and player:isPremium()) or bonus.id >= 4 then
++        showCrown()
++    end
+ end
+ 
+ function rewardWallController:onhoverStatusPlayer(event)
+@@ -753,10 +901,16 @@ function rewardWallController:onhoverStatusPlayer(event)
+     local player = g_game.getLocalPlayer()
+     local streak = wallState and wallState.streak or 0
+     local jokers = player and player:getResourceBalance(ResourceTypes.DAILYREWARD_JOKERS) or 0
++    -- (rewardwall2-look.diff, the owner, 2026-10-14: CipSoft's words) the time left before a claim as CipSoft's 15.11
++    -- client words it (the owner's picture: "Hurry! Claim your daily reward at latest in 8h 40min ..."); its line about a
++    -- joker being used needs the missed-day state the client does not get (finding), and the words after a claim are
++    -- ours, no picture shows them
++    local left = getSecondsLeft()
+     local playerStatus = {
+         rewardStreakIcon = string.format("Your reward streak: %d.\nClaim your daily reward once between two server saves to raise it by one. With a streak of 2 or more you get bonuses inside resting areas: temples, depots, houses and the Adventurers' Guild. Free accounts get them up to a streak of 3.", streak),
+         timeLeft = (wallState and wallState.taken) and "The time left until the next server save.\nThen you can claim your next daily reward." or
+-            "The time left until the next server save.\nClaim your daily reward before it to keep your reward streak going.",
++            string.format("Hurry! Claim your daily reward at latest in %dh %dmin (before the next regular server save) to raise your reward streak by one.\nRaise your reward streak to benefit from bonuses in resting areas.",
++                math.floor(left / 3600), math.floor(left % 3600 / 60)),
+         restingAreaGold = string.format("Daily Reward Jokers: %d of 3.\nEach character gets one at the first server save of a month. When you claim your daily reward after missing server save cycles, one joker is used up for each, so your reward streak goes on.", jokers)
+     }
+ 
+diff --git a/modules/game_rewardwall/styles/style.otui b/modules/game_rewardwall/styles/style.otui
+index 2d5ad10..0c55abe 100644
+--- a/modules/game_rewardwall/styles/style.otui
++++ b/modules/game_rewardwall/styles/style.otui
+@@ -64,71 +64,73 @@ RewardButton3 < UIButton
+   image-border: 3
+   opacity: 1.0
+ 
+-  $pressed:
+-    image-clip: 0 46 22 23
+-    text-offset: 1 1
+-
++  // Lunaris Client (rewardwall2-look.diff): a collected or locked reward as CipSoft draws it: the bonuses' sunken box
++  // with the dither pattern over its whole picture; the reward that can be claimed is CipSoft's raised grey box
+   $on:
+-    border-width-top: 1
+-    border-color-top: black
+-    border-width-left: 1
+-    border-color-left: black
+-    border-width-bottom: 1
+-    border-color-bottom: #747474
+-    border-width-right: 1
+-    border-color-right: #747474
+-	
++    image-source: /images/ui/test/button-verydarkgrey-down
++    image-color: #ffffff
++    image-clip: 0 0 98 40
++    image-border: 1
++
+   $!on:
+-    border-width-top: 0
+-    border-width-left: 0
+-    border-width-bottom: 0
+-    border-width-right: 0
+-	
++    image-source: /images/ui/button-grey-up
++    image-color: #ffffff
++    image-clip: 0 0 98 40
++    image-border: 2
++
++  // (after $!on, so that a press shows) CipSoft's pressed box
++  $pressed !on:
++    image-source: /images/ui/button-grey-down
++    text-offset: 1 1
++
+   UIWidget
+     id:ditherpattern
+     image-source: /game_rewardwall/images/ditherpattern
+-    image-border: 3
++    image-repeated: true
+     anchors.fill: parent
+     phantom: true
+     visible:false
+-    size: 106 23
+-    margin-top: 1
+-    margin-left: 2
+-    margin-right:2
+-    margin-bottom:2
+-
++    margin: 1
+ 
++// Lunaris Client (rewardwall2-look.diff): CipSoft's sunken box with its own 1 px edge (no black and grey lines over it)
+ imgBonuses < UIWidget
+-  border-width-top: 1
+-  border-color-top: black
+-  border-width-left: 1
+-  border-color-left: black
+-  border-width-bottom: 1
+-  border-color-bottom: #747474
+-  border-width-right: 1
+-  border-color-right: #747474
+   image-source: /images/ui/test/button-verydarkgrey-down
++  image-clip: 0 0 98 40
++  image-border: 1
+   icon-source: /game_rewardwall/images/icon-restingareabonuseslevels
+-  size: 64 70
++  size: 66 66
+ 
++  // Lunaris Client (rewardwall2-look.diff): a locked bonus as CipSoft draws it: the dither pattern over its picture,
++  // its day on a ribbon in the corner (game_rewardwall.lua updateBonusIcons; the ribbon's picture is set there)
+   UIWidget
+-    id:ditherpattern
++    id: dither
+     image-source: /game_rewardwall/images/ditherpattern
+-    image-border: 3
++    image-repeated: true
+     anchors.fill: parent
++    margin: 1
+     phantom: true
+-    margin-top: 1
+-    margin-left: 1
++    visible: false
++  UIWidget
++    id: banner
++    size: 35 35
++    anchors.right: parent.right
++    anchors.bottom: parent.bottom
+     margin-right: 1
+     margin-bottom: 1
+-    visible:false
+-  UIWidget
+-    id:ditherpattern
+-    image-source: /game_rewardwall/images/icon-banner-premium
+     phantom: true
+-    anchors.top: parent.top
+-    anchors.left: parent.left
+-    visible:false
++    visible: false
++  Label
++    id: day
++    size: 14 14
++    anchors.right: parent.right
++    anchors.bottom: parent.bottom
++    margin-right: 6
++    margin-bottom: 9
++    font: Verdana Bold-11px
++    color: #ffffff
++    text-align: center
++    phantom: true
++    visible: false
+ 
+ OfferBuyPrice < FlatPanel
+   anchors.top: prev.bottom
+@@ -150,8 +152,11 @@ OfferBuyPrice < FlatPanel
+   $on:
+     icon: /images/store/coin_second
+ 
++// Lunaris Client (rewardwall2-look.diff): CipSoft's sunken box with its own 1 px edge (it was stretched, which blurred it)
+ GoldLabel2 < UIWidget
+   image-source: /images/ui/test/button-verydarkgrey-down
++  image-clip: 0 0 98 40
++  image-border: 1
+   margin: 1
+   
+   UIWidget

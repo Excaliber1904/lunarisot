@@ -9,8 +9,9 @@
 -- draws (getDrawText: OTClient's m_drawText, the words drawText paints), checks the words a player must see, that no
 -- other text is drawn there, and that the words stay inside the box; after each move away, that the box draws nothing.
 -- It also opens the wall twice (the labels under the rewards must not pile up) and checks the timer, the status line,
--- the Instant Reward Access box and the footer's buttons. Lines "[RWALL] PASS/FAIL ...", then "[RWALL] DONE <p> passed,
--- <f> failed".
+-- the Instant Reward Access box and the footer's buttons, and (playtest chat B, 2026-10-14) the wall's layout as
+-- CipSoft's client draws it at 1280 x 800 and 1020 x 644 (checkLayout). Lines "[RWALL] PASS/FAIL ...", then "[RWALL]
+-- DONE <p> passed, <f> failed".
 RewardWallTest = {}
 local T = RewardWallTest
 T.passed, T.failed = 0, 0
@@ -184,23 +185,32 @@ local function bonusText(k)
 			actives[#actives + 1] = x.name
 		end
 	end
+	-- (playtest chat B, 2026-10-14, rewardwall2-look.diff: CipSoft's words from the owner's picture: "are Premium and" for
+	-- a premium player's every bonus, no "Active bonuses" line while none is active)
 	return b.name .. (bonusActive(b.id) and '' or ' (Locked)') .. '\n'
-		.. 'This bonus is active if you ' .. (b.id >= 4 and 'are Premium and ' or '') .. 'reached a reward streak of at least ' .. b.id .. '.\n\n'
-		.. 'Active bonuses: ' .. (#actives > 0 and table.concat(actives, ', ') or 'none') .. '.'
+		.. 'This bonus is active if you ' .. ((isPremium() or b.id >= 4) and 'are Premium and ' or '') .. 'reached a reward streak of at least ' .. b.id .. '.'
+		.. (#actives > 0 and ('\n\nActive bonuses: ' .. table.concat(actives, ', ') .. '.') or '')
 end
 local function dayLines(day)
 	if day.redeemMode == 1 then
-		local training = #day.selectableItems > 0
-		for _, it in ipairs(day.selectableItems) do
-			if not tostring(it.name):find('training') then
-				training = false
-			end
-		end
+		-- (rewardwall2-look.diff: CipSoft's words, "Pick 10 items from the list. Among other items it contains: a health
+		-- potion, an explosion rune, a thunderstorm rune"; the list's first three)
 		local n = day.itemsToSelect
-		if training then
-			return string.format('Choose %d training %s.', n, n == 1 and 'weapon' or 'weapons')
+		local items = day.selectableItems or {}
+		local names = {}
+		for i = 1, math.min(3, #items) do
+			-- (the server sends most names with their article, "a training sword": kept; one is added only where none is)
+			local name = tostring(items[i].name):match('^%s*(.-)%s*$')
+			if not name:match('^[Aa]n? ') then
+				name = (name:match('^[aeiouAEIOU]') and 'an ' or 'a ') .. name
+			end
+			names[#names + 1] = name
 		end
-		return string.format('Choose %d runes or potions.', n)
+		local text = string.format('Pick %d %s from the list.', n, n == 1 and 'item' or 'items')
+		if #names > 0 then
+			text = text .. ' ' .. (#items > #names and 'Among other items it contains' or 'It contains') .. ': ' .. table.concat(names, ', ')
+		end
+		return text
 	end
 	local lines = {}
 	for _, b in ipairs(day.bundleItems or {}) do
@@ -234,11 +244,20 @@ end
 local function streakText()
 	return string.format("Your reward streak: %d.\nClaim your daily reward once between two server saves to raise it by one. With a streak of 2 or more you get bonuses inside resting areas: temples, depots, houses and the Adventurers' Guild. Free accounts get them up to a streak of 3.", streak())
 end
-local function timerText()
+-- the seconds left as the wall counts them (its timer's end)
+local function secondsLeft()
+	local value = taken() and opened.nextRewardTime or opened.timeLeft
+	return math.max(0, (value or 0) - os.time())
+end
+-- (rewardwall2-look.diff: CipSoft's words before a claim, "Hurry! Claim your daily reward at latest in 8h 40min ...")
+-- `before`: the words with a minute more left (the hover came just before a minute ended, the check just after)
+local function timerText(before)
 	if taken() then
 		return 'The time left until the next server save.\nThen you can claim your next daily reward.'
 	end
-	return 'The time left until the next server save.\nClaim your daily reward before it to keep your reward streak going.'
+	local left = secondsLeft() + (before and 60 or 0)
+	return string.format('Hurry! Claim your daily reward at latest in %dh %dmin (before the next regular server save) to raise your reward streak by one.\nRaise your reward streak to benefit from bonuses in resting areas.',
+		math.floor(left / 3600), math.floor(left % 3600 / 60))
 end
 local function jokerText()
 	return string.format('Daily Reward Jokers: %d of 3.\nEach character gets one at the first server save of a month. When you claim your daily reward after missing server save cycles, one joker is used up for each, so your reward streak goes on.', jokers())
@@ -249,7 +268,9 @@ end
 local function expected(id)
 	local k = tonumber(id:match('^bonusIcon(%d)$'))
 	if k then
-		return { main = bonusText(k) }
+		-- (rewardwall2-look.diff) CipSoft's crown after "Premium", when the build has CipSoft's picture of it
+		return { main = bonusText(k), crown = g_resources.fileExists('/images/lunaris/rewardwall/cip/pic-premium.png')
+			and (isPremium() or data.bonuses[k].id >= 4) }
 	end
 	k = tonumber(id:match('^rewardButton(%d)$'))
 	if k then
@@ -262,7 +283,7 @@ local function expected(id)
 	if id == 'rewardStreakIcon' then
 		return { main = streakText() }
 	elseif id == 'timeLeft' then
-		return { main = timerText() }
+		return { main = timerText(), mainBefore = timerText(true) }
 	elseif id == 'restingAreaGold' then
 		return { main = jokerText() }
 	end
@@ -301,43 +322,73 @@ local function checkHover(id, label)
 			stale[#stale + 1] = p.id
 		end
 	end
-	local wanted = {}
-	for _, key in ipairs({ 'main', 'free', 'premium' }) do
-		if want[key] then
-			wanted[#wanted + 1] = norm(want[key])
-		end
-	end
 	-- the drawn texts must be exactly the wanted ones (in any part, in any order)
-	local same = #drawn == #wanted
-	if same then
+	local function drawsExactly(main)
+		local wanted = {}
+		for _, key in ipairs({ 'main', 'free', 'premium' }) do
+			local text = key == 'main' and main or want[key]
+			if text then
+				wanted[#wanted + 1] = norm(text)
+			end
+		end
+		if #drawn ~= #wanted then
+			return false
+		end
 		local left = {}
 		for _, w in ipairs(wanted) do
 			left[w] = (left[w] or 0) + 1
 		end
 		for _, d in ipairs(drawn) do
 			if not left[d] or left[d] == 0 then
-				same = false
-			else
-				left[d] = left[d] - 1
+				return false
 			end
+			left[d] = left[d] - 1
 		end
+		return true
 	end
+	local same = drawsExactly(want.main) or (want.mainBefore ~= nil and drawsExactly(want.mainBefore))
 	T.check(#stale == 0, label .. ': every part of the info box draws the words it holds (stale: ' .. (#stale > 0 and table.concat(stale, ', ') or 'none') .. ')')
 	T.check(same, label .. ': the box draws exactly the words for it (' .. describe(parts) .. ')')
-	-- the words stay inside the box (L50: measured in their own part against the box's padding rect)
+	-- (playtest chat B, 2026-10-14: the first new words said "a a training sword": the server sends the article) no
+	-- article twice, whatever the expected words say
+	local doubled = {}
+	for _, d in ipairs(drawn) do
+		local twice = d:lower():match('%f[%a]an? an? ')
+		if twice then
+			doubled[#doubled + 1] = twice
+		end
+	end
+	T.check(#doubled == 0, label .. ': no article twice (' .. (#doubled > 0 and table.concat(doubled, ', ') or 'none') .. ')')
+	-- (rewardwall2-look.diff) CipSoft's crown after "Premium": shown on the words' second line where they name Premium,
+	-- else not shown
 	local box = find('infoPanel')
+	local words = box and box:getChildById('main')
+	local crown = box and box:recursiveGetChildById('crown')
+	local crownShown = crown ~= nil and crown:isVisible()
+	if want.crown then
+		local placed = crownShown and words ~= nil and math.abs(crown:getY() - (words:getY() + words:getTextOffset().y + 13 + 1)) <= 1
+			and crown:getX() > box:getX() + 100 and crown:getX() + crown:getWidth() < box:getX() + box:getWidth()
+		T.check(placed, label .. ': the crown after "Premium" is shown on the second line'
+			.. (crown and string.format(' (at %d,%d in the box at %d,%d)', crown:getX(), crown:getY(), box:getX(), box:getY()) or ' (none)'))
+	elseif id:match('^bonusIcon') or crownShown then
+		T.check(not crownShown, label .. ': no crown is shown')
+	end
+	-- the words stay inside the box (L50: measured in their own part; rewardwall2-look.diff: against the inside of the
+	-- box's 2 px frame, since the words start 2 px left of its padding, where their first letter's own space ends)
 	if box then
-		local inner = box:getPaddingRect()
 		local outside = {}
+		local frame = box:getRect()
+		local inner = { x = frame.x + 2, y = frame.y + 2, width = frame.width - 4, height = frame.height - 4 }
 		for _, p in ipairs(parts) do
 			if p.drawn ~= '' then
 				local r = p.widget:getRect()
 				local size = p.widget:getTextSize()
 				local offset = p.widget:getTextOffset()
-				local right = r.x + offset.x + size.width
-				local bottom = r.y + offset.y + size.height
-				if r.x < inner.x or r.y < inner.y or right > inner.x + inner.width or bottom > inner.y + inner.height then
-					outside[#outside + 1] = string.format('%s (%d,%d to %d,%d in %d,%d to %d,%d)', p.id, r.x, r.y, right, bottom,
+				local left, top = r.x + offset.x, r.y + offset.y
+				local right = left + size.width
+				local bottom = top + size.height
+				if left < inner.x or top < inner.y or right > inner.x + inner.width or bottom > inner.y + inner.height then
+					outside[#outside + 1] = string.format('%s (%d,%d to %d,%d in %d,%d to %d,%d)', p.id, left, top, right, bottom,
 						inner.x, inner.y, inner.x + inner.width, inner.y + inner.height)
 				end
 			end
@@ -465,10 +516,10 @@ end
 local function checkBoxes(label)
 	local timer = find('timeLeft')
 	local text = timer and norm(timer:getText()) or ''
-	local value = taken() and opened.nextRewardTime or opened.timeLeft
-	local left = math.max(0, (value or 0) - os.time())
-	local want = left <= 0 and 'Expired' or string.format('%d:%02d', math.floor(left / 3600), math.floor(left % 3600 / 60))
-	local wantBefore = string.format('%d:%02d', math.floor((left + 60) / 3600), math.floor((left + 60) % 3600 / 60))
+	local left = secondsLeft()
+	-- (rewardwall2-look.diff: two digits for the hours, as CipSoft's "08:40")
+	local want = left <= 0 and 'Expired' or string.format('%02d:%02d', math.floor(left / 3600), math.floor(left % 3600 / 60))
+	local wantBefore = string.format('%02d:%02d', math.floor((left + 60) / 3600), math.floor((left + 60) % 3600 / 60))
 	T.check(text == want or text == wantBefore, label .. ': the timer shows the time left as hours:minutes (' .. text .. ', expected ' .. want .. ')')
 	if timer then
 		local size, rect = timer:getTextSize(), timer:getRect()
@@ -512,6 +563,102 @@ local function checkBoxes(label)
 	T.check(#squeezed == 0, label .. ': the footer buttons are big enough for their words (' .. (#squeezed > 0 and table.concat(squeezed, '; ') or 'yes') .. ')')
 end
 
+-- (playtest chat B, 2026-10-14, rewardwall2-look.diff; the owner: "reward wall still doesn't look like real tibia") the
+-- wall as CipSoft's 15.11 client draws it: every part where the owner's Standard Client has it, measured on its picture
+-- (window coordinates; deploy/PATCHES.md "The Reward Wall as CipSoft draws it"), within 1 px; the timer's words centred
+-- in their box; the longest countdown fits it; every text inside its own part
+local LAYOUT = {
+	{ 'restingAreaPanel', 16, 29, 506, 126 }, { 'dailyRewardsPanel', 16, 165, 506, 133 }, { 'premiumStatus', 16, 308, 506, 51 },
+	{ 'infoPanel', 16, 369, 506, 105 }, { 'footerPanel', 16, 486, 506, 20 },
+	{ 'rewardStreakIcon', 23, 51, 66, 44 }, { 'timeLeft', 23, 97, 66, 20 }, { 'restingAreaGold', 23, 122, 66, 20 },
+	{ 'premiumButton', 387, 315, 128, 37 }, { 'footerGold1', 16, 486, 26, 20 }, { 'footerGold2', 47, 486, 52, 20 },
+	{ 'instantRewardButton', 101, 486, 26, 20 }, { 'historyButton', 431, 486, 43, 20 }, { 'closeButton', 479, 486, 43, 20 },
+}
+for k = 1, 6 do
+	LAYOUT[#LAYOUT + 1] = { 'bonusIcon' .. k, 94 + 71 * (k - 1), 51, 66, 66 }
+end
+for k = 1, 7 do
+	LAYOUT[#LAYOUT + 1] = { 'rewardButton' .. k, 23 + 71 * (k - 1), 187, 66, 66 }
+	LAYOUT[#LAYOUT + 1] = { 'rewardGold' .. k, 23 + 71 * (k - 1), 258, 66, 20 }
+end
+local function checkLayout(label)
+	local w = wall()
+	if not T.check(w ~= nil, label .. ': the wall is open') then
+		return
+	end
+	local base = w:getRect()
+	T.check(math.abs(base.width - 538) <= 1 and math.abs(base.height - 522) <= 1,
+		string.format('%s: the window is 538 x 522, as CipSoft\'s (%d x %d)', label, base.width, base.height))
+	local root = rootWidget:getRect()
+	T.check(base.x >= root.x and base.y >= root.y and base.x + base.width <= root.x + root.width and base.y + base.height <= root.y + root.height,
+		string.format('%s: the window fits the screen (%d,%d %dx%d in %dx%d)', label, base.x, base.y, base.width, base.height, root.width, root.height))
+	local off = {}
+	for _, want in ipairs(LAYOUT) do
+		local part = find(want[1])
+		local r = part and part:getRect()
+		if not r then
+			off[#off + 1] = want[1] .. ' missing'
+		elseif math.abs(r.x - base.x - want[2]) > 1 or math.abs(r.y - base.y - want[3]) > 1 or math.abs(r.width - want[4]) > 1 or math.abs(r.height - want[5]) > 1 then
+			off[#off + 1] = string.format('%s at %d,%d %dx%d (CipSoft: %d,%d %dx%d)', want[1], r.x - base.x, r.y - base.y, r.width, r.height,
+				want[2], want[3], want[4], want[5])
+		end
+	end
+	T.check(#off == 0, label .. ': every part sits where CipSoft\'s does, within 1 px (' .. (#off > 0 and table.concat(off, '; ') or 'all ' .. #LAYOUT) .. ')')
+	-- the timer's words centred in their box, and the longest countdown fits it
+	local timer = find('timeLeft')
+	if timer then
+		local offset = timer:getTextOffset()
+		T.check(timer:getTextAlign() == AlignCenter and math.abs(offset.x) <= 1 and math.abs(offset.y) <= 1,
+			string.format('%s: the time left is centred in its box (align %d, offset %d,%d)', label, timer:getTextAlign(), offset.x, offset.y))
+		local measure = g_ui.createWidget('UILabel', timer)
+		measure:setFont(timer:getFont())
+		local widest = 0
+		for _, text in ipairs({ '23:59', '00:00', '08:48', '18:58', 'Expired' }) do
+			measure:setText(text)
+			widest = math.max(widest, measure:getTextSize().width)
+		end
+		measure:destroy()
+		T.check(widest <= timer:getWidth() - 2, string.format('%s: the longest countdown fits its box (%d px in %d)', label, widest, timer:getWidth() - 2))
+	end
+	-- every text the wall draws stays inside its own part
+	local spill = {}
+	local function walk(widget)
+		for _, child in ipairs(widget:getChildren()) do
+			if child:isVisible() then
+				if norm(child:getDrawText()) ~= '' then
+					local r, size, offset = child:getRect(), child:getTextSize(), child:getTextOffset()
+					if size.width > r.width - math.abs(offset.x) or size.height > r.height + 2 then
+						spill[#spill + 1] = string.format('%s (%dx%d words in %dx%d)', child:getId(), size.width, size.height, r.width, r.height)
+					end
+				end
+				walk(child)
+			end
+		end
+	end
+	walk(w)
+	T.check(#spill == 0, label .. ': every text stays inside its part (' .. (#spill > 0 and table.concat(spill, '; ') or 'yes') .. ')')
+end
+
+-- the layout at a screen size: the client's window made that size, then checked, then given back its size
+local function addLayout(width, height)
+	T.add(function()
+		T.size = T.size or g_window.getSize()
+		g_window.resize({ width = width, height = height })
+		scheduleEvent(function()
+			checkLayout(string.format('open state at %dx%d', width, height))
+			T.nextStep()
+		end, 1200)
+	end)
+end
+local function addSizeBack()
+	T.add(function()
+		if T.size then
+			g_window.resize(T.size)
+		end
+		scheduleEvent(T.nextStep, 1200)
+	end)
+end
+
 -- ------------------------------------------------------------------ the run
 local function waitScene(word, seconds, label)
 	T.add(function()
@@ -540,6 +687,9 @@ local function build()
 		checkEmpty('open state, before any move')
 		T.nextStep()
 	end)
+	addLayout(1280, 800)
+	addLayout(1020, 644)
+	addSizeBack()
 	addRound('open state:')
 	-- the Instant Reward Access box: a click on today's reward (the wall was opened from the button, not a shrine)
 	T.add(function()

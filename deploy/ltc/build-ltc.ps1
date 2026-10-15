@@ -212,6 +212,10 @@ if ($wheelPngs.Count -eq 0 -or $wheelPngs[0].LastWriteTimeUtc -lt $wheelSource.L
 	if ($LASTEXITCODE -ne 0) { throw "the wheel's art could not be drawn (deploy/ltc/wheelart/render.ps1)" }
 }
 Copy-Item "$PSScriptRoot\client\*" $stage -Recurse -Force
+# 3a. the Reward Wall's panel picture, made from the build's own copy of CipSoft's panel art, and our own day ribbon
+#     (deploy/ltc/rewardwall-art.ps1; playtest chat B, 2026-10-14; not in git)
+& powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\rewardwall-art.ps1" -Stage $stage
+if ($LASTEXITCODE -ne 0) { throw "the Reward Wall's pictures could not be made (deploy/ltc/rewardwall-art.ps1)" }
 # 3b. test mods (test builds only)
 $TestMods = @($TestMods | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 if ($TestMods.Count -gt 0) {
@@ -531,8 +535,16 @@ if (Test-Path $rcc) {
 	$iconsExit = $LASTEXITCODE
 	$ErrorActionPreference = 'Stop'
 	if ($iconsExit -ne 0) { throw "the wheel's icons could not be unpacked from $rcc" }
+	# 5c. the Reward Wall's own pictures OTClient does not have (CipSoft's art; the owner, 2026-10-14, playtest chat B: "Yes,
+	#     like the wheel"): its window frame, the day ribbon of a locked bonus and the crown after "Premium", the same way
+	#     (never into git); without them the wall shows OTClient's frame, our ribbon and no crown
+	$ErrorActionPreference = 'Continue'
+	& "$R\tools\php\php.exe" -d memory_limit=1G "$PSScriptRoot\wheelart\cip-icons.php" $rcc --out "$stage\data\images\lunaris\rewardwall\cip" --flat --names 'dialog-frame-borderimage.png,icon-banner-days.png,pic-premium.png'
+	$iconsExit = $LASTEXITCODE
+	$ErrorActionPreference = 'Stop'
+	if ($iconsExit -ne 0) { throw "the Reward Wall's pictures could not be unpacked from $rcc" }
 } else {
-	Write-Warning "no $rcc : the wheel shows our own icons"
+	Write-Warning "no $rcc : the wheel shows our own icons, the Reward Wall OTClient's frame and our ribbon"
 }
 
 # 6. licences and a short read-me
