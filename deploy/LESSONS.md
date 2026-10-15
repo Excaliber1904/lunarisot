@@ -122,6 +122,7 @@ Template:
 | L77 | 2026-10-15 | Engine, saves | The six Exiva flags were saved as booleans and read with `getNumber() != 0`, which is 0 for a boolean: every "allowed" read back as "not allowed", so after one relog nobody could find a player with Exiva on our Optional PvP world | A key-value value is read with the type it was written as (`get<T>()`, or a helper that takes both), and every new value gets a test that writes it, loads the player again and reads it back; memory `canary-engine-pitfalls` | Closed (f8e16d6c; sweep: the engine's readers; the datapack's Lua readers not swept) |
 | L78 | 2026-10-15 | Engine, payments | A finding said "nothing is free today" because each payment has a funds check just before its charge; the check and the charge read the price from two lookups (an item's last shop entry, its first), so at nine NPCs a normal client got items for nothing | A check and its act read the same value from the same lookup (one function gives both), and a payment takes the money before it gives the goods, or takes them back; a review checks what the check reads, not that one exists; QUALITY-STANDARDS (Critical class) | Closed (e95e7ee4; sweep: in the lesson) |
 | L79 | 2026-10-15 | Engine, tests | Engine m04 changed where a new item goes in a full backpack; a quest test written against the old engine (km8's "does not fit") failed for a day unseen, and the 06:00 daily save then cut the run that would have shown it | An engine change to where items go runs the quest groups that fill a backpack (`quest-regression.ps1 -Only km`); long runs avoid 06:00 on both servers (`globalServerSaveShutdown` stops them; nothing starts server 1 again) | Closed (bd4e8746) |
+| L80 | 2026-10-15 | NPC Lua, quests, tests | The owner's playtest of The Curse Spreads, a quest all of whose bot tests passed: an NPC's long answer came all at once, no word was highlighted, "Your questlog has been updated." came before the NPC's line, no real client could cleanse the totems, a plant was missing; the tests compared the server with our own lines and design, never with what a player sees or with real Tibia, and the NPC library's refusals and open questions let gold go | The quest audit's five checks (`pitfall-npc-no-highlight`, `pitfall-handin-kept`, `pitfall-kv-progress-no-log`, `pitfall-npc-no-talk-check`, `pitfall-alias-before-answers`) and `n3-apply`'s refusal block it; client-side tests in `npc-regression.ps1`; money in a talk tested on the real NPC files in LuaJIT (`pa5_npc_files`); BATCH-RULES "Test like a player", QUALITY-STANDARDS 2.2; memory `tibia-quest-mechanics` | Open (sweep: the five quests built before the lane process go to chats V1 and V2, the talk class to chat N2) |
 
 ## The lessons
 
@@ -2153,3 +2154,55 @@ Template:
   `getEmptySlots`, `NOTENOUGHROOM`); after m04 the quest groups km, gd, tt and pm and the engine and systems suites
   passed (checkpoint 1, 2026-10-15); the rest run in playtest chat A's full quest regression on 54293390 the same day,
   and a failure there that comes from a full backpack goes to the next engine chat with this lesson.
+
+### L80: Quest talk tested by our own lines, never by what a player sees (2026-10-15, NPC Lua, quests, tests)
+
+- **What happened:** the owner's playtest of 2026-10-14 on The Curse Spreads, a quest all of whose bot tests passed:
+  - a long answer came all at once (0.3 s a part: upstream's pace, which no test measured at the client);
+  - no word was highlighted: our N3 lines came from s2ward's transcripts, client logs with the braces removed (4,150 of
+    4,189 lines), and our quest libraries' lines were copied the same way;
+  - "Your questlog has been updated." came about a second before the NPC's line and scrolled away;
+  - Milos repeated "find my notes" to the mission's word with all four notes; the golden symbol of Suon could not
+    cleanse a totem with a real client (its handler waited for a target the client never sends); a shadow bite plant
+    was missing ("not needed", said the design).
+  - On the way, the same root in the NPC library and its tests: a refused greeting still started the talk, a keyword's
+    question stayed open past another word, an exemption flag kept a donation question open (Captain Dreadnought gave
+    4500 gold away for "donate", any word, "yes", and to a player who never greeted her), and an unchanged write of a
+    Quest Log key silenced the quest's next move in the same moment (an upstream rule that `cs8_full` caught).
+  - A2's own first pass, caught by the regressions before its commit: copies of spec lines outside the N3 blocks kept
+    no marks (own keywords that answer before the block, P0-A2's way, and quest libraries' tables: thirteen lines heard
+    unmarked), a mark landed inside a placeholder ("you're a |{VOCATION}| now"), and two tests' edited lines expected
+    marks where the test strips them or a template keeps the line plain (dp2_leave no longer loaded: NO RESULT).
+- **Why it got through:** the tests compared the server's answers with our own lines (n3_lib: what NpcHandler:say got;
+  cs1-cs7: our design, D-CS1-18) and called handlers with the arguments we thought the client sends. None checked the
+  client's side (the pace, the marks, the order of the message), nor real Tibia's facts: the quest was built on
+  2026-10-04, before the truth sheets. The bot could not safely carry gold or paws, so the money paths were never
+  tried; an old-code run that stopped at its first error hid every later case. The same root as L76 (a window judged by
+  its own words), in quests.
+- **Fixed:** A1 759a878b (the pace, D107: `pa1_npc_pacing`, `pa1_talk` with two bot clients), A3 66068107 (the
+  message after the NPC's last part: `pa3_questlog_logic`, `pa3_questlog` at the client), A2 b45087f3 (the highlights,
+  D108: `pa2_marks`; `n3-apply` refuses a spec without its marks), A3b 299ff30b (the unchanged write:
+  `pa3_questlog_logic`), A4 1591af4c (The Curse Spreads against its truth sheet: `cs8_full`, `cs9_symbol_*` with a real
+  client, `pa4_cs_logic`), A5 e31e9e1b (N1's two traps and the money paths: `pa5_npc_traps`, `pa5_npc_files`,
+  `pa5_greet_gates`).
+- **Prevention:**
+  1. **Checks that block:** the quest audit's `pitfall-npc-no-highlight` (with own copies of an NPC's spec lines),
+     `pitfall-handin-kept`, `pitfall-kv-progress-no-log`, `pitfall-npc-no-talk-check` and `pitfall-alias-before-answers`
+     (A6 07423f00; the cases of today in the baseline, pointing at the tracker), beside Q0's `pitfall-use-target`;
+     `n3-apply`'s refusal (and no mark next to a placeholder's pipe: `pa2_marks`); the client-side tests in
+     `npc-regression.ps1`; `pa5_npc_files.php` runs real NPC files in LuaJIT, so money and items in a talk are tested
+     without a bot.
+  2. **Rules:** BATCH-RULES "Test like a player" (what the player sees in a talk, hand-ins, every object, a real client
+     for every quest item, a standalone test for money in a talk, the audit's checks); QUALITY-STANDARDS 2.2 (NPC talk,
+     NPC lines, quest progress).
+  3. **Memory notes:** `tibia-quest-mechanics` ("what turned out different"), `canary-engine-pitfalls` (the NPC
+     library's two traps, fixed).
+- **Sweep:** the five quests built before the lane process (Ravenous Madness, the Goblin Merchant, the Venore Daily
+  Tasks, the Isle of Destiny route, An Ancient Feud): A1 and A3 reach them through the library; A2 marked their lines
+  (the specs; Benjamin 4, Child of Destiny 5, the Venore Daily Tasks 1 library lines); the new checks find nothing more
+  in their files. What is left is the comparison with real Tibia: the follow-up chats V1 and V2. The new checks' other
+  cases (45 own callbacks or handlers without a talk check, 2 aliases, 7 hand-ins kept on purpose, 4 own lines that
+  answer the word they would mark) are in the baseline and the tracker (chat N2). Spec lines copied outside the N3
+  blocks: every NPC file swept against its own spec entries (17 lines in 10 NPCs marked, 4 left plain on purpose),
+  every quest library's tables against their NPCs' specs (20 lines: the Child of Destiny's, Kilmaresh's, Bigfoot's
+  Burden's, the Almanac's); placeholders: all 29 specs and every NPC file (one, Paladin Narai's greeting).
