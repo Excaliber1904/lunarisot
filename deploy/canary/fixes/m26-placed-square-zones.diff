@@ -1,0 +1,52 @@
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index 40ec01c..2de0179 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -1394,6 +1394,12 @@ bool Game::internalPlaceCreature(const std::shared_ptr<Creature> &creature, cons
+ 		return false;
+ 	}
+ 
++	// LunarisOT (m26): the zones of the square the creature was placed on (Map::placeCreature takes one beside pos when
++	// pos is taken): their entry callbacks ran for pos's zones, not its own (the reward wall chat's finding (23))
++	if (const auto &placedTile = creature->getTile(); placedTile && placedTile != tile) {
++		toZones = placedTile->getZones();
++	}
++
+ 	creature->setID();
+ 	creature->addList();
+ 	creature->updateCalculatedStepSpeed();
+diff --git a/src/map/map.cpp b/src/map/map.cpp
+index 7d5141d..055289c 100644
+--- a/src/map/map.cpp
++++ b/src/map/map.cpp
+@@ -315,6 +315,21 @@ bool Map::placeCreature(
+ 			shuffleRange(relList.begin(), relList.end());
+ 		}
+ 
++		// LunarisOT (m26): the centre's zones were checked for the creature (Game::internalPlaceCreature); a square beside
++		// it is taken only when the zones of the square the creature would stand on (a floor change's destination:
++		// queryDestination, as below) take it too: a familiar made beside a boss room's door landed inside (the reward wall
++		// chat's finding (23)). Asked last, for a square that is otherwise taken: a zone's beforeEnter runs Lua
++		const auto centerZones = tile ? tile->getZones() : std::unordered_set<std::shared_ptr<Zone>> {};
++		const auto zonesTake = [&creature, &centerZones](const std::shared_ptr<Tile> &candidate) {
++			int32_t destIndex = 0;
++			uint32_t destFlags = 0;
++			std::shared_ptr<Item> destItem = nullptr;
++			const auto destination = candidate->queryDestination(destIndex, creature, destItem, destFlags);
++			const auto destTile = destination ? destination->getTile() : nullptr;
++			const auto &zones = (destTile ? destTile : candidate)->getZones();
++			return zones == centerZones || g_game().beforeCreatureZoneChange(creature, {}, zones) == RETURNVALUE_NOERROR;
++		};
++
+ 		for (const auto &[xOffset, yOffset] : relList) {
+ 			Position tryPos(centerPos.x + xOffset, centerPos.y + yOffset, centerPos.z);
+ 
+@@ -333,7 +348,7 @@ bool Map::placeCreature(
+ 			}
+ 
+ 			if (tile->queryAdd(0, creature, 1, FLAG_IGNOREBLOCKITEM | FLAG_IGNOREFIELDDAMAGE) == RETURNVALUE_NOERROR) {
+-				if (!extendedPos || isSightClear(centerPos, tryPos, false)) {
++				if ((!extendedPos || isSightClear(centerPos, tryPos, false)) && zonesTake(tile)) { // LunarisOT (m26)
+ 					foundTile = true;
+ 					break;
+ 				}

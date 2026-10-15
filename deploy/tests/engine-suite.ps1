@@ -65,6 +65,9 @@ $tests = @(
 	@{ Name = 'em21_spectators_range'; Bots = 0; Seconds = 15 },
 	# (engine chat M, 2026-10-15: m22, Item:getContainer() gives a Container with its methods: the reward wall chat's (10))
 	@{ Name = 'em22_get_container'; Bots = 0; Seconds = 15 },
+	# (engine chat M, 2026-10-15: m26, a creature placed beside its square goes only where the zones take it, the reward
+	# wall chat's finding (23); two test zones made once per server start)
+	@{ Name = 'em26_place_zones'; Bots = 0; Seconds = 20 },
 	@{ Name = 'up4080_respawn'; Bots = 0; Seconds = 230 },
 	# (rw01, the reward wall chat: a summon gone 2 floors from its master; Bot Tester 3, put back by the test)
 	@{ Name = 'sz_summon_floors'; Bots = 3; Seconds = 20 },
