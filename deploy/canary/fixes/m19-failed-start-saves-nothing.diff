@@ -1,0 +1,70 @@
+diff --git a/src/game/game.cpp b/src/game/game.cpp
+index d1ea2ed..96cc819 100644
+--- a/src/game/game.cpp
++++ b/src/game/game.cpp
+@@ -830,6 +830,7 @@ void Game::setGameState(GameState_t newState) {
+ 	gameState = newState;
+ 	switch (newState) {
+ 		case GAME_STATE_INIT: {
++			worldLoaded = true; // LunarisOT (m19)
+ 			loadItemsPrice();
+ 
+ 			groups.load();
+@@ -865,6 +866,18 @@ void Game::setGameState(GameState_t newState) {
+ 		}
+ 
+ 		case GAME_STATE_SHUTDOWN: {
++			// LunarisOT (m19): a stop before the world loaded (a start that failed, at the database, a module or the main
++			// map) runs none of the world's stop events and saves nothing. The save wrote the world that was not there:
++			// the house items' save deletes every row of tile_store and writes the houses in memory, none (every house
++			// emptied), the house info's save deletes the access lists (house_lists), the message of the day's number
++			// was written as 0, and with no database it failed for 90 s (engine chat K's finding (7)). Not the state
++			// itself: a script setting GAME_STATE_STARTUP (a typo reads as 0) must not make a running world's stop skip
++			// its save (the review of m19)
++			if (!worldLoaded) {
++				g_logger().warn("The server stops before its world finished loading: nothing is saved");
++				g_dispatcher().addEvent([this] { shutdown(); }, __FUNCTION__);
++				break;
++			}
+ 			g_globalEvents().save();
+ 			g_globalEvents().shutdown();
+ 
+diff --git a/src/game/game.hpp b/src/game/game.hpp
+index 7e5c48c..62ec34d 100644
+--- a/src/game/game.hpp
++++ b/src/game/game.hpp
+@@ -887,6 +887,9 @@ private:
+ 	bool browseField = false;
+ 
+ 	GameState_t gameState = GAME_STATE_NORMAL;
++	// LunarisOT (m19): set once the start reached GAME_STATE_INIT (the world loaded), never cleared: a stop before that
++	// saves nothing (setGameState)
++	bool worldLoaded = false;
+ 	WorldType_t worldType = WORLD_TYPE_PVP;
+ 
+ 	LightState_t lightState = LIGHT_STATE_DAY;
+diff --git a/src/map/map.cpp b/src/map/map.cpp
+index d243d92..7d5141d 100644
+--- a/src/map/map.cpp
++++ b/src/map/map.cpp
+@@ -56,7 +56,19 @@ void Map::loadMap(const std::string &identifier, bool mainMap /*= false*/, bool
+ 	}
+ 
+ 	// Load the map
+-	load(identifier, pos);
++	// LunarisOT (m19): the main map must load. Map::load only warns when a map is missing or broken, so a server without
++	// its main map came online without its world, and its first save emptied every house's items (tile_store). Now the
++	// start fails (CanaryServer::loadMaps), and a failed start saves nothing (Game::setGameState)
++	if (mainMap) {
++		try {
++			path = identifier;
++			IOMap::loadMap(this, pos);
++		} catch (const std::exception &e) {
++			throw std::runtime_error(fmt::format("The main map {} is missing or broken: {}", identifier, e.what()));
++		}
++	} else {
++		load(identifier, pos);
++	}
+ 
+ 	// Only create items from lua functions if is loading main map
+ 	// It needs to be after the load map to ensure the map already exists before creating the items
