@@ -8,7 +8,8 @@
 //   - the quest moves before the NPC's five-part answer in the same callback, or after it: the message 100 ms after the
 //     last part; a one-line answer: 100 ms after it; the NPC says nothing: at the end of the handling;
 //   - two steps in one line: one message; outside any NPC talk (a chest, a kill): at once, as before; while the NPC still
-//     says an earlier answer's parts (no line handled now): at once;
+//     says an earlier answer's parts (no line handled now): at once; an unchanged write of the quest's key before the
+//     move in the same moment does not take the move's message (playtest chat A's A4 cs8_full found it, 2026-10-15);
 //   - the answer cut short ("bye", another word, a second line within 100 ms): the message when it is cut, not seconds
 //     after the parts that are never said;
 //   - one NPC's handling inside another's (a callback that makes the player speak): the outer one's step still waits for
@@ -157,6 +158,14 @@ run("AFTER_ANSWER", function(h, n, p) h:say(FIVE, n, p); step(p) end)
 run("ONE_LINE", function(h, n, p) step(p); h:say("Done. Well done!", n, p) end)
 run("NO_ANSWER", function(h, n, p) step(p) end)
 run("TWO_STEPS", function(h, n, p) step(p); h:say(FIVE, n, p); step(p) end)
+-- an unchanged write of the quest's key, then the quest moves, in one moment (a quest's refresh writes the stage it has,
+-- then the stage moves): the move still gets its message (the unchanged write took the moment's one message)
+run("SAME_THEN_MOVE", function(h, n, p) p:updateStorage(QUEST_KEY, value, value, cycle); step(p); h:say("Done. Well done!", n, p) end)
+begin()
+cycle = cycle + 1
+anna:updateStorage(QUEST_KEY, value, value, cycle)
+step(anna)
+print("SAME_THEN_MOVE_OUTSIDE=" .. result())
 -- outside any NPC talk (a chest, a kill: a new cycle, no handling): at once
 begin()
 cycle = cycle + 1
@@ -246,6 +255,8 @@ $check($g('AFTER_ANSWER') === $five, 'the answer, then the quest moves: the same
 $check($g('ONE_LINE') === 'L@1000,MSG@1100', 'a one-line answer: the message 100 ms after it (' . $g('ONE_LINE') . ')');
 $check($g('NO_ANSWER') === 'MSG@0', 'the NPC says nothing: the message at the end of the handling (' . $g('NO_ANSWER') . ')');
 $check($g('TWO_STEPS') === $five, 'two steps in one line: one message, after the answer (' . $g('TWO_STEPS') . ')');
+$check($g('SAME_THEN_MOVE') === 'L@1000,MSG@1100', 'an unchanged write of the quest\'s key, then the quest moves, in one line: the move still gets its message (' . $g('SAME_THEN_MOVE') . ')');
+$check($g('SAME_THEN_MOVE_OUTSIDE') === 'MSG@0', '... and outside any NPC talk, in one moment (' . $g('SAME_THEN_MOVE_OUTSIDE') . ')');
 $check($g('OUTSIDE') === 'MSG@0', 'outside any NPC talk (a chest, a kill): at once, as before (' . $g('OUTSIDE') . ')');
 $check($g('DURING_PARTS') === 'L@1000,L@3000,MSG@2500,L@5000,L@7000,L@9000' || $g('DURING_PARTS') === 'L@1000,MSG@2500,L@3000,L@5000,L@7000,L@9000', 'while the NPC still says an earlier answer\'s parts: at once (' . $g('DURING_PARTS') . ')');
 $check($g('CUT_BYE') === 'L@1000,MSG@2500,L@3500', '"bye" while the parts come: the message when the answer is cut, then the farewell (' . $g('CUT_BYE') . ')');

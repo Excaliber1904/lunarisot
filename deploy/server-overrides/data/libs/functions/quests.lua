@@ -1301,11 +1301,11 @@ function Player.updateStorage(self, key, value, oldValue, currentFrameTime)
 	local playerId = self:getId()
 	local isQuestStorage = Game.isQuestStorage(key, value, oldValue)
 	local isQuestStorageKey = isQuestStorage or Game.isQuestStorageKey(key)
-	if LastQuestlogUpdate[playerId] ~= currentFrameTime and isQuestStorage then
+	-- LunarisOT (playtest chat A, A4's cs8_full): one message a moment, taken only by a write that changes the value (an
+	-- unchanged write marked the moment and silenced the quest's move after it in the same moment)
+	if LastQuestlogUpdate[playerId] ~= currentFrameTime and isQuestStorage and value ~= oldValue then
 		LastQuestlogUpdate[playerId] = currentFrameTime
-		if value ~= oldValue then
-			self:sendQuestLogUpdate() -- LunarisOT (A3): after the NPC's answer when the quest moves in one
-		end
+		self:sendQuestLogUpdate() -- LunarisOT (A3): after the NPC's answer when the quest moves in one
 	end
 	if isQuestStorageKey then
 		self:refreshTrackedMissions()
