@@ -10,9 +10,11 @@
 #   em05  em05_store_floor (m05, the reward wall chat's finding (11)): a Store item stays in the inbox, the depot and its
 #         owner's house
 #   em07  em07_moved_event (m07, playtest chat C's finding (146)): the moved-item event only after a move that happened
+#   em09  em09_offline_exiva (m09, C4's finding (15)): an offline save keeps a player's Exiva settings and conditions
+#         (run while the tester is online, and again after its last logout)
 #   em02  em02_change (m02, finding (110)): a payment's change is given once, what does not fit goes to the bank; then the
 #         tester logs out and in again for em02_relog (the change survives the save)
-param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em02')
+param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em09,em02')
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
@@ -36,13 +38,14 @@ $dir = "$R\logs\pr-client-$Server"
 New-Item -ItemType Directory -Force $dir | Out-Null
 
 # one server test through run.ps1 (never piped: Start-Process with output files); its lines printed, its verdict checked
-function Invoke-ServerTest([string]$name, [int]$seconds) {
+function Invoke-ServerTest([string]$name, [int]$seconds, [string]$label = '') {
 	$runArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\run.ps1`"")
 	if ($Server -eq 2) { $runArgs += '-Server', '2' }
 	$runArgs += '-Seconds', "$seconds", $name
-	$test = Start-Process powershell.exe -ArgumentList $runArgs -WorkingDirectory $R -RedirectStandardOutput "$out\$name.txt" -RedirectStandardError "$out\$name.err.txt" -WindowStyle Hidden -PassThru
+	$file = "$out\$name$label"
+	$test = Start-Process powershell.exe -ArgumentList $runArgs -WorkingDirectory $R -RedirectStandardOutput "$file.txt" -RedirectStandardError "$file.err.txt" -WindowStyle Hidden -PassThru
 	$test | Wait-Process -Timeout ($seconds + 120) -ErrorAction SilentlyContinue
-	$lines = @(Get-Content "$out\$name.txt" -ErrorAction SilentlyContinue)
+	$lines = @(Get-Content "$file.txt" -ErrorAction SilentlyContinue)
 	$lines | Where-Object { $_ -match "\[test $name\]" } | ForEach-Object { Write-Host ($_ -replace '^\[[^\]]+\] \[info\] ', '') }
 	Check (@($lines | Where-Object { $_ -match "\[test $name\] DONE \d+ passed, 0 failed\s*$" }).Count -eq 1) "server test ${name}: DONE, 0 failed"
 	$errors = @($lines | Where-Object { $_ -cmatch '\[error\]|\[critical\]|Lua Script Error' -and $_ -notmatch '\[test ' })
@@ -87,6 +90,9 @@ try {
 	if ($wanted -contains 'em07') {
 		Invoke-ServerTest 'em07_moved_event' 40
 	}
+	if ($wanted -contains 'em09') {
+		Invoke-ServerTest 'em09_offline_exiva' 20 '-online' # (its second run, offline, comes after the logout)
+	}
 	if ($wanted -contains 'em02') {
 		# (its last step logs the tester out: the save the relog checks)
 		Invoke-ServerTest 'em02_change' 120
@@ -101,6 +107,9 @@ try {
 	}
 } finally {
 	Start-Sleep -Seconds 5 # the tester's logout save
+	if ($wanted -contains 'em09') {
+		Invoke-ServerTest 'em09_offline_exiva' 20 '-offline' # (the tester offline now: the save of a player loaded offline)
+	}
 	# its keys through the engine first: the running server keeps them in its cache and would write them back at the
 	# next save, after em_tester.php deleted their rows (orphan rows, lesson L06)
 	Invoke-ServerTest 'em_tester_keys' 15

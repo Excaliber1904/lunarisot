@@ -1,0 +1,35 @@
+diff --git a/src/io/functions/iologindata_save_player.cpp b/src/io/functions/iologindata_save_player.cpp
+index 5bb44a2..6c53064 100644
+--- a/src/io/functions/iologindata_save_player.cpp
++++ b/src/io/functions/iologindata_save_player.cpp
+@@ -200,7 +200,13 @@ bool IOLoginDataSave::savePlayerFirst(const std::shared_ptr<Player> &player) {
+ 
+ 	savePlayerSystems(player);
+ 
+-	savePlayerExivaRestrictions(player);
++	// LunarisOT (m09, C4's finding (15)): only where they were loaded. A player loaded offline (the reward chest's
++	// offline participants, a Market sale to an offline seller, Game.getOfflinePlayer) gets no Exiva settings
++	// (IOLoginData::loadOnlyDataForOnlinePlayer), so its save wrote the defaults over the player's own: five flags back to
++	// "allowed", both lists emptied. The other online-only data is saved in IOLoginData::saveOnlyDataForOnlinePlayer.
++	if (!player->isOffline()) {
++		savePlayerExivaRestrictions(player);
++	}
+ 
+ 	Database &db = Database::getInstance();
+ 	const uint32_t playerGuid = player->getGUID();
+@@ -284,6 +290,15 @@ bool IOLoginDataSave::savePlayerFirst(const std::shared_ptr<Player> &player) {
+ 			propWriteStream.write<uint8_t>(CONDITIONATTR_END);
+ 		}
+ 	}
++	// LunarisOT (m09, its review): a player loaded offline holds the conditions it loaded here (they become its conditions
++	// at its login, Player::onCreatureAppear), so its save wrote none: an offline save wiped a player's spell cooldowns,
++	// a muting, its food (a Market sale to an offline seller, the reward chest's offline participants). Empty online
++	for (const auto &condition : player->storedConditionList) {
++		if (condition->isPersistent()) {
++			condition->serialize(propWriteStream);
++			propWriteStream.write<uint8_t>(CONDITIONATTR_END);
++		}
++	}
+ 
+ 	size_t attributesSize;
+ 	const char* attributes = propWriteStream.getStream(attributesSize);
