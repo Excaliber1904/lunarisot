@@ -22,7 +22,9 @@ function spell.onCastSpell(creature, var)
 end
 
 spell:group("attack")
-spell:id(169)
+-- LunarisOT (chat D, 2026-10-15): CipSoft's id for this spell (TibiaWiki's spellid 270); upstream gave it 169,
+-- Apprentice's Strike's too: the id a client finds the spell's picture and cooldown by
+spell:id(270)
 spell:name("Lesser Ethereal Spear")
 spell:words("exori infir con")
 spell:castSound(SOUND_EFFECT_TYPE_SPELL_OR_RUNE)

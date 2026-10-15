@@ -20,7 +20,9 @@ function spell.onCastSpell(creature, var)
 end
 
 spell:group("attack")
-spell:id(168)
+-- LunarisOT (chat D, 2026-10-15): CipSoft's id for this spell (TibiaWiki's spellid 271; upstream gave it 168), the
+-- id a client finds the spell's picture and cooldown by
+spell:id(271)
 spell:name("Lesser Front Sweep")
 spell:words("exori infir min")
 spell:castSound(SOUND_EFFECT_TYPE_SPELL_FRONT_SWEEP)

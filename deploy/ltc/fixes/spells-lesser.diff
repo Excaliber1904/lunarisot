@@ -1,0 +1,16 @@
+diff --git a/modules/gamelib/spells.lua b/modules/gamelib/spells.lua
+index 2520df5..bca8c54 100644
+--- a/modules/gamelib/spells.lua
++++ b/modules/gamelib/spells.lua
+@@ -89,6 +89,11 @@ SpellInfo = {
+         ['Strong Ethereal Spear'] = {id = 57, name = 'Strong Ethereal Spear', words = 'exori gran con', type = 'Instant', level = 90, mana = 55, soul = 0, maglevel = 0, icon = '', clientId = 58, group = {[1] = 2000}, needTarget = true, parameter = false, range = 7, exhaustion = 8000, premium = true, vocations = {3, 7}, special = false, source = 0}, 
+         -- id 58?
+         ['Front Sweep'] = {id = 59, name = 'Front Sweep', words = 'exori min', type = 'Instant', level = 70, mana = 200, soul = 0, maglevel = 0, icon = '', clientId = 19, group = {[1] = 2000}, needTarget = false, parameter = false, range = -1, exhaustion = 6000, premium = true, vocations = {4, 8}, special = false, source = 0},
++        -- Lunaris Client (spells-lesser.diff, chat D, 2026-10-15): the two lesser spells OTClient's list lacked, as our
++        -- server defines them (data/scripts/spells/attack/lesser_*.lua, with CipSoft's ids 270 and 271); their pictures
++        -- 159 and 160 of the icon sheets (the Helper's since B1, TibiaWiki's icons)
++        ['Lesser Ethereal Spear'] = {id = 270, name = 'Lesser Ethereal Spear', words = 'exori infir con', type = 'Instant', level = 1, mana = 6, soul = 0, maglevel = 0, icon = '', clientId = 159, group = {[1] = 2000}, needTarget = true, parameter = false, range = 7, exhaustion = 2000, premium = true, vocations = {3, 7}, special = false, source = 0},
++        ['Lesser Front Sweep'] = {id = 271, name = 'Lesser Front Sweep', words = 'exori infir min', type = 'Instant', level = 1, mana = 6, soul = 0, maglevel = 0, icon = '', clientId = 160, group = {[1] = 2000}, needTarget = false, parameter = false, range = -1, exhaustion = 6000, premium = true, vocations = {4, 8}, special = false, source = 0},
+         -- id 60?
+         ['Brutal Strike'] = {id = 61, name = 'Brutal Strike', words = 'exori ico', type = 'Instant', level = 16, mana = 30, soul = 0, maglevel = 0, icon = '', clientId = 22, group = {[1] = 2000}, needTarget = true, parameter = false, range = 1, exhaustion = 6000, premium = false, vocations = {4, 8}, special = false, source = 0}, 
+         ['Annihilation'] = {id = 62, name = 'Annihilation', words = 'exori gran ico', type = 'Instant', level = 110, mana = 300, soul = 0, maglevel = 0, icon = '', clientId = 23, group = {[1] = 2000}, needTarget = true, parameter = false, range = 1, exhaustion = 30000, premium = true, vocations = {4, 8}, special = false, source = 0},
