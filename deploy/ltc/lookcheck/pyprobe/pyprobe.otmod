@@ -1,0 +1,10 @@
+Module
+  name: pyprobe
+  description: chat D's probe (part D2): the Prey window offline with the owner's pictures' state
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ pyprobe ]
+  @onLoad: PyProbe.init()
+end

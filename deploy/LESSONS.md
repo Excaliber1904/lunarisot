@@ -123,6 +123,7 @@ Template:
 | L78 | 2026-10-15 | Engine, payments | A finding said "nothing is free today" because each payment has a funds check just before its charge; the check and the charge read the price from two lookups (an item's last shop entry, its first), so at nine NPCs a normal client got items for nothing | A check and its act read the same value from the same lookup (one function gives both), and a payment takes the money before it gives the goods, or takes them back; a review checks what the check reads, not that one exists; QUALITY-STANDARDS (Critical class) | Closed (e95e7ee4; sweep: in the lesson) |
 | L79 | 2026-10-15 | Engine, tests | Engine m04 changed where a new item goes in a full backpack; a quest test written against the old engine (km8's "does not fit") failed for a day unseen, and the 06:00 daily save then cut the run that would have shown it | An engine change to where items go runs the quest groups that fill a backpack (`quest-regression.ps1 -Only km`); long runs avoid 06:00 on both servers (`globalServerSaveShutdown` stops them; nothing starts server 1 again) | Closed (bd4e8746) |
 | L80 | 2026-10-15 | NPC Lua, quests, tests | The owner's playtest of The Curse Spreads, a quest all of whose bot tests passed: an NPC's long answer came all at once, no word was highlighted, "Your questlog has been updated." came before the NPC's line, no real client could cleanse the totems, a plant was missing; the tests compared the server with our own lines and design, never with what a player sees or with real Tibia, and the NPC library's refusals and open questions let gold go | The quest audit's five checks (`pitfall-npc-no-highlight`, `pitfall-handin-kept`, `pitfall-kv-progress-no-log`, `pitfall-npc-no-talk-check`, `pitfall-alias-before-answers`) and `n3-apply`'s refusal block it; client-side tests in `npc-regression.ps1`; money in a talk tested on the real NPC files in LuaJIT (`pa5_npc_files`); BATCH-RULES "Test like a player", QUALITY-STANDARDS 2.2; memory `tibia-quest-mechanics` | Open (sweep: the five quests built before the lane process go to chats V1 and V2, the talk class to chat N2) |
+| L81 | 2026-10-15 | Lunaris Client, tests | A window rebuilt to CipSoft's pictures (the Forge) matched them in an offline probe and broke in the real window: HTML flex rows laid out once (the words at the box's left, the icon at its right edge) and an icon placed by eye over a longer count; the window's own suite found both before the commit | The window's suite holds CipSoft's places (`checkCip` in `forge_suite.lua`) and runs before the commit; the probe opens the window a second time with other numbers; no flex row for parts sized by their words (box layouts with measured widths; memory `otclient-ltc`) | Closed (fixed before the Forge's commit; the sweep found no other) |
 
 ## The lessons
 
@@ -2206,3 +2207,25 @@ Template:
   blocks: every NPC file swept against its own spec entries (17 lines in 10 NPCs marked, 4 left plain on purpose),
   every quest library's tables against their NPCs' specs (20 lines: the Child of Destiny's, Kilmaresh's, Bigfoot's
   Burden's, the Almanac's); placeholders: all 29 specs and every NPC file (one, Paladin Narai's greeting).
+
+### L81: A window matched CipSoft's offline and broke in the real window (2026-10-15, Lunaris Client, tests)
+
+- **What happened:** chat D rebuilt the Exaltation Forge to CipSoft's pictures with an offline probe (one state: the
+  window opened once, with no dust, gold or items). The Forge suite's real window (built again after a resize, the
+  numbers set after the first layout) then showed the Conversion page's lines broken: "Generate 3" at the box's left
+  edge with its icon at the right edge, "225 [dust] to 226" spread over the box; and the footer's dust icon over the
+  last digit of "200/225". The suite's text checks (`checkLayout`: a text under another part) found them; the probe's
+  pictures and heat maps had shown them right.
+- **Why it got through:** the lines were HTML flex rows that centred their parts: OTClient's HTML engine lays such a
+  row out once and does not lay it out again when a part's words change or the window is built in another frame; the
+  probe opened the window in the one state its pictures came from, so it never met either. The footer's icon was
+  placed by eye against a count of three digits.
+- **Fixed:** in `fixes/forge-window2-look.diff` before its commit: the lines are box layouts whose words' widths are
+  measured in their font (`textWidth`, `rowStart`), the icon moved to CipSoft's place; the suite then passed.
+- **Prevention:** (1) a window rebuilt to CipSoft's look runs its own suite (the real window, real numbers, all its
+  sizes) before the commit, not only the probe: `checkCip` in `forge_suite.lua` now holds CipSoft's places there;
+  (2) the probe opens the window a second time with other numbers (`fgprobe`'s "rich" step); (3) no flex row for a part
+  whose size follows its words: a box layout with measured widths, or a fixed width (memory `otclient-ltc`).
+- **Sweep:** every `display: flex` in our fix diffs (`deploy/ltc/fixes/*.diff`): no other diff adds a centred flex row;
+  in the Forge, the flex rows left hold fixed sizes or fixed words (the tabs, the panels' rows, the footer, the Fusion
+  page's (i) lines).

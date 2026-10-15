@@ -1,5 +1,6 @@
-# playtest chat B (B3, 2026-10-14): runs rwprobe in a scratch client build (no server), collects its pictures and log
-param([Parameter(Mandatory = $true)][string]$Client, [string]$Tag = 'probe')
+# playtest chat B (B3, 2026-10-14): runs a probe mod (rwprobe, or -Probe fgprobe ...: chat D) in a scratch client build (no
+# server), collects its pictures and log
+param([Parameter(Mandatory = $true)][string]$Client, [string]$Tag = 'probe', [string]$Probe = 'rwprobe')
 $ErrorActionPreference = 'Stop'
 $s = Split-Path -Parent $MyInvocation.MyCommand.Path
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $s))
@@ -8,10 +9,10 @@ $exe = Join-Path $Client 'LunarisClient.exe'
 if (-not (Test-Path $exe)) { throw "no client at $Client" }
 $compact = [regex]::Match([IO.File]::ReadAllText("$Client\init.lua"), 'g_app\.setCompactName\("([^"]+)"\)').Groups[1].Value
 $logFile = Join-Path $Client "$compact.log"
-$mod = Join-Path $Client 'mods\rwprobe'
+$mod = Join-Path $Client "mods\$Probe"
 $out = "$work\$Tag"
 New-Item -ItemType Directory -Force $out | Out-Null
-Copy-Item "$s\rwprobe" (Join-Path $Client 'mods') -Recurse -Force
+Copy-Item "$s\$Probe" (Join-Path $Client 'mods') -Recurse -Force
 if (Test-Path $logFile) { [IO.File]::WriteAllText($logFile, '') }
 Remove-Item (Join-Path $Client '.lunaris-update\sessions.lua') -Force -ErrorAction SilentlyContinue
 if (-not ('RwProbeWindow' -as [type])) { Add-Type 'using System; using System.Runtime.InteropServices; public class RwProbeWindow { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd); }' }

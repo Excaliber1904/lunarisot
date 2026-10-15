@@ -1,0 +1,10 @@
+Module
+  name: fgprobe
+  description: chat D's probe (part D2): the Exaltation Forge offline with the owner's pictures' state
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ fgprobe ]
+  @onLoad: FgProbe.init()
+end

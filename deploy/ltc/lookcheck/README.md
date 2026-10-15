@@ -24,6 +24,18 @@ goes to `deploy\out\lookcheck\<tag>\` (git-ignored). Windows PowerShell 5.1 and 
 - `srcpix.ps1 -Image <png> -Art <png> -Points 'x,y',...`: where pixels of a screenshot come from in an art file (how
   CipSoft slices a border image).
 
+Chat D's additions (2026-10-15, part D2: the Exaltation Forge; PATCHES "The Exaltation Forge as CipSoft draws it"):
+
+- `rwprobe-run.ps1 -Probe <name>` runs another probe mod: `fgprobe\` opens the Forge offline (each tab, both sizes,
+  the numbers changed after the window is open: step "rich", and a build without CipSoft's tab icons: "fallback");
+  `pyprobe\` opens the Prey window (two slots choosing, one locked). Their log lines and pictures keep rwprobe's
+  names, so `side.ps1`, `diffmap.ps1` and `textcolor.ps1` read a step with `-Step <name>` (`diffmap.ps1` then saves
+  `diffmap-<tag>-<step>.png`).
+- `edges.ps1` lists a window's long straight edges (frames, boxes, lines) in window coordinates; `edgediff.ps1` the
+  edges one picture has and the other lacks; `grid.ps1` a zoom with a coordinate grid. Measure CipSoft's parts with
+  these, never by eye.
+- A probe is not enough (lesson L81): run the window's own suite with real numbers at every size before a commit.
+
 The reference: `-Reference <png>` with the window's top left at `-RefX`, `-RefY` and its size `-Width`, `-Height`
 (default: the owner's Reward Wall picture, `deploy\out\playtest-b\grab-std-rewardwall.png`, 538 x 522 at 11,12). The
 owner's pictures are taken in the Standard Client on our server (it stays our reference, D104).

@@ -780,7 +780,15 @@ local function checkLayout(set, picture, root)
 			local span = clipTo({ x = x, y = rect.y, width = width, height = rect.height }, e.clip)
 			if span.width > 0 and span.height > 0 then
 				for _, o in ipairs(all) do
-					if o.order > e.last and overlaps(span, o.seen) and paints(o.w) then
+					-- (chat D, 2026-10-15: two texts are compared by their letters' rows, 3 rows into the font's 15-row box and 10
+					-- tall: CipSoft's lines are 13 rows apart, so two lines' boxes always share 2 rows while their letters
+					-- never touch; a text over a picture or a box is checked by its whole box as before)
+					local mine, other = span, o.seen
+					if o.w:getText() ~= '' then
+						mine = { x = span.x, y = span.y + 3, width = span.width, height = math.max(1, span.height - 5) }
+						other = { x = other.x, y = other.y + 3, width = other.width, height = math.max(1, other.height - 5) }
+					end
+					if o.order > e.last and overlaps(mine, other) and paints(o.w) then
 						issue(string.format('%s runs under %s', label, describe(o.w)))
 						break
 					end
@@ -789,6 +797,96 @@ local function checkLayout(set, picture, root)
 		end
 	end
 	pcall(g_app.doScreenshot, 'forge_' .. picture .. '.png')
+end
+
+-- (chat D, 2026-10-15, part D2) CipSoft's places, measured on the owner's pictures of the Standard Client
+-- (deploy\out\playtest-b\std-d2\forge-*.png, the window 500 x 436): each part window-relative, within 1 px; a box by its
+-- place and size, a text by its words and its box's corner, the scrollbar by its class. The tabs' words only in a build
+-- with CipSoft's tab icons (build-ltc.ps1 step 5c); the open tab's word 1 px right and down, as CipSoft presses it.
+local CIP_COMMON = {
+	{ 'box', 16, 70, 468, 313 }, { 'box', 16, 388, 468, 2 }, { 'box', 16, 400, 130, 20 }, { 'box', 151, 400, 78, 20 },
+	{ 'box', 234, 400, 52, 20 }, { 'box', 291, 400, 52, 20 }, { 'text', 'Close', 441, 400 },
+}
+local CIP_TABS = { { 'fusion', 'Fusion', 31, 40 }, { 'transfer', 'Transfer', 147, 40 }, { 'conversion', 'Conversion', 263, 40 },
+	{ 'history', 'History', 379, 40 } }
+local CIP_PLACES = {
+	fusion = { { 'box', 16, 70, 468, 111 }, { 'text', 'Select Item For Fusion', 16, 71 }, { 'box', 23, 92, 166, 83 },
+		{ 'box', 16, 186, 468, 117 }, { 'text', 'Further Items Needed For Fusion', 16, 187 }, { 'text', 'Success Rate:', 164, 207 },
+		{ 'text', 'Tier Loss:', 164, 260 }, { 'box', 349, 208, 128, 66 } },
+	transfer = { { 'box', 16, 70, 468, 111 }, { 'text', 'Select Items for the Transfer', 16, 71 }, { 'box', 23, 92, 166, 83 },
+		{ 'box', 312, 92, 166, 83 }, { 'box', 16, 186, 468, 117 }, { 'text', 'Transfer Requirements', 16, 187 },
+		{ 'box', 349, 208, 128, 66 } },
+	conversion = { { 'text', 'Convert Dust', 16, 71 }, { 'text', 'Convert Slivers', 174, 71 }, { 'text', 'Increase Dust Limit', 331, 71 } },
+	history = { { 'box', 16, 70, 468, 288 }, { 'text', 'Date', 18, 70 }, { 'text', 'Action', 168, 70 },
+		{ 'text', 'Details', 263, 70 }, { 'box', 17, 71, 149, 15 }, { 'box', 166, 71, 95, 15 },
+		{ 'box', 261, 71, 210, 15 }, { 'scrollbar', 471, 71, 12, 286 } },
+}
+local cipSets = {}
+local function checkCip(set, tab, root)
+	local C = cipSets[set] or { issues = {}, parts = 0, tabs = 0 }
+	cipSets[set] = C
+	local function issue(text)
+		C.issues[#C.issues + 1] = tab .. ': ' .. text
+	end
+	if not root or root:isDestroyed() or not root:isVisible() then
+		issue('not shown')
+		return
+	end
+	local base = root:getRect()
+	if math.abs(base.width - 500) > 1 or math.abs(base.height - 436) > 1 then
+		issue(string.format('the window is %dx%d, CipSoft\'s 500x436', base.width, base.height))
+	end
+	local all = {}
+	local function walk(w)
+		for _, child in ipairs(w:getChildren()) do
+			if child:isVisible() then
+				all[#all + 1] = child
+				walk(child)
+			end
+		end
+	end
+	walk(root)
+	local function near(r, x, y, w, h)
+		return math.abs(r.x - base.x - x) <= 1 and math.abs(r.y - base.y - y) <= 1 and (not w or math.abs(r.width - w) <= 1)
+			and (not h or math.abs(r.height - h) <= 1)
+	end
+	local function has(part)
+		for _, w in ipairs(all) do
+			local r = w:getRect()
+			if part[1] == 'text' then
+				if w:getText() == part[2] and near(r, part[3], part[4]) then
+					return true
+				end
+			elseif part[1] == 'scrollbar' then
+				if w:getClassName() == 'UIScrollBar' and near(r, part[2], part[3], part[4], part[5]) then
+					return true
+				end
+			elseif near(r, part[2], part[3], part[4], part[5]) then
+				return true
+			end
+		end
+		return false
+	end
+	local function look(part)
+		C.parts = C.parts + 1
+		if not has(part) then
+			issue(part[1] == 'text' and string.format('"%s" not at %d,%d', part[2], part[3], part[4])
+				or string.format('no %s %dx%d at %d,%d', part[1], part[4], part[5], part[2], part[3]))
+		end
+	end
+	for _, part in ipairs(CIP_COMMON) do
+		look(part)
+	end
+	for _, part in ipairs(CIP_PLACES[tab] or {}) do
+		look(part)
+	end
+	if F().cipTabs then
+		C.tabs = C.tabs + 1
+		for _, t in ipairs(CIP_TABS) do
+			local pressed = t[1] == tab and 1 or 0
+			look({ 'text', t[2], t[3] + pressed, t[4] + pressed })
+		end
+	end
 end
 
 -- every text a tab's description box can show, whatever the mouse is over (client chat 3, 2026-10-07: the transfer
@@ -1382,6 +1480,7 @@ local round4Cases = {
 			end)
 			step(function()
 				checkLayout(set, set .. '_fusion', forgePanel('.forge-window'))
+				checkCip(set, 'fusion', forgePanel('.forge-window'))
 				c:toggleTransferMenu()
 				local donor = c.transfer.currentList.donors and c.transfer.currentList.donors[1]
 				if donor then
@@ -1390,14 +1489,17 @@ local round4Cases = {
 			end)
 			step(function()
 				checkLayout(set, set .. '_transfer', forgePanel('.forge-window'))
+				checkCip(set, 'transfer', forgePanel('.forge-window'))
 				c:toggleConversionMenu()
 			end)
 			step(function()
 				checkLayout(set, set .. '_conversion', forgePanel('.forge-window'))
+				checkCip(set, 'conversion', forgePanel('.forge-window'))
 				c:toggleHistoryMenu()
 			end)
 			step(function()
 				checkLayout(set, set .. '_history', forgePanel('.forge-window'))
+				checkCip(set, 'history', forgePanel('.forge-window'))
 				c.remote = true -- (the notice as away from a forge)
 				c:toggleFusionMenu()
 			end)
@@ -1461,6 +1563,11 @@ local round4Cases = {
 				result(name .. '_' .. set, #problems == 0 and L.pictures == 7, string.format('%d pictures, %d texts checked (screen %s)%s%s', L.pictures,
 					L.texts, L.screen and (L.screen.width .. 'x' .. L.screen.height) or '?', #problems > 0 and ('; ' .. table.concat(problems, '; ')) or '',
 					known > 0 and string.format('; known: %d texts over each other in the fusion rows (the tracker\'s finding on the fusion rows laid out before their styles)', known) or ''))
+				-- (chat D, D2: CipSoft's places, every tab)
+				local C = cipSets[set] or { issues = { 'not checked' }, parts = 0, tabs = 0 }
+				result(name .. '_' .. set .. '_cipsoft', #C.issues == 0 and C.parts > 0, string.format('%d parts at CipSoft\'s places%s%s',
+					C.parts, C.tabs == 0 and ' (no CipSoft tab icons in this build: the tabs not measured)' or '',
+					#C.issues > 0 and ('; ' .. table.concat(C.issues, '; ', 1, math.min(#C.issues, 8))) or ''))
 				local D = descriptionSets[set] or { issues = { 'not checked' }, texts = 0, past = 0, tabs = {} }
 				local shown = {}
 				for i = 1, math.min(4, #D.issues) do

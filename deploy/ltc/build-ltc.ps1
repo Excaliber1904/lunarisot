@@ -541,9 +541,11 @@ if (Test-Path $rcc) {
 	if ($iconsExit -ne 0) { throw "the wheel's icons could not be unpacked from $rcc" }
 	# 5c. the Reward Wall's own pictures OTClient does not have (CipSoft's art; the owner, 2026-10-14, playtest chat B: "Yes,
 	#     like the wheel"): its window frame, the day ribbon of a locked bonus and the crown after "Premium", the same way
-	#     (never into git); without them the wall shows OTClient's frame, our ribbon and no crown
+	#     (never into git); without them the wall shows OTClient's frame, our ribbon and no crown. (Chat D, 2026-10-15, the
+	#     owner's D112: the Exaltation Forge takes the same frame, CipSoft's (i), show-gui-help-grey, and its tabs' icons; without
+	#     them no (i), and OTClient's tab pictures.)
 	$ErrorActionPreference = 'Continue'
-	& "$R\tools\php\php.exe" -d memory_limit=1G "$PSScriptRoot\wheelart\cip-icons.php" $rcc --out "$stage\data\images\lunaris\rewardwall\cip" --flat --names 'dialog-frame-borderimage.png,icon-banner-days.png,pic-premium.png'
+	& "$R\tools\php\php.exe" -d memory_limit=1G "$PSScriptRoot\wheelart\cip-icons.php" $rcc --out "$stage\data\images\lunaris\rewardwall\cip" --flat --names 'dialog-frame-borderimage.png,icon-banner-days.png,pic-premium.png,show-gui-help-grey.png,icon-fusion.png,icon-transfer.png,icon-conversion.png,icon-history.png'
 	$iconsExit = $LASTEXITCODE
 	$ErrorActionPreference = 'Stop'
 	if ($iconsExit -ne 0) { throw "the Reward Wall's pictures could not be unpacked from $rcc" }

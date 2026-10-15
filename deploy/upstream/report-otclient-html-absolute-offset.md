@@ -10,6 +10,13 @@ still adds `getPositions().left.value` and `.top.value` on top of the margin, an
 exe; the same lines) with a probe module: the numbers below. Not fixed in our exe: none of our windows needs it (the
 Reward Wall places its parts with box layouts instead; D65: C++ only where a window needs it).
 
+**Correction (2026-10-15, chat D, later that day, part D2):** the table below says a fixed size is placed right, and in
+this repro it is. In the Exaltation Forge window an absolute part with a fixed size was placed at twice its offset too:
+the dither over a grey box (81 x 64, `left: 1px; top: 1px`, inside a `position: relative` box) drew at 2,2 (measured
+on the probe's pictures; it now sits at 0,0 with a 1 px padding, `fixes/forge-window2-look.diff`). What differs from
+this repro is not isolated: before posting, rerun the probe with that case (its parent the Conversion page's 83 x 66
+grey box: a border image, `position: relative`, an item before the dither) and widen the title and the "Bug" line if it doubles there too.
+
 Everything below the line is the text to paste. Title:
 
 > HTML: position absolute with width or height auto applies left/top twice (margin + offset)

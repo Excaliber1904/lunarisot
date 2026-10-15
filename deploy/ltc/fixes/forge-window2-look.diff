@@ -1,0 +1,1726 @@
+diff --git a/modules/game_forge/game_forge.css b/modules/game_forge/game_forge.css
+index 4fb1c71..8281ab4 100644
+--- a/modules/game_forge/game_forge.css
++++ b/modules/game_forge/game_forge.css
+@@ -1,9 +1,17 @@
++/* Lunaris Client (forge-window2-look.diff, chat D, 2026-10-15; the owner, D112: "pixel for pixel"): the forge window as
++   CipSoft's 15.11 client draws it, measured on the owner's Standard Client (deploy/PATCHES.md "The Exaltation Forge as
++   CipSoft draws it"; window coordinates in the comments). The window is 500 x 436: its content box 468 x 384 from 16, 36
++   (CipSoft's frame and title: game_forge.lua cipLook) */
+ .forge-window {
+   position: relative;
+-  width: 470px;
+-  height: 405px;
++  width: 468px;
++  height: 384px;
++  font: Verdana Bold-11px;
++  color: #909090;
++  --text-offset: 0 1;
+ }
+ 
++/* the tabs in a 1 px sunken bar, 16,29 to 483,64; each tab's picture from 17,30 (CipSoft's tab with its own edge) */
+ .tabs {
+   display: flex;
+   flex-direction: row;
+@@ -11,6 +19,19 @@
+   align-items: stretch;
+   justify-content: flex-start;
+   gap: 0;
++  margin-top: -7px;
++  width: 467px;
++  height: 36px;
++  padding-left: 1px;
++  padding-top: 1px;
++  --border-width-top: 1;
++  --border-color-top: #1b1b1b;
++  --border-width-left: 1;
++  --border-color-left: #1b1b1b;
++  --border-width-bottom: 1;
++  --border-color-bottom: #797979;
++  --border-width-right: 1;
++  --border-color-right: #757575;
+ }
+ 
+ .tabs-img {
+@@ -23,10 +44,36 @@
+   height: 34px;
+ }
+ 
++/* (forge-window2-look.diff) CipSoft's tabs (game_forge.lua, tabArt): its grey button as a 9-slice, border 1, the middle tiled
++   from its corner; the word #C0C0C0 in a box from 14 px over the rest of the tab */
++.forge-tab {
++  width: 116px;
++  height: 34px;
++  --image-border: 1;
++  --image-repeated: true;
++}
++.forge-tab-wide {
++  width: 118px;
++}
++.forge-tab-word {
++  width: 102px;
++  height: 15px;
++  text-align: center;
++  color: #c0c0c0;
++  font: Verdana Bold-11px;
++  /* (a horizontal box stretches a part to its height and centres it, unless the part has a fixed size and is aligned to the
++     top: then its top margin places it) */
++  --fixed-size: true;
++  --text-align: top;
++}
++.forge-tab-wide .forge-tab-word {
++  width: 104px;
++}
++/* (forge-window2-look.diff) the tab's page from 16,70 to the info box's end at 382 */
+ .content {
+-  width: 465px;
+-  height: 320px;
+-  margin-top: 8px;
++  width: 468px;
++  height: 313px;
++  margin-top: 5px;
+   color: #c0c0c0;
+ }
+ 
+@@ -66,30 +113,60 @@
+ }
+ 
+ /* FUSION MENU */
++/* (forge-window2-look.diff) the cores' rows, 165,208 to 300: the rate's words and value 136 px wide, a 108 x 20 button and a 26 x 20
++   count 2 px after it (rows 53 px apart, as CipSoft's) */
+ .fusion-buttons-container {
+-  margin-left: 8px;
+-  width: 140px;
++  margin-left: 5px;
++  width: 136px;
+   height: 90px;
+ }
+ .fusion-buttons-improve {
+-  padding: 3px 5px !important;
+-  --image-source: "/modules/game_forge/images/button";
+-  --image-size: 107 21;
+-  --image-border: 3;
++  padding: 4px 0px 0px 0px !important;
++  width: 108px;
++  min-width: 108px;
++  max-width: 108px;
++  height: 20px;
++  /* (forge-window2-look.diff) CipSoft's words on these two buttons: a smaller, smooth Verdana (76 and 72 px wide) */
++  font: Verdana-9px-antialiased;
++  text-align: center;
++  --image-source: "/images/ui/button-grey-up";
++  --image-clip: 0 0 98 40;
++  --image-border: 1;
++  --image-repeated: true;
++}
++/* (forge-window2-look.diff) a button that can't be used: CipSoft keeps its art as it is and greys its words, #707070 (OTClient's
++   Button draws it at 0.8 opacity) */
++.fusion-buttons-improve:disabled {
++  color: #707070;
++  opacity: 1.0;
+ }
++/* (forge-window2-look.diff) a box layout (a flex row shrank its parts: the words wrapped, the count was 0 px wide) */
+ .fusion-buttons-text-container {
+-  display: flex;
+-  flex-direction: row;
+-  flex-wrap: nowrap;
+-  align-items: stretch;
+-  justify-content: flex-start;
+-  gap: 0;
+-
++  width: 136px;
++  height: 15px;
++}
++.fusion-text-label,
++.fusion-text-chance {
++  height: 15px;
++}
++.fusion-text-label {
++  width: 98px;
++  /* (the letters start 2 px into their box: CipSoft's 1 px further left) */
++  margin-left: -1px;
+ }
+ .fusion-text-chance {
+-  margin-left: 60px;
++  width: 38px;
++  text-align: right;
+   color: #d33c3c;
+ }
++/* (forge-window2-look.diff) the words' row 1 px higher than its block's top, the button's row 1 px lower than the words' end:
++   CipSoft's words 3 px above the block, its buttons 15 px below them */
++.fusion-words-row {
++  margin-top: -1px;
++}
++.fusion-buttons-row {
++  margin-top: 1px;
++}
+ .fusion-text-chance-cost {
+   --image-source: "/modules/game_forge/images/cardBg";
+   --image-size: 25 20;
+@@ -98,32 +175,40 @@
+   align-items: center;
+   display: block;
+   height: 20px;
+-  width: 25px;
++  width: 26px;
++  margin-left: 2px;
+ }
+ 
+ /* FUSION MENU */
+ 
+ /* TRANSFER MENU */
+ .transfer-container {
+-  height: 310px;
+-  width: 465px;
++  height: 313px;
++  width: 468px;
+ }
++/* (forge-window2-look.diff) the Fusion and Transfer pages' two panels as CipSoft draws them (B3's panel picture): 16,70 468 x 111
++   and 16,186 468 x 117; their parts from 7,22 inside */
+ .transfer-select-container {
+-  --image-source: "/modules/game_forge/images/window-upper";
+-  --image-size: 466 115;
+-  --image-border: 30;
++  --image-source: /images/lunaris/rewardwall/panel;
++  --image-border: 2;
++  --image-border-top: 17;
+   position: relative;
+-  padding-top: 20px;
+-  height: 115px;
+-  width: 465px;
++  padding-top: 22px;
++  height: 111px;
++  width: 468px;
+ }
++/* (forge-window2-look.diff) the panel's title in its band, letters 4 rows below the panel's top, #909090; centred over 466 px,
++   its words 1 row down by a padding, as CipSoft's (a positive top would count twice: an absolute part's offset is applied
++   twice) */
+ .transfer-header {
+   position: absolute;
+-  top: 2;
++  top: 0px;
++  left: 0px;
++  width: 466px;
++  height: 15px;
++  padding-top: 1px;
+   text-align: center;
+-  left: 0;
+-  right: 0;
+-  width: 465px;
++  color: #909090;
+ }
+ .transfer-select-wrapper {
+   display: flex;
+@@ -133,32 +218,35 @@
+   justify-content: flex-start;
+   gap: 0;
+ 
+-  margin-left: 8px;
+-  margin-top: 4px;
++  margin-left: 7px;
+ }
+ .transfer-select-donnor-container {
+   --image-border: 1;
+   display: block;
+   --image-source: "/modules/game_forge/images/scrollarea";
+   --image-size: 155 80;
+-  width: 155px;
+-  height: 80px;
++  width: 162px;
++  height: 83px;
+   overflow: scroll;
+   padding: 2px;
+ }
++.transfer-receiver-box {
++  width: 166px;
++  height: 83px;
++}
+ .transfer-select-donnor-center {
+   width: 133px;
+ }
+ .transfer-select-arrows-container {
+   padding-left: 35px;
+-  padding-top: 20px;
++  padding-top: 19px;
+   width: 115px;
+   height: 50px;
+ }
+ .transfer-select-convergence {
+-  padding-left: 8px;
++  padding-left: 10px;
+   margin-top: 15px;
+-  width: 100px;
++  width: 130px;
+ }
+ .transfer-requirements-wrapper {
+   display: flex;
+@@ -167,8 +255,7 @@
+   align-items: stretch;
+   justify-content: flex-start;
+   gap: 0;
+-  padding-left: 8px;
+-  padding-top: 2px;
++  padding-left: 7px;
+ 
+ }
+ .transfer-requirement-item-container {
+@@ -196,9 +283,10 @@
+   margin-top: 2px;
+   color: #d33c3c;
+ }
++/* (forge-window2-look.diff) CipSoft's arrow at 283,240 of the window, its result box at 349 */
+ .transfer-requirement-arrow {
+-  height: 90px;
+-  width: 110px;
++  height: 80px;
++  width: 118px;
+   text-align: center;
+   align-items: center;
+ }
+@@ -206,22 +294,22 @@
+   height: 90px;
+   width: 128px;
+ }
++/* (forge-window2-look.diff) the fusion's and the transfer's box: CipSoft's raised grey box, its dither while it can't be used */
+ .transfer-button {
+   height: 65px;
+   width: 128px;
+-  --image-source: "/modules/game_forge/images/bigger-button";
+-  --image-size: 128 66;
+-  --image-clip: 0 0 128 66;
++  position: relative;
++  --image-source: "/images/ui/button-grey-up";
++  --image-clip: 0 0 98 40;
++  --image-border: 1;
++  --image-repeated: true;
+   width: 128px;
+   height: 66px;
+   text-align: center;
+   align-items: center;
+ }
+ .transfer-button:pressed {
+-  --image-clip: 0 66 128 66;
+-}
+-.transfer-button:disabled {
+-  opacity: 0.5;
++  --image-source: "/images/ui/button-grey-down";
+ }
+ .transfer-button-items {
+   display: flex;
+@@ -232,29 +320,45 @@
+   gap: 0;
+ 
+ }
++/* (forge-window2-look.diff) the info box of the Fusion and Transfer pages, 16,308 468 x 75; its words from 6,6 inside */
+ .transfer-description {
+-  --image-size: 465 75;
++  --image-size: 468 75;
+   height: 75px;
++  width: 461px;
+   --image-source: "/images/ui/2pixel_up_frame_borderimage";
+   --image-border: 3;
+-  margin-top: 10px;
++  margin-top: 5px;
+   text-align: left;
+-  padding: 4px;
++  padding: 6px 0px 0px 6px;
++}
++.forge-info-line {
++  display: flex;
++  flex-direction: row;
++  justify-content: flex-start;
++  align-items: center;
++  height: 16px;
++}
++.forge-info-icon {
++  width: 12px;
++  height: 12px;
++  margin-left: 4px;
+ }
+ /* Lunaris Client (forge-window.diff; client chat 3, 2026-10-07): the description boxes' words in a paragraph as wide as
+    the box inside its padding (465 - 2 x 4 px). OTClient gives a text its parent's whole width, padding included, from
+    where the padding starts (UIWidget::updateSize), and the box, sized by its picture, wrapped its words at a width it had
+    before: 517 px of words in the 465 px box on the transfer page */
++/* (forge-window2-look.diff) CipSoft's lines of several words are 13 px apart */
+ .description-words {
+   width: 457px;
++  font: Verdana Bold-11px-lines13;
+ }
+ 
+ /* TRANSFER MENU */
+ 
+ /* CONVERSION MENU */
+ .conversion-container {
+-  height: 310px;
+-  width: 465px;
++  height: 313px;
++  width: 468px;
+ }
+ .conversion-wrapper {
+   display: flex;
+@@ -265,26 +369,26 @@
+   gap: 0;
+ 
+ }
++/* (forge-window2-look.diff) three panels as CipSoft draws them (B3's panel picture, deploy/ltc/rewardwall-art.ps1):
++   16,70 153 x 255, 174,70 152 x 255, 331,70 153 x 255; their titles' letters from 5 rows below the panel's top */
+ .conversion-column {
+-  width: 151px;
+-  height: 252px;
++  width: 153px;
++  height: 255px;
+   text-align: center;
+   position: relative;
++  --image-source: /images/lunaris/rewardwall/panel;
++  --image-border: 2;
++  --image-border-top: 17;
+ }
+ .conversion-column-img {
+-  --image-size: 151 235;
+-  --image-source: "/modules/game_forge/images/conversion-column";
+   text-align: center;
+-  --image-border: 2;
+ }
+ .conversion-column-header {
+-  --image-source: "/modules/game_forge/images/conversion-column-header";
+-  width: 151px;
+-  height: 18px;
+-  --image-size: 151 18;
++  width: 153px;
++  height: 17px;
+   text-align: center;
+   align-items: center;
+-  --image-border: 2;
++  color: #909090;
+ }
+ .conversion-column-item-container {
+   --image-source: "/images/ui/item66";
+@@ -293,8 +397,8 @@
+   height: 66px;
+   text-align: center;
+   align-items: center;
+-  margin-left: 45px;
+-  margin-top: 8px;
++  margin-left: 44px;
++  margin-top: 10px;
+ }
+ .conversion-column-item-container UIItem {
+   width: 64px;
+@@ -307,56 +411,132 @@
+   height: 20px;
+   text-align: center;
+   align-items: center;
+-  margin-left: 45px;
++  margin-left: 44px;
+   margin-top: 2px;
+ }
++/* (forge-window2-look.diff) the boxes that convert: CipSoft's raised grey box (OTClient's button-grey-up, the same picture),
++   pressed its pressed one; unusable, CipSoft's dither over the box and its item (.forge-dither), not half its opacity */
+ .conversion-column-item-conversion-button {
+-  --image-source: "/modules/game_forge/images/bigger-button";
+-  --image-size: 83 66;
+-  --image-clip: 0 0 128 66;
++  --image-source: "/images/ui/button-grey-up";
++  --image-clip: 0 0 98 40;
+   width: 83px;
+   height: 66px;
+-  margin-left: 33px;
+-  margin-top: 20px;
+-  --image-border: 3;
++  margin-left: 35px;
++  margin-top: 9px;
++  --image-border: 1;
++  --image-repeated: true;
++  position: relative;
+ }
+ .conversion-column-item-conversion-button UIItem {
+   width: 64px;
+   height: 64px;
+ }
+ .conversion-column-item-conversion-button:pressed {
+-  --image-clip: 0 66 128 66;
+-}
+-.conversion-column-item-conversion-button:disabled {
+-  opacity: 0.5;
++  --image-source: "/images/ui/button-grey-down";
+ }
+ .conversion-column-item-increase-button {
+-  --image-source: "/modules/game_forge/images/bigger-button";
+-  --image-size: 128 66;
++  --image-source: "/images/ui/button-grey-up";
++  --image-clip: 0 0 98 40;
++  --image-border: 1;
++  --image-repeated: true;
++  position: relative;
+   text-align: center;
+   align-items: center;
+-  --image-clip: 0 0 128 66;
+-  margin-top: 20px;
++  margin-top: 9px;
+   height: 66px;
+   width: 128px;
+-  margin-left: 11px;
++  margin-left: 13px;
+ }
+ .conversion-column-item-increase-button:pressed {
+-  --image-clip: 0 66 128 66;
++  --image-source: "/images/ui/button-grey-down";
+ }
+ .conversion-column-item-increase-button UIItem {
+   width: 64px;
+   height: 64px;
+ }
+-.conversion-column-item-increase-button:disabled {
+-  opacity: 0.5;
++/* (forge-window2-look.diff) the dither over an unusable box, inside its 1 px edge (the Reward Wall's picture of it) */
++/* (an absolute part's positive left and top are applied twice: the box at 0,0, the dither inside its 1 px padding) */
++.forge-dither-box {
++  position: absolute;
++  left: 0px;
++  top: 0px;
++  width: 79px;
++  height: 66px;
++  padding: 2px;
++  --phantom: true;
++}
++/* (a box's width leaves its padding out and its height takes it in: the box 83 x 66, the dots 2 px inside the frame, as
++   CipSoft's on the Conversion page) */
++.forge-dither {
++  width: 79px;
++  height: 62px;
++  --image-source: /game_rewardwall/images/ditherpattern;
++  --image-repeated: true;
++  --phantom: true;
++}
++.forge-dither-box.forge-dither-wide {
++  width: 124px;
++}
++.forge-dither.forge-dither-wide {
++  width: 124px;
++}
++/* the Fusion's and the Transfer's result box: CipSoft's dots 1 px inside its frame */
++.forge-dither-box.forge-dither-result {
++  width: 126px;
++  height: 66px;
++  padding: 1px;
++}
++.forge-dither.forge-dither-result {
++  width: 126px;
++  height: 64px;
++}
++/* (forge-window2-look.diff) the two dust piles of the dust limit's box */
++.conv-piles {
++  display: flex;
++  flex-direction: row;
++  width: 128px;
++  height: 66px;
++  --phantom: true;
++}
++.conv-pile {
++  width: 64px;
++  height: 64px;
++  margin-top: 1px;
++}
++/* (forge-window2-look.diff) the words under a box, with CipSoft's icon after them: centred as one line, letters 9 rows under
++   the box (the second line of the dust limit's 14 rows lower). Box layouts with the words' widths measured
++   (game_forge.lua, textWidth and rowStart): a flex row laid its parts out once and kept them when the words changed after
++   (the forge suite's window: the words at the left, the icon at the right edge) */
++.conv-label-row {
++  width: 153px;
++  height: 13px;
++  margin-top: 4px;
++}
++.conv-label-row2 {
++  margin-top: 0px;
++  padding-left: 24px;
++}
++.conv-label-icon {
++  margin-left: 4px;
++}
++/* (a box layout stretches an image to its height less its margins and centres it: the margin below keeps its size) */
++.conv-icon-9 {
++  margin-bottom: 4px;
++}
++.conv-icon-6 {
++  margin-bottom: 7px;
+ }
++.conv-label-to {
++  margin-left: 4px;
++}
++/* (forge-window2-look.diff) the info box, 16,330 468 x 53 */
+ .description {
+-  --image-size: 465 50;
+-  height: 50px;
++  --image-size: 468 53;
++  height: 53px;
++  width: 460px;
+   --image-source: "/images/ui/2pixel_up_frame_borderimage";
+   --image-border: 3;
+-  margin-top: 10px;
++  margin-top: 5px;
+   color: #c0c0c0;
+   text-align: left;
+   padding: 4px;
+@@ -386,33 +566,81 @@
+ }
+ 
+ /* HISTORY MENU */
++/* (forge-window2-look.diff) CipSoft's history list, 16,70 to 483,357: dark #1b1b1b and #151616 above and left, light #797979
++   and #747474 below and right */
+ .history-container {
+-  height: 290px;
++  height: 288px;
+   background-color: #404040;
+-  width: 465px;
++  width: 466px;
++  padding: 1px;
+   --border-width-top: 1;
+-  --border-color-top: black;
++  --border-color-top: #1b1b1b;
+   --border-width-left: 1;
+-  --border-color-left: black;
++  --border-color-left: #151616;
+   --border-width-bottom: 1;
+-  --border-color-bottom: #747474;
++  --border-color-bottom: #797979;
+   --border-width-right: 1;
+   --border-color-right: #747474;
+ }
+ 
++/* (forge-window2-look.diff) the list scrolls: its scrollbar comes down its right side, as CipSoft's */
+ .history-list {
+   height: 100%;
+   width: 100%;
+-  max-height: 290px;
++  max-height: 288px;
++  overflow: scroll;
++}
++
++/* (forge-window2-look.diff) the header: 15 px of #363636 and a light row under it; the column lines a dark and a light
++   column, at 165 and 260; the words #c0c0c0 */
++.history-head {
++  background-color: #363636;
++  height: 16px;
++  --border-width-bottom: 1;
++  --border-color-bottom: #797979;
++}
++.history-th {
++  height: 15px;
++  /* (the letters start 2 px into their box: CipSoft's at 20, 170 and 265) */
++  padding-left: 2px;
++  color: #c0c0c0;
++}
++/* (CipSoft's words 3 px below the header's top: 2 px above where a cell puts them) */
++.history-th-word {
++  position: relative;
++  top: -1px;
++}
++.history-th-date {
++  padding-left: 1px;
++}
++.history-th-date {
++  width: 149px;
++  min-width: 149px;
++  max-width: 149px;
++  --border-width-right: 1;
++  --border-color-right: #2b2b2b;
++}
++.history-th-action {
++  width: 95px;
++  min-width: 95px;
++  max-width: 95px;
++  --border-width-left: 1;
++  --border-color-left: #757575;
++  --border-width-right: 1;
++  --border-color-right: #2b2b2b;
++}
++.history-th-details {
++  width: 210px;
++  min-width: 210px;
++  max-width: 210px;
++  --border-width-left: 1;
++  --border-color-left: #757575;
+ }
+ 
+ .history-table {
+-  width: 100%;
++  width: 454px;
+   text-align: left;
+   height: 100%;
+-  padding-left: 1px;
+-  padding-top: 1px;
+-  padding-right: 1px;
+ }
+ 
+ .history-table tbody tr:nth-child(odd) {
+@@ -468,7 +696,7 @@
+   text-align: center;
+ }
+ .base-dust-resource-bg {
+-  width: 80px;
++  width: 78px;
+   height: 20px;
+ }
+ 
+@@ -478,7 +706,7 @@
+   flex-wrap: nowrap;
+   align-items: stretch;
+   height: 20px;
+-  margin-left: 8px;
++  margin-top: 10px;
+   justify-content: space-between;
+   gap: 0;
+ }
+@@ -497,13 +725,29 @@
+   margin-left: 4px;
+ }
+ 
+-.close-btn {
+-  padding: 3px 10px !important;
+-  margin-left: auto;
++/* (forge-window2-look.diff) the separator, a dark row and a light one at 388 and 389 (OTClient's separator: 3 px lower, a
++   duller light row); the footer 10 px below it, at 400 */
++.forge-separator {
++  margin-top: 5px;
++  width: 468px;
++  height: 2px;
++  --border-width-top: 1;
++  --border-color-top: #282828;
++  --border-width-bottom: 1;
++  --border-color-bottom: #747474;
+ }
+ 
+-.close-btn:pressed {
+-  padding: 3px 10px !important;
++/* (forge-window2-look.diff) the footer as CipSoft's: the gold 16,400 130 x 20, the dust 151 78 x 20, the slivers 234 and the cores 291
++   52 x 20 each, Close 441,400 43 x 20 (an OTUI Button: an HTML button sizes to its words) */
++.close-button {
++  margin-left: 98px;
++  padding: 0px;
++  min-width: 43px;
++  max-width: 43px;
++  width: 43px;
++  height: 20px;
++  text-align: center;
++  font: cipsoftFont;
+ }
+ 
+ .result-window {
+@@ -577,3 +821,48 @@
+   height: 2px;
+   margin: 0;
+ }
++
++/* (forge-window2-look.diff) the middle panel's boxes 1 px further left (it is 1 px narrower) */
++.conversion-column-mid .conversion-column-item-container {
++  margin-left: 43px;
++}
++.conversion-column-mid .conversion-column-item-cost {
++  margin-left: 43px;
++}
++
++/* (forge-window2-look.diff) the footer's counts: right-aligned digits ending where the icon starts, their letters 7 rows below
++   the box's top and the icons 3-5 px lower than centred, the words #c0c0c0, as CipSoft's (a flex row sized the digits by a width it had before) */
++.forge-count {
++  height: 18px;
++  margin-top: 1px;
++  text-align: right;
++  color: #c0c0c0;
++}
++
++/* (forge-window2-look.diff) a count's words in their 66 x 20 bar (they took 45 rows and sat above it) */
++/* (forge-window2-look.diff) a cost's words centred in the box less its icon's 9 px (the icon's place from pairIconMargin) */
++.transfer-requirement-item-cost p,
++.conversion-column-item-cost p {
++  height: 14px;
++  width: 57px;
++}
++/* (forge-window2-look.diff) the item's count, centred 1 px left of the box's middle and 1 px lower, as CipSoft's (its words
++   in a part of their own: the box's own words could not be moved; after the rule above, which it overrides) */
++.transfer-requirement-item-cost .forge-count-words {
++  width: 64px;
++  height: 14px;
++}
++
++/* (forge-window2-look.diff) the price in its bar: centred with its coin as one pair, so its words are centred in the bar less\n   the coin's 10 px (the coin's place from priceCoinMargin) */
++.forge-price {
++  width: 118px;
++  height: 14px;
++  margin-top: 3px;
++  text-align: center;
++}
++
++/* (forge-window2-look.diff) a core's count, its digit right-aligned up to its icon */
++.fusion-core-count {
++  width: 11px;
++  text-align: right;
++}
+diff --git a/modules/game_forge/game_forge.html b/modules/game_forge/game_forge.html
+index 039c7ca..b431497 100644
+--- a/modules/game_forge/game_forge.html
++++ b/modules/game_forge/game_forge.html
+@@ -9,25 +9,115 @@
+       onescape="self:hide()"
+     >
+       <div class="tabs">
++        <!-- (forge-window2-look.diff) CipSoft's tabs when the build has their icons (game_forge.lua, tabArt): the grey button, the
++             icon and the word; else OTClient's tab pictures, below -->
++        <div
++          *if="self.cipTabs"
++          class="forge-tab"
++          layout="type: horizontalBox; spacing: 0"
++          *image-source="self:tabArt(self.fusion.clip)"
++          *padding-top="self:tabPad(self.fusion.clip)"
++          onclick="self:toggleFusionMenu()"
++        >
++          <img
++            *src="self:tabIcon('fusion')"
++            width="28"
++            height="26"
++            *margin-left="self:tabIconLeft(self.fusion.clip)"
++            *margin-bottom="self:tabIconBottom('fusion', self.fusion.clip)"
++          />
++          <span
++            class="forge-tab-word"
++            *margin-left="self:tabWordMargin('fusion', self.fusion.clip)"
++            *margin-top="self:tabWordTop(self.fusion.clip)"
++          >Fusion</span>
++        </div>
++        <div
++          *if="self.cipTabs"
++          class="forge-tab"
++          layout="type: horizontalBox; spacing: 0"
++          *image-source="self:tabArt(self.transfer.clip)"
++          *padding-top="self:tabPad(self.transfer.clip)"
++          onclick="self:toggleTransferMenu()"
++        >
++          <img
++            *src="self:tabIcon('transfer')"
++            width="27"
++            height="22"
++            *margin-left="self:tabIconLeft(self.transfer.clip)"
++            *margin-bottom="self:tabIconBottom('transfer', self.transfer.clip)"
++          />
++          <span
++            class="forge-tab-word"
++            *margin-left="self:tabWordMargin('transfer', self.transfer.clip)"
++            *margin-top="self:tabWordTop(self.transfer.clip)"
++          >Transfer</span>
++        </div>
++        <div
++          *if="self.cipTabs"
++          class="forge-tab"
++          layout="type: horizontalBox; spacing: 0"
++          *image-source="self:tabArt(self.conversion.clip)"
++          *padding-top="self:tabPad(self.conversion.clip)"
++          onclick="self:toggleConversionMenu()"
++        >
++          <img
++            *src="self:tabIcon('conversion')"
++            width="21"
++            height="27"
++            *margin-left="self:tabIconLeft(self.conversion.clip)"
++            *margin-bottom="self:tabIconBottom('conversion', self.conversion.clip)"
++          />
++          <span
++            class="forge-tab-word"
++            *margin-left="self:tabWordMargin('conversion', self.conversion.clip)"
++            *margin-top="self:tabWordTop(self.conversion.clip)"
++          >Conversion</span>
++        </div>
++        <div
++          *if="self.cipTabs"
++          class="forge-tab forge-tab-wide"
++          layout="type: horizontalBox; spacing: 0"
++          *image-source="self:tabArt(self.history.clip)"
++          *padding-top="self:tabPad(self.history.clip)"
++          onclick="self:toggleHistoryMenu()"
++        >
++          <img
++            *src="self:tabIcon('history')"
++            width="28"
++            height="23"
++            *margin-left="self:tabIconLeft(self.history.clip)"
++            *margin-bottom="self:tabIconBottom('history', self.history.clip)"
++          />
++          <span
++            class="forge-tab-word"
++            *margin-left="self:tabWordMargin('history', self.history.clip)"
++            *margin-top="self:tabWordTop(self.history.clip)"
++          >History</span>
++        </div>
+         <img
++          *if="not self.cipTabs"
+           class="tabs-img"
+           src="/modules/game_forge/images/fusionButton.png"
+           *image-clip="self.fusion.clip"
+           onclick="self:toggleFusionMenu()"
+         />
+         <img
++          *if="not self.cipTabs"
+           class="tabs-img"
+           src="/modules/game_forge/images/transferButton.png"
+           *image-clip="self.transfer.clip"
+           onclick="self:toggleTransferMenu()"
+         />
+         <img
++          *if="not self.cipTabs"
+           class="tabs-img"
+           src="/modules/game_forge/images/conversionButton.png"
+           *image-clip="self.conversion.clip"
+           onclick="self:toggleConversionMenu()"
+         />
+         <img
++          *if="not self.cipTabs"
+           class="tabs-img-history"
+           src="/modules/game_forge/images/historyButton.png"
+           *image-clip="self.history.clip"
+@@ -80,7 +170,7 @@
+                 </div>
+               </div>
+               <div class="transfer-select-donnor-center" style="width: 183px">
+-                <div class="transfer-select-arrows-container">
++                <div class="transfer-select-arrows-container" style="padding-left: 23px">
+                   <img
+                     src="/modules/game_forge/images/arrows/icon-arrow-rightlarge.png"
+                     width="14"
+@@ -90,16 +180,16 @@
+                     src="/modules/game_forge/images/arrows/icon-arrow-rightlarge.png"
+                     width="14"
+                     height="25"
+-                    style="margin-left: 8px"
++                    style="margin-left: 5px"
+                   />
+                   <img
+                     src="/modules/game_forge/images/arrows/icon-arrow-rightlarge.png"
+                     width="14"
+                     height="25"
+-                    style="margin-left: 8px"
++                    style="margin-left: 5px"
+                   />
+                 </div>
+-                <div class="transfer-select-convergence">
++                <div class="transfer-select-convergence" style="padding-left: 0px; margin-left: -4px; margin-top: 18px">
+                   <input
+                     id="fusion_convergence"
+                     type="checkbox"
+@@ -116,7 +206,7 @@
+               >
+                 <img
+                   *if="self.fusion.selected.id == -1"
+-                  style="margin-top: 22px; margin-left: 30px"
++                  style="margin-top: 30px; margin-left: 7px"
+                   src="/images/ui/icon-questionmark.png"
+                   width="8"
+                   height="21"
+@@ -140,46 +230,49 @@
+               </div>
+             </div>
+           </div>
+-          <div class="transfer-select-container" style="margin-top: 8px">
++          <div class="transfer-select-container" style="margin-top: 5px; height: 117px">
+             <span class="transfer-header">{{self.fusion.title}}</span>
+             <div class="transfer-requirements-wrapper">
+-              <div
+-                *if="self.fusion.isConvergence"
+-                background-color="lightblue"
+-                height="85"
+-                image-size="155 90"
+-                class="transfer-select-donnor-container"
+-                layout="type: grid; cell-size: 34 34;cell-spacing:2;num-columns:4"
+-              >
++              <!-- (forge-window2-look.diff) the convergence list in a box of its own: a list that scrolls gets its scrollbar beside it, so
++                   the hidden list's scrollbar stayed in this row and pushed its boxes 12 px right -->
++              <div *if="self.fusion.isConvergence" class="fusion-convergence-box">
+                 <div
+-                  *for="local item in (self.fusion.convergenceItems or {})"
+-                  *if="self.fusion.isConvergence and item.tier == self.fusion.selected.tier and item.slot == self.fusion.selected.slot and self.fusion.selected.id ~= -1"
+-                  onclick="self:handleSelectTarget(item, false)"
++                  background-color="lightblue"
++                  height="85"
++                  image-size="155 90"
++                  class="transfer-select-donnor-container"
++                  layout="type: grid; cell-size: 34 34;cell-spacing:2;num-columns:4"
+                 >
+-                  <div class="item-to-select">
+-                    <img
+-                      *image-source="item.imagePath"
+-                      *image-clip="item.rarityClipObject"
+-                      *border-width="1"
+-                      *border-color="self.fusion.selectedTarget.key == item.key and 'white' or 'transparent'"
+-                      class="item-rarity"
+-                    />
+-                    <UIItem
+-                      *item-id="item.id"
+-                      style="
+-                        height: 32px;
+-                        width: 32px;
+-                        align-items: center;
+-                        padding-left: 2px;
+-                      "
+-                    />
+-                    <img
+-                      *if="item.tier>0"
+-                      class="item-tier-strip"
+-                      src="/images/inventory/tiers-strip.png"
+-                      *image-clip="item.clip"
+-                    />
+-                    <label class="item-count">{{item.count}}</label>
++                  <div
++                    *for="local item in (self.fusion.convergenceItems or {})"
++                    *if="self.fusion.isConvergence and item.tier == self.fusion.selected.tier and item.slot == self.fusion.selected.slot and self.fusion.selected.id ~= -1"
++                    onclick="self:handleSelectTarget(item, false)"
++                  >
++                    <div class="item-to-select">
++                      <img
++                        *image-source="item.imagePath"
++                        *image-clip="item.rarityClipObject"
++                        *border-width="1"
++                        *border-color="self.fusion.selectedTarget.key == item.key and 'white' or 'transparent'"
++                        class="item-rarity"
++                      />
++                      <UIItem
++                        *item-id="item.id"
++                        style="
++                          height: 32px;
++                          width: 32px;
++                          align-items: center;
++                          padding-left: 2px;
++                        "
++                      />
++                      <img
++                        *if="item.tier>0"
++                        class="item-tier-strip"
++                        src="/images/inventory/tiers-strip.png"
++                        *image-clip="item.clip"
++                      />
++                      <label class="item-count">{{item.count}}</label>
++                    </div>
+                   </div>
+                 </div>
+               </div>
+@@ -221,12 +314,12 @@
+                   class="transfer-requirement-item-cost"
+                   *color="self:getColor('fusion-preview-count-label')"
+                 >
+-                  {{self.fusion.selected.countLabel}}
++                  <p class="forge-count-words">{{self.fusion.selected.countLabel}}</p>
+                 </div>
+               </div>
+               <div
+                 class="transfer-requirement-item-container"
+-                style="margin-left: 8px"
++                style="margin-left: 5px"
+                 onhover="self:handleDescription('fusion-cost-dust')"
+               >
+                 <div class="transfer-requirement">
+@@ -237,7 +330,8 @@
+                     {{self.fusion.dustLabel}}
+                   </p>
+                   <img placement="center-right"
+-                    style="margin-right: 12px"
++                    *margin-right="self:pairIconMargin(self.fusion.dustLabel, 66, 9)"
++                    *margin-top="self:pairIconTop('dust')"
+                     src="/modules/game_forge/images/icon-currency-dust.png"
+                     width="9"
+                     height="6"
+@@ -246,34 +340,34 @@
+               </div>
+               <div
+                 class="fusion-buttons-container"
+-                *width="self.fusion.isConvergence and 47 or 140"
++                *width="self.fusion.isConvergence and 47 or 136"
+               >
+                 <div
+-                  style="height: 45px"
++                  style="height: 53px"
+                   *if="not self.fusion.isConvergence"
+                   onhover="self:handleDescription('fusion-improve-chance')"
+                 >
+-                  <div class="fusion-buttons-text-container">
+-                    <span>Success Rate:</span>
++                  <div class="fusion-buttons-text-container fusion-words-row" layout="type: horizontalBox; spacing: 0">
++                    <span class="fusion-text-label">Success Rate:</span>
+                     <span
+                       class="fusion-text-chance"
+                       *color="self:getColor('improve-chance')"
+                       >{{self.fusion.chanceImprovedLabel}}</span
+                     >
+                   </div>
+-                  <div class="fusion-buttons-text-container">
++                  <div class="fusion-buttons-text-container fusion-buttons-row" layout="type: horizontalBox; spacing: 0" style="height: 20px">
+                     <button
+                       class="fusion-buttons-improve"
+-                      *image-clip="self.fusion.chanceImprovedChecked and {x=0, y=46, width=61, height=23} or {x=0, y=0, width=61, height=23}"
++                      *image-source="self.fusion.chanceImprovedChecked and '/images/ui/button-grey-down' or '/images/ui/button-grey-up'"
+                       onclick="self.fusion.exaltedCoreImprovements('improve-chance')"
+                       *disabled="self.currentExaltedCores <= 0 or self.fusion.reduceTierLossChecked and self.currentExaltedCores == 1"
+                     >
+                       Improve to 65%
+                     </button>
+                     <div class="fusion-text-chance-cost">
+-                      <p *color="self:getColor('improve-chance-cost')" style="padding-left: -10px;">1</p>
++                      <p *color="self:getColor('improve-chance-cost')" class="fusion-core-count">1</p>
+                       <img placement="center-right"
+-                        style="margin-right: 4px"
++                        style="margin-right: 4px; margin-top: 3px"
+                         src="/modules/game_forge/images/icon-currency-exaltedcore.png"
+                         width="9"
+                         height="9"
+@@ -286,29 +380,27 @@
+                   *if="not self.fusion.isConvergence"
+                   onhover="self:handleDescription('fusion-reduce-loss')"
+                 >
+-                  <div class="fusion-buttons-text-container">
+-                    <span>Tier Loss:</span>
++                  <div class="fusion-buttons-text-container fusion-words-row" layout="type: horizontalBox; spacing: 0">
++                    <span class="fusion-text-label">Tier Loss:</span>
+                     <span
+                       class="fusion-text-chance"
+-                      style="margin-left: 50px"
+                       *color="self:getColor('reduce-loss')"
+                       >{{self.fusion.reduceTierLossLabel}}</span
+                     >
+                   </div>
+-                  <div class="fusion-buttons-text-container">
++                  <div class="fusion-buttons-text-container fusion-buttons-row" layout="type: horizontalBox; spacing: 0" style="height: 20px">
+                     <button
+                       class="fusion-buttons-improve"
+-                      *image-clip="self.fusion.reduceTierLossChecked and {x=0, y=46, width=61, height=23} or {x=0, y=0, width=61, height=23}"
++                      *image-source="self.fusion.reduceTierLossChecked and '/images/ui/button-grey-down' or '/images/ui/button-grey-up'"
+                       onclick="self.fusion.exaltedCoreImprovements('reduce-loss')"
+-                      style="width: 98px"
+                       *disabled="self.currentExaltedCores <= 0 or self.fusion.chanceImprovedChecked and self.currentExaltedCores == 1"
+                     >
+                       Reduce to 50%
+                     </button>
+                     <div class="fusion-text-chance-cost">
+-                      <p *color="self:getColor('reduce-loss-cost')" style="padding-left: -10px;">1</p>
++                      <p *color="self:getColor('reduce-loss-cost')" class="fusion-core-count">1</p>
+                       <img placement="center-right"
+-                        style="margin-right: 4px"
++                        style="margin-right: 4px; margin-top: 3px"
+                         src="/modules/game_forge/images/icon-currency-exaltedcore.png"
+                         width="9"
+                         height="9"
+@@ -321,7 +413,7 @@
+                 style="
+                   text-align: center;
+                   align-items: center;
+-                  width: 35px;
++                  width: 48px;
+                   height: 90px;
+                 "
+               >
+@@ -329,6 +421,7 @@
+                   src="/modules/game_forge/images/arrows/icon-arrow-rightlarge.png"
+                   width="14"
+                   height="25"
++                  style="margin-top: -5px; margin-left: 2px"
+                 />
+               </div>
+               <div
+@@ -414,11 +507,14 @@
+                       </div>
+                     </span>
+                   </div>
++                  <div class="forge-dither-box forge-dither-result" *visible="self.fusion.canFusion == false"><div class="forge-dither forge-dither-result"></div></div>
+                 </div>
++                <!-- (forge-window2-look.diff) CipSoft centres the price and its coin as one pair -->
+                 <div class="base-gold-bg" style="margin-top: 2px; width: 128px">
+-                  <p *color="self:getColor('price')">{{self.formattedPrice}}</p>
++                  <p class="forge-price" *color="self:getColor('price')">{{self.formattedPrice}}</p>
+                   <img placement="center-right"
+-                    style="margin-right: 12px"
++                    style="margin-top: 4px"
++                    *margin-right="self:priceCoinMargin()"
+                     src="/images/game/prey/prey_gold.png"
+                     width="10"
+                     height="10"
+@@ -427,7 +523,29 @@
+               </div>
+             </div>
+           </div>
+-          <div class="transfer-description"><p class="description-words">{{self.description}}</p></div>
++          <div class="transfer-description">
++          <p class="description-words" *if="(self.description or '') ~= ''">{{self.description}}</p>
++          <!-- (forge-window2-look.diff) CipSoft's lines while nothing is hovered, each with its (i) and that line's longer words as its
++               tooltip (CipSoft's client.en.qm; the (i) is CipSoft's picture, unpacked by the build) -->
++          <div class="forge-info-lines" *visible="(self.description or '') == '' and not self.fusion.isConvergence">
++            <div class="forge-info-line">
++              <span>The aim of a fusion is to increase the tier of an item.</span>
++              <img id="forgeInfoIcon1" class="forge-info-icon" *visible="self.infoIcon ~= nil" *src="self.infoIcon" />
++            </div>
++            <div class="forge-info-line">
++              <span>The classification of an item defines its maximum tier.</span>
++              <img id="forgeInfoIcon2" class="forge-info-icon" *visible="self.infoIcon ~= nil" *src="self.infoIcon" />
++            </div>
++            <div class="forge-info-line">
++              <span>If two items are fused, you can spend exaltation cores.</span>
++              <img id="forgeInfoIcon3" class="forge-info-icon" *visible="self.infoIcon ~= nil" *src="self.infoIcon" />
++            </div>
++            <div class="forge-info-line">
++              <span>Items with a tier grant unique bonuses.</span>
++              <img id="forgeInfoIcon4" class="forge-info-icon" *visible="self.infoIcon ~= nil" *src="self.infoIcon" />
++            </div>
++          </div>
++        </div>
+         </div>
+         <div *if="self.currentTab == 'transfer' and not self.remote" class="transfer-container">
+           <div class="transfer-select-container">
+@@ -473,8 +591,8 @@
+                   </div>
+                 </div>
+               </div>
+-              <div class="transfer-select-donnor-center">
+-                <div class="transfer-select-arrows-container">
++              <div class="transfer-select-donnor-center" style="width: 111px">
++                <div class="transfer-select-arrows-container" style="padding-left: 23px">
+                   <img
+                     src="/modules/game_forge/images/arrows/icon-arrow-rightlarge.png"
+                     width="14"
+@@ -484,17 +602,18 @@
+                     src="/modules/game_forge/images/arrows/icon-arrow-rightlarge.png"
+                     width="14"
+                     height="25"
+-                    style="margin-left: 8px"
++                    style="margin-left: 5px"
+                   />
+                   <img
+                     src="/modules/game_forge/images/arrows/icon-arrow-rightlarge.png"
+                     width="14"
+                     height="25"
+-                    style="margin-left: 8px"
++                    style="margin-left: 5px"
+                   />
+                 </div>
+                 <div
+                   class="transfer-select-convergence"
++                  style="padding-left: 0px; margin-left: -4px; margin-top: 18px"
+                   onhover="self:handleDescription('transfer-convergence')"
+                 >
+                   <input
+@@ -507,6 +626,9 @@
+                   >
+                 </div>
+               </div>
++              <!-- (forge-window2-look.diff) the receivers' list in a box of its own: its scrollbar comes beside it, and in this row
++                   it pushed the row 12 px past the panel, which then squeezed every part -->
++              <div class="transfer-receiver-box">
+               <div
+                 *if="self.transfer.selected and self.transfer.selected.key"
+                 class="transfer-select-donnor-container"
+@@ -549,10 +671,11 @@
+                   </div>
+                 </div>
+               </div>
++              </div>
+             </div>
+           </div>
+ 
+-          <div class="transfer-select-container" style="margin-top: 8px">
++          <div class="transfer-select-container" style="margin-top: 5px; height: 117px">
+             <span class="transfer-header">{{self.transfer.title}}</span>
+             <div class="transfer-requirements-wrapper">
+               <div class="transfer-requirement-item-container">
+@@ -590,23 +713,24 @@
+                   *color="self:getColor('transfer-preview-count-label')"
+                   onhover="self:handleDescription('transfer-cost-donor-preview')"
+                 >
+-                  {{self.transfer.selected.countLabel}}
++                  <p class="forge-count-words">{{self.transfer.selected.countLabel}}</p>
+                 </div>
+               </div>
+               <div
+                 class="transfer-requirement-item-container"
+-                style="margin-left: 8px"
++                style="margin-left: 5px"
+                 onhover="self:handleDescription('transfer-cost-dust')"
+               >
+                 <div class="transfer-requirement">
+                   <UIItem style="item-id: 37160" />
+                 </div>
+                 <div class="transfer-requirement-item-cost">
+-                  <p *color="self:getColor('transfer-dust')" style="margin-top: 5px">
++                  <p *color="self:getColor('transfer-dust')">
+                     {{self.transfer.dustLabel}}
+                   </p>
+                   <img placement="center-right"
+-                    style="margin-right: 12px"
++                    *margin-right="self:pairIconMargin(self.transfer.dustLabel, 66, 9)"
++                    *margin-top="self:pairIconTop('dust')"
+                     src="/modules/game_forge/images/icon-currency-dust.png"
+                     width="9"
+                     height="6"
+@@ -615,18 +739,19 @@
+               </div>
+               <div
+                 class="transfer-requirement-item-container"
+-                style="margin-left: 8px"
++                style="margin-left: 5px"
+                 onhover="self:handleDescription('transfer-cost-exalted-core')"
+               >
+                 <div class="transfer-requirement">
+                   <UIItem style="item-id: 37110" />
+                 </div>
+                 <div class="transfer-requirement-item-cost">
+-                  <p *color="self:getColor('transfer-exalted')" style="margin-top: 12px">
++                  <p *color="self:getColor('transfer-exalted')">
+                     {{self.transfer.exaltedCoresLabel }}
+                   </p>
+                   <img placement="center-right"
+-                    style="margin-right: 12px"
++                    *margin-right="self:pairIconMargin(self.transfer.exaltedCoresLabel, 66, 9)"
++                    *margin-top="self:pairIconTop('core')"
+                     src="/modules/game_forge/images/icon-currency-exaltedcore.png"
+                     width="9"
+                     height="9"
+@@ -723,11 +848,14 @@
+                       </div>
+                     </span>
+                   </div>
++                  <div class="forge-dither-box forge-dither-result" *visible="self.transfer.canTransfer == false"><div class="forge-dither forge-dither-result"></div></div>
+                 </div>
++                <!-- (forge-window2-look.diff) CipSoft centres the price and its coin as one pair -->
+                 <div class="base-gold-bg" style="margin-top: 2px; width: 128px">
+-                  <p *color="self:getColor('price')">{{self.formattedPrice}}</p>
++                  <p class="forge-price" *color="self:getColor('price')">{{self.formattedPrice}}</p>
+                   <img placement="center-right"
+-                    style="margin-right: 12px"
++                    style="margin-top: 4px"
++                    *margin-right="self:priceCoinMargin()"
+                     src="/images/game/prey/prey_gold.png"
+                     width="10"
+                     height="10"
+@@ -736,7 +864,11 @@
+               </div>
+             </div>
+           </div>
+-          <div class="transfer-description"><p class="description-words">{{self.description}}</p></div>
++          <div class="transfer-description">
++          <p class="description-words" *if="(self.description or '') ~= ''">{{self.description}}</p>
++          <!-- (forge-window2-look.diff) CipSoft's words while nothing is hovered -->
++          <p class="description-words" *visible="(self.description or '') == ''">{{self.transfer.isConvergence and 'You can transfer the tier of a classification 4 item to another item of the same classification. To do this, you must have at least one tier 1 item that will be consumed during the transfer and additional resources. The other item will receive the tier of the consumed item.' or 'You can transfer the tier of an item to another item of the same classification. To do so, you need at least a tier 2 item that will be consumed during the transfer and additional resources. The other item will receive the consumed item\'s tier reduced by one.'}}</p>
++        </div>
+         </div>
+ 
+         <div
+@@ -772,12 +904,13 @@
+                     src="/modules/game_forge/images/icon-currency-dust.png"
+                     width="9"
+                     height="6"
+-                    style="margin-right: 12px"
++                    *margin-right="self:pairIconMargin(self.conversion.necessaryDustToSliver, 66, 9)"
++                    *margin-top="self:pairIconTop('dust')"
+                   />
+                 </div>
+                 <div>
+                   <img
+-                    style="margin-top: 8px"
++                    style="margin-top: 10px"
+                     src="/modules/game_forge/images/arrows/icon-arrow-downlarge.png"
+                     width="25"
+                     height="14"
+@@ -790,13 +923,15 @@
+                   onhover="self:handleDescription('convert-dust-cost')"
+                 >
+                   <UIItem style="item-id: 37109" />
++                  <div class="forge-dither-box" *visible="self.conversion.disableDustConversion"><div class="forge-dither"></div></div>
+                 </div>
+-                <div style="margin-top: 8px">
+-                  <p>{{self.conversion.dustToSilverLabel}}</p>
++                <div class="conv-label-row" layout="type: horizontalBox; spacing: 0" *padding-left="self:rowStart(self.conversion.dustToSilverLabel, 153, 13)">
++                  <span *width="self:textWidth(self.conversion.dustToSilverLabel)">{{self.conversion.dustToSilverLabel}}</span>
++                  <img class="conv-label-icon conv-icon-9" src="/modules/game_forge/images/icon-currency-sliver.png" width="9" height="9" />
+                 </div>
+               </div>
+             </div>
+-            <div class="conversion-column" style="margin-left: 6px">
++            <div class="conversion-column conversion-column-mid" style="margin-left: 5px; width: 152px">
+               <div class="conversion-column-header"><p>Convert Slivers</p></div>
+               <div class="conversion-column-img">
+                 <div
+@@ -813,7 +948,8 @@
+                     {{self.conversion.sliverToCore}}
+                   </p>
+                   <img placement="center-right"
+-                    style="margin-right: 12px"
++                    *margin-right="self:pairIconMargin(self.conversion.sliverToCore, 66, 9)"
++                    *margin-top="self:pairIconTop('sliver')"
+                     src="/modules/game_forge/images/icon-currency-sliver.png"
+                     width="9"
+                     height="9"
+@@ -821,7 +957,7 @@
+                 </div>
+                 <div>
+                   <img
+-                    style="margin-top: 8px"
++                    style="margin-top: 10px"
+                     src="/modules/game_forge/images/arrows/icon-arrow-downlarge.png"
+                     width="25"
+                     height="14"
+@@ -837,13 +973,15 @@
+                     style="item-id: 37110"
+                     onhover="self:handleDescription('convert-sliver-cost')"
+                   />
++                  <div class="forge-dither-box" *visible="self.conversion.disableSliverConversion"><div class="forge-dither"></div></div>
+                 </div>
+-                <div style="margin-top: 8px">
+-                  <p>{{self.conversion.sliverToCoreLabel}}</p>
++                <div class="conv-label-row" layout="type: horizontalBox; spacing: 0" *padding-left="self:rowStart(self.conversion.sliverToCoreLabel, 153, 13)">
++                  <span *width="self:textWidth(self.conversion.sliverToCoreLabel)">{{self.conversion.sliverToCoreLabel}}</span>
++                  <img class="conv-label-icon conv-icon-9" src="/modules/game_forge/images/icon-currency-exaltedcore.png" width="9" height="9" />
+                 </div>
+               </div>
+             </div>
+-            <div class="conversion-column" style="margin-left: 6px">
++            <div class="conversion-column" style="margin-left: 5px">
+               <div class="conversion-column-header">
+                 <p>Increase Dust Limit</p>
+               </div>
+@@ -862,7 +1000,8 @@
+                     {{self.conversion.dustMaxIncreaseCost}}
+                   </p>
+                   <img placement="center-right"
+-                    style="margin-right: 12px"
++                    *margin-right="self:pairIconMargin(self.conversion.dustMaxIncreaseCost, 66, 9)"
++                    *margin-top="self:pairIconTop('dust')"
+                     src="/modules/game_forge/images/icon-currency-dust.png"
+                     width="9"
+                     height="6"
+@@ -870,7 +1009,7 @@
+                 </div>
+                 <div>
+                   <img
+-                    style="margin-top: 8px"
++                    style="margin-top: 10px"
+                     src="/modules/game_forge/images/arrows/icon-arrow-downlarge.png"
+                     width="25"
+                     height="14"
+@@ -881,28 +1020,41 @@
+                   *disabled="self.conversion.disableIncreaseDustLimit"
+                   onclick="self.conversion.toggle(4)"
+                   onhover="self:handleDescription('increase-dust-limit-cost')"
+-                  style="position: relative; height: 80px;"
+                 >
+-                  <UIItem style="item-id: 37160; height: 65px; width: 65px; position: absolute; left: 8px; bottom: 10px;" />
+-                  <UIItem style="item-id: 37160; height: 65px; width: 65px; position: absolute; left: 63px; top: -5px;" />
++                  <!-- (forge-window2-look.diff) two dust piles side by side, as CipSoft's (their absolute places were applied twice) -->
++                  <div class="conv-piles">
++                    <UIItem class="conv-pile" style="item-id: 37160; margin-left: 2px" />
++                    <UIItem class="conv-pile" style="item-id: 37160; margin-left: -10px; margin-top: 0px" />
++                  </div>
++                  <div class="forge-dither-box forge-dither-wide" *visible="self.conversion.disableIncreaseDustLimit"><div class="forge-dither forge-dither-wide"></div></div>
++                </div>
++                <div class="conv-label-row" layout="type: horizontalBox; spacing: 0" *padding-left="self:rowStart(self.conversion.dustMaxLine1, 153, 0)">
++                  <span *width="self:textWidth(self.conversion.dustMaxLine1)">{{self.conversion.dustMaxLine1}}</span>
+                 </div>
+-                <div style="margin-top: -7px">
+-                  <p style="width: 150px">{{self.conversion.dustMaxLabel}}</p>
++                <!-- (forge-window2-look.diff) CipSoft's second line starts where the first does (the first, "Raise limit from", is
++                     the longer one, its digits all one width), the pair centred by it -->
++                <div class="conv-label-row conv-label-row2" layout="type: horizontalBox; spacing: 0" *visible="self.conversion.dustMaxLine2">
++                  <span *width="self:textWidth(self.conversion.dustMaxFrom)">{{self.conversion.dustMaxFrom}}</span>
++                  <img class="conv-label-icon conv-icon-6" src="/modules/game_forge/images/icon-currency-dust.png" width="9" height="6" />
++                  <span class="conv-label-to" *width="self:textWidth(self.conversion.dustMaxToLabel)">{{self.conversion.dustMaxToLabel}}</span>
++                  <img class="conv-label-icon conv-icon-6" src="/modules/game_forge/images/icon-currency-dust.png" width="9" height="6" />
+                 </div>
+               </div>
+             </div>
+           </div>
+-          <div class="description"><p class="description-words">{{self.description}}</p></div>
++          <div class="description"><p class="description-words" *if="(self.description or '') ~= ''">{{self.description}}</p></div>
+         </div>
+         <div *if="self.currentTab == 'history'">
++          <!-- (forge-window2-look.diff) CipSoft's history list: its frame 16,70 to 483,358, a 15 px header with the column
++               lines at 165 and 260, the words at 20, 170 and 265, its scrollbar down the right side -->
+           <div class="history-container" id="history">
+             <div class="history-list">
+               <table class="history-table">
+-                <thead style="background-color: #363636; width: 500px">
++                <thead class="history-head">
+                   <tr>
+-                    <th style="width: 145px">Date</th>
+-                    <th style="width: 85px">Action</th>
+-                    <th style="width: 235px">Details</th>
++                    <th class="history-th history-th-date"><span class="history-th-word">Date</span></th>
++                    <th class="history-th history-th-action"><span class="history-th-word">Action</span></th>
++                    <th class="history-th history-th-details"><span class="history-th-word">Details</span></th>
+                   </tr>
+                 </thead>
+                 <tbody>
+@@ -918,7 +1070,8 @@
+               </table>
+             </div>
+ 
+-            <div class="history-footer">
++            <!-- (forge-window2-look.diff) the page buttons only when there is more than one page: CipSoft's empty list has none -->
++            <div class="history-footer" *if="(tonumber(self.history.lastPage) or 0) > 1">
+               <button
+                 *visible="self.history.showPreviousButton"
+                 *disabled="not self.history.showPreviousButton"
+@@ -945,46 +1098,30 @@
+         </div>
+       </div>
+ 
+-      <hr class="separator HorizontalSeparator" />
++      <div class="forge-separator"></div>
+ 
+       <div class="footer">
+         <div class="footer-content">
++          <!-- (forge-window2-look.diff) each count's digits right-aligned up to its icon, the icon 4 px from the box's right edge (the
++               dust's 3), as CipSoft's -->
+           <div class="base-gold-bg">
+-            <p>{{self.currentGold}}</p>
+-            <img placement="center-right" style="margin-right: 12px" src="/images/game/prey/prey_gold.png" width="10" height="10" />
++            <p class="forge-count" style="width: 116px">{{self.currentGold}}</p>
++            <img placement="center-right" style="margin-right: 4px; margin-top: 3px" src="/images/game/prey/prey_gold.png" width="10" height="10" />
+           </div>
+-          <div
+-            class="base-resource-bg base-dust-resource-bg"
+-            style="margin-left: 8px"
+-          >
+-            <p style="padding-left: -15px;">{{self.currentDustAndMaxLabel}}</p>
+-            <img placement="center-right"
+-              src="/modules/game_forge/images/icon-currency-dust.png"
+-              width="9"
+-              height="6"
+-              style="margin-right: 12px"
+-            />
++          <div class="base-resource-bg base-dust-resource-bg" style="margin-left: 5px">
++            <p class="forge-count" style="width: 64px">{{self.currentDustAndMaxLabel}}</p>
++            <img placement="center-right" style="margin-right: 3px; margin-top: 6px" src="/modules/game_forge/images/icon-currency-dust.png" width="9" height="6" />
+           </div>
+-          <div class="base-resource-bg" style="margin-left: 8px">
+-            <p style="padding-left: -10px;">{{self.currentSlivers}}</p>
+-            <img placement="center-right"
+-              src="/modules/game_forge/images/icon-currency-sliver.png"
+-              width="9"
+-              height="9"
+-              style="margin-right: 12px"
+-            />
++          <div class="base-resource-bg" style="margin-left: 5px">
++            <p class="forge-count" style="width: 39px">{{self.currentSlivers}}</p>
++            <img placement="center-right" style="margin-right: 4px; margin-top: 3px" src="/modules/game_forge/images/icon-currency-sliver.png" width="9" height="9" />
+           </div>
+-          <div class="base-resource-bg" style="margin-left: 8px">
+-            <p style="padding-left: -10px;">{{self.currentExaltedCores}}</p>
+-            <img placement="center-right"
+-              src="/modules/game_forge/images/icon-currency-exaltedcore.png"
+-              width="9"
+-              height="9"
+-              style="margin-right: 12px"
+-            />
++          <div class="base-resource-bg" style="margin-left: 5px">
++            <p class="forge-count" style="width: 39px">{{self.currentExaltedCores}}</p>
++            <img placement="center-right" style="margin-right: 4px; margin-top: 3px" src="/modules/game_forge/images/icon-currency-exaltedcore.png" width="9" height="9" />
+           </div>
+         </div>
+-        <button class="close-btn" onclick="self:hide()">Close</button>
++<Button id="closeButton" class="close-button" onclick="self:hide()" text="Close"></Button>
+       </div>
+     </window>
+     <window
+diff --git a/modules/game_forge/game_forge.lua b/modules/game_forge/game_forge.lua
+index d4a4a5f..8d62c5a 100644
+--- a/modules/game_forge/game_forge.lua
++++ b/modules/game_forge/game_forge.lua
+@@ -264,7 +264,83 @@ function ForgeController:updateDustFullGlow()
+     ForgeButton:setTooltip(full and tr('Open Exaltation Forge (your dust is at its limit)') or tr('Open Exaltation Forge'))
+ end
+ 
++-- Lunaris Client (forge-window2-look.diff, chat D, 2026-10-15): the window as CipSoft's 15.11 client draws it: its frame (CipSoft's
++-- picture, unpacked by the build: deploy/ltc/build-ltc.ps1 step 5c, as the Reward Wall's; else OTClient's), its title
++-- #909090 and the Close button's words white (cipsoftFont's letters are CipSoft's grey already; the window's colour reaches
++-- its children after the load, so this runs again a moment later)
++local CIP_FRAME = "/images/lunaris/rewardwall/cip/dialog-frame-borderimage"
++-- (forge-window2-look.diff) CipSoft's (i) after the Fusion page's lines, and the longer words each shows (CipSoft's client.en.qm)
++local CIP_INFO = "/images/lunaris/rewardwall/cip/show-gui-help-grey"
++-- (forge-window2-look.diff) CipSoft's tabs: its grey button (a 9-slice, border 1, the middle tiled), pressed for the open
++-- page; the tab's icon 6 px from its left, centred from top to bottom; its word centred 65 px from the tab's left (66 on
++-- the wider History tab); a pressed tab's icon and word 1 px right and down (measured on the owner's pictures,
++-- deploy\out\playtest-b\std-d2\forge-*.png)
++local CIP_TAB_ICON = "/images/lunaris/rewardwall/cip/icon-"
++local CIP_TAB_ICON_SIZE = { fusion = { 28, 26 }, transfer = { 27, 22 }, conversion = { 21, 27 }, history = { 28, 23 } }
++function ForgeController:tabArt(clip)
++    return (clip and clip.y == 34) and "/images/ui/button-grey-down" or "/images/ui/button-grey-up"
++end
++function ForgeController:tabIcon(name)
++    return CIP_TAB_ICON .. name
++end
++-- The tab is a horizontal box, which stretches an image to its height and centres it: the icon keeps its size by a bottom
++-- margin of what is left, and a pressed tab's 2 px top padding moves it 1 px down ((34 - 2 - h) / 2 + 2 = (34 - h) / 2 + 1,
++-- rounded down as CipSoft's). The word's box has a fixed size and is placed by its top margin (game_forge.css).
++function ForgeController:tabPad(clip)
++    return (clip and clip.y == 34) and 2 or 0
++end
++function ForgeController:tabIconLeft(clip)
++    return 6 + ((clip and clip.y == 34) and 1 or 0)
++end
++function ForgeController:tabIconBottom(name, clip)
++    return 34 - self:tabPad(clip) - CIP_TAB_ICON_SIZE[name][2]
++end
++-- the word's box: from 14 px (plus the press) over the rest of the tab, so its middle is at 65 (66)
++function ForgeController:tabWordMargin(name, clip)
++    return 14 - 6 - CIP_TAB_ICON_SIZE[name][1]
++end
++-- its letters' tops 14 px below the tab's (Verdana Bold-11px draws them 4 px into its line), 1 px lower when pressed
++function ForgeController:tabWordTop(clip)
++    return 10 + ((clip and clip.y == 34) and 1 or 0) - self:tabPad(clip)
++end
++local INFO_TOOLTIPS = {
++    "Two items can be fused in order to increase the tier of one of them. The two items need to have the same name as well as the same tier and may not be imbued. In addition, further ingredients are needed. If a fusion attempt fails, one of the items remains unchanged. The tier of the second item will be reduced by one. If the item had no tier, it will be consumed. If a fusion attempt is successful, the tier of one of the items increases, while the second item will be consumed.",
++    "Items of classification 4 can be upgraded up to tier 10.\nItems of classification 3 can be upgraded up to tier 3.\nItems of classification 2 can be upgraded up to tier 2.\nItems of classification 1 can be upgraded up to tier 1.\nItems with no classification cannot be upgraded.",
++    "You can spend up to two exaltation cores. One to increase your chance of a successful fusion and/or one to grant you a chance to keep the tier of the second item. If the second item has tier 0, an exaltation core will reduce the chance that this item will be consumed.",
++    "The bonus granted by an item's tier depends on its function, with higher tiers increasing the chance of triggering these effects:\nWeapons grant a chance to deal 60% more damage.\nArmors grant a chance to fully mitigate the damage from an attack.\nHelmets grant a chance to reduce all cooldowns during combat.\nLegs grant a chance to trigger Transcendence, turning your character into an avatar for a few seconds, providing damage reduction and enhanced critical hits.\nBoots amplify the effects of other tiered items."
++}
++local function cipLook()
++    local root = ForgeController.ui
++    if not root or root:isDestroyed() then
++        return
++    end
++    for _, window in ipairs(root:getChildren()) do
++        if window:getClassName() == 'UIWindow' then
++            if g_resources.fileExists(CIP_FRAME .. ".png") then
++                window:setImageSource(CIP_FRAME)
++                window:setImageBorder(4)
++                window:setImageBorderTop(17)
++            end
++            window:setColor("#909090")
++            for index, text in ipairs(INFO_TOOLTIPS) do
++                local icon = window:recursiveGetChildById('forgeInfoIcon' .. index)
++                if icon then
++                    icon:setTooltip(text)
++                end
++            end
++            local close = window:recursiveGetChildById('closeButton')
++            if close then
++                close:setColor("#ffffff")
++            end
++        end
++    end
++end
++
+ function ForgeController:show(skipRequest)
++    -- (forge-window2-look.diff) the (i)'s picture when the build has it
++    self.infoIcon = g_resources.fileExists(CIP_INFO .. ".png") and CIP_INFO or nil
++    -- (forge-window2-look.diff) CipSoft's tabs when the build has their icons (else OTClient's tab pictures)
++    self.cipTabs = g_resources.fileExists(CIP_TAB_ICON .. "fusion.png")
+     if not g_game.getFeature(GameForgeConvergence) then
+         return ForgeController:hide()
+     end
+@@ -288,6 +364,8 @@ function ForgeController:show(skipRequest)
+     self.ui:show()
+     self.ui:raise()
+     self.ui:focus()
++    cipLook()
++    scheduleForgeEvent('cipLook', cipLook, 50)
+ 
+     if ForgeButton then
+         ForgeButton:setOn(true)
+@@ -358,7 +436,7 @@ ForgeController.baseSelected = {
+     imagePath = nil,
+     rarityClipObject = nil,
+     count = 0,
+-    countLabel = "0 / 1",
++    countLabel = "0/1", -- Lunaris Client (forge-window2-look.diff): CipSoft writes "0/1", no spaces
+     key = "",
+     targetTier = 0
+ }
+@@ -398,6 +476,10 @@ function ForgeController:terminate()
+         ForgeController.messageBox:destroy()
+         ForgeController.messageBox = nil
+     end
++    if ForgeController.textMeasure then
++        ForgeController.textMeasure:destroy()
++        ForgeController.textMeasure = nil
++    end
+ 
+     -- Clean up all stored callbacks
+     if ForgeController.callbacks then
+@@ -466,6 +548,40 @@ function ForgeController:getPrice(prices, itemId, currentTier, isConvergence, is
+     return self.formattedPrice
+ end
+ 
++-- Lunaris Client (forge-window2-look.diff): CipSoft centres a count and its icon as one pair in their box (the price and
++-- its coin, a cost and its dust or core). The words are centred in the box less the icon's width (game_forge.css), and
++-- the icon follows them right after their letters, so its distance from the box's right edge depends on how wide
++-- the words are: measured in their font by a widget never shown.
++function ForgeController:textWidth(text)
++    if not self.textMeasure then
++        self.textMeasure = UIWidget.create()
++        self.textMeasure:setFont('Verdana Bold-11px')
++        self.textMeasure:hide()
++    end
++    self.textMeasure:setText(tostring(text or ''):match('^%s*(.-)%s*$'))
++    return self.textMeasure:getTextSize().width
++end
++-- where a line of words and the icon after them (its width and the gap before it) starts, centred in its box (the
++-- Conversion page's lines under its boxes)
++function ForgeController:rowStart(text, boxWidth, iconAndGap)
++    return math.max(0, math.floor((boxWidth - iconAndGap - self:textWidth(text)) / 2))
++end
++function ForgeController:pairIconMargin(text, boxWidth, iconWidth)
++    text = tostring(text or ''):match('^%s*(.-)%s*$')
++    local words = self:textWidth(text)
++    -- (CipSoft's icon comes 1 px later after a digit than after a question mark: measured on 60, 50, 25 and 100 against ???)
++    local digit = text:match('%d$') and 1 or 0
++    return math.max(0, math.ceil((boxWidth - iconWidth - words) / 2) - digit)
++end
++function ForgeController:priceCoinMargin()
++    return self:pairIconMargin(self.formattedPrice, 128, 10)
++end
++-- the icon's top in its 20 px box: its foot on the words' baseline (measured on the owner's pictures)
++local PAIR_ICON_TOP = { dust = 6, sliver = 4, core = 4 }
++function ForgeController:pairIconTop(kind)
++    return PAIR_ICON_TOP[kind] or 0
++end
++
+ local forgeActions = {
+     FUSION = 0,
+     TRANSFER = 1
+@@ -892,7 +1008,7 @@ local function handleFusionItems(data)
+             item.rarityClipObject = rarityClipObject
+         end
+ 
+-        item.countLabel = string.format("%d / %d", item.count, 1)
++        item.countLabel = string.format("%d/%d", item.count, 1) -- Lunaris Client: CipSoft's "0/1"
+         table.insert(currentList, item)
+     end
+ 
+@@ -1087,7 +1203,7 @@ local function handleTransferItems(data)
+                     item.imagePath = imagePath
+                     item.rarityClipObject = rarityClipObject
+                 end
+-                item.countLabel = string.format("%d / %d", item.count, 1)
++                item.countLabel = string.format("%d/%d", item.count, 1) -- Lunaris Client: CipSoft's "0/1"
+                 table.insert(currentList[transferType], item)
+             end
+         end
+@@ -1355,6 +1471,12 @@ ForgeController.conversion = {
+     dustToSilverLabel = "Generate 3",
+     sliverToCoreLabel = "Generate 1",
+     dustMaxLabel = "Raise limit from\n100 to 101",
++    -- (forge-window2-look.diff) the label in CipSoft's two lines: "Raise limit from", then "100 [dust] to 101 [dust]"
++    dustMaxLine1 = "Raise limit from",
++    dustMaxLine2 = true,
++    dustMaxFrom = 100,
++    dustMaxTo = 101,
++    dustMaxToLabel = "to 101",
+     disableDustConversion = true,
+     disableSliverConversion = true,
+     disableIncreaseDustLimit = true,
+@@ -1382,6 +1504,13 @@ function ForgeController.conversion.handleButtons()
+     else
+         ForgeController.conversion.dustMaxLabel = string.format("Raise limit from\n%d to %d", dustMax, dustMax + 1)
+     end
++    -- (forge-window2-look.diff) CipSoft's two lines; at the cap the one line alone
++    local atCap = dustMax >= ForgeController.conversion.dustCap
++    ForgeController.conversion.dustMaxLine1 = atCap and "Maximum Reached" or "Raise limit from"
++    ForgeController.conversion.dustMaxLine2 = not atCap
++    ForgeController.conversion.dustMaxFrom = dustMax
++    ForgeController.conversion.dustMaxTo = dustMax + 1
++    ForgeController.conversion.dustMaxToLabel = string.format("to %d", dustMax + 1)
+ end
+ 
+ function ForgeController.conversion.toggle(conversionType)
