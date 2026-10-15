@@ -7,7 +7,8 @@
 # stream and must be told which client to use. Once the Lunaris Client has left, a bot viewer of the streamer's kind pings
 # by hand, alone (deploy/tests/ls2_viewer_ping.php, f06): its own pings must be answered, and its answers to the
 # streamer's pings must not be. Both bots are compared with bot_snapshot.php before and after (after a short login
-# first, see below). Results: the client's "[LSTREAM]" lines, the server half's checks, the other viewers' answers, the
+# first, see below), and a bot that a login put beside its saved square (the square was taken) is put back on it, with a
+# NOTE (finding (178)). Results: the client's "[LSTREAM]" lines, the server half's checks, the other viewers' answers, the
 # bots and the client's own fate (a crash or a client that dies before its DONE line fails), in
 # logs\livestream-run\<stamp>\.
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\livestream-run.ps1 [-Server 2] [-Client <test build>]
@@ -71,6 +72,20 @@ function Invoke-Sql([string]$query) {
 	if ($LASTEXITCODE -ne 0) { throw "SQL failed: $query" }
 }
 function Test-Online([string]$name) { (Invoke-Sql "SELECT COUNT(*) FROM players_online po JOIN players p ON p.id = po.player_id WHERE p.name = '$name'") -ne '0' }
+# a bot's saved square in the database, "x,y,z"
+function Get-Square([string]$name) { ([string](Invoke-Sql "SELECT CONCAT(posx, ',', posy, ',', posz) FROM players WHERE name = '$name'")).Trim() }
+# (finding (178), 2026-10-14) a login onto a taken square puts the character on a free square beside it (Canary looks for
+# one), so a bot can end the run saved beside its square. Each bot's square from before this run's first login is put
+# back after its logins: one statement, and only while the bot is offline. A NOTE says so; false when it can't
+function Restore-Square([string]$name, [string]$square, [string]$when) {
+	$now = Get-Square $name
+	if ($now -eq $square) { return $true }
+	$x, $y, $z = $square -split ','
+	$count = ([string](Invoke-Sql "UPDATE players p LEFT JOIN players_online po ON po.player_id = p.id SET p.posx = $x, p.posy = $y, p.posz = $z WHERE p.name = '$name' AND po.player_id IS NULL; SELECT ROW_COUNT()")).Trim()
+	$ok = $count -eq '1'
+	Write-Host ("{0} {1} was saved at {2} {3}, beside its own square {4} (taken when it logged in): {5}" -f $(if ($ok) { 'NOTE' } else { 'FAIL' }), $name, $now, $when, $square, $(if ($ok) { 'put back' } else { 'not put back (online?)' }))
+	return $ok
+}
 # at the scene's "relog", Bot Tester 2 logs in again for 60 s (the bots' password: never printed); returns the process
 function Start-Relog($started) {
 	if ($started -or -not (Read-Phase 'relog')) { return $started }
@@ -100,6 +115,9 @@ if (-not (Get-Process canary -ErrorAction SilentlyContinue | Where-Object { $_.P
 # short login of each: a bot's first login of a day changes it by itself (the account's premium days, titles checked
 # again: 2026-10-14, Bot Tester 2 after six days), which is the game's doing, not the test's
 if (-not (Wait-Offline 60)) { throw "$streamer or $second is still online (an earlier run?): wait until they log out" }
+# (finding (178)) each bot's saved square before any login of this run
+$squares = @{}
+foreach ($bot in $streamer, $second) { $squares[$bot] = Get-Square $bot }
 $warm = @()
 $botPassword = [regex]::Match((Get-Content "$R\setup\bot-accounts.local.sql" -Raw), 'password: (\S+)').Groups[1].Value
 $env:TIBIAOT_BOT_STILL = '1'
@@ -112,6 +130,9 @@ $env:TIBIAOT_LOGIN_URL = $null
 $botPassword = $null
 $warm | Wait-Process -Timeout 60 -ErrorAction SilentlyContinue
 if (-not (Wait-Offline 60)) { throw "$streamer or $second stayed online after a short login" }
+foreach ($bot in $streamer, $second) {
+	if (-not (Restore-Square $bot $squares[$bot] 'after the short login')) { throw "$bot could not be put back on its square" }
+}
 $serverFlag = if ($Server -eq 2) { '--server=2' } else { '--server=1' }
 foreach ($bot in $streamer, $second) {
 	& "$R\tools\php\php.exe" "$R\deploy\tests\bot_snapshot.php" $serverFlag save "$out\$($bot -replace ' ', '')-before.json" $bot | Out-Null
@@ -257,6 +278,7 @@ try {
 Write-Host '--- the bots'
 if (Wait-Offline 120) {
 	foreach ($bot in $streamer, $second) {
+		if (-not (Restore-Square $bot $squares[$bot] 'after the run')) { $failed++ }
 		$compare = @(& "$R\tools\php\php.exe" "$R\deploy\tests\bot_snapshot.php" $serverFlag compare "$out\$($bot -replace ' ', '')-before.json" $bot)
 		$same = $LASTEXITCODE -eq 0
 		Write-Host ("{0} {1} is as before the run{2}" -f $(if ($same) { 'PASS' } else { 'FAIL' }), $bot, $(if ($same) { '' } else { ': ' + (($compare | Where-Object { $_ -notmatch '^info ' }) -join ' | ') }))
