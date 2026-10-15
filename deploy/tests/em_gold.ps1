@@ -10,8 +10,9 @@
 #   em05  em05_store_floor (m05, the reward wall chat's finding (11)): a Store item stays in the inbox, the depot and its
 #         owner's house
 #   em07  em07_moved_event (m07, playtest chat C's finding (146)): the moved-item event only after a move that happened
-#   em09  em09_offline_exiva (m09, C4's finding (15)): an offline save keeps a player's Exiva settings and conditions
-#         (run while the tester is online, and again after its last logout)
+#   em09  em09_offline_exiva (m09, C4's finding (15); m11): an offline save keeps a player's Exiva settings and
+#         conditions, and a relog reads the settings as they were written (run while the tester is online, and again
+#         after its last logout)
 #   em02  em02_change (m02, finding (110)): a payment's change is given once, what does not fit goes to the bank; then the
 #         tester logs out and in again for em02_relog (the change survives the save)
 param([ValidateSet(1, 2)][int]$Server = 2, [string]$Parts = 'em01,em04,em05,em07,em09,em02')

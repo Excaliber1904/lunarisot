@@ -8,10 +8,11 @@
 -- The tester's settings live in the key-value store (player.<id>.exiva-restrictions.*). E1, offline: the five flags set
 -- to "not allowed" there, the tester loaded offline and saved: the flags stay. E2, online (what must not change): the
 -- online save writes the player's settings over the store's, as before. E3, after the logout (what must not change
--- either): the logout save still writes them. E4 (m09's review, the same rule): the player's conditions (a spell cooldown
--- given in the online run) survive the offline save.
--- On the engine before m09 (exe 79C7FE86) E1 fails (the flags back to "allowed"), and E4 before its second version
--- (exe 21BCDAA0: the conditions wiped, 28 bytes to 0); E2 passes on both.
+-- either): the logout save still writes them; and (m11, found by E3) a relog reads them as they were written. E4 (m09's
+-- review, the same rule): the player's conditions (a spell cooldown given in the online run) survive the offline save.
+-- On the engine before m09 (exe 79C7FE86) E1 fails (the flags back to "allowed"), and E4 before m09's second version
+-- (exe 21BCDAA0: the conditions wiped, 28 bytes to 0). Before m11 (exe 1FE89F9C, m01-m09) E3 fails when em02's relog
+-- ran first: the five flags that are "allowed" by default read back as "not allowed". E2 passes on all.
 local EM = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/em_lib.lua")
 local FLAGS = { "allowAll", "allowOwnGuild", "allowOwnParty", "allowVipList", "allowPlayerWhitelist", "allowGuildWhitelist" }
 -- the engine's defaults (Player::ExivaRestrictions): every case sets each flag to the other value
@@ -77,6 +78,11 @@ return function(t)
 		t.check(online:save() == true, "E2: Gold Tester, online, is saved")
 		t.check(allAre(false), "E2: the online save writes the player's settings over the store's, as before (" .. read() .. ")")
 	else
+		-- E3: the logout save is an online one (the player keeps its id until it is gone): it wrote the player's settings
+		-- again after the online run removed them. With em02 in the run the tester logged out and in again before: the
+		-- settings the first logout wrote were read at that login, and the last logout wrote them as read (m11: a flag
+		-- written as a boolean was read back as "not allowed")
+		t.check(allAre(false), "E3: the logout save wrote the player's settings again, the online run had removed them, and a relog read them as written: the defaults (" .. read() .. ")")
 		-- E1: offline: the store's settings are the player's own; a save of the player loaded offline leaves them
 		setOpposite()
 		local before = conditionBytes()

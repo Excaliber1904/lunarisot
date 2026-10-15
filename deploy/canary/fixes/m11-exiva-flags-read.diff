@@ -1,0 +1,44 @@
+diff --git a/src/io/functions/iologindata_load_player.cpp b/src/io/functions/iologindata_load_player.cpp
+index b88e77a..3836208 100644
+--- a/src/io/functions/iologindata_load_player.cpp
++++ b/src/io/functions/iologindata_load_player.cpp
+@@ -1056,23 +1056,33 @@ void IOLoginDataLoad::loadPlayerExivaRestrictions(const std::shared_ptr<Player>
+ 
+ 	const auto &scope = player->kv()->scoped("exiva-restrictions");
+ 
++	// LunarisOT (m11): the save writes these flags as booleans (IOLoginDataSave::savePlayerExivaRestrictions), and a
++	// boolean's getNumber() is 0: each "allowed" read back as "not allowed", so after one relog nobody (no guild mate, no
++	// party member, no VIP) could find the player with Exiva on an Optional PvP world (Player::canExiva). A number
++	// still counts as before.
++	const auto isSet = [](const ValueWrapper &value) {
++		if (const auto* flag = std::get_if<BooleanType>(&value.getVariant())) {
++			return *flag;
++		}
++		return value.getNumber() != 0;
++	};
+ 	if (auto v = scope->get("allowAll")) {
+-		restrictions.allowAll = v->getNumber() != 0;
++		restrictions.allowAll = isSet(*v);
+ 	}
+ 	if (auto v = scope->get("allowOwnGuild")) {
+-		restrictions.allowOwnGuild = v->getNumber() != 0;
++		restrictions.allowOwnGuild = isSet(*v);
+ 	}
+ 	if (auto v = scope->get("allowOwnParty")) {
+-		restrictions.allowOwnParty = v->getNumber() != 0;
++		restrictions.allowOwnParty = isSet(*v);
+ 	}
+ 	if (auto v = scope->get("allowVipList")) {
+-		restrictions.allowVipList = v->getNumber() != 0;
++		restrictions.allowVipList = isSet(*v);
+ 	}
+ 	if (auto v = scope->get("allowPlayerWhitelist")) {
+-		restrictions.allowPlayerWhitelist = v->getNumber() != 0;
++		restrictions.allowPlayerWhitelist = isSet(*v);
+ 	}
+ 	if (auto v = scope->get("allowGuildWhitelist")) {
+-		restrictions.allowGuildWhitelist = v->getNumber() != 0;
++		restrictions.allowGuildWhitelist = isSet(*v);
+ 	}
+ 
+ 	const auto playerWhitelistOpt = scope->get("playerWhitelist");
