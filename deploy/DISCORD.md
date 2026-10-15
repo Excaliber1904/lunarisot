@@ -232,7 +232,7 @@ No rules inside the questions: Discord's own advice. At most 6 answers per quest
 one per line (Discord takes up to 16, each up to 300 letters):
 
 1. Play your characters yourself. No bots, cavebots or macros.
-2. Allowed: the Lunaris Client (our official client) and the Standard Client.
+2. Allowed: the Lunaris Client, our official client. CipSoft's 15.11 client also works; we don't offer or support it.
 3. The Lunaris Client's Helper attacks only while you play. A changed client that does more is a bot.
 4. Up to 2 characters online at once, each played by you.
 5. A team check in the game? Say !here within 5 minutes.
@@ -268,7 +268,7 @@ These rules count in the game, on our website and here.
 - Play your characters yourself.
 - No bots, cavebots or macros.
 - Allowed: the Lunaris Client, our official client.
-- Allowed: the Standard Client (the regular 15.11 client).
+- CipSoft's regular 15.11 client also works; we don't offer or support it.
 - The Lunaris Client's Helper is allowed.
 - It may attack monsters only while you play.
 - It never walks and never attacks players.
@@ -360,7 +360,7 @@ These rules count in the game, on our website and here.
 
 These say the same as the website's Server Rules, Terms and Refunds pages (setup/trust-pages.php, owner
 decision D18; Server Rules v2, 2026-10-03). When those pages change, change these too. Both call the Lunaris Client
-our official client and the 15.11 client the Standard Client (D32), and say the Helper may attack monsters only while
+our official client (D32), say CipSoft's 15.11 client still works but is not offered or supported (D104, 2026-10-14), and say the Helper may attack monsters only while
 the player is at the keyboard (D43, D46: it stops by itself after 5 minutes without keyboard or mouse). The website
 says more (what the Helper may do, the team check, how to report); these are the short version.
 `deploy/tests/p5_rules_page.php` checks that both name the clients the same way.

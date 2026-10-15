@@ -48,7 +48,7 @@ WHAT YOU GET
 - Moon Hunts: 64 hunts with Moon Marks and a shop no coins can buy
 - Hall of Fame: the first to every level mark, 243 bosses and ten classic quests
 - An event every weekend from January, the Full Moon every month
-- Two clients, one account: the Lunaris Client (our official client and the recommended one, with its own Wheel of Destiny and a Helper that attacks only while you play) and the Standard Client (Classic Experience: the regular 15.11 client)
+- The Lunaris Client, our official client, with its own Wheel of Destiny and a Helper that attacks only while you play
 
 FAIR PLAY
 - Bots and cavebots banned, up to 2 characters online per person

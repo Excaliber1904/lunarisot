@@ -42,7 +42,7 @@ LunarisOT is looking for testers before our launch on Saturday 12 December 2026.
 - Experience x50 → x80 → … → x1 by level, +50% up to level 50; skills and magic x10 down to x2; loot x1.
 - Premium free for everyone. VIP adds more experience, a little extra power and comfort.
 - Moon Hunts (64 hunts, an earned-only shop), a Hall of Fame for the first to every boss and level mark.
-- Two clients: the Lunaris Client (our official client and the recommended one, with its own Wheel of Destiny and a Helper that attacks only while you play) and the Standard Client (Classic Experience).
+- The Lunaris Client, our official client, with its own Wheel of Destiny and a Helper that attacks only while you play.
 
 [b]What to test[/b]
 - Quests, NPCs and bosses: anything that doesn't work like the real game.
@@ -96,7 +96,7 @@ LunarisOT is a fan-made server, not affiliated with CipSoft GmbH.
 - [b]Hall of Fame:[/b] the first to every level mark, each of 243 bosses and ten classic quests stay there for good. It starts empty at the launch.
 - [b]Events:[/b] the Full Moon at the launch, Holiday Double XP & Skill from 23 to 28 December, an event every weekend from January.
 - [b]Livestreams:[/b] from level 200, stream in the game with !livestream on: +5% experience without a password.
-- [b]Two clients, one account:[/b] the Lunaris Client (our official client and the recommended one: its own Wheel of Destiny and a Helper) and the Standard Client (Classic Experience: the regular 15.11 client).
+- [b]The Lunaris Client:[/b] our official client, with its own Wheel of Destiny and a Helper.
 
 [b]Founder Packs[/b]
 Sold until the launch only: Crescent ($19.99), Half Moon ($49.99), Full Moon ($99.99). Lunari, a mount, the Founder mark; the larger packs add the Lion of War outfit, the Full Moon also a second mount and 30 days of VIP. Never sold again: [website]/founder

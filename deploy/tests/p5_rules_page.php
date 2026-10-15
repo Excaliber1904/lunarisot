@@ -3,8 +3,9 @@
 // follow"; v3: 2026-10-04, Tibia's name rules in "2. Names"). Every number and promise on the page is checked against the code that makes it true, so a later change to
 // the game or the Helper shows up here: the Helper's away limits, arena pause and parts (the Lunaris Client's
 // engine.lua), the team check and !report (anti_bot.lua), the forced rename (/namelock), bans per account (/ban),
-// Optional PvP (config.lua). Also: the clients' names (D32: the Lunaris Client is our official client, the 15.11
-// client the Standard Client) on the page, the Downloads page and the Discord texts (deploy/DISCORD.md), the page's
+// Optional PvP (config.lua). Also: the clients (D32: the Lunaris Client is our official client; D104, 2026-10-14: the
+// only client we offer, CipSoft's still works but is not offered) on the page, the Downloads page and the Discord texts
+// (deploy/DISCORD.md), the page's
 // links, and the support e-mail line of every trust page. Reads only. Needs the website (http://127.0.0.1:8080).
 //   tools\php\php.exe deploy\tests\p5_rules_page.php
 const SITE = 'http://127.0.0.1:8080';
@@ -61,16 +62,16 @@ $bold = count(array_filter($li[1] ?? [], static fn($l) => str_starts_with($l, '<
 check(count($li[1] ?? []) >= 20 && $bold >= 15, "short lines, most led by their point in bold ($bold of " . count($li[1] ?? []) . ')');
 
 // --- the clients' names (owner, 2026-10-03) -------------------------------------------------------------------------------
-check(str_contains($body, 'the <b>Lunaris Client</b>, our official client, and the <b>Standard Client</b>, the regular 15.11 game client'), 'the Lunaris Client is "our official client", the 15.11 client the Standard Client');
+// D104 (owner, 2026-10-14, playtest chat B: "Ours, theirs still works")
+check(str_contains($body, 'the <b>Lunaris Client</b>, our official client, on the <a href=') && preg_match("/CipSoft(&#039;|')s regular 15\.11 game client also works, but we don(&#039;|')t offer it or support it\./", $body) === 1 && !str_contains($text, 'Standard Client'), 'the Lunaris Client is "our official client"; CipSoft\'s 15.11 client still works, not offered or supported (D104)');
 check(substr_count(strtolower($text), 'official') === substr_count($text, 'Lunaris Client, our official client') && substr_count($text, 'Lunaris Client, our official client') === 1 && !preg_match('/the official client/i', $text), '"official" is said of the Lunaris Client only');
 [, $downloads] = get(SITE . '/downloads');
-// D59 (owner, 2026-10-03): the Lunaris Client's card says "Recommended" and "Our official client", the Standard Client's
-// "Classic Experience"
-check(preg_match('~<b>Lunaris Client</b>\s*<span class="badge[^"]*">Recommended</span>~', $downloads) === 1 && str_contains(strip_tags($downloads), 'Our official client')
-	&& preg_match('~<b>Standard Client</b>\s*<span class="badge[^"]*">Classic Experience</span>~', $downloads) === 1 && !str_contains($downloads, 'Game Client'),
-	'the Downloads page uses the same names (Standard Client, the Classic Experience; the Lunaris Client, our official client, Recommended)');
+// D104 (owner, 2026-10-14): one card, the Lunaris Client, "Our official client", no badge (it said "Recommended", D59)
+check(str_contains($downloads, '<b>Lunaris Client</b></div>') && str_contains(strip_tags($downloads), 'Our official client') && !str_contains($downloads, 'class="badge')
+	&& !str_contains($downloads, 'Standard Client') && !str_contains($downloads, 'Game Client'),
+	'the Downloads page uses the same names (the Lunaris Client, our official client; no Standard Client)');
 $discord = (string)file_get_contents("$root/deploy/DISCORD.md");
-check(str_contains($discord, 'Allowed: the Lunaris Client (our official client) and the Standard Client.') && str_contains($discord, '- Allowed: the Standard Client (the regular 15.11 client).') && !preg_match('/the official client\b(?! and the Lunaris)/i', str_replace('our official client', '', $discord)),
+check(str_contains($discord, "2. Allowed: the Lunaris Client, our official client. CipSoft's 15.11 client also works; we don't offer or support it.") && str_contains($discord, "- CipSoft's regular 15.11 client also works; we don't offer or support it.") && !str_contains($discord, 'Allowed: the Standard Client') && !preg_match('/the official client\b(?! and the Lunaris)/i', str_replace('our official client', '', $discord)),
 	'the Discord rules (deploy/DISCORD.md) use the same names');
 
 // --- the Helper, against the Lunaris Client's own engine ------------------------------------------------------------------

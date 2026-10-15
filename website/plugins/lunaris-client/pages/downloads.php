@@ -1,9 +1,10 @@
 <?php
 /**
- * /downloads: the game clients (Phase 4 step 7), built to be read in seconds like /moonhunts (owner, 2026-10-01: icons,
- * short steps, no walls of text): one line on top, a card per client (what it is, size, version, a download button),
- * four steps, a short "good to know" list and one "Important" box: a plain safety line, and the SHA-256 checksums with
- * the PowerShell check in a closed "For Advanced Players" part (owner, wording review 2026-10-04: players don't code).
+ * /downloads: the game client (Phase 4 step 7), built to be read in seconds like /moonhunts (owner, 2026-10-01: icons,
+ * short steps, no walls of text): one line on top, the Lunaris Client's card (what it is, size, version, a download
+ * button; the owner's D104, 2026-10-14: the only client we offer, so the Standard Client's card is gone), four steps,
+ * a short "good to know" list and one "Important" box: a plain safety line, and the SHA-256 checksum with the
+ * PowerShell check in a closed "For Advanced Players" part (owner, wording review 2026-10-04: players don't code).
  * The files and checksums come from the website's files/ folder (lib/Downloads.php). Replaces MyAAC's Downloads page.
  * (Pages run in MyAAC's global scope: the body is a closure so its variables can't overwrite the template's.)
  */
@@ -31,13 +32,11 @@ echo (static function (): string {
 .dl p { margin: 4px 0 8px; line-height: 1.45; }
 .dl .dl-sprite { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; flex: none; }
 .dl-intro { font-size: 14px; line-height: 1.5; margin: 2px 0 10px; }
-.dl-clients { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.dl-clients { display: grid; grid-template-columns: minmax(0, 440px); justify-content: center; gap: 10px; }
 .dl-client { display: flex; flex-direction: column; gap: 6px; background: #F1E0C6; border: 1px solid #C9AE82; border-radius: 6px; padding: 10px; box-shadow: 0 1px 0 rgba(90, 40, 0, .12); min-width: 0; }
 .dl-client .head { display: flex; align-items: center; gap: 8px; }
 .dl-client .head .dl-sprite { width: 48px; height: 48px; }
 .dl-client .head b { display: block; font-size: 14px; }
-.dl-client .badge { display: inline-block; padding: 0 6px; border-radius: 3px; background: var(--lx-indigo-2, #505050); color: #fff; font-size: 10px; white-space: nowrap; }
-.dl-client .badge.best { background: #2e7d32; }
 .dl-client ul { margin: 0; padding: 0; list-style: none; font-size: 12px; }
 .dl-client li { padding: 1px 0 1px 18px; position: relative; line-height: 1.4; }
 .dl-client li::before { content: "\2713"; position: absolute; left: 2px; color: #2e7d32; font-weight: bold; }
@@ -67,9 +66,9 @@ echo (static function (): string {
 </style><div class="dl">';
 
 	// ------------------------------------------------------------------------------------------ the clients
-	$client = static function (string $key, int $icon, string $name, string $badge, bool $best, array $points, array $notes, string $start) use ($files, $e, $item): string {
+	$client = static function (string $key, int $icon, string $name, array $points, array $notes, string $start) use ($files, $e, $item): string {
 		$f = $files[$key] ?? null;
-		$html = '<div class="dl-client"><div class="head">' . $item($icon) . '<div><b>' . $e($name) . '</b><span class="badge' . ($best ? ' best' : '') . '">' . $e($badge) . '</span></div></div><ul>';
+		$html = '<div class="dl-client"><div class="head">' . $item($icon) . '<div><b>' . $e($name) . '</b></div></div><ul>';
 		foreach ($points as $p) {
 			$html .= '<li>' . $e($p) . '</li>';
 		}
@@ -78,33 +77,29 @@ echo (static function (): string {
 		}
 		$html .= '</ul>';
 		if ($f) {
-			$html .= '<div class="facts">' . $e(Downloads::size($f['size'])) . ' &middot; ' . ($key === 'official' ? 'game version ' . $e($f['version']) : 'version ' . $e($f['version'])) . ' &middot; open ' . $e($start) . '</div>';
-			$html .= '<a class="dl-btn lx-btn lx-btn--block' . ($best ? ' lx-btn--gold' : '') . '" href="' . $e($f['url']) . '" download>Download</a>';
+			$html .= '<div class="facts">' . $e(Downloads::size($f['size'])) . ' &middot; version ' . $e($f['version']) . ' &middot; open ' . $e($start) . '</div>';
+			$html .= '<a class="dl-btn lx-btn lx-btn--block lx-btn--gold" href="' . $e($f['url']) . '" download>Download</a>';
 		} else {
 			$html .= '<a class="dl-btn lx-btn lx-btn--block lx-btn--off">Coming Soon</a>';
 		}
 		return $html . '</div>';
 	};
-	// the names (owner, 2026-10-03, D32): the Lunaris Client is our official client, the 15.11 client the Standard Client.
-	// The Lunaris Client comes first and is "Recommended" (owner, 2026-10-03, D59: its own Wheel of Destiny works, so swap
-	// them; D44 had waited for the self-update too); the Standard Client stays as a choice, "Classic Experience" (owner:
-	// "don't call the standard client recommended anymore ... call it Classic Experience")
-	$cards = $client('ltc', 25975, 'Lunaris Client', 'Recommended', true,
+	// the Lunaris Client is our official client (owner, 2026-10-03, D32) and the only client we offer (owner, 2026-10-14,
+	// D104: "We will remove the tibia original client download from the downloads page"): one card, no badge (the owner,
+	// 2026-10-14: "No badge"; it said "Recommended" beside the Standard Client's "Classic Experience", D59)
+	$cards = $client('ltc', 25975, 'Lunaris Client',
 		['Our official client', 'Wheel of Destiny, Gem Atelier and Fragment Workshop', 'Helper: healing, cures, supplies, training', 'Its Helper attacks monsters only while you play'],
 		[], 'LunarisClient.exe');
-	$cards .= $client('official', 3059, 'Standard Client', 'Classic Experience', false,
-		['Every feature of the game', 'Already set up for ' . $server],
-		[], 'client.exe in the bin folder');
 	// PC clients only (owner, 2026-10-04: the phone app is not mentioned anywhere on the website for the launch, it comes
 	// later; its card and options are in git history before that change, deploy/LAUNCH-PLAN.md D66)
 	// the box is not titled "Downloads" again: the page title band already says it (polish rule)
-	$html .= Ui::box('Pick Your Client', '<p class="dl-intro">Pick a client, download it and log in with your ' . $e($server) . ' account. Nothing else to install.</p><div class="dl-clients">' . $cards . '</div>');
+	$html .= Ui::box('The Lunaris Client', '<p class="dl-intro">Download the Lunaris Client and log in with your ' . $e($server) . ' account. Nothing else to install.</p><div class="dl-clients">' . $cards . '</div>');
 
 	// ------------------------------------------------------------------------------------------ steps
 	$steps = [
 		[3505, 'Create an Account', 'It takes a minute: <a href="account/create">Create Account</a>.'],
-		[3503, 'Download', 'Pick a client above.'],
-		[2854, 'Unzip and Start', 'Unzip anywhere and start the program named on the card.'],
+		[3503, 'Download', 'Click Download above.'],
+		[2854, 'Unzip and Start', 'Unzip anywhere and start LunarisClient.exe.'],
 		[2972, 'Log In', 'With your e-mail address and password.'],
 	];
 	$stepHtml = '';
@@ -115,7 +110,6 @@ echo (static function (): string {
 
 	// ------------------------------------------------------------------------------------------ good to know
 	$good = [
-		'Both clients work with the same account and characters.',
 		'Up to 2 characters online at once, each played by hand.',
 		'Only the Helper built into the Lunaris Client is allowed, and it attacks monsters only while you are at the keyboard.',
 		'Other bots, cavebots and macros are not allowed.',
@@ -133,7 +127,7 @@ echo (static function (): string {
 	// script, the CSP stays) for players who want them (owner, wording review 2026-10-04: players don't code). Once the
 	// client and Setup are code-signed (D72) a line can say Windows shows the publisher's name: the owner's legal name.
 	$sums = '';
-	foreach (['ltc' => 'Lunaris Client', 'official' => 'Standard Client'] as $key => $label) {
+	foreach (['ltc' => 'Lunaris Client'] as $key => $label) {
 		$f = $files[$key] ?? null;
 		$sums .= '<li><b>' . $e($label) . ':</b> ' . ($f ? '<span class="dl-sum">SHA-256: ' . $e($f['sha256']) . '</span>' : 'shown here when it is ready') . '</li>';
 	}

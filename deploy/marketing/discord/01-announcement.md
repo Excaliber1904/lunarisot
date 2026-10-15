@@ -38,10 +38,9 @@ We open <t:1797051600:F> (<t:1797051600:R>).
 - **Events:** Holiday Double XP & Skill from 23 to 28 December, an event every weekend from January, the Full Moon every month.
 - **Livestreams:** from level 200, stream in the game with !livestream on: +5% experience while you stream without a password.
 
-## Two Clients, One Account
-- **The Lunaris Client** (Recommended), our official client: its own Wheel of Destiny and a built-in Helper for healing, cures, supplies and training.
-- **The Standard Client** (Classic Experience): the regular 15.11 client.
-Get them now, play from the beta on: [website]/downloads
+## The Lunaris Client
+- **The Lunaris Client**, our official client: its own Wheel of Destiny and a built-in Helper for healing, cures, supplies and training.
+Get it now, play from the beta on: [website]/downloads
 
 ## Get Ready
 1. Make your account: [website]/account/create

@@ -1,4 +1,4 @@
-# Part A's test (client chat 3, 2026-10-07; deploy/CLIENT-BETA-CHAT-PROMPT.md): both client packages ship only what the
+# Part A's test (client chat 3, 2026-10-07; deploy/CLIENT-BETA-CHAT-PROMPT.md): the client package ships only what the
 # client's catalog names, the map files the clients read by name, the catalog and assets.json with its .sha256; never a
 # boss install's lunaris-* or *.s1tmp files, nor CipSoft's base appearances and staticdata once the catalog names ours
 # (deploy\ltc\client-assets.ps1, used by deploy\ltc\build-ltc.ps1 and deploy\build-bundle.ps1).
@@ -8,20 +8,19 @@
 # no server file, its backup kept in the work folder), plus assets\lunaris-test.txt. Then:
 #   1. the Lunaris Client: build-ltc.ps1 -ClientDir <scratch> -Out <work>\ltc (a test build, its own settings folder);
 #      its data\things\1511 against the catalog;
-#   2. the Standard Client: build-bundle.ps1's staging lines (from "$cs = " up to its config.ini step, taken from the
-#      script and run as they are, with the scratch copy as the client) into <work>\std; its assets\ against the catalog,
-#      and no lunaris-* or *.s1tmp file anywhere in it;
+#   2. (playtest chat B, 2026-10-14, the owner's D104: the Lunaris Client is the only client we offer) build-bundle.ps1
+#      builds no Standard Client package any more: the check is that it has none (-Old still stages an old commit's);
 #   3. the stops: a leftover <name>.s1tmp (in assets\ and in the root), a lunaris-install.lock, a file the catalog names
 #      gone, a catalog entry naming a lunaris-* file, a map file gone that assets.json lists: build-ltc.ps1 stops at its
 #      start with its line for each (and build-bundle.ps1 for the first, before it builds anything).
 # -Old <commit>: the same steps 1-2 with that commit's scripts (build-ltc.ps1 from git, its one client folder line
 # pointed at the scratch copy, run whole from deploy\ltc; build-bundle.ps1's staging lines from git with "$R\client"
 # pointed at it), plus x.s1tmp in assets\: the old code ships the extras and stops for nothing, so this run fails there.
-#   4. the Standard Client from the staged package starts and loads its assets (offline; -SkipStart leaves it out).
+#   4. (until D104: the Standard Client from the staged package started and loaded its assets; -SkipStart is kept so
+#      old command lines still run, and does nothing now).
 #   powershell -ExecutionPolicy Bypass -File deploy\ltc\feasibility\package-run.ps1 [-Work deploy\out\cc3\package]
 #     [-Old <commit>] [-Exe C:\ltcb\bin\otclient_gl_x64.exe] [-SkipStart]
-# Then the Lunaris Client build starts and signs in: keys-run.ps1 -Client <work>\ltc\LunarisClient. The Standard Client's
-# character list is a step by hand (deploy/PATCHES.md, the Lunaris Client rows): CipSoft's client takes no test login.
+# Then the Lunaris Client build starts and signs in: keys-run.ps1 -Client <work>\ltc\LunarisClient.
 param([string]$Work = '', [string]$Old = '', [string]$Exe = 'C:\ltcb\bin\otclient_gl_x64.exe', [switch]$SkipStart)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
@@ -183,17 +182,10 @@ if ($Old) {
 	Check ($run.Exit -eq 0) "build-ltc.ps1 -ClientDir builds, its errors captured by the caller (exit $($run.Exit))"
 	Check ($run.Text -match "assets: $($named.Count) files the catalog names, $($maps.Count) map files") 'build-ltc.ps1 says what it took from the client'
 	Test-Assets "$Work\ltc\LunarisClient\data\things\1511" 'build-ltc.ps1' -Root -Mine
-	$cs = Invoke-StandardStage ([IO.File]::ReadAllText("$R\deploy\build-bundle.ps1")) "$Work\std"
-	Test-Assets "$cs\assets" 'build-bundle.ps1, the Standard Client'
-	$anywhere = @(Get-ChildItem $cs -Recurse -File -Force | Where-Object { $_.Name -like 'lunaris-*' -or $_.Name -like '*.s1tmp' })
-	Check ($anywhere.Count -eq 0) "build-bundle.ps1, the Standard Client: no lunaris-* or *.s1tmp file anywhere ($($anywhere.Count))"
-	foreach ($f in 'assets.json', 'assets.json.sha256') {
-		Check ((Test-Path "$cs\$f") -and (Get-FileHash "$cs\$f").Hash -eq (Get-FileHash "$scratch\$f").Hash) "build-bundle.ps1, the Standard Client: $f in its root, as the client has it"
-	}
-	$personal = @(Get-ChildItem $cs -Recurse -File -Force | Where-Object { $_.Name -eq 'clientoptions.json' -or $_.FullName -match '\\(characterdata|minimap|screenshots|crashdump)\\' })
-	Check ($personal.Count -eq 0) 'build-bundle.ps1, the Standard Client: no personal files (clientoptions.json, characterdata, minimap, screenshots, crash dumps)'
-	if (Test-Path "$Work\std-ready") { Remove-Item "$Work\std-ready" -Recurse -Force }
-	Move-Item $cs "$Work\std-ready" # (kept to start it: bin\client.exe)
+	# (playtest chat B, 2026-10-14: the owner's D104, the Lunaris Client is the only client we offer) build-bundle.ps1 stages
+	# no Standard Client package any more; -Old still checks an old commit's package
+	$bundleText = [IO.File]::ReadAllText("$R\deploy\build-bundle.ps1")
+	Check (-not ($bundleText -match 'New-StandardClientStage|LunarisOT-client\.zip"')) 'build-bundle.ps1 builds no Standard Client package (D104)'
 
 	# the stops: each build-ltc.ps1 run must stop at its start, with its line, and leave the last build alone
 	$stamp = (Get-Item "$Work\ltc\LunarisClient-4.1-windows.zip").LastWriteTimeUtc
@@ -235,34 +227,6 @@ if ($Old) {
 	$sat = @($maps | Where-Object { $_ -like 'satellite-*' } | Sort-Object)[0]
 	Test-Stop "a map file assets.json lists is gone ($sat)" 'catalog and assets\.json .* disagree' { Move-Item "$scratch\assets\$sat" "$Work\aside.bin" -Force } { Move-Item "$Work\aside.bin" "$scratch\assets\$sat" -Force }
 	Check ([IO.File]::ReadAllText("$scratch\assets\catalog-content.json") -ceq $catalogText) 'the scratch catalog is back as the install wrote it'
-
-	# the Standard Client from the staged package starts and loads its assets (CipSoft's client writes "Asset loading
-	# complete" to its log; offline, no login: the character list is the owner's step, deploy/PATCHES.md)
-	if (-not $SkipStart) {
-		$std = "$Work\std-ready"
-		$stdExe = "$std\bin\client.exe"
-		$p = Start-Process -FilePath $stdExe -WorkingDirectory "$std\bin" -PassThru
-		$null = $p.Handle
-		$loaded = $false
-		try {
-			for ($i = 0; $i -lt 120 -and -not $loaded -and -not $p.HasExited; $i++) {
-				Start-Sleep -Milliseconds 500
-				if (Test-Path "$std\log\client.log") {
-					$fs = [IO.File]::Open("$std\log\client.log", 'Open', 'Read', 'ReadWrite')
-					try { $loaded = (New-Object IO.StreamReader($fs)).ReadToEnd() -match 'Asset loading complete' } finally { $fs.Dispose() }
-				}
-			}
-			Start-Sleep -Seconds 3
-			$p.Refresh()
-			Check ($loaded -and -not $p.HasExited) "the Standard Client from the staged package starts and loads its assets (""Asset loading complete""; running: $(-not $p.HasExited))"
-		} finally {
-			$p.Refresh()
-			if (-not $p.HasExited) {
-				[void]$p.CloseMainWindow()
-				if (-not $p.WaitForExit(8000)) { Stop-Process -Id $p.Id -Force }
-			}
-		}
-	}
 }
 
 if ($failed) { Write-Host "VERDICT FAIL: $failed check(s) failed"; exit 1 }

@@ -52,12 +52,13 @@ the edit, not the TikTok download).
 - **On screen:** "Every month, the 12th to the 15th" / "The were-creatures come out".
 - **Caption:** `The full moon rises over Grimvale every month. Bring friends.`
 
-## 6. Two Clients, One Character
+## 6. The Wheel of Destiny, Built In
 
-- **Hook:** the same character logging in with the Lunaris Client and then with the Standard Client.
-- **Show:** the Lunaris Client (open its Wheel of Destiny, then the Helper window), the Standard Client.
-- **On screen:** "The Lunaris Client, our official client" / "The Standard Client: the classic experience" / "One account".
-- **Caption:** `Two clients, one character: pick yours. Downloads on our website.`
+- **Hook:** the Wheel of Destiny opening in the Lunaris Client, a slice lighting up.
+- **Show:** the Wheel of Destiny, then the Gem Atelier and the Fragment Workshop, all in the Lunaris Client.
+- **On screen:** "The Lunaris Client, our official client" / "The Wheel of Destiny, built in" / "The Gem Atelier and the
+  Fragment Workshop too".
+- **Caption:** `The Wheel of Destiny, the Gem Atelier and the Fragment Workshop, built into our own client. Downloads on our website.`
 
 ## 7. Founder Packs: Only Until the Launch
 

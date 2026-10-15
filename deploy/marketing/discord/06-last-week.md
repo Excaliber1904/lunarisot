@@ -23,16 +23,14 @@ The stress test is over. Thank you for filling the server!
 - Read the rules: [website]/rules
 ```
 
-## Tue 8 Dec: 4 Days, Pick Your Client
+## Tue 8 Dec: 4 Days, Get the Client
 
 ```
-# 4 Days: Pick Your Client
-One account works in every client.
-- **The Lunaris Client** (Recommended), our official client, with its own Wheel of Destiny. Its Helper heals, cures, keeps your supplies up and trains; it attacks monsters only while you play.
-- **The Standard Client** (Classic Experience): the regular 15.11 client.
+# 4 Days: Get the Client
+- **The Lunaris Client**, our official client, with its own Wheel of Destiny. Its Helper heals, cures, keeps your supplies up and trains; it attacks monsters only while you play.
 
 Download: [website]/downloads
-Only download our clients from our website: other sites can hide harmful programs in fake copies.
+Only download our client from our website: other sites can hide harmful programs in fake copies.
 ```
 
 ## Wed 9 Dec: 3 Days, the Last Days of the Founder Packs

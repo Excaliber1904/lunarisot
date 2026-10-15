@@ -14,9 +14,8 @@ launch (owner, D-L6: decided after the first month), so this kit promises none.
 - **Free premium for everyone.** VIP adds more experience, a little extra power and comfort. Every loyalty title comes with time; VIP bought only gets you there faster.
 - **Moon Hunts:** Orion the Moonhunter, 64 hunts, Moon Marks, an earned-only shop.
 - **The Hall of Fame:** the first to every level mark, 243 bosses and ten classic quests stay there for good.
-- **Two clients, one account:** the Lunaris Client (our official client and the recommended one: its own Wheel of
-  Destiny, a Helper that attacks monsters only while you play) and the Standard Client (the Classic
-  Experience: the regular 15.11 client).
+- **The Lunaris Client:** our official client, with its own Wheel of Destiny and a Helper that attacks monsters only
+  while you play.
 - **Fair play:** bots and cavebots banned, up to 2 characters online per person, no wipes after the launch.
 - **Links:** website `[website]`, Discord `[invite]`, YouTube `[youtube]`, TikTok `[tiktok]`.
 - Every fact with its source: `../FACTS.md`. Please don't say "x80 server" alone: only levels 9-50 are x80.
@@ -53,7 +52,7 @@ LunarisOT's game has its own livestreams: viewers watch from the game client.
   command.
 - **+5% experience** while you stream **without a password** (`!livestream password, word` sets one; no bonus then).
 - **Viewers:** log in with the e-mail `@livestream` and any word as password (or yours), in **the same client as you**
-  (the Lunaris Client or the Standard Client); up to 20 a stream, 2 from one internet address.
+  (the Lunaris Client); up to 20 a stream, 2 from one internet address.
 - **Viewers see** your screen: the map, your backpacks and your VIP list. Private messages stay private.
 - **The website's Livestreams page** lists who is live: `[website]/livestreams`.
 

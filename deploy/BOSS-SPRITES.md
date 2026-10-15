@@ -121,8 +121,9 @@ your object to the table below.
      `boss-sprites build` + `install`.
 9. **Players:**
    - the Lunaris Client gets the new files in its next update (its update feed sends only changed files);
-   - the Standard Client in a new package (`deploy/build-bundle.ps1` zips the `client` folder), with the login check
-     on (phase 3 of S1 builds it).
+   - ~~the Standard Client in a new package (`deploy/build-bundle.ps1` zips the `client` folder), with the login check
+     on (phase 3 of S1 builds it).~~ (2026-10-14, playtest chat B: no longer; the owner's D104 makes the Lunaris Client
+     the only client we offer, and the bundle builds no Standard Client zip.)
 
 ## 4. The source format (`deploy/assets/lunaris/<name>/`)
 
@@ -418,7 +419,7 @@ reaches players is built apart, from one list, and a check stops any build that 
 | `boss-sprites release -list <list> -client client -src deploy\assets\lunaris -out <new folder>` | a copy of the client folder with CipSoft's base files plus only the launched sources (built and verified on the base; none today: the copy is CipSoft's files byte for byte), and `server\appearances.dat` to go with it; the client is only read (a junction is followed); personal files are left out |
 | `boss-sprites release-check -list <list> -src ... -server <appearances.dat> -assets "a;b" -files "a;b"` | stops (exit 1) on an id of ours the list does not launch in any package's appearances or staticdata or the server's appearances, our sprite sheets while nothing is launched, a server object a package lacks (S2's M5), an install tool's file (`lunaris-*`, `*.s1tmp`) |
 | `php deploy\release\release-datapack.php build --out <new> --server-appearances <file> [--source git:HEAD]` | the server files from the commit without the held files, lines and `items.xml` entries, with the release's server appearances, then its `check` (held content anywhere: names, globals, talkactions, achievements, Quest Log modules, custom maps, ids of ours in any Lua or XML file) |
-| `powershell -File deploy\build-bundle.ps1 [-Domain <domain>]` | all of it, in order, from the list as the commit has it: the release copy, the minimap's areas, the server files, the creature pictures, both checks before the bundle is packed; with `-Domain`, the Standard Client (checked before its zip), the Lunaris Client (`build-ltc.ps1 -ReleaseList`, checked before its zip, a stamp beside it), the signed stable release and `deploy\out\update-upload` (only that release's objects: the one to upload). The earlier build's files at the upload names go into `build-<time>\previous` first |
+| `powershell -File deploy\build-bundle.ps1 [-Domain <domain>]` | all of it, in order, from the list as the commit has it: the release copy, the minimap's areas, the server files, the creature pictures, both checks before the bundle is packed; with `-Domain`, ~~the Standard Client (checked before its zip),~~ (none since D104, 2026-10-14) the Lunaris Client (`build-ltc.ps1 -ReleaseList`, checked before its zip, a stamp beside it), the signed stable release and `deploy\out\update-upload` (only that release's objects: the one to upload). The earlier build's files at the upload names go into `build-<time>\previous` first |
 
 - **Only through the check:** a stable (players') Lunaris Client is built only with `-ReleaseList`
   (`build-ltc.ps1` refuses otherwise); `release-update.ps1 -Channel stable` and a release Setup (`make-installer.ps1`)

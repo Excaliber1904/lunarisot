@@ -34,23 +34,21 @@ world 1; the game itself calls the world LunarisOT (`serverName`, the character 
 
 | Fact | Value | Source |
 |---|---|---|
-| `client.official` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:93 |
-| `client.recommended` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:92 |
-| `client.wheel` | Wheel of Destiny, Gem Atelier and Fragment Workshop | website/plugins/lunaris-client/pages/downloads.php:93 |
-| `client.standard` | Standard Client | website/plugins/lunaris-client/pages/downloads.php:95 |
-| `client.classic` | Classic Experience | website/plugins/lunaris-client/pages/downloads.php:95 |
+| `client.official` | Lunaris Client | website/plugins/lunaris-client/pages/downloads.php:91 |
+| `client.wheel` | Wheel of Destiny, Gem Atelier and Fragment Workshop | website/plugins/lunaris-client/pages/downloads.php:91 |
 | `client.pc-only` | PC clients only | website/plugins/lunaris-client/lib/Downloads.php:13 |
 
-- **The Lunaris Client is "our official client" and the recommended one** (owner, D32 and D59, 2026-10-03): the first
-  card on the Downloads page, badge "Recommended". CipSoft's 15.11 client is the **Standard Client**, badge "Classic
-  Experience": never "the official client", never "recommended". `check-facts.php` fails a text that calls the
-  Standard Client recommended.
+- **The Lunaris Client is "our official client" and the only client we offer** (owner, D32, 2026-10-03; D104,
+  2026-10-14): the one card on the Downloads page, no badge. Texts never offer CipSoft's 15.11 client (it still logs in,
+  but we don't offer or support it): `check-facts.php` fails a text that names the "Standard Client" or the "Classic
+  Experience", or offers "two clients" or "pick your client". Until D104 the Standard Client had its own card
+  ("Classic Experience", D59) and the Lunaris Client the badge "Recommended".
 - **The Wheel of Destiny** is in the Lunaris Client now, with the Gem Atelier and the Fragment Workshop (D59; the
-  Downloads page lists them). It is also in the Standard Client.
+  Downloads page lists them).
 - **The self-update** (the Lunaris Client updating itself) is still a todo (D44): don't promise it.
 - **No phone app at the launch** (owner, D66, 2026-10-04: first "lets halt for now", then "remove the android references
-  from the website for now ... They will come later"). The website names no phone app anywhere: Downloads offers the two
-  PC clients only. Promise no phone app and no phone play; the website itself still works on phones.
+  from the website for now ... They will come later"). The website names no phone app anywhere: Downloads offers the
+  PC client only. Promise no phone app and no phone play; the website itself still works on phones.
 - **Download sizes change with every build:** don't quote them in texts; link the Downloads page.
 
 ## The Launch Moment
@@ -327,7 +325,7 @@ Checked against the tracker on 2026-10-03. If one of these changes, the tracker 
 ## Words to Use
 
 - **LunarisOT** (one word, the server and its world), **Lunari** (the store coins), **Moon Hunts**, **Moon Marks**,
-  **Hall of Fame**, **Founder Packs**, **the Lunaris Client** (our official client), **the Standard Client**.
+  **Hall of Fame**, **Founder Packs**, **the Lunaris Client** (our official client).
 - **Not affiliated:** where a full description is given (list descriptions, the OTLand thread, YouTube's About):
   "LunarisOT is a fan-made server, not affiliated with CipSoft GmbH." (the website's footer:
   "Not affiliated with CipSoft GmbH.", website/templates/tibiacom/index.php:293). Never "Tibia" in our names, handles

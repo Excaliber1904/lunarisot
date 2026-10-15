@@ -10,12 +10,12 @@ namespace LunarisClient;
 final class Downloads
 {
 	/**
-	 * The clients, in the order the page shows them; "pattern" finds the newest matching file in files/. PC clients only
-	 * (owner, 2026-10-04, D66: the phone app is not on the website for the launch; it comes later): any other file left in
-	 * files/ is never listed.
+	 * The clients the page offers; "pattern" finds the newest matching file in files/. PC clients only (owner, 2026-10-04,
+	 * D66: the phone app is not on the website for the launch; it comes later): any other file left in files/ is never
+	 * listed. The Lunaris Client only (owner, 2026-10-14, D104): an earlier upload's Standard Client zip
+	 * (LunarisOT-client.zip) is never listed either.
 	 */
 	public const CLIENTS = [
-		'official' => ['pattern' => 'LunarisOT-client.zip'],
 		'ltc' => ['pattern' => 'LunarisClient-*-windows.zip'],
 	];
 

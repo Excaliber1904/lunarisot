@@ -40,7 +40,7 @@ descriptions need YouTube's "advanced features" (a channel history or ID check):
 | 2 | Thu 5 Nov | 10. Fair Shop, Explained |
 | 3 | Sat 7 Nov | 4. 64 Hunts, One Moonhunter |
 | 4 | Tue 10 Nov | 2. The Helper Heals: You Play |
-| 5 | Thu 12 Nov | 6. Two Clients, One Character |
+| 5 | Thu 12 Nov | 6. The Wheel of Destiny, Built In |
 | 6 | Sat 14 Nov | The beta is open (a 15 s cut of YouTube video 4): caption below |
 | 7 | Tue 17 Nov | Beta highlight: the week's best 20 seconds (with the players' OK): caption below |
 | 8 | Sat 21 Nov | 7. Founder Packs: Only Until the Launch (only if the packs are on sale) |
@@ -76,7 +76,7 @@ Hashtags as in `CLIPS.md`. Story highlights: Events, Moon Hunts, Hall of Fame, H
 2. `Experience x50 → x80 → … → x1 by level, +50% up to level 50. Skills x10 down to x2. Loot x1. Free premium for everyone. Every rate: [website]/server-info`
 3. `Moon Hunts: Orion the Moonhunter sends you on 64 hunts. Moon Marks buy outfits and mounts no coins can buy. [website]/moonhunts`
 4. `The Hall of Fame keeps the first to every level mark, 243 bosses and ten classic quests. Recognition only: no item, no power. [website]/halloffame`
-5. `Two clients, one account: the Lunaris Client, our official client, with its own Wheel of Destiny and a Helper that attacks only while you play, and the Standard Client for the classic experience. [website]/downloads`
+5. `The Lunaris Client, our official client: the Wheel of Destiny, the Gem Atelier and the Fragment Workshop built in, and a Helper that attacks only while you play. [website]/downloads`
 6. `Bots and cavebots are banned. Up to 2 characters online per person, each played by you. The rules: [website]/rules`
 7. `Premium is free for everyone. VIP is optional: more experience, a little extra power and comfort. Every loyalty title comes with time; VIP bought only gets you there faster. [website]/vip`
 8. `The full moon rises over Grimvale from the 12th to the 15th of every month, and Feroxa comes on the 13th. [website]/events`

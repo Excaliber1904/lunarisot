@@ -640,6 +640,15 @@ foreach ([
 ] as [$pageName, $old, $new]) {
 	$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([$old, $new, $pageName]);
 }
+// D104 (owner, 2026-10-14, playtest chat B): the Lunaris Client is the only client we offer; CipSoft's 15.11 client still
+// works but is neither offered nor supported (the owner's wording). The rules line and the FAQ's client answer (D59's,
+// above) are swapped only while they are exactly our previous text, so a page or answer the owner edited stays.
+$pdo->prepare('UPDATE myaac_pages SET body = REPLACE(body, ?, ?) WHERE name = ?')->execute([
+	'<li><b>Allowed clients:</b> the <b>Lunaris Client</b>, our official client, and the <b>Standard Client</b>, the regular 15.11 game client set up for {{ config.lua.serverName }}. Both are on the <a href="{{ getLink(\'downloads\') }}">Downloads</a> page.</li>',
+	'<li><b>Allowed clients:</b> the <b>Lunaris Client</b>, our official client, on the <a href="{{ getLink(\'downloads\') }}">Downloads</a> page. CipSoft\'s regular 15.11 game client also works, but we don\'t offer it or support it.</li>',
+	'rules']);
+$pdo->prepare('UPDATE `myaac_faq` SET `answer` = ? WHERE `answer` = ?')->execute([(require __DIR__ . '/faq-entries.php')['client'][1],
+	'Both work with the same account and characters (<a href="/downloads">Downloads</a>):<br><b>Lunaris Client</b>: our official client, with the Helper and the Wheel of Destiny built in. Recommended if you are not sure.<br><b>Standard Client</b>: the regular 15.11 game client, the classic experience.']);
 $pdo->exec("UPDATE myaac_menu SET name = 'Who Is Online?' WHERE name = 'Who is Online?'");
 // one word for the creature list: the page, its title and the Guides box say Creatures (owner, wording review W-50)
 $pdo->exec("UPDATE myaac_menu SET name = 'Creatures' WHERE link = 'monsters' AND name = 'Monsters'");

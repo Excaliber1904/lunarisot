@@ -25,17 +25,15 @@ function get(string $path): array
 [$status, $html] = get('/downloads');
 check(str_contains($status, '200'), "/downloads answers ($status)");
 // PC clients only (owner, 2026-10-04, D66: no phone app anywhere on the website for the launch, it comes later)
-check(preg_match_all('/class="dl-client[ "]/', $html) === 2 && !preg_match('/android|\.apk\b|phone memory|play on the go|tablets?/i', $html), 'two client cards (Lunaris Client, Standard Client), and no phone app on the page');
-// the names (owner, 2026-10-03, D32): the Lunaris Client is our official client, the 15.11 client the Standard Client;
-// the Lunaris Client first and "Recommended", the Standard Client second as the "Classic Experience" (owner, D59), never
-// "Recommended" and never "official"
-$ltcAt = strpos($html, '<b>Lunaris Client</b><span class="badge best">Recommended</span>');
-$stdAt = strpos($html, '<b>Standard Client</b><span class="badge">Classic Experience</span>');
-check($ltcAt !== false && $stdAt !== false && $ltcAt < $stdAt && substr_count($html, '>Recommended</span>') === 1 && str_contains($html, '<li>Our official client</li>') && !preg_match('/Game Client|official 15\.11/i', $html), 'the cards: the Lunaris Client first (Recommended, our official client), then the Standard Client (Classic Experience)');
+// one client (owner, 2026-10-14, D104: the Lunaris Client is the only client we offer; playtest chat B)
+check(preg_match_all('/class="dl-client[ "]/', $html) === 1 && !preg_match('/android|\.apk\b|phone memory|play on the go|tablets?/i', $html), 'one client card (the Lunaris Client), and no phone app on the page');
+// the names (owner, 2026-10-03, D32): the Lunaris Client is our official client; one card and no badge (owner,
+// 2026-10-14: "No badge"), and nothing of the Standard Client's card (D104: "Classic Experience", D59)
+check(str_contains($html, '<b>Lunaris Client</b></div>') && str_contains($html, '<li>Our official client</li>') && !str_contains($html, 'class="badge') && !preg_match('/Standard Client|Classic Experience|Recommended|Pick Your Client|Pick a client|Both clients|client\.exe in the bin|Game Client|official 15\.11/i', $html), 'the card: the Lunaris Client, our official client, no badge; nothing of the Standard Client');
 check(!str_contains($html, 'bin\\client.exe</strong>'), "MyAAC's old database page is gone (the plugin's page shows)");
 
 $files = $root . '/website/files/';
-$clientFiles = ['LunarisOT-client.zip' => 'Standard Client', 'LunarisClient-*-windows.zip' => 'Lunaris Client'];
+$clientFiles = ['LunarisClient-*-windows.zip' => 'Lunaris Client'];
 foreach ($clientFiles as $pattern => $label) {
 	$found = glob($files . $pattern) ?: [];
 	usort($found, fn($a, $b) => filemtime($b) <=> filemtime($a));
@@ -49,7 +47,7 @@ foreach ($clientFiles as $pattern => $label) {
 	check(str_contains($html, 'SHA-256: ' . $sha), "$label: shows the file's real SHA-256 ($sha)");
 	check(str_contains($html, number_format(filesize($found[0]) / 1048576, 0) . ' MB'), "$label: shows its size");
 }
-foreach (['How to Start', 'Create an Account', 'Unzip and Start', 'Good to Know', 'Only download the client from this page', 'Get-FileHash'] as $text) {
+foreach (['How to Start', 'Create an Account', 'Unzip and Start', 'start LunarisClient.exe', 'Click Download above', 'Good to Know', 'Only download the client from this page', 'Get-FileHash'] as $text) {
 	check(str_contains($html, $text), "the page says \"$text\"");
 }
 // the checksums and the PowerShell check sit in a closed "For Advanced Players" part, never on the cards (owner, wording
@@ -80,6 +78,19 @@ $apkProbe = $files . 'LunarisClient-0.0-android.apk';
 file_put_contents($apkProbe, 'not offered');
 [, $probeHtml] = get('/downloads');
 unlink($apkProbe);
-check(!str_contains($probeHtml, rawurlencode(basename($apkProbe))) && preg_match_all('/class="dl-client[ "]/', $probeHtml) === 2, 'a phone app file in files/ is never listed');
+check(!str_contains($probeHtml, rawurlencode(basename($apkProbe))) && preg_match_all('/class="dl-client[ "]/', $probeHtml) === 1, 'a phone app file in files/ is never listed');
+// (D104) the Standard Client's zip an earlier upload left in files/ is never listed: a stand-in, newer than any other file,
+// unless a real one is there (it is then left as it is, and checked the same way)
+$stdProbe = $files . 'LunarisOT-client.zip';
+$stdMade = !is_file($stdProbe);
+if ($stdMade) {
+	file_put_contents($stdProbe, 'not offered');
+	touch($stdProbe, time() + 15);
+}
+[, $stdHtml] = get('/downloads');
+if ($stdMade) {
+	unlink($stdProbe);
+}
+check(!str_contains($stdHtml, 'LunarisOT-client') && preg_match_all('/class="dl-client[ "]/', $stdHtml) === 1, "the Standard Client's zip in files/ is never listed (D104)");
 echo $failed === 0 ? "DONE all passed\n" : "DONE $failed failed\n";
 exit($failed === 0 ? 0 : 1);

@@ -17,7 +17,9 @@ return [
 	'account' => ['How do I make an account?',
 		'Go to <a href="/account/create">Create Account</a>: an e-mail address, a password and the name of your first character.<br>In the game you log in with the same e-mail and password.'],
 	'client' => ['Which client should I download?',
-		'Both work with the same account and characters (<a href="/downloads">Downloads</a>):<br><b>Lunaris Client</b>: our official client, with the Helper and the Wheel of Destiny built in. Recommended if you are not sure.<br><b>Standard Client</b>: the regular 15.11 game client, the classic experience.'],
+		// D104 (owner, 2026-10-14): the Lunaris Client is the only client we offer; CipSoft's still works, not offered (the
+		// bootstrap swaps this in for the D59 answer while that one is unedited)
+		'The <b>Lunaris Client</b>, our official client, with the Helper and the Wheel of Destiny built in: <a href="/downloads">Downloads</a>.<br>CipSoft\'s regular 15.11 game client also works with your account, but we don\'t offer it or support it.'],
 	'phone' => ['Can I play on my phone?',
 		// D66 (owner, 2026-10-04): no phone app on the website for the launch, it comes later (the bootstrap swaps this in
 		// while an answer is still the first text, which offered the phone app)

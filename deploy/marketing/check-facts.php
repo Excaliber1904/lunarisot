@@ -175,8 +175,9 @@ $facts['world.save'] = function () {
 	return fact(substr($v, 0, 5) . ' US Eastern', 'deploy/config-settings.lua', $n);
 };
 
-// clients (the Downloads page's cards; D59, 2026-10-03: the Lunaris Client is "Recommended", its first bullet "Our
-// official client"; the Standard Client's badge is "Classic Experience")
+// the client (the Downloads page's card: the Lunaris Client, its first bullet "Our official client", D32; the owner's D104,
+// 2026-10-14: the only client we offer, so the Standard Client's card and both badges are gone, and with them the facts
+// client.standard, client.classic and client.recommended; the texts below may not bring them back)
 $dl = 'website/plugins/lunaris-client/pages/downloads.php';
 $facts['client.official'] = function () use ($dl) {
 	[, $n] = find($dl, "/\\['Our official client'/");
@@ -186,18 +187,6 @@ $facts['client.official'] = function () use ($dl) {
 		}
 	}
 	throw new RuntimeException("$dl: no client card above line $n");
-};
-$facts['client.standard'] = function () use ($dl) {
-	[$m, $n] = find($dl, "/\\\$client\('official', \d+, '([^']+)'/");
-	return fact($m[1], $dl, $n);
-};
-$facts['client.classic'] = function () use ($dl) {
-	[$m, $n] = find($dl, "/\\\$client\('official', \d+, '[^']+', '([^']+)'/");
-	return fact($m[1], $dl, $n);
-};
-$facts['client.recommended'] = function () use ($dl) {
-	[$m, $n] = find($dl, "/\\\$client\('\w+', \d+, '([^']+)', 'Recommended'/");
-	return fact($m[1], $dl, $n);
 };
 $facts['client.wheel'] = function () use ($dl) {
 	[$m, $n] = find($dl, "/'(Wheel of Destiny[^']*)'/");
@@ -707,12 +696,14 @@ if ($site !== null) {
 			$out('FAIL', "page /moonhunts does not show \"$hunts hunts\"");
 			$fail++;
 		}
-		$rec = $facts['client.recommended']()['value'];
-		if (preg_match('/' . preg_quote($rec, '/') . '\s*Recommended/', page('/downloads'))) {
-			$out('OK', "page /downloads: the $rec is Recommended");
+		// (D104) the Downloads page offers one client, ours, and names no other (page() reads the page's text)
+		$official = $facts['client.official']()['value'];
+		$downloads = page('/downloads');
+		if (preg_match('/' . preg_quote($official, '/') . '\s*Our official client/', $downloads) && substr_count($downloads, 'Our official client') === 1 && !preg_match('/Standard Client|Classic Experience|Recommended/i', $downloads)) {
+			$out('OK', "page /downloads offers the $official only");
 			$ok++;
 		} else {
-			$out('FAIL', "page /downloads does not mark the $rec Recommended");
+			$out('FAIL', "page /downloads does not offer the $official alone");
 			$fail++;
 		}
 	} catch (Throwable $e) {
@@ -772,7 +763,7 @@ $placeholders = ['website', 'support e-mail', 'invite', 'youtube', 'tiktok', 'in
 $banned = [
 	'/official 15\.11/i' => 'the 15.11 client is the "Standard Client", never "official" (D32)',
 	'/official (tibia|cipsoft)/i' => 'the Lunaris Client is our official client (D32)',
-	'/Standard Client[^.\n]{0,40}recommended|recommended[^.\n]{0,20}Standard Client/i' => 'the Lunaris Client is the recommended one; the Standard Client is the "Classic Experience" (D59)',
+	'/\bStandard Client\b|Classic Experience|\b(two|both) clients\b|pick (a|your) client/i' => 'the Lunaris Client is the only client we offer (owner, D104, 2026-10-14): no Standard Client, no "two clients"',
 	'/classic world, done right/i' => 'the old tagline the owner called cheesy; use "Real map. Fair play. No wipes."',
 	'/tibia coins?/i' => 'our store coins are Lunari',
 	'/\bTibiaOT\b/' => 'TibiaOT is the internal name; players see LunarisOT',

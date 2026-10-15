@@ -63,8 +63,10 @@ check(str_contains($status, '200') && is_array($live) && count($live) === count(
 $types = array_filter($http_response_header ?? [], fn($h) => stripos($h, 'Content-Type: application/json') === 0);
 check((bool)$types, 'served as JSON');
 
-$ini = file_get_contents($root . '/deploy/build-bundle.ps1');
-check(str_contains($ini, '"hintsUrl=$base/client/hints"'), 'the player client zip points hintsUrl at the website');
+// the client we ship reads them from the website (playtest chat B, 2026-10-14: since the owner's D104 the Lunaris Client
+// is the only one; the Standard Client's zip, whose config.ini set hintsUrl, is no longer built)
+$build = file_get_contents($root . '/deploy/ltc/build-ltc.ps1');
+check(str_contains($build, 'hints = `"$WebsiteUrl/client/hints`"'), 'the Lunaris Client points its hints at the website (build-ltc.ps1)');
 
 echo $failed ? "$failed check(s) failed\n" : "The Hint panel is correct\n";
 exit($failed ? 1 : 0);

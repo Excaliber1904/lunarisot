@@ -1,8 +1,9 @@
 # Builds the VPS upload bundle (deploy\out\tibiaot-bundle.tar.gz) from this tested local setup.
-# With -Domain it also builds the player clients, pointed at https://<domain>/login.php: the game client zip and the
-# Lunaris Client zip and its Android APK (deploy\ltc\build-ltc.ps1 -Android, when the signing key is on this PC), each with a
-# .sha256 file. The website's Downloads page lists whatever
-# client files are in its files/ folder, with sizes and checksums.
+# With -Domain it also builds the player client, pointed at https://<domain>/login.php: the Lunaris Client zip with a
+# .sha256 file. The website's Downloads page lists the client file in its files/ folder, with its size and checksum.
+# (The owner, D104, 2026-10-14: the Lunaris Client is the only client we offer. The Standard Client's zip,
+# LunarisOT-client.zip, CipSoft's 15.11 client with our addresses and game key, is no longer built: its lines are in git
+# before playtest chat B's B5 commit; deploy\patch-standard-client.ps1 still sets the key in this PC's reference copy.)
 #
 #   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1
 #   powershell -ExecutionPolicy Bypass -File deploy\build-bundle.ps1 -Domain play.example.com [-Trust stable-b,stable-c -Key stable-b]
@@ -60,6 +61,7 @@ New-Item -ItemType Directory -Force $Stage | Out-Null
 # M1, 2026-10-08: the bundle of 2026-10-07 and a Lunaris Client zip with all 26 held objects sat at those names). The
 # owner's copy of the Lunaris Client (<Out>\LunarisClient) stays: only a -Domain build replaces it
 $previous = "$Build\previous"
+# (the Standard Client's zip too, which an earlier build made: no longer built since D104, and never uploaded again)
 foreach ($name in 'tibiaot-bundle.tar.gz', 'tibiaot-bundle.tar.gz.sha256', 'LunarisOT-client.zip', 'LunarisOT-client.zip.sha256',
 	'LunarisClient-4.1-windows.zip', 'LunarisClient-4.1-windows.zip.sha256', 'update-upload') {
 	if (Test-Path -LiteralPath "$Out\$name") {
@@ -286,43 +288,11 @@ if ($Domain -and -not (Test-Path $gameKeyFile)) {
 }
 if ($Domain) {
 	if ($Domain -notmatch '^[A-Za-z0-9.-]+$') { throw "Invalid domain: $Domain" }
-	Write-Host "Client: building LunarisOT-client for https://$Domain"
-	# ($Build's own path, written out: deploy\ltc\feasibility\package-run.ps1 runs the lines from here to the config.ini step)
-	$cs = "$Out\build-$Stamp\LunarisOT-client"
-	# the release copy without this PC's personal files, and only the package's assets (deploy\ltc\client-assets.ps1)
-	$staged = New-StandardClientStage -Client $releaseClient -To $cs
-	Write-Host ("  assets: {0} files the catalog names, {1} map files, the catalog, assets.json and its .sha256; left out: {2} files" -f $staged.Named, $staged.Maps, $staged.LeftOut.Count)
-
-	$ini = [IO.File]::ReadAllText("$releaseClient\conf\config.ini.original")
 	$base = "https://$Domain"
-	$ini = $ini -replace 'http://127\.0\.0\.1/{0,2}', "$base/"
-	$ini = $ini -replace '(?m)^(loginWebService|clientWebService|accountCreationClientServices)=.*$', "`$1=$base/login.php"
-	$ini = $ini -replace '(?m)^createAccountUrl=.*$', "createAccountUrl=$base/account/create"
-	$ini = $ini -replace '(?m)^lostAccountUrl=.*$', "lostAccountUrl=$base/account/lost"
-	$ini = $ini -replace '(?m)^accessAccountUrl=.*$', "accessAccountUrl=$base/account/manage"
-	# the login screen's Hint panel: next events and LunarisOT tips (website/plugins/lunaris-client)
-	$ini = $ini -replace '(?m)^hintsUrl=.*$', "hintsUrl=$base/client/hints"
-	[IO.File]::WriteAllText("$cs\conf\config.ini", $ini, (New-Object Text.UTF8Encoding $false))
-	if ($ini -match '127\.0\.0\.1') { throw "config.ini still references 127.0.0.1" }
-	# the server's own game key instead of the OTServ key (on the staged copy; this PC's client keeps its own)
-	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\patch-standard-client.ps1" -Exe "$cs\bin\client.exe" -KeyFile $gameKeyFile
-	if ($LASTEXITCODE -ne 0) { throw "the Standard Client's game key could not be set" }
-	if (Test-Path "$cs\bin\client.exe.otkey") { [IO.File]::Delete("$cs\bin\client.exe.otkey") }
-	# the release check on the Standard Client's files, before its zip
-	$chk = Invoke-Native $bossSprites @('release-check', '-list', $ReleaseList, '-src', $launchSources, '-server', $releaseServer, '-assets', "$cs\assets", '-files', $cs)
-	$chk.Lines | ForEach-Object { "  $_" }
-	if ($chk.Exit -ne 0) { throw 'the release check found held content in the Standard Client''s files: no zip is made (listed above)' }
 
-	$zip = "$Out\LunarisOT-client.zip"
-	tar -a -cf $zip -C (Split-Path $cs) LunarisOT-client
-	if ($LASTEXITCODE -ne 0) { throw "zip failed" }
-	$hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-	"{0}  LunarisOT-client.zip" -f $hash | Set-Content -Encoding ascii "$zip.sha256"
-	Write-Host ("  {0:N0} MB  {1}  sha256 {2}" -f ((Get-Item $zip).Length / 1MB), $zip, $hash)
-	Select-String "$cs\conf\config.ini" -Pattern '^(loginWebService|clientWebService|createAccountUrl)=' | ForEach-Object { "  " + $_.Line }
-
+	# (D104, 2026-10-14: no Standard Client zip any more, see the top; the Lunaris Client is the one client built here)
 	# the Lunaris Client (OTClient with our helpers, deploy\ltc): needs the OTClient release files in otclient\<version>
-	# (downloaded once with the owner's approval); same login address and website as the game client
+	# (downloaded once with the owner's approval); pointed at the domain's login address and website
 	if (Test-Path "$R\otclient\4.1\otclient-windows-solution-opengl.zip") {
 		Write-Host "Client: building the Lunaris Client for https://$Domain"
 		# our own exe (D73; deploy\ltc\build-otc.ps1 makes it): crash reports, Remember Me protected by Windows and our C++

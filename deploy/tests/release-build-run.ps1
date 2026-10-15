@@ -1,9 +1,9 @@
 # The release build's proof (the release build chat, 2026-10-07; the owner's D93, D99, D100, D101;
-# deploy/RELEASE-BUILD-CHAT-PROMPT.md part D). deploy\build-bundle.ps1 builds the VPS bundle and both client packages
+# deploy/RELEASE-BUILD-CHAT-PROMPT.md part D). deploy\build-bundle.ps1 builds the VPS bundle and the client package
 # (-Domain release-test.invalid, the test key, the test update channel) from a scratch copy of client\ and of the
 # committed server files, both carrying all our content as they do today; then:
-#   - nothing held reaches any artifact: the bundle's server files and creature pictures, the Standard Client's zip, the
-#     Lunaris Client's zips, the update feed's upload folder (tools\boss-sprites release-check, deploy\release\
+#   - nothing held reaches any artifact: the bundle's server files and creature pictures, the Lunaris Client's zips, the
+#     update feed's upload folder, and no Standard Client zip at all since D104 (playtest chat B, 2026-10-14) (tools\boss-sprites release-check, deploy\release\
 #     release-datapack.php check), the bundle's release-held.txt and install.sh, the Hall of Phases in;
 #   - the build stops and packs nothing when a held piece is let in on purpose (five ways: the custom creatures still
 #     spawned, a held global smuggled in, an item id of ours, a paused source launched, a client whose install record is
@@ -209,11 +209,9 @@ try {
 		$c = Invoke-Native $boss @('release-check', '-list', $list, '-src', "$R\deploy\assets\lunaris", '-server', $bundleApp, '-assets', "$Scratch\old-standard\LunarisOT-client\assets", '-files', "$Scratch\old-standard\LunarisOT-client")
 		Check ($c.Exit -eq 0) "today's Standard Client package holds nothing held ($(@($c.Lines | Where-Object { $_ -match 'HELD' }).Count) held)"
 	} else {
-		New-Item -ItemType Directory -Force "$x\standard" | Out-Null
-		tar -xf "$out\LunarisOT-client.zip" -C "$x\standard"
-		$c = Invoke-Native $boss @('release-check', '-list', $list, '-src', "$R\deploy\assets\lunaris", '-server', $bundleApp, '-assets', "$x\standard\LunarisOT-client\assets", '-files', "$x\standard\LunarisOT-client")
-		Check ($c.Exit -eq 0) "the Standard Client's zip holds nothing held ($(@($c.Lines | Where-Object { $_ -match 'HELD' }).Count) held)"
-		Check (-not (Get-ChildItem "$x\standard" -Recurse -File -Filter 'clientoptions.json')) 'the Standard Client''s zip holds no personal settings'
+		# (playtest chat B, 2026-10-14: the owner's D104, the Lunaris Client is the only client we offer) no Standard Client
+		# zip is made: the earlier one at its name was moved aside above, and none takes its place
+		Check (-not (Test-Path "$out\LunarisOT-client.zip") -and -not (Test-Path "$out\LunarisOT-client.zip.sha256")) 'no Standard Client zip is made (D104)'
 		$zips = @(Get-ChildItem $out -Filter 'LunarisClient-*-windows.zip')
 		Check ($zips.Count -ge 1) "the Lunaris Client's zip is made ($($zips.Name -join ', '))"
 		foreach ($z in $zips) {

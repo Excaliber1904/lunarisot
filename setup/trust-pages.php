@@ -32,7 +32,7 @@ return [
 <h3>1. Play the Game Yourself</h3>
 <ul>
 <li><b>No bots.</b> Bots, cavebots, macros and any other program that plays for you are banned.</li>
-<li><b>Allowed clients:</b> the <b>Lunaris Client</b>, our official client, and the <b>Standard Client</b>, the regular 15.11 game client set up for {{ config.lua.serverName }}. Both are on the <a href="{{ getLink('downloads') }}">Downloads</a> page.</li>
+<li><b>Allowed clients:</b> the <b>Lunaris Client</b>, our official client, on the <a href="{{ getLink('downloads') }}">Downloads</a> page. CipSoft's regular 15.11 game client also works, but we don't offer it or support it.</li>
 <li><b>The Helper in the Lunaris Client is allowed.</b> It can heal and cure you, use potions, runes and food, keep haste and magic shield up, keep your ring and amulet on, change gold, skin corpses, and train your skills and magic level.</li>
 <li><b>The Helper may attack monsters only while you are at the keyboard.</b> After 5 minutes without a key press, click or tap, its attacks (auto-target, attack spells and runes) stop by themselves. After 15 minutes the whole Helper stops, except exercise training.</li>
 <li><b>The Helper never walks for you and never attacks players.</b> In arenas it pauses completely, healing too, so fights between players stay fair.</li>

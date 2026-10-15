@@ -5,7 +5,10 @@
 #   3. deploy\tests\install-release-check.ps1: install.sh moves held files out on a re-run, turns custom maps on;
 #   4. deploy\tests\release-stamp-check.ps1: the players' Lunaris Client only through the release check (build-ltc.ps1,
 #      release-update.ps1 -Channel stable, make-installer.ps1);
-#   5. deploy\tests\release-build-run.ps1: the whole bundle and both client packages from scratch copies (several
+#   4b. deploy\tests\p4_downloads_page.php: the website's Downloads page offers the Lunaris Client only, with its real
+#      size and checksum (playtest chat B, 2026-10-14: D104); needs the website, writes probe files into website\files\
+#      and removes them;
+#   5. deploy\tests\release-build-run.ps1: the whole bundle and the client package from scratch copies (several
 #      minutes; -Quick leaves it out);
 #   6. -Live (and not -Quick): the release server and a release client on it, from step 5's kept output: release-server-
 #      run.ps1 -Setup, -Start, -Test (deploy\tests\rel_release_server.lua), release-client-run.ps1 (the Market, the
@@ -44,6 +47,8 @@ try {
 Report 'deploy\tests\release_datapack_test.php' $LASTEXITCODE
 Report 'deploy\tests\install-release-check.ps1' (Invoke-Ps "$R\deploy\tests\install-release-check.ps1")
 Report 'deploy\tests\release-stamp-check.ps1' (Invoke-Ps "$R\deploy\tests\release-stamp-check.ps1")
+& "$R\tools\php\php.exe" "$R\deploy\tests\p4_downloads_page.php"
+Report 'deploy\tests\p4_downloads_page.php' $LASTEXITCODE
 if (-not $Quick) {
 	$runArgs = if ($Live) { @('-Keep') } else { @() }
 	$code = Invoke-Ps "$R\deploy\tests\release-build-run.ps1" $runArgs

@@ -3,13 +3,14 @@
 # satellite-*, subarea-*: the Cyclopedia's map and the minimap), the catalog itself, and assets.json with its .sha256
 # from the folder's root. Nothing else in assets\ ships: since a boss install (tools\boss-sprites, deploy/BOSS-SPRITES.md)
 # the folder also holds CipSoft's base appearances and staticdata, which the catalog no longer names, and the tool's own
-# lunaris-* files. Used by deploy\ltc\build-ltc.ps1 (the Lunaris Client) and deploy\build-bundle.ps1 (the Standard
-# Client's zip). Dot-source it (no param block: a dot-sourced script's parameters become the caller's variables):
+# lunaris-* files. Used by deploy\ltc\build-ltc.ps1 (the Lunaris Client) and deploy\build-bundle.ps1 (the release copy;
+# its Standard Client zip until the owner's D104, 2026-10-14). Dot-source it (no param block: a dot-sourced script's parameters become the caller's variables):
 #   . "$PSScriptRoot\client-assets.ps1"
 #   $pkg = Get-ClientPackageAssets -Client <client folder>
 #   Copy-ClientPackageAssets -Package $pkg -AssetsTo <folder> -RootTo <folder>
 #   Assert-ClientPackageAssets -Package $pkg -AssetsDir <folder> [-RootInAssets] [-Except 'minimap-*']
-#   New-StandardClientStage -Client <client folder> -To <folder>   (the Standard Client's zip folder, build-bundle.ps1)
+#   New-StandardClientStage -Client <client folder> -To <folder>   (the Standard Client's zip folder: build-bundle.ps1 until
+#     D104; the tests' -Old runs of an earlier commit, package-run.ps1 and release-build-run.ps1)
 # The test: deploy\ltc\feasibility\package-run.ps1 (a scratch copy of the client with the tool's test install).
 
 # the map files the clients read by name, which the catalog does not list
@@ -152,11 +153,12 @@ function Assert-ClientPackageAssets($Package, [string]$AssetsDir, [switch]$RootI
 	if ($missing.Count) { throw "the package's $AssetsDir lacks $($missing.Count) file(s) of the catalog ($(($missing | Select-Object -First 5) -join ', '))" }
 }
 
-# the Standard Client's zip folder (deploy\build-bundle.ps1 then sets its addresses and its game key): the client folder
-# without this PC's personal files, and with only the package's assets. Never ship this PC's own client data:
-# conf\clientoptions.json holds the login e-mail, hotkeys and settings; characterdata, minimap, screenshots, crashdump and
-# log are personal; cache held CipSoft's news (Compendium), OTServBR's example events and old online numbers, read-only,
-# so the client never replaced them with ours. A fresh client creates all of them itself. Returns the package.
+# the Standard Client's zip folder (deploy\build-bundle.ps1 then set its addresses and its game key, until D104): the
+# client folder without this PC's personal files, and with only the package's assets. Never ship this PC's own client
+# data: conf\clientoptions.json holds the login e-mail, hotkeys and settings; characterdata, minimap, screenshots,
+# crashdump and log are personal; cache held CipSoft's news (Compendium), OTServBR's example events and old online
+# numbers, read-only, so the client never replaced them with ours. A fresh client creates all of them itself. Returns the
+# package.
 function New-StandardClientStage([string]$Client, [string]$To) {
 	$package = Get-ClientPackageAssets -Client $Client
 	$Client = $package.Client

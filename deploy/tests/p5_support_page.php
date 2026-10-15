@@ -186,12 +186,13 @@ $downloadsLib = (string)file_get_contents("$root/website/plugins/lunaris-client/
 check(!preg_match('/android|\.apk/i', plain($downloads) . $a('Can I play on my phone?')) && !preg_match("~'pattern' => '[^']*\.apk'~", $downloadsLib)
 	&& str_contains($a('Can I play on my phone?'), 'Not for now. LunarisOT is played on a Windows PC: Downloads.'),
 	'phones: the FAQ says the game is played on a Windows PC, and Downloads offers no phone app (D66)');
-// D59 (owner, 2026-10-03): the Lunaris Client is "Recommended" on Downloads, the Standard Client the "Classic
-// Experience"; the FAQ says the same
-check(preg_match('~<b>Lunaris Client</b>\s*<span class="badge[^"]*">Recommended</span>~', $downloads) === 1 && preg_match('~<b>Standard Client</b>\s*<span class="badge[^"]*">Classic Experience</span>~', $downloads) === 1
-	&& str_contains($a('Which client should I download?'), 'Lunaris Client: our official client, with the Helper and the Wheel of Destiny built in. Recommended if you are not sure.')
-	&& str_contains($a('Which client should I download?'), 'Standard Client: the regular 15.11 game client, the classic experience.') && !str_contains($downloads, 'Standard Client</b><span class="badge best">'),
-	'clients: the Lunaris Client, our official client, recommended (on Downloads and in the FAQ); the Standard Client the classic experience (D59, D32)');
+// D104 (owner, 2026-10-14, playtest chat B): the Lunaris Client is the only client we offer (one card on Downloads, no
+// badge); the FAQ says so, and that CipSoft's 15.11 client still works but is not offered or supported
+check(str_contains($downloads, '<b>Lunaris Client</b></div>') && !str_contains($downloads, 'Standard Client') && !str_contains($downloads, 'class="badge')
+	&& str_contains($a('Which client should I download?'), 'The Lunaris Client, our official client, with the Helper and the Wheel of Destiny built in')
+	&& str_contains($a('Which client should I download?'), 'regular 15.11 game client also works with your account')
+	&& !preg_match('/Standard Client|Recommended|classic experience/i', $a('Which client should I download?')),
+	'clients: the Lunaris Client, our official client, the only one offered (on Downloads and in the FAQ); CipSoft\'s still works (D104, D32)');
 // the Lunaris Client's problem reports (client launch chat, owner 2026-10-04; deploy/PLAYER-REPORTS.md): the menu path the
 // client has and a report number the login server could give (LR- and six of its letters)
 $reportsLua = (string)@file_get_contents("$root/deploy/ltc/client/modules/client_reports/reports.lua");
