@@ -97,6 +97,11 @@ $scripts = @(
 	# (engine chat M, 2026-10-14: m08, a trade moves both items or neither; two throwaway knights, "Gold Tester" and
 	# "Trade Tester", on Bot Tester 3's and 4's accounts, played by one scripted client, made and removed by the script)
 	@{ Name = 'em_trade'; Always = $true; Verdict = $true; Args = @('-Server', '2') },
+	# (engine chat M, 2026-10-15: m10, a failed save never leaves its keys without its items; a throwaway knight, "Gold
+	# Tester", played by a scripted client; triggers on its own row and test keys only; -Crash kills server 2 with the
+	# tester online and starts it again)
+	@{ Name = 'em_kv_held'; Always = $true; Verdict = $true },
+	@{ Name = 'em_kv_held'; Verdict = $true; Args = @('-Crash') },
 	# (engine chat M, 2026-10-14: its spawn fixes' tests, listed in the script's header; it restarts server 2 once per
 	# spawn rate and once at the end, on a copy of its data\json folder whose events.json holds one event of the rate,
 	# the folder's link put back and checked)

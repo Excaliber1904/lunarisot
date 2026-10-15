@@ -1,0 +1,287 @@
+diff --git a/src/io/iologindata.cpp b/src/io/iologindata.cpp
+index daba8d4..8497c2f 100644
+--- a/src/io/iologindata.cpp
++++ b/src/io/iologindata.cpp
+@@ -103,6 +103,13 @@ bool IOLoginData::loadPlayer(const std::shared_ptr<Player> &player, const DBResu
+ 	}
+ 
+ 	try {
++		// LunarisOT (m10, its review): the player comes from the database again, so its keys do too: a failed save's
++		// changes are dropped (KVStore::dropFailedSave) before anything below reads a key. Never while it is online (its
++		// next save writes them with its items)
++		if (const auto guid = result->getNumber<uint32_t>("id"); !g_game().getPlayerByGUID(guid)) {
++			g_kv().dropFailedSave(fmt::format("player.{}", guid));
++		}
++
+ 		// First
+ 		if (!IOLoginDataLoad::loadPlayerBasicInfo(player, result)) {
+ 			g_logger().warn("[{}] - Failed to load player basic info", __FUNCTION__);
+@@ -196,11 +203,8 @@ void IOLoginData::loadOnlyDataForOnlinePlayer(const std::shared_ptr<Player> &pla
+ }
+ 
+ namespace {
+-	// LunarisOT (j02): the player's own keys (player.<guid>.*) and its account's (account.<id>.*) that changed since they
+-	// were last written, as the last step of the player's save (the steps above set keys too): after a crash its items
+-	// and its progress in the key-value store (boss cooldowns, quest flags, titles, streaks...) come from the same save.
+-	// They used to wait for the server save (hourly), also for players who had logged out.
+-	void savePlayerKV(const std::shared_ptr<Player> &player, std::vector<KVStore::SavedChange> &written) {
++	// LunarisOT (j02, m10): the owners of a player's keys in the key-value store: the player and its account
++	std::vector<std::string> keyOwners(const std::shared_ptr<Player> &player) {
+ 		std::vector<std::string> owners;
+ 		if (player->getGUID() != 0) {
+ 			owners.emplace_back(fmt::format("player.{}", player->getGUID()));
+@@ -208,6 +212,15 @@ namespace {
+ 		if (player->getAccountId() != 0) {
+ 			owners.emplace_back(fmt::format("account.{}", player->getAccountId()));
+ 		}
++		return owners;
++	}
++
++	// LunarisOT (j02): the player's own keys (player.<guid>.*) and its account's (account.<id>.*) that changed since they
++	// were last written, as the last step of the player's save (the steps above set keys too): after a crash its items
++	// and its progress in the key-value store (boss cooldowns, quest flags, titles, streaks...) come from the same save.
++	// They used to wait for the server save (hourly), also for players who had logged out.
++	void savePlayerKV(const std::shared_ptr<Player> &player, std::vector<KVStore::SavedChange> &written) {
++		const auto owners = keyOwners(player);
+ 		// LunarisOT (k02): a key the database refuses is undone alone behind a savepoint and stays to be written; the save
+ 		// goes on. Thrown here, it failed the player's whole save, the logout's too, until the key was gone (finding (60))
+ 		if (!owners.empty() && !g_kv().saveOwnerKeys(owners, written)) {
+@@ -217,6 +230,17 @@ namespace {
+ }
+ 
+ bool IOLoginData::savePlayer(const std::shared_ptr<Player> &player) {
++	// LunarisOT (m10, engine chat K's finding (1)): while this save is under way, and after it if it fails until a save of
++	// the player commits, the server save leaves the player's and its account's changes made until then to the player's
++	// own save (KVStore::beginOwnersSave); ended on every way out
++	struct OwnersSave {
++		std::vector<std::string> owners;
++		bool committed = false;
++		~OwnersSave() {
++			g_kv().endOwnersSave(owners, committed);
++		}
++	} ownersSave { player ? keyOwners(player) : std::vector<std::string> {} };
++	g_kv().beginOwnersSave(ownersSave.owners);
+ 	try {
+ 		std::vector<KVStore::SavedChange> keysWritten;
+ 		bool success = DBTransaction::executeWithinTransaction([player, &keysWritten]() {
+@@ -232,6 +256,7 @@ bool IOLoginData::savePlayer(const std::shared_ptr<Player> &player) {
+ 		} else {
+ 			// LunarisOT (j02): committed: these keys are clean now (unless they changed again meanwhile)
+ 			g_kv().markSaved(keysWritten);
++			ownersSave.committed = true; // LunarisOT (m10)
+ 		}
+ 
+ 		return success;
+diff --git a/src/kv/kv.cpp b/src/kv/kv.cpp
+index 46a95b2..2a2d6f7 100644
+--- a/src/kv/kv.cpp
++++ b/src/kv/kv.cpp
+@@ -341,8 +341,81 @@ void KVStore::markSaved(const std::vector<SavedChange> &written) {
+ 	}
+ }
+ 
+-std::vector<std::pair<std::string, ValueWrapper>> KVStore::snapshotAll(std::vector<SavedChange> &changes) {
++void KVStore::beginOwnersSave(const std::vector<std::string> &owners) {
++	std::scoped_lock lock(mutex_);
++	for (const auto &owner : owners) {
++		++savesUnderWay_[owner];
++	}
++}
++
++void KVStore::endOwnersSave(const std::vector<std::string> &owners, bool committed) {
++	std::scoped_lock lock(mutex_);
++	for (const auto &owner : owners) {
++		if (const auto it = savesUnderWay_.find(owner); it != savesUnderWay_.end() && --it->second == 0) {
++			savesUnderWay_.erase(it);
++		}
++		if (committed) {
++			// (it wrote every change of the owner made before it, those of a failed save too)
++			failedOwners_.erase(owner);
++		} else {
++			// (every change until now: saves run on the dispatcher, so these are the player's and the save's own)
++			failedOwners_[owner] = changeCounter_;
++		}
++	}
++}
++
++void KVStore::dropFailedSave(const std::string &owner) {
++	std::vector<std::pair<std::string, uint64_t>> keys;
++	{
++		std::scoped_lock lock(mutex_);
++		const auto failed = failedOwners_.find(owner);
++		if (failed == failedOwners_.end() || savesUnderWay_.contains(owner)) {
++			return;
++		}
++		const uint64_t covered = failed->second;
++		failedOwners_.erase(failed);
++		if (const auto ownerIt = changed_.find(owner); ownerIt != changed_.end()) {
++			for (const auto &[key, change] : ownerIt->second) {
++				if (change <= covered) {
++					keys.emplace_back(key, change);
++				}
++			}
++		}
++	}
++	// the database's values, read without this lock (the server save takes it while it holds the database's)
++	std::vector<std::optional<ValueWrapper>> values;
++	values.reserve(keys.size());
++	for (const auto &[key, change] : keys) {
++		values.push_back(isStorableKey(key) ? load(key) : std::nullopt);
++	}
++	std::scoped_lock lock(mutex_);
++	for (size_t i = 0; i < keys.size(); ++i) {
++		const auto &[key, change] = keys[i];
++		const auto ownerIt = changed_.find(owner);
++		if (ownerIt == changed_.end()) {
++			break;
++		}
++		// (changed again meanwhile: that change stays)
++		if (const auto it = ownerIt->second.find(key); it == ownerIt->second.end() || it->second != change) {
++			continue;
++		}
++		// the database's value, nothing to write; a key it gave no value for (no row, or a read that failed: the same
++		// answer, its review) leaves memory, so the next read asks the database again
++		if (values[i]) {
++			setLocked(key, *values[i], false);
++		} else if (const auto it = store_.find(key); it != store_.end()) {
++			lruQueue_.erase(it->second.second);
++			store_.erase(it);
++		}
++		forgetChangeLocked(key);
++		removed_.erase(key);
++	}
++}
++
++std::vector<std::pair<std::string, ValueWrapper>> KVStore::snapshotAll(std::vector<SavedChange> &changes, size_t &leftOut, size_t &heldOut) {
+ 	std::vector<std::pair<std::string, ValueWrapper>> entries;
++	leftOut = 0;
++	heldOut = 0;
+ 	std::scoped_lock lock(mutex_);
+ 	entries.reserve(store_.size());
+ 	for (const auto &[key, value] : store_) {
+@@ -350,11 +423,31 @@ std::vector<std::pair<std::string, ValueWrapper>> KVStore::snapshotAll(std::vect
+ 		if (value.first.isDeleted() && !removed_.contains(key)) {
+ 			continue;
+ 		}
++		// LunarisOT (m10): a player's or an account's key goes with its owner's save (j02): here only one changed since,
++		// and none of an owner whose save is under way or failed. (A key without an owner has no change list: all go.)
++		if (const auto owner = ownerOf(key); !owner.empty()) {
++			const uint64_t* change = nullptr;
++			if (const auto ownerIt = changed_.find(owner); ownerIt != changed_.end()) {
++				if (const auto it = ownerIt->second.find(key); it != ownerIt->second.end()) {
++					change = &it->second;
++				}
++			}
++			if (!change) {
++				++leftOut;
++				continue;
++			}
++			if (isHeldLocked(owner, *change)) {
++				++heldOut;
++				continue;
++			}
++		}
+ 		entries.emplace_back(key, value.first);
+ 	}
+ 	for (const auto &[owner, ownerKeys] : changed_) {
+ 		for (const auto &[key, change] : ownerKeys) {
+-			changes.push_back({ owner, key, change });
++			if (!isHeldLocked(owner, change)) { // (LunarisOT, m10)
++				changes.push_back({ owner, key, change });
++			}
+ 		}
+ 	}
+ 	// LunarisOT (k04): the removals of keys without an owner (a player's or an account's are listed above, with the same
+diff --git a/src/kv/kv.hpp b/src/kv/kv.hpp
+index 373b5ae..6059c2b 100644
+--- a/src/kv/kv.hpp
++++ b/src/kv/kv.hpp
+@@ -139,6 +139,23 @@ public:
+ 	// LunarisOT (j02): after the commit of the save that wrote them (a change made since stays to be written);
+ 	// LunarisOT (k04): a removal written is not sent again
+ 	void markSaved(const std::vector<SavedChange> &written);
++	/**
++	 * @brief LunarisOT (m10, engine chat K's finding (1)): a player's save of these owners ("player.<guid>", "account.<id>")
++	 * begins, and ends committed or not. While a save of an owner is under way, and after one failed until one commits,
++	 * the server save leaves the owner's changes made until that save ended to the owner's own save (the save sets keys
++	 * itself: the wheel's gems, the Exiva settings), so they never reach the database without the items and the gold of
++	 * the save they belong to (after a failed save it wrote them: a wheel gem without its gold); later changes go as
++	 * before. A count, because two characters of one account are saved at once (SaveManager::saveAll).
++	 */
++	void beginOwnersSave(const std::vector<std::string> &owners);
++	void endOwnersSave(const std::vector<std::string> &owners, bool committed);
++	/**
++	 * @brief LunarisOT (m10, its review): the player is loaded again from the database (a login, an offline load), so
++	 * the changes of its failed save are dropped: each such key reads the database's value again, as its items and gold
++	 * do (kept, they went in with its next good save, beside the items of before: a gem revealed twice for one payment).
++	 * A change made after that save stays. Nothing happens while a save of the owner is under way.
++	 */
++	void dropFailedSave(const std::string &owner);
+ 	// LunarisOT (j02): "player.<guid>" or "account.<id>" for a key under one of them, otherwise empty
+ 	static std::string ownerOf(std::string_view key);
+ 
+@@ -165,8 +182,11 @@ protected:
+ 		return copy;
+ 	}
+ 
+-	// LunarisOT (j02): every value, and the changes not yet written, copied under one lock (the server save)
+-	std::vector<std::pair<std::string, ValueWrapper>> snapshotAll(std::vector<SavedChange> &changes);
++	// LunarisOT (j02): every value, and the changes not yet written, copied under one lock (the server save).
++	// LunarisOT (m10): of a player's or an account's keys only those changed since that owner's last save (its own save
++	// writes them: J's finding (48)), and none of a held owner (beginOwnersSave); `leftOut` and `heldOut` count the keys
++	// left out for each reason
++	std::vector<std::pair<std::string, ValueWrapper>> snapshotAll(std::vector<SavedChange> &changes, size_t &leftOut, size_t &heldOut);
+ 
+ 	// LunarisOT (k01): a key's start for a log line, bytes outside printable ASCII as \xNN ("..." when cut)
+ 	static std::string keyForLog(std::string_view key);
+@@ -216,6 +236,17 @@ private:
+ 	// LunarisOT (k04): every key removed in memory whose DELETE is not committed yet, with the number of its removal
+ 	// (markSaved takes a written one off; its value in store_ stays "removed"); accessed under mutex_
+ 	phmap::flat_hash_map<std::string, uint64_t> removed_;
++	// LunarisOT (m10): per owner the number of its saves under way, and for an owner whose last save to end failed the
++	// number of the last change its failed saves covered (beginOwnersSave); accessed under mutex_
++	phmap::flat_hash_map<std::string, uint32_t> savesUnderWay_;
++	phmap::flat_hash_map<std::string, uint64_t> failedOwners_;
++	bool isHeldLocked(const std::string &owner, uint64_t change) const {
++		if (savesUnderWay_.contains(owner)) {
++			return true;
++		}
++		const auto failed = failedOwners_.find(owner);
++		return failed != failedOwners_.end() && change <= failed->second;
++	}
+ };
+ 
+ class ScopedKV final : public KV {
+diff --git a/src/kv/kv_sql.cpp b/src/kv/kv_sql.cpp
+index 8a33f06..7a2da93 100644
+--- a/src/kv/kv_sql.cpp
++++ b/src/kv/kv_sql.cpp
+@@ -199,11 +199,13 @@ bool KVSQL::saveAll() {
+ 	std::vector<SavedChange> changes;
+ 	std::vector<std::pair<std::string, ValueWrapper>> store;
+ 	std::vector<bool> written;
+-	const bool success = DBTransaction::executeWithinTransaction([this, &changes, &store, &written]() {
++	size_t leftOut = 0;
++	size_t heldOut = 0;
++	const bool success = DBTransaction::executeWithinTransaction([this, &changes, &store, &written, &leftOut, &heldOut]() {
+ 		// LunarisOT (j02): copied inside the transaction, where the database's lock is held (j01): a player's save writes
+ 		// its own keys in its own transaction (saveOwnerKeys), so whichever of the two commits later copied later and the
+ 		// database ends with the newer values. (Copied before the transaction, an older copy could commit last.)
+-		store = snapshotAll(changes);
++		store = snapshotAll(changes, leftOut, heldOut);
+ 		// LunarisOT (k02): a key the database refuses holds back no other (it stays in memory, tried again next time)
+ 		saveBatchIsolated(store, written);
+ 		return true;
+@@ -221,6 +223,12 @@ bool KVSQL::saveAll() {
+ 			refused.insert(store[i].first);
+ 		}
+ 	}
++	// LunarisOT (m10): what the server save wrote, and what it left to the owners' own saves (J's finding (48): it wrote
++	// every key in memory, those the players' saves had written too)
++	logger.info("[KVSQL] The server save wrote {} keys and left out {} keys of players and accounts that had not changed since their own saves", store.size() - refused.size(), leftOut);
++	if (heldOut > 0) {
++		logger.warn("[KVSQL] {} changed keys of players or accounts whose save is under way or failed wait for that save, so they never reach the database without its items", heldOut);
++	}
+ 	if (!refused.empty()) {
+ 		std::erase_if(changes, [&refused](const SavedChange &change) {
+ 			return refused.contains(change.key);
