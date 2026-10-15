@@ -1135,6 +1135,299 @@ at(R + 42, function()
 	log(string.format('DONE %d passed, %d failed', pass, fail))
 end)
 
+-- ------------------------------------------------------------------------------------------- spell names (B1)
+-- (the owner, 2026-10-14: "include the name of the spell in the ingame helper"; playtest chat B) Before the login, on the
+-- Helper's preview window, with each vocation's own lists: every spell in a list reads "Name (words)"; a box holding a
+-- spell draws "Name (words)" when it fits and the name alone only when it does not, inside the box beside its arrow,
+-- and names the spell in its tooltip; the spell's picture shows its icon and names it in its tooltip (name, words, mana,
+-- level, then the box's own hint), and the mouse reaches it there; the list opened under a box has room for its longest
+-- line and stays on the screen, at 1280 x 800 and at 1020 x 644. Every spell a box offers is chosen in turn (the
+-- window's own code draws it), and every tab is pictured for the layout check at both sizes.
+local NAME_VOCATIONS = { 11, 12, 13, 14, 15 } -- Elite Knight, Royal Paladin, Master Sorcerer, Elder Druid, Exalted Monk
+local NAME_SIZES = { { 'size_1280', 1280, 800 }, { 'size_1020', 1020, 644 } }
+-- (OTClient's own spell list lacks the two lesser spells: TibiaWiki's icons are these pictures of spell-icons-32x32)
+local NAME_ICONS = { ['exori infir con'] = 159, ['exori infir min'] = 160 }
+local HINT_HEAL, HINT_CASTER = 'Drag a health potion or a healing rune here.', 'Drag an attack rune here.'
+local function cureBox(key, hint)
+	return { tab = 'Cures', row = key .. 'CureRow', hint = hint, set = function(s, words)
+		s.cures[key] = { on = false, kind = 'spell', value = words }
+	end }
+end
+local NAME_BOXES = {
+	{ tab = 'Healing', row = 'healRow1', hint = HINT_HEAL, set = function(s, words)
+		s.heal[1] = { on = false, kind = 'spell', value = words, percent = 50 }
+	end },
+	{ tab = 'Caster', row = 'casterRow1', hint = HINT_CASTER, set = function(s, words)
+		s.caster.slots[1] = { on = false, kind = 'spell', value = words, monsters = 1 }
+	end },
+	cureBox('paralysis', 'Drag a healing rune here, or choose a spell.'),
+	cureBox('poison', 'Drag a cure poison rune here, or choose a spell.'),
+	cureBox('fire', 'Choose the spell in the list.'),
+	cureBox('energy', 'Choose the spell in the list.'),
+	cureBox('bleeding', 'Choose the spell in the list.'),
+	cureBox('curse', 'Choose the spell in the list.'),
+	{ tab = 'Supplies', row = 'hasteRow', set = function(s, words)
+		s.haste.words = words
+	end },
+	{ tab = 'Supplies', row = 'shieldRow', set = function(s, words)
+		s.shield.words = words
+	end },
+	{ tab = 'Training', row = 'manaTrainingRow', set = function(s, words)
+		s.manaTraining.words = words
+	end },
+}
+local NAME_TABS = { 'Healing', 'Cures', 'Supplies', 'Training', 'Caster' }
+
+-- a row's choice box (the slot rows' "action", the tool rows' box on the right) and its picture
+local function rowParts(rowId)
+	local w = helperWindow()
+	local row = w and w:recursiveGetChildById(rowId)
+	if not row or not row:isVisible() then
+		return nil
+	end
+	local combo
+	for _, child in ipairs(row:getChildren()) do
+		if child:getClassName() == 'UIComboBox' then
+			combo = child
+		end
+	end
+	return row, combo, row:getChildById('slot')
+end
+
+local function spellOf(words)
+	return H().HelperData.spells[words]
+end
+
+local function expectedTip(words)
+	local spell = spellOf(words)
+	return string.format('%s\nWords: %s\nMana: %d\nLevel: %d', spell.name, words, spell.mana or 0, spell.level or 0)
+end
+
+local function textWidth(widget, text)
+	local before = widget:getText()
+	widget:setText(text)
+	local width = widget:getTextSize().width
+	widget:setText(before)
+	return width
+end
+
+-- the spells a box offers (its own options), each "spell:<words>"
+local function offeredSpells(combo)
+	local list = {}
+	for _, option in ipairs(combo.options or {}) do
+		local words = tostring(option.data or ''):match('^spell:(.+)$')
+		if words then
+			list[#list + 1] = { words = words, text = option.text }
+		end
+	end
+	return list
+end
+
+-- one box holding one spell, as the window drew it: problems added to `bad`
+local function checkChosenSpell(box, words, combo, slot, bad, label)
+	local spell = spellOf(words)
+	local full = spell.name .. ' (' .. words .. ')'
+	local drawn = combo:getText()
+	local offset = combo:getTextOffset().x
+	if drawn == spell.name and drawn ~= full then
+		box.short = (box.short or 0) + 1
+	end
+	if drawn ~= full and drawn ~= spell.name then
+		bad[#bad + 1] = string.format('%s: the box draws "%s"', label, drawn)
+	elseif combo:getTextSize().width > combo:getWidth() - offset - 22 then
+		bad[#bad + 1] = string.format('%s: "%s" runs under the arrow (%d px in %d)', label, drawn, combo:getTextSize().width, combo:getWidth() - offset - 22)
+	elseif drawn == spell.name and textWidth(combo, full) <= combo:getWidth() - offset - 26 then
+		bad[#bad + 1] = string.format('%s: the name alone though "%s" fits', label, full)
+	end
+	if combo:getTooltip() ~= expectedTip(words) then
+		bad[#bad + 1] = string.format('%s: the box\'s tooltip is "%s"', label, tostring(combo:getTooltip()))
+	end
+	local picture = slot:getChildById('spell')
+	local info = Spells.getSpellByWords(words)
+	local icon = info and type(info.clientId) == 'number' and info.clientId or NAME_ICONS[words]
+	local clip = picture:getImageClip()
+	if not icon or not picture:isVisible() or clip.x ~= icon * 32 then
+		bad[#bad + 1] = string.format('%s: the picture %s (clip x %d, icon %s)', label, picture:isVisible() and 'shown' or 'missing', clip.x, tostring(icon))
+	end
+	local tip = expectedTip(words) .. (box.hint and ('\n\n' .. box.hint) or '')
+	if slot:getTooltip() ~= tip then
+		bad[#bad + 1] = string.format('%s: the picture\'s tooltip is "%s"', label, tostring(slot:getTooltip()))
+	end
+	-- (the row list is laid out a frame after rows show or hide, as when the vocation changed: laid out now)
+	local list = slot:getParent():getParent()
+	local layout = list and list:getLayout()
+	if layout then
+		layout:update()
+	end
+	local rect = slot:getRect()
+	local hit
+	for _, widget in ipairs(rootWidget:recursiveGetChildrenByPos({ x = rect.x + math.floor(rect.width / 2), y = rect.y + math.floor(rect.height / 2) })) do
+		if not widget:isPhantom() then
+			hit = widget
+			break
+		end
+	end
+	if hit ~= slot then
+		bad[#bad + 1] = string.format('%s: the mouse over the picture reaches %s', label, hit and hit:getId() or 'nothing')
+	end
+end
+
+-- the list a box opens: a line wider than the room the list gives it, or a list off the screen
+local function checkMenu(combo, bad, label)
+	local before = {}
+	for _, child in ipairs(rootWidget:getChildren()) do
+		before[child] = true
+	end
+	combo:onMousePress(combo:getPosition(), MouseLeftButton)
+	local menu
+	for _, child in ipairs(rootWidget:getChildren()) do
+		if not before[child] then
+			menu = child
+		end
+	end
+	if not menu then
+		bad[#bad + 1] = label .. ': no list opened'
+		return 0
+	end
+	local room = menu:getWidth() - menu:getPaddingLeft() - menu:getPaddingRight() - (menu.scrollBar and menu.scrollBar:getWidth() or 0)
+	local lines = 0
+	for _, line in ipairs((menu.scrollArea or menu):getChildren()) do
+		if line:getText() ~= '' then
+			lines = lines + 1
+			if line:getTextSize().width + line:getTextOffset().x > room then
+				bad[#bad + 1] = string.format('%s: "%s" is cut (%d px in %d)', label, line:getText(), line:getTextSize().width + line:getTextOffset().x, room)
+			end
+		end
+	end
+	local r, root = menu:getRect(), rootWidget:getRect()
+	if r.x < root.x or r.y < root.y or r.x + r.width > root.x + root.width or r.y + r.height > root.y + root.height then
+		bad[#bad + 1] = string.format('%s: the list (%d,%d %dx%d) leaves the screen', label, r.x, r.y, r.width, r.height)
+	end
+	menu:destroy()
+	return lines
+end
+
+-- the air between a row's choice box and the texts beside it (its notes, "Below", "At Target"): at least 10 px; the
+-- smallest is kept for the result
+local function checkGap(row, combo, counts, bad, label)
+	local c = combo:getRect()
+	for _, child in ipairs(row:getChildren()) do
+		if child ~= combo and child:isVisible() and child:getClassName() == 'UILabel' and child:getText() ~= '' then
+			local x, width, rect = textSpan(child)
+			if rect.y < c.y + c.height and c.y < rect.y + rect.height then
+				local gap = x + width <= c.x and c.x - (x + width) or x - (c.x + c.width)
+				if not counts.gap or gap < counts.gap then
+					counts.gap, counts.gapAt = gap, label .. ' "' .. child:getText() .. '"'
+				end
+				if gap < 10 then
+					bad[#bad + 1] = string.format('%s: "%s" is %d px from the box', label, child:getText(), gap)
+				end
+			end
+		end
+	end
+end
+
+-- each vocation's lists and every spell chosen in every box (one pass, at the current size)
+local function checkNames(size, counts, bad)
+	local h = H()
+	for _, vocation in ipairs(NAME_VOCATIONS) do
+		h.previewVocation = vocation
+		for _, box in ipairs(NAME_BOXES) do
+			h.show(box.tab)
+			local row, combo, slot = rowParts(box.row)
+			if row and combo then
+				local label = string.format('%s %d %s', size, vocation, box.row)
+				for _, offer in ipairs(offeredSpells(combo)) do
+					counts.options = counts.options + 1
+					local spell = spellOf(offer.words)
+					if not spell or offer.text ~= spell.name .. ' (' .. offer.words .. ')' then
+						bad[#bad + 1] = string.format('%s: the list reads "%s"', label, offer.text)
+					end
+				end
+				counts.lines = counts.lines + checkMenu(combo, bad, label)
+				counts.menus = counts.menus + 1
+				for _, offer in ipairs(offeredSpells(combo)) do
+					box.set(h.settings, offer.words)
+					h.refreshWindow()
+					row, combo, slot = rowParts(box.row)
+					checkChosenSpell(box, offer.words, combo, slot, bad, label .. ' ' .. offer.words)
+					checkGap(row, combo, counts, bad, label .. ' ' .. offer.words)
+					counts.chosen = counts.chosen + 1
+				end
+			end
+		end
+	end
+end
+
+-- the whole phase, step by step (the window takes the size a moment after the resize); done() when it ended
+local function namesPhase(done)
+	local h = H()
+	local counts, bad = { options = 0, chosen = 0, menus = 0, lines = 0 }, {}
+	local issuesBefore = #layoutIssues
+	local steps = {}
+	local function step(ms, fn)
+		steps[#steps + 1] = { ms = ms, fn = fn }
+	end
+	step(0, function()
+		h.preview('Healing')
+	end)
+	for _, size in ipairs(NAME_SIZES) do
+		step(300, function()
+			g_window.resize({ width = size[2], height = size[3] })
+		end)
+		step(900, function()
+			local root = rootWidget:getSize()
+			if root.width ~= size[2] or root.height ~= size[3] then
+				bad[#bad + 1] = string.format('%s: the screen is %dx%d', size[1], root.width, root.height)
+			end
+			checkNames(size[1], counts, bad)
+			h.previewVocation = 11
+		end)
+		for _, tab in ipairs(NAME_TABS) do
+			step(150, function()
+				h.show(tab)
+			end)
+			step(150, function()
+				shot('window_names_' .. tab:lower() .. '_' .. size[1])
+			end)
+		end
+	end
+	step(150, function()
+		h.hide()
+		g_window.resize({ width = 1280, height = 800 })
+		local shown = #bad > 0 and table.concat(bad, '; ', 1, math.min(#bad, 8)) or 'all as they should be'
+		local short = {}
+		for _, box in ipairs(NAME_BOXES) do
+			if box.short then
+				short[#short + 1] = box.row .. ' ' .. box.short
+			end
+			box.short = nil
+		end
+		result('spell_names', #bad == 0 and counts.chosen > 0 and counts.lines > 0 and counts.gap ~= nil, string.format('%d spells in the lists, %d chosen in their boxes (the name alone, the words not fitting: %s; the least air beside a box %s px, %s), %d lists opened (%d lines), %d problems: %s', counts.options, counts.chosen, #short > 0 and table.concat(short, ', ') or 'none', tostring(counts.gap), tostring(counts.gapAt), counts.menus, counts.lines, #bad, shown))
+		local issues = {}
+		for i = issuesBefore + 1, #layoutIssues do
+			issues[#issues + 1] = layoutIssues[i]
+		end
+		result('spell_names_layout', #issues == 0, #issues == 0 and 'every text of the five tabs fits at 1280 x 800 and 1020 x 644' or table.concat(issues, '; '))
+	end)
+	local i = 0
+	local function nextStep()
+		i = i + 1
+		local s = steps[i]
+		if not s then
+			return done()
+		end
+		scheduleEvent(function()
+			local ok, err = pcall(s.fn)
+			if not ok then
+				result('spell_names_step', false, 'step ' .. i .. ': error ' .. tostring(err))
+			end
+			nextStep()
+		end, s.ms)
+	end
+	nextStep()
+end
+
 -- ------------------------------------------------------------------------------------------- running it
 local function runPlan()
 	table.sort(plan, function(a, b)
@@ -1238,24 +1531,27 @@ function LunarisHelperSuite.init()
 	for line in text:gmatch('[^\r\n]+') do
 		lines[#lines + 1] = line
 	end
-	cfg = { email = lines[1], password = lines[2], character = lines[3] }
+	-- (helper-run.ps1 -Offline writes "offline" alone: only the spell names before the login, no server)
+	cfg = { email = lines[1], password = lines[2], character = lines[3], offline = lines[1] == 'offline' }
 	log('start')
 	-- the first Helper's settings for the character (D33 format), and no Helper 2 settings yet: moved over at login
-	local old = g_settings.getNode('lunaris_helpers') or {}
-	old[cfg.character] = {
-		heal = { enabled = false, action = 'exura ico', percent = 90 },
-		mana = { enabled = true, action = '268', percent = 30 },
-		haste = { enabled = false, action = 'utani hur' },
-		ring = { enabled = false, itemId = 3052 },
-	}
-	g_settings.setNode('lunaris_helpers', old)
-	local new = g_settings.getNode('lunaris_helper') or {}
-	for key in pairs(new) do
-		if key:sub(-#cfg.character - 1) == '/' .. cfg.character then
-			new[key] = nil
+	if not cfg.offline then
+		local old = g_settings.getNode('lunaris_helpers') or {}
+		old[cfg.character] = {
+			heal = { enabled = false, action = 'exura ico', percent = 90 },
+			mana = { enabled = true, action = '268', percent = 30 },
+			haste = { enabled = false, action = 'utani hur' },
+			ring = { enabled = false, itemId = 3052 },
+		}
+		g_settings.setNode('lunaris_helpers', old)
+		local new = g_settings.getNode('lunaris_helper') or {}
+		for key in pairs(new) do
+			if key:sub(-#cfg.character - 1) == '/' .. cfg.character then
+				new[key] = nil
+			end
 		end
+		g_settings.setNode('lunaris_helper', new)
 	end
-	g_settings.setNode('lunaris_helper', new)
 	g_settings.set('autoReconnect', false)
 	g_settings.set('lunaris_helper_rules', true)
 	g_settings.save()
@@ -1287,9 +1583,23 @@ function LunarisHelperSuite.init()
 			end
 		end,
 	})
+	-- the spell names first, on the login screen (B1), then the sign-in, at 9 s at the earliest as before
+	local startedAt = now()
 	scheduleEvent(function()
-		signIn(0)
-	end, 9000)
+		namesPhase(function()
+			if cfg.offline then
+				local failed = 0
+				for _, r in ipairs(results) do
+					failed = failed + (r.ok and 0 or 1)
+				end
+				log(string.format('DONE %d passed, %d failed', #results - failed, failed))
+				return
+			end
+			scheduleEvent(function()
+				signIn(0)
+			end, math.max(0, 9000 - (now() - startedAt)))
+		end)
+	end, 1500)
 end
 
 function LunarisHelperSuite.terminate()

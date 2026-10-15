@@ -15,9 +15,10 @@ HelperSlotRow < LunarisRow
     anchors.verticalCenter: parent.verticalCenter
     margin-left: 8
 
+  // (B1, 2026-10-14: 244 lets 62 of the 95 spells show "Name (words)"; 25 px stay before "At Target")
   LunarisCombo
     id: action
-    width: 206
+    width: 244
     anchors.left: slot.right
     anchors.verticalCenter: parent.verticalCenter
     margin-left: 8

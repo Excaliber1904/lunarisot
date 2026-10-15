@@ -267,7 +267,35 @@ local function setToggle(toggle, on)
 	toggle:setText(on and tr("On") or tr("Off"))
 end
 
--- the picture of a slot: a spell's icon or an item with how many the character carries
+-- (B1, the owner 2026-10-14: "include the name of the spell") the pictures OTClient's own spell list lacks: TibiaWiki's
+-- icons of the two lesser spells are these pictures in spell-icons-32x32. (Ultimate Healing's 0 is its real picture.)
+local EXTRA_SPELL_ICONS = { ["exori infir con"] = 159, ["exori infir min"] = 160 }
+
+local function spellIcon(words)
+	local info = Spells and Spells.getSpellByWords and Spells.getSpellByWords(words)
+	if info and type(info.clientId) == "number" then
+		return info.clientId
+	end
+	return EXTRA_SPELL_ICONS[words]
+end
+
+-- a spell as the lists show it: "Light Healing (exura)"
+local function spellText(words)
+	local spell = HelperData.spells[words]
+	return spell and (spell.name .. " (" .. words .. ")") or tostring(words)
+end
+
+-- a spell's tooltip: its name, words, mana and level, from the server's own list (nil for anything else)
+local function spellTip(words)
+	local spell = HelperData.spells[words]
+	if not spell then
+		return nil
+	end
+	return tr("%s\nWords: %s\nMana: %d\nLevel: %d", spell.name, words, spell.mana or 0, spell.level or 0)
+end
+
+-- the picture of a slot: a spell's icon or an item with how many the character carries. A spell's picture names it in
+-- its tooltip, above the box's own hint (slotWidget.hint: what can be dragged onto it)
 local function showSlot(slotWidget, kind, value)
 	local item, spell = slotWidget:getChildById("item"), slotWidget:getChildById("spell")
 	item:setVisible(kind == "item" and (value or 0) > 0)
@@ -277,12 +305,28 @@ local function showSlot(slotWidget, kind, value)
 		local p = player()
 		item:setItemCount(p and p:getInventoryCount(value, 0) or 0)
 	elseif kind == "spell" then
-		local info = Spells and Spells.getSpellByWords and Spells.getSpellByWords(value)
-		if info and info.clientId then
-			spell:setImageClip(Spells.getImageClip(info.clientId))
+		local icon = spellIcon(value)
+		if icon then
+			spell:setImageClip(Spells.getImageClip(icon))
 			spell:setVisible(true)
 		end
 	end
+	local tip = kind == "spell" and spellTip(value)
+	if tip then
+		-- (a picture box is phantom until it holds a spell: a phantom widget never shows its tooltip)
+		slotWidget:setPhantom(false)
+		slotWidget:setTooltip(slotWidget.hint and (tip .. "\n\n" .. slotWidget.hint) or tip)
+	elseif slotWidget.hint then
+		slotWidget:setTooltip(slotWidget.hint)
+	else
+		slotWidget:removeTooltip()
+	end
+end
+
+-- a box's hint, shown as its tooltip (under a spell's name when it holds one)
+local function setSlotHint(slotWidget, text)
+	slotWidget.hint = text
+	slotWidget:setTooltip(text)
 end
 
 -- ------------------------------------------------------------------------------------------- item boxes
@@ -357,14 +401,14 @@ local function itemBox(slotWidget, accept, clear)
 	end
 end
 
--- the choices of a slot list, for this character's vocation: spells by level, then items by level
+-- the choices of a slot list, for this character's vocation: spells by level ("Name (words)"), then items by level
 local function choices(spellKind, itemList)
 	local p = player()
 	local vocation = p and p:getVocation() or previewVocation or 0
 	local spells, items = {}, {}
 	for words, spell in pairs(HelperData.spells) do
 		if spell.kind == spellKind and fitsVocation(spell.vocations, vocation) then
-			table.insert(spells, { text = spell.name, key = choiceKey("spell", words), level = spell.level })
+			table.insert(spells, { text = spellText(words), key = choiceKey("spell", words), level = spell.level })
 		end
 	end
 	for id, entry in pairs(itemList or {}) do
@@ -390,6 +434,27 @@ local function choices(spellKind, itemList)
 	return all
 end
 
+-- the room for text in a closed choice box: its left text offset, the arrow's part of the art (image-border-right 22)
+-- and a little air
+local COMBO_ARROW_ROOM = 22 + 4
+
+-- the chosen spell in a closed choice box: "Name (words)" when it fits, else the name alone; its tooltip names the spell
+-- either way
+local function fitChoice(combo)
+	local option = combo:getCurrentOption()
+	local kind, value = parseChoice(option and option.data)
+	local spell = kind == "spell" and HelperData.spells[value]
+	if not spell then
+		combo:removeTooltip()
+		return
+	end
+	combo:setText(option.text)
+	if combo:getTextSize().width > combo:getWidth() - combo:getTextOffset().x - COMBO_ARROW_ROOM then
+		combo:setText(spell.name)
+	end
+	combo:setTooltip(spellTip(value))
+end
+
 local function fillCombo(combo, placeholder, list, current)
 	combo:clearOptions()
 	combo:addOption(placeholder, NONE)
@@ -401,6 +466,50 @@ local function fillCombo(combo, placeholder, list, current)
 		combo.currentIndex = 1
 		combo:setText(placeholder)
 	end
+	fitChoice(combo)
+end
+
+-- the list under a choice box, as wide as its longest line ("Intense Wound Cleansing (exura gran ico)") and never
+-- narrower than the box: OTClient's UIComboBox:onMousePress (corelib/ui/uicombobox.lua) is copied here but for the
+-- width, which it sets to the box's own and so cuts longer lines
+local function openChoices(combo)
+	local menu
+	if combo.menuScroll then
+		menu = g_ui.createWidget(combo:getStyleName() .. "PopupScrollMenu")
+		menu:setHeight(combo.menuHeight)
+		if combo.menuScrollStep > 0 then
+			menu:setScrollbarStep(combo.menuScrollStep)
+		end
+	else
+		menu = g_ui.createWidget(combo:getStyleName() .. "PopupMenu")
+	end
+	menu:setId(combo:getId() .. "PopupMenu")
+	for _, option in ipairs(combo.options) do
+		menu:addOption(option.text, function()
+			combo:setCurrentOption(option.text)
+		end)
+	end
+	local widest = 0
+	for _, line in ipairs((menu.scrollArea or menu):getChildren()) do
+		widest = math.max(widest, line:getTextSize().width + line:getTextOffset().x)
+	end
+	local frame = menu:getPaddingLeft() + menu:getPaddingRight() + (menu.scrollBar and menu.scrollBar:getWidth() or 0)
+	menu:setWidth(math.max(combo:getWidth(), widest + frame + 8))
+	menu:display({ x = combo:getX(), y = combo:getY() + combo:getHeight() })
+	connect(menu, {
+		onDestroy = function()
+			combo:setOn(false)
+		end,
+	})
+	combo:setOn(true)
+	return true
+end
+
+local function wideChoices(combo)
+	combo.onMousePress = function(self)
+		return openChoices(self)
+	end
+	return combo
 end
 
 -- ------------------------------------------------------------------------------------------- the slot lists
@@ -470,7 +579,8 @@ local function slotRow(parent, listName, index, placeholder, conditionText, numb
 		caster = { list = HelperData.runes, wrong = "This box takes an attack rune.", tip = "Drag an attack rune here." },
 	}
 	local kind = KINDS[listName]
-	row.slot:setTooltip(tr(kind.tip))
+	setSlotHint(row.slot, tr(kind.tip))
+	wideChoices(row.action)
 	itemBox(row.slot, function(id)
 		local entry = kind.list[id]
 		if not entry then
@@ -555,9 +665,14 @@ local function lines(panel, texts, style)
 	end
 end
 
+-- the width of a tool row's choice box: the room its notes leave ("A healing spell or rune takes it away" ends 15 px
+-- before it, measured by the Helper suite), wide enough for every cure and haste spell's "Name (words)" but Cure
+-- Electrification's
+local TOOL_CHOICE_WIDTH = 240
+
 -- a choice box on the right of a tool row that picks a spell (haste, magic shield, a cure): set(words) saves it
 local function spellChoice(row, set)
-	local combo = addRightControl(row, "LunarisCombo", 196)
+	local combo = wideChoices(addRightControl(row, "LunarisCombo", TOOL_CHOICE_WIDTH))
 	combo.onOptionChange = function(_, _, key)
 		if filling then
 			return
@@ -662,7 +777,7 @@ local function buildCures()
 			changed()
 		end)
 		-- a spell or a rune from the list, or a rune dragged onto the box
-		row.choice = addRightControl(row, "LunarisCombo", 196)
+		row.choice = wideChoices(addRightControl(row, "LunarisCombo", TOOL_CHOICE_WIDTH))
 		row.choice.onOptionChange = function(_, _, choice)
 			if filling then
 				return
@@ -673,7 +788,7 @@ local function buildCures()
 			cure.on = cure.on and kind ~= NONE
 			changed()
 		end
-		row.slot:setTooltip(CURE_TEXT[key].rune and tr("Drag %s here, or choose a spell.", tr(CURE_TEXT[key].rune)) or tr("Choose the spell in the list."))
+		setSlotHint(row.slot, CURE_TEXT[key].rune and tr("Drag %s here, or choose a spell.", tr(CURE_TEXT[key].rune)) or tr("Choose the spell in the list."))
 		itemBox(row.slot, function(id)
 			local rune = cureRune(id, key)
 			if not rune then
@@ -782,7 +897,7 @@ local function buildTraining()
 		changed()
 		startTraining()
 	end
-	tools.training.slot:setTooltip(tr("Drag an exercise weapon here."))
+	setSlotHint(tools.training.slot, tr("Drag an exercise weapon here."))
 	itemBox(tools.training.slot, function(id)
 		if not HelperData.exerciseWeapons[id] then
 			return false, tr("This box takes an exercise weapon.")
@@ -794,6 +909,7 @@ local function buildTraining()
 	-- mana training (D48): a light or healing spell while mana is above the percent, out of fights
 	local row = g_ui.createWidget("HelperSlotRow", panel.manaTools)
 	row:setId("manaTrainingRow")
+	wideChoices(row.action)
 	row.up:setVisible(false)
 	row.down:setVisible(false)
 	row.condition:setText(tr("Above"))

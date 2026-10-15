@@ -10,7 +10,10 @@
 # them back once the character is out of the game (the runner refuses to start while such copies exist).
 # The client starts once the server half has started (its START in Canary's log): a Canary started without test mode has
 # no /test, and the run stops there (deploy\tests\run.ps1 -Restart once starts it with /test).
-param([string]$Client = '', [switch]$RestoreOnly)
+# Before it signs in, the suite checks the spell names (B1) on the login screen's preview window, at 1280 x 800 and
+# 1020 x 644: the client's window is restored from maximized at its start (its Lua can resize a window, not restore one).
+# -Offline: only that part, with no server, no database and no character (about a minute; exit code 1 on a failure).
+param([string]$Client = '', [switch]$RestoreOnly, [switch]$Offline)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $client = if ($Client) { (Resolve-Path $Client).Path } else { "$R\deploy\out\helper2\LunarisClient" }
@@ -73,6 +76,57 @@ function Restore-Character([string]$id) {
 	return "Bot Tester 9 put back (item rows, storage rows difference and level: $check)"
 }
 
+# the client's window back from maximized, once it shows
+function Restore-ClientWindow($process) {
+	if (-not ('LtcHelperWindow' -as [type])) {
+		Add-Type 'using System; using System.Runtime.InteropServices; public class LtcHelperWindow { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd); }'
+	}
+	for ($i = 0; $i -lt 40 -and $process.MainWindowHandle -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 250; $process.Refresh() }
+	if ($process.MainWindowHandle -ne [IntPtr]::Zero) {
+		Start-Sleep -Milliseconds 500
+		[void][LtcHelperWindow]::ShowWindow($process.MainWindowHandle, 9) # (SW_RESTORE)
+	}
+}
+
+if ($Offline) {
+	if (Get-OurClient) { throw 'this test client is already running' }
+	$out = "$R\logs\helper-suite-offline-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+	New-Item -ItemType Directory -Force $out | Out-Null
+	$mod = "$client\mods\lunaris_helper_suite"
+	New-Item -ItemType Directory -Force $mod | Out-Null
+	Copy-Item "$PSScriptRoot\lunaris_helper_suite.otmod", "$PSScriptRoot\helper_suite.lua" $mod -Force
+	[IO.File]::WriteAllText("$mod\creds.txt", "offline`n", (New-Object Text.UTF8Encoding $false))
+	if (Test-Path "$client\$logName") { [IO.File]::WriteAllText("$client\$logName", '') }
+	$doneLine = $null
+	try {
+		Remove-Item "$client\.lunaris-update\sessions.lua" -Force -ErrorAction SilentlyContinue
+		$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
+		Restore-ClientWindow $otc
+		$deadline = (Get-Date).AddSeconds(180)
+		while ((Get-Date) -lt $deadline -and -not $otc.HasExited) {
+			Start-Sleep 2
+			if (Test-Path "$client\$logName") { $doneLine = Select-String -Path "$client\$logName" -Pattern '\[HELPER\] DONE' | Select-Object -Last 1 }
+			if ($doneLine) { break }
+		}
+	} finally {
+		try { Get-OurClient | Stop-Process -Force -ErrorAction SilentlyContinue } catch {}
+		Start-Sleep 1
+		try { Copy-Item "$client\$logName" "$out\client.log" -ErrorAction SilentlyContinue } catch {}
+		try {
+			$shots = "$env:APPDATA\lunarisot\$compact\$compact"
+			Get-ChildItem $shots -Filter 'helper_window_names_*.png' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt (Get-Date).AddMinutes(-5) } | Copy-Item -Destination $out
+		} catch {}
+		try { [IO.Directory]::Delete($mod, $true) } catch {}
+	}
+	$lines = @(Get-Content "$out\client.log" -ErrorAction SilentlyContinue | Select-String '\[HELPER\]|LUA ERROR|\[error\]' | ForEach-Object { $_.Line })
+	$lines | ForEach-Object { Write-Host $_ }
+	$fails = @($lines | Where-Object { $_ -match '\[HELPER\] FAIL |LUA ERROR' }).Count
+	Write-Host "Results in $out"
+	if (-not $doneLine -or $fails -gt 0) { Write-Host "helper-run -Offline: FAILED ($fails failed$(if (-not $doneLine) { ', no DONE' }))"; exit 1 }
+	Write-Host 'helper-run -Offline: all passed'
+	exit 0
+}
+
 $id = Invoke-Sql "SELECT id FROM players WHERE name = 'Bot Tester 9'"
 if ($RestoreOnly) {
 	if (-not (Test-Copies)) { Write-Host 'No copies of an earlier run: nothing to put back.'; exit 0 }
@@ -118,6 +172,7 @@ try {
 	# start_no_report_question)
 	Remove-Item "$client\.lunaris-update\sessions.lua" -Force -ErrorAction SilentlyContinue
 	$otc = Start-Process -FilePath $exe -WorkingDirectory $client -PassThru
+	Restore-ClientWindow $otc
 	$deadline = (Get-Date).AddSeconds(470)
 	while ((Get-Date) -lt $deadline) {
 		Start-Sleep 5
