@@ -1,0 +1,46 @@
+{{Infobox_Transcript|
+''Player'': '''hi'''<br />
+The Queen Of The Banshees: Be greeted, dear visitor. Come and {stay} ... a while.<br />
+''Player'': '''stay'''<br />
+The Queen Of The Banshees: It's my curse to be the eternal {guardian} of this ancient {place}.<br />
+''Player'': '''guardian'''<br />
+The Queen Of The Banshees: I'm the {guardian} of the {SEVENTH} and final seal. The seal to open the last door before ... but perhaps it's better to see it with your own eyes.<br />
+''Player'': '''place'''<br />
+The Queen Of The Banshees: It served as a temple, a source of power and ... as a sender for an ancient {race} which lived a long time ago and has long been forgotten.<br />
+''Player'': '''race'''<br />
+The Queen Of The Banshees: The race that built this edifice came to this place from the stars. They ran from an enemy even more horrible than themselves. But they carried the {seed} of their own destruction in them.<br />
+''Player'': '''seed'''<br />
+The Queen Of The Banshees: This ancient race was annihilated by its own doings, that's all I know. Aeons have passed since then, but the sheer presence of this {complex} is still defiling and desecrating this area.<br />
+''Player'': '''complex'''<br />
+The Queen Of The Banshees: Its constructors were too strange for you or even me to understand. We don't know what this ... thing they built was supposed to be good for. I feel a constant twisting and binding of souls, though, that is probably only a side-effect.<br />
+''Player'': '''ghostlands'''<br />
+The Queen Of The Banshees: The place you know as the Ghostlands had a different name once ... and many names after. Too many to remember them all.<br />
+''Player'': '''banshee'''<br />
+The Queen Of The Banshees: They are my maidens. They give me comfort in my eternal watch over the last seal.<br />
+''Player'': '''kiss'''<br />
+The Queen Of The Banshees: You've already received my kiss. You should know better than to ask for it.<br />
+''Player'': '''seventh seal'''<br />
+The Queen Of The Banshees: If you have passed the first six seals and entered the blue fires leading to the seals' chambers, you are ready to receive my {kiss} ... It will open the {last} seal. Do you think you are ready?<br />
+''Player'': '''yes'''<br />
+The Queen Of The Banshees: Yessss, I can sense you have passed the Seal of Sacrifice. Have you passed any other seal yet?<br />
+''Player'': '''yes'''<br />
+The Queen Of The Banshees: I sense you have passed the Hidden Seal as well. Have you passed any other seal yet?<br />
+''Player'': '''yes'''<br />
+The Queen Of The Banshees: Oh yes, you have braved the Plague Seal. Have you passed any other seal yet?<br />
+''Player'': '''yes'''<br />
+The Queen Of The Banshees: Ah, I can sense the power of the Seal of Demonrage burning in your heart. Have you passed any other seal yet?<br />
+''Player'': '''yes'''<br />
+The Queen Of The Banshees: So, you have managed to pass the Seal of the True Path. Have you passed any other seal yet?<br />
+''Player'': '''yes'''<br />
+The Queen Of The Banshees: I see! You have mastered the Seal of Logic. You have made the sacrifice, you have seen the unseen, you possess fortitude, you have filled yourself with power and found your path. You may ask me for my kiss now.<br />
+''Player'': '''kiss'''<br />
+The Queen Of The Banshees: Are you prepared to receive my kiss, even though this means that your death as well as a part of your soul will forever belong to me, my dear?<br />
+''Player'': '''yes'''<br />
+The Queen Of The Banshees: So be it! Hmmmmmm...<br />
+''Player'': '''name'''<br />
+The Queen Of The Banshees: It hurts me to even think about my mortal past. Its long lost and forgotten. So don't ask me about it!<br />
+''Player'': '''bye'''<br />
+The Queen Of The Banshees: We will meet again, ''Player''.
+}}
+* when walking away without saying goodbye:
+The Queen Of The Banshees: Yes, flee from death. But know it will always be only one step behind you.

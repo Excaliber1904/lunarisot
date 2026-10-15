@@ -35,6 +35,10 @@ $tests = @(
 	# or no NPC talks (playtest chat A, part A3; LuaJIT, the real npclib and quests.lua's updateStorage; the live side:
 	# npc-regression.ps1's pa3_questlog)
 	'deploy\tests\pa3_questlog_logic.php'
+	# the N3 keyword highlights (playtest chat A, part A2; owner D108): tools/npc-audit/n3-marks-lib.php's rules, the
+	# spec edited in place, n3-apply refusing a spec without its marks (a scratch repository; the live side: the N3
+	# regression's word-for-word lines)
+	'deploy\tests\pa2_marks.php'
 	# whose kill it is by the damage map (Kilmaresh.mostDamagePlayer: Enusat, the Fafnar cultists), the cases one bot
 	# cannot reach, with LuaJIT and stand-ins (quest lane 2, P0-F, 2026-10-08; lesson L61 seen again)
 	'deploy\tests\km_most_damage.php'

@@ -1,0 +1,33 @@
+{{Infobox Transcript|
+''Player'': '''Hi'''<br>
+[[Abran Ironeye]]: Hail, ''Player''! Why do you {disturb} me?<br>
+''Player'': '''disturb / Job'''<br>
+Abran Ironeye: I am a busy man. I run the [[Ironhouse]].<br>
+''Player'': '''Ironhouse'''<br>
+Abran Ironeye: What do you think? Here weapons and armor are {forged}, repaired, and sold.<br>
+''Player'': '''forged''' or '''warehouse'''<br />
+Abran Ironeye: My Ironhouse is more than a warehouse.<br />
+''Player'': '''[[Teddy Bear|Teddy]]'''<br>
+Abran Ironeye: I don't know anything about a teddy... and if you are smart you shouldn't either...<br>
+''Player'': '''Tibia'''<br>
+Abran Ironeye: The world is ready for a significant change.<br>
+''Player'': '''news'''<br />
+Abran Ironeye: In Venore nothing comes for free and you could not afford my 'news'.<br />
+''Player'': '''time'''<br />
+Abran Ironeye: You should know that on your own!<br />
+''Player'': '''King'''<br>
+Abran Ironeye: I would like to see a true warrior-king in {Thais}... like in the old days. But who knows, perhaps one day the tides of fate will bring such a man to power. Who knows...<br>
+''Player'': '''Thais'''<br>
+Abran Ironeye: Thais has outlived its usefulness since years. Its star is sinking.<br>
+''Player'': '''Carlin'''<br>
+Abran Ironeye: Their independence is a proof for the weakness of Thais.<br>
+''Player'': '''[[Excalibug]]'''<br>
+Abran Ironeye: If someone would bring me that weapon I could reshape the realm... and reward this hero beyond his imagination.<br>
+''Player'': '''[[Ferumbras]]'''<br>
+Abran Ironeye: Quite a challenge, but his bets for power were made without the {finesse} of a true warrior.<br>
+''Player'': '''finesse'''<br />
+Abran Ironeye: I won't give away my tricks, learn your own.<br />
+''Player'': '''Bye'''<br>
+Abran Ironeye: You are dismissed.
+}}
+[[Category:Transcripts]]

@@ -1,0 +1,41 @@
+{{Infobox Transcript|
+''Player'': '''<any word but a greeting word>'''<br>
+The Destiny Seer: Come nearer, child, and address me.<br>
+''Player'': '''hi'''<br>
+The Destiny Seer: Hello, child. Ask, and I will answer with a question.<br>
+''Player'': '''name'''<br>
+The Destiny Seer: I am the Destiny Seer, child. I can tell you your future.<br>
+''Player'': '''job'''<br>
+I help all who are lost. All who cannot decide. All who do not know what to choose. Just ask me your {question}.<br>
+''Player'': '''question'''<br>
+The Destiny Seer: Tell me: Do you like to keep your {distance}, or do you like close combat?<br>
+''Player'': '''distance'''<br>
+The Destiny Seer: Tell me: Do you prefer to fight with {bow} and {spear}, or do you want to cast magic?<br>
+''Player'': '''bow''' or '''spear'''<br>
+The Destiny Seer: Your destiny is this: Go seek the paladin Narai on this island to join the ranks of the paladins, noble hunters and rangers of the wild.<br>
+''Player'': '''bye'''<br>
+The Destiny Seer: Goodbye, child.}}
+
+'''OR'''
+{{Infobox Transcript|
+''Player'': '''distance'''<br>
+The Destiny Seer: Tell me: Do you prefer to fight with bow and spear, or do you want to cast {magic}?<br>
+''Player'': '''magic'''<br>
+The Destiny Seer: Tell me: Do you prefer to {heal} and defend with the power of nature, or cast fire and death?<br>
+''Player'': '''heal'''<br>
+The Destiny Seer: Your destiny is this: Go seek the druid Yandur on this island to be taught the ways of the sage healers and powerful masters of natural magic.}}
+
+'''OR'''
+{{Infobox Transcript|
+''Player'': '''magic'''<br>
+The Destiny Seer: Tell me: Do you prefer to heal and defend with the power of nature, or cast fire and {death}?<br>
+''Player'': '''death'''<br>
+The Destiny Seer: Your destiny is this: Go seek the sorcerer Estrella on this island to become a sorcerer, a mighty wielder of deathly energies and arcane fire.}}
+
+'''OR'''
+{{Infobox Transcript|
+''Player'': '''question'''<br>
+The Destiny Seer: Tell me: Do you like to keep your distance, or do you like {close} combat?<br>
+''Player'': '''close'''<br>
+The Destiny Seer: Your destiny is this: go seek the knight Hykrion on this island to join the knights and become a noble defender of Tibia, a feared fighter with sword and shield.
+}}

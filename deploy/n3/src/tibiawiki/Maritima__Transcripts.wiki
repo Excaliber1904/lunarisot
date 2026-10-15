@@ -1,0 +1,17 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br>
+Maritima: Oh hello, {visitor} from the dry land.<br>
+''Player'': '''visitor'''<br>
+Maritima: I'm a mermaid. I sing songs and play with the {fishes}.<br>
+''Player'': '''fishes'''<br>
+Maritima: Fishes are my friends. I really hate that the {quara} treat them so badly.<br>
+''Player'': '''quara'''<br>
+Maritima: Considering that they are quara, they are rather peaceful as long no one enters their territory. ...<br>
+Maritima: However, recently the quara got mad because their area is flooded with toxic sewage from the city. If you could inform someone about it, they might stop the sewage and the quara could return to their own business.<br>
+''Player'': '''name'''<br>
+Maritima: I'm Maritima.<br>
+''Player'': '''Yalahar'''<br>
+Maritima: I've only seen the city from afar.<br>
+''Player'': '''bye'''<br>
+Maritima: Use your knowledge wisely, Knight Wout.
+}}

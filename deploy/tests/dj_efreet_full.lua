@@ -203,7 +203,7 @@ return function(t)
 				logIs(t, bot, Q, 2, "You have delivered Daraman's Tear. Alesar seemed very satisfied and told you that Malor himself might have another mission for you.", "3")
 			end),
 			-- Mission 3
-			talk("Malor", "hi", DJ.exactly("Greetings, human |PLAYERNAME|. My patience with your kind is limited, so speak quickly and choose your words well.")),
+			talk("Malor", "hi", DJ.exactly("Greetings, human |PLAYERNAME|. My {patience} with your kind is limited, so speak quickly and choose your words well.")),
 			talk("Malor", "mission", "I guess this is the first time I entrust a human with a mission. And such an important mission, too. But well, we live in hard times, and I am a bit short of adequate staff. ..."),
 			talk("Malor", "yes", "Well, listen. We are trying to acquire the ultimate weapon to defeat Gabel: Fa'hradin's lamp! ..."),
 			act("Mission 3 started", function(t, bot)
@@ -221,7 +221,7 @@ return function(t)
 				table.sort(summoned)
 				t.check(table.concat(summoned, ",") == "Orc Leader,Orc Leader,Orc Leader,Orc Warlord,Orc Warlord,Slime,Slime,Slime", "the Orc King calls 3 orc leaders, 2 orc warlords and 3 slimes (recorded: " .. table.concat(summoned, ",") .. ")")
 			end),
-			talk("The Orc King", "hi", "Harrrrk! You think you are strong now? You shall never escape my wrath! I am immortal!"),
+			talk("The Orc King", "hi", "Harrrrk! You think you are strong now? You shall never escape my wrath! I am {immortal}!"),
 			talk("The Orc King", "lamp", "I can sense your evil intentions to imprison a djinn! You are longing for the lamp, which I still possess. ..."),
 			talk("The Orc King", "malor", "I was waiting for this day! Take the lamp and let Malor feel my wrath!"),
 			act("Fa'hradin's lamp", function(t, bot)
@@ -240,7 +240,7 @@ return function(t)
 				t.check(bot:getStorageValue(E.Mission03) == 2, "the exchange: Mission03 2")
 				logIs(t, bot, Q, 3, "You successfully exchanged the lamps. Malor will be happy to hear about this.", "2")
 			end),
-			talk("Malor", "hi", DJ.exactly("Greetings, human |PLAYERNAME|. My patience with your kind is limited, so speak quickly and choose your words well.")),
+			talk("Malor", "hi", DJ.exactly("Greetings, human |PLAYERNAME|. My {patience} with your kind is limited, so speak quickly and choose your words well.")),
 			talk("Malor", "mission", DJ.exactly("Have you found Fa'hradin's lamp and placed it in Gabel's personal chambers?")),
 			talk("Malor", "yes", "Well, well, human. So you really made it - you have smuggled the modified lamp into Gabel's bedroom! ..."),
 			act("the quest done", function(t, bot)

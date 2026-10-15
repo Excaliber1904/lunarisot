@@ -128,7 +128,7 @@ return function(t)
 				logIs(t, bot, 1, "The mission should be simple to fulfil. You have to seek out Uzgod in Kazordoon and get the pickaxe for us. Or just find dwarven pickaxe on your own...", "joining 1")
 			end),
 			talk("Angus", "bye", "Good bye."),
-			talk("Uzgod", "hi", "Hiho Bot Tester 1! Wanna weapon, eh?"),
+			talk("Uzgod", "hi", "Hiho Bot Tester 1! Wanna {weapon}, eh?"),
 			talk("Uzgod", "pickaxe", "True dwarven pickaxes having to be maked by true weaponsmith! You wanting to get pickaxe for explorer society?"),
 			talk("Uzgod", "yes", "Me order book quite full is. But telling you what: You getting me something me lost and Uzgod seeing that your pickaxe comes first. Jawoll! You interested?"),
 			talk("Uzgod", "yes", ES_T.exactly("Good good. You listening: Me was stolen valuable heirloom. Brooch from my family. Good thing is criminal was caught. Bad thing is, criminal now in dwarven prison of Dwacatra is and must have taken brooch with him ... To get into Dwacatra you having to get several keys. Each key opening way to other key until you get key to dwarven prison ... Last key should be in the generals quarter near armory. Only general might have key to enter there, too. But me not knowing how to enter general's private room at barracks. You looking on your own ... When got key, then you going down to dwarven prison and getting me that brooch. Tell me that you got brooch when having it.")),
@@ -141,7 +141,7 @@ return function(t)
 				said = openBox(t, bot, 14029)
 				t.check(said[1] == "The box is empty." or (said[1] or ""):match("is empty%.$") ~= nil, "opened again: " .. tostring(said[1]))
 			end),
-			talk("Uzgod", "hi", "Hiho Bot Tester 1! Wanna weapon, eh?"),
+			talk("Uzgod", "hi", "Hiho Bot Tester 1! Wanna {weapon}, eh?"),
 			talk("Uzgod", "brooch", "You got me brooch?"),
 			talk("Uzgod", "yes", "Thanking you for brooch. Me guessing you now want your pickaxe?"),
 			talk("Uzgod", "yes", "Here you have it."),
@@ -389,7 +389,7 @@ return function(t)
 			end),
 			talk("Angus", "bye", "Good bye."),
 			-- Berenice: The Undersea Kingdom
-			talk("Berenice", "hi", "Greetings, what can I do for you? If you're interested in the explorer society, just ask me."),
+			talk("Berenice", "hi", "Greetings, what can I do for you? If you're interested in the {explorer society}, just ask {me}."),
 			talk("Berenice", "mission", "The most important mission we currently have is an expedition to {Calassa}."),
 			talk("Berenice", "calassa", "Ah! So you have heard about our special mission to investigate the Quara race in their natural surrounding! Would you like to know more about it?"),
 			talk("Berenice", "yes", "Since you have already proved to be a valuable member of our society, I will happily entrust you with this mission, but there are a few things which you need to know, so listen carefully. ..."),

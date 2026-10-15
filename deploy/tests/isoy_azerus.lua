@@ -51,7 +51,7 @@ local steps = L.join(L.opening(), {
 	talk("Yalahari", "mission", "As you probably noticed, once our city had a park and a zoo around a grand arena."),
 	talk("Palimuth", "hi", "Greetings."),
 	talk("Palimuth", "mission", "Warbeasts? Is this true? People are already starving."),
-	talk("Tamerin", "hi", "Hello, what brings you here?"),
+	talk("Tamerin", "hi", "Hello, what brings you {here}?"),
 	talk("Tamerin", "mission", "Why should I do something for another human being?"),
 	talk("Tamerin", "yes", "I ask you for two things!"),
 	act("an animal cure and Morik's helmet (Palimuth's walkthrough buys and summons them)", function(t, bot)

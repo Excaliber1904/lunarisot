@@ -4,8 +4,9 @@
 	"npcs": [
 		{
 			"name": "Milos",
+			"ours": ["academy","crimson","distracted","gold","knowledge","powder","silver"],
 			"source": "CipSoft transcript (github.com/s2ward/tibia Edron/Milos.txt); his older topics stay as written in the file",
-			"greet": "Oh hello. I hardly noticed you. I'm afraid I am a bit distracted at the moment.",
+			"greet": "Oh hello. I hardly noticed you. I'm afraid I am a bit {distracted} at the moment.",
 			"farewell": "Good bye.",
 			"keywords": [
 				{
@@ -13,7 +14,7 @@
 						"dust",
 						"powder"
 					],
-					"text": "If you have some gold or silver nuggets, grind them into dust. We have a gem grinder here in the Academy which you can use."
+					"text": "If you have some {gold} or {silver} nuggets, grind them into dust. We have a gem grinder here in the {Academy} which you can use."
 				},
 				{
 					"words": [
@@ -26,7 +27,7 @@
 					"words": [
 						"brew"
 					],
-					"text": "You have to distil the crimson nightshade first. You can use the alchemical devices in Sinclair's laboratory, here in the Academy. Then you have to add the silver and gold powder, in this order! At last you add the Shadow Bite Berries."
+					"text": "You have to distil the {crimson} nightshade first. You can use the alchemical devices in Sinclair's laboratory, here in the {Academy}. Then you have to add the {silver} and gold {powder}, in this order! At last you add the Shadow Bite Berries."
 				},
 				{
 					"words": [
@@ -45,7 +46,7 @@
 					"words": [
 						"ley"
 					],
-					"text": "Most Tibian cultures have some knowledge about those straight lines that run across the landscape, connecting both, natural and sacred sites. Some also call them 'fairy paths' or 'spirit lines'. ...\nAs far as I know, in Zao they are called 'dragon lines'. Markers connecting the ley lines can be mounds, cairns, standing stones, stone circles, ponds, wells, shrines, temples or cross-roads."
+					"text": "Most Tibian cultures have some {knowledge} about those straight lines that run across the landscape, connecting both, natural and sacred sites. Some also call them 'fairy paths' or 'spirit lines'. ...\nAs far as I know, in Zao they are called 'dragon lines'. Markers connecting the ley lines can be mounds, cairns, standing stones, stone circles, ponds, wells, shrines, temples or cross-roads."
 				},
 				{
 					"words": [
@@ -63,7 +64,7 @@
 					"words": [
 						"zathroth"
 					],
-					"text": "Zathroth is represents the quest for knowledge in order to gain power. He stands for those who seek to gain knowledge regardless of its cost, and for progress for the sake of progress alone."
+					"text": "Zathroth is represents the quest for {knowledge} in order to gain power. He stands for those who seek to gain knowledge regardless of its cost, and for progress for the sake of progress alone."
 				}
 			]
 		}

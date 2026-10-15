@@ -352,7 +352,7 @@ local steps = {	{ act = function(t, bot)
 	{ npc = "Enpa Rudra", say = "hi", expect = "I welcome you, monk. Now that you have been brought here, tell me what you seek in this most sacred place." },
 	{ npc = "Enpa Rudra", say = "pilgrimage", expect = false },
 	{ npc = "Enpa Rudra", say = "valley", expect = false },
-	{ npc = "Enpa Rudra", say = "dhar-enpa", expect = { "There comes a time when an Enpa reaches the utmost level of harmony, enlightenment and control." } },
+	{ npc = "Enpa Rudra", say = "dhar-enpa", expect = { "There comes a time when an Enpa reaches the utmost {level} of harmony, enlightenment and control." } },
 	{ npc = "Dhar-Enpa Rahng", say = "hi", expect = "Welcome, monk. This is not your place to be." },
 	{ npc = "Dhar-Enpa Rahng", say = "blue valley", expect = "This valley has been my home and will be for the foreseeable time." },
 	-- a knight's pilgrimage

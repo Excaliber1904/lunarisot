@@ -1,0 +1,45 @@
+<noinclude>{{Stub|}}</noinclude>{{Infobox Transcript|
+''Player'': '''hi'''<br />
+[[Markwin]]: Well ... my guards are defeated! Now everything is over! I guess I will have to answer your questions now.<br />
+''Player'': '''job or answer'''<br>
+Markwin: I am the king of all minotaurs. I have been the king for more than 320 years.<br />
+''Player'': '''king'''<br>
+Markwin: I am the real king of Mintwallin!<br>
+''Player'': '''[[Mintwallin]]'''<br>
+Markwin: The former glorious city lies in the dirt. It is my home. I founded it about 180 years ago, when we found this lovely place.<br />
+''Player'': '''place'''<br>
+Markwin: The best protection for our city is secrecy and the labyrinth.<br>
+''Player'': '''labyrinth'''<br>
+Markwin: It protected us for a long time. There are lots of traps in it. And many long tunnels. There haven't been many foes that found their way through it. Only that prisoner once arrived.<br>
+''Player'': '''[[A Prisoner|prisoner]]'''<br>
+Markwin: He is totally mad. I don't know how he could find the way through the labyrinth. I arrested him in the prison.<br />
+''Player'': '''human'''<br>
+Markwin: I hate them all. Minotaurs have no own spelling, so I used the speech of the humans. Once I was a prisoner of them. Since then I hate them - and since then I can speak and write in their language.<br>
+''Player'': '''demon'''<br>
+Markwin: He was the beginning of our end. He is mighty and powerful. He killed many brave minos and after his arrival we weren't able to go up to the surface.<br>
+''Player'': '''minotaurs'''<br>
+Markwin: My fellows all are minotaurs. It is my folk. I am the king of all minos.<br>
+''Player'': '''kaplar'''<br>
+Markwin: I really don't know what it means. But ALL minos say it! Terrible!<br>
+''Player'': '''time'''<br>
+Markwin: Don't ask me such stupid questions. My time is over right now.<br>
+''Player'': '''[[Palkar]]'''<br>
+Markwin: He is the leader of the outcast. In former times he was my best warrior, but now he is my worst enemy.<br>
+''Player'': '''secret laboratory'''<br>
+Markwin: Hehe - you will never find a way to enter it. The outcast stole the key. You are too weak to conquer it. HARHARHAR.<br>
+''Player'': '''outcasts'''<br>
+Markwin: Those are no minos any longer. They left the city and killed their brothers. And they stole the key to my secret lab.<br>
+''Player'': '''key'''<br>
+Markwin: There are many keys. The outcast stole the key to our secret lab! They should burn!<br>
+''Player'': '''enter'''<br>
+Markwin: To enter the laboratory is pretty difficult.<br />
+''Player'': '''enter the laboratory'''<br>
+Markwin: First of all you will need a second fellow to help you.<br />
+''Player'': '''second fellow'''<br>
+Markwin: Yeah - he has to step on a special tile and an entrance will appear at a very poisonous place!<br />
+''Player'': '''second'''<br>
+Markwin: After you entered the first area you will need the key from the outcasts.<br />
+''Player'': '''bye'''<br>
+Markwin: Go to hell! Burn!
+}}
+[[Category:Transcripts]]

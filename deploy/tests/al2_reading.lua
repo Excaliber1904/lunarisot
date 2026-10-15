@@ -93,7 +93,7 @@ return function(t)
 			{ npc = "Suhayla", say = "howls", expect = L.howls },
 			{ npc = "Suhayla", say = "mission", expect = L.search },
 			{ npc = "Suhayla", say = "domizian", expect = L.domizianAfter },
-			{ npc = "Suhayla", say = "telescope", expect = "Careful. That lens came all the way from Venore" },
+			{ npc = "Suhayla", say = "telescope", expect = "Careful. That lens came all the way from {Venore}" },
 			-- after the hall: "mission" by stage
 			stage(S.ROAD),
 			{ npc = "Suhayla", say = "mission", expect = L.road },

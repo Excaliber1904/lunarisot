@@ -1,0 +1,65 @@
+{{Infobox Transcript|
+Player: hi<br>
+Albert: Feel welcome in my '''humble hut''', ''Player''. If you are heavily wounded or poisoned, I can '''heal''' you.<br>
+
+Player: humble hut / Thais / Edron<br>
+Albert: The sinful city of Thais is a monument of corruption and murder. I'm glad I left for Edron and thank the gods every day for this isle.<br>
+
+Player: heal<br>
+Albert: You aren't looking really bad. Sorry, I can't help you.<br>
+
+Player: healer<br>
+Albert: I'm gifted with the ability to heal the wounded and sick ones. Yet, there are wounds of the soul that even the most powerful magic can't cure.<br>
+
+Player: name<br>
+Albert: My Name is Albert Fibulanian.<br>
+
+Player: Fibula<br>
+Albert: My family used to live on the isle of Fibula. At this time it wasn't overrun by soldiers of fortune. Later, I was sent to Thais to learn the art of healing, while my family was amongst the first settlers of Edron.<br>
+
+Player: job<br>
+Albert: I'm a healer.<br>
+
+Player: Tibia<br>
+Albert: Tibia is a world big enough for everyone. I wish people would realise that.<br>
+
+Player: king<br>
+Albert: The king does much to enhance the life of his people, but he could do more.<br>
+
+Player: god<br>
+Albert: The gods of good take care of us.<br>
+
+Player: Zathroth<br>
+Albert: I mourn the fallen god as I mourn all sinners who have lost their path and live their lives in darkness.<br>
+
+Player: Banor / army <br>
+Albert: I dream of times which see no need for armies or warriors.<br>
+
+Player: Ferumbras<br>
+Albert: The fallen one is a perfect example where evil leads us to.<br>
+
+Player: Orshabaal<br>
+Albert: I praise the brave heroes that risk their lives to defy that unholy beast! Even if the creature is not always defeated, their efforts did stop him from invading the town.<br>
+
+Player: Excalibug<br>
+Albert: It's only another instrument of pain and destruction.<br>
+
+Player: news<br>
+Albert: I've only got news about weather, taxes, and harvests. I heard nothing that would interest a traveller like you.<br>
+
+Player: time<br>
+Albert: Now, it is 2:38 am.<br>
+
+Player: Daniel<br>
+Albert: I healed his wounds, but nothing can heal his soul after the '''betrayal''' of some of his knightly brethren.<br>
+
+Player: betrayal<br>
+Albert: Oh better ask the knights about that issue. I know only little about that tragic story. Some knights betrayed their order and joined some sinister cult in the northern ruins.<br>
+
+Player: [[Kaine]]<br>
+Albert: Another victim of his own ambitions. I mourn for his soul.<br>
+
+Player: bye<br>
+Albert: Good bye, ''Player''!<br>
+}}
+[[Category:Transcripts]]

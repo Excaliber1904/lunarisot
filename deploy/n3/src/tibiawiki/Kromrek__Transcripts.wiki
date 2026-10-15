@@ -1,0 +1,12 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+Kromrek: Greetings, I advise you to stay inside the plant unless you feel prepared to face the danger outside!<br />
+''Player'': '''danger'''<br />
+Kromrek: We are under constant attacks by strange metal creatures from the south. Some are familiar like the glooth golems and the dreaded walkers but others are foreign to us but just as murderous of course..<br />
+''Player'': '''foreign'''<br />
+Kromrek: Some were identified as golems of yalaharian design. But others are of designs like nothing we have ever seen. ...<br />
+Kromrek: There are control towers that boost the strength of the golems at a disturbing degree and there are batteries that recharge and so to say heal the attackers. ...<br />
+Kromrek: This should be your first targets in any fights. But the worst thing in the enemies arsenal is the glooth bomb for sure.<br />
+''Player'': '''bomb'''<br />
+Kromrek: It's kind of a doomsday device, that can cause serious damage to our plant. It's slowly moving towards the plant and heavily armoured. The only way to stop it, is it's timely destruction.<br />
+}}

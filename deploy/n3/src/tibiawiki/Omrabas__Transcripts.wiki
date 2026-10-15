@@ -1,0 +1,60 @@
+{{Template:Infobox Transcript|
+Player: hi<br />
+Omrabas:  At last, a visitor! Welcome to my... humble abode.<br />
+Player: name<br />
+Omrabas: Did I not mention it? You have the exceptional honour of meeting the soul of Omrabas the Black. Presently residing inside this skull.<br />
+Player: job<br />
+Omrabas: I used to be a famous necromancer in my lifetime. However some... people... '''conspired''' against me and the result you see before you.<br />
+Player: conspired<br />
+Omrabas: I know he used my pupils against me, and when I am back in the flesh he will pay! ...<br />
+Omrabas: Never again will I be fooled by other dark brothers. Treacherous lot, all of them... <grumble><mumble><br />
+Player: undead<br />
+Omrabas: Yes, obviously I am one of numerous undead here. We are in Drefia, after all.<br />
+Player: Drefia<br />
+Omrabas: The sunken, undead soul of Darashia. The breathing, beautiful corpse of a once lively city, glowing darkly, unhealthily, gloriously... but I get carried away.<br />
+Player: skeleton<br />
+Omrabas: Besides simple guardings tasks? Hmm. Not very resourceful. And they tend to fall apart.<br />
+Player: demon skeleton<br />
+Omrabas: Much better servants than simple skeletons. The binding spells are quite complex, though, but the effort is well worth it.<br />
+Player: ghoul<br />
+Omrabas: Useless, slobbering things. Only on the lookout for food.<br />
+Player: zombie<br />
+Omrabas: Can be useful. Have an unhealthy appetite, though.<br />
+Player: lich<br />
+Omrabas: Simple transformation, but not without use. Good servants. Can be quite clever.<br />
+Player: grim reaper<br />
+Omrabas: Some Grim Reapers haunt a forsaken temple deep under Drefia. Only people with a death wish would venture there!<br />
+Player: gravedigger<br />
+Omrabas: Nasty little creatures aren't they? The result of failed experiment, but the theory was sound. They can be useful, if you know how to tame them.<br />
+Player: vampire<br />
+Omrabas: Parasites. Came here to profit from our experiments and blood reserves. Arrogant lot, too. Keep to themselves, luckily.<br />
+Player: ghost<br />
+Omrabas: Many restless souls roam the sunken graveyards of Drefia. ...<br />
+Omrabas: Whole families are burid here, so if you,re on the search for reletives, just visit thecrypt, you might meet them ...<br />
+Omrabas: ... though not in the flesh, as it were. <cackles><br />
+Player: mummy<br />
+Omrabas: Very single-minded. Smelly. Tend to burn easily.<br />
+Player: pharaoh<br />
+Omrabas: We always shared a... common interest in undeath.<br />
+Player: king<br />
+Omrabas: That king above ground? He's been in charge for quite a while, I understand. No serious rivals, eh? Lucky him.<br />
+Player: necromancer<br />
+Omrabas: Ha. Ungrateful imbecile lot. After all I've done for them in my lifetime... <grumble>, <mutter>...<br />
+Player: blood priest<br />
+Omrabas: If you want my opinion, they're just bloated necromancers, really. Upstart, pretentious lot! Highly ... specialised in the uses of blood, though, which can be useful at times.<br /> 
+Player: blood<br />
+Omrabas: The sap of life. The juice of the living, the flow of carnal energies... <sighs wistfully> Oh, to feel it rushing through my veins once again!<br />
+Player: shadow pupil<br />
+Omrabas: PSST! Keep your voice down, will you? Strange things they do, and - well, just be careful mentioning them, and watch your back around them.<br />
+Player: priestess<br />
+Omrabas: Ah, our dark, stern beauties. Skilled with herbs and masterly dancers. Only drawback is, they charge you heavily for their services.<br />
+Player: tibia<br />
+Omrabas: These lands are ripe for the taking. Give me army of undead, and... <cackles><br />
+Player: dragonbone<br />
+Omrabas: The Dragonbone Cementary? Not far from here. Old dragons lay there down to die, it is presumed. Or maybe they were slain there. Or died from a mysterious illness. ...<br />
+Omrabas: Anyway, lots of dragon bones there. Skulls, horns, ribs... Only place to find dragon '''tears''', strange things, but that subject requires more study.<br />
+Player: tears<br />
+Omrabas: That is just the common name, of course. They are not tears, rather a crystal or stone with unusual qualities. ...<br />
+Omrabas: They are used in some of the more complex rituals and of coure, to appease the old powers that sleep fitfully here in Drefia.<br />
+Player: bye<br />
+Omrabas: Yes yes. Easy for you to say!|height = }}

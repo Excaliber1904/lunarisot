@@ -1,0 +1,60 @@
+(note: underlined words are spelling mistakes and might be corrected atm by Cipsoft) 
+
+==== General keywords ====
+{{Infobox Transcript|
+''Player'': '''hi'''<br/>
+[[Wally]]: Be greeted, traveller.<br/>
+''Player'': '''job'''<br/>
+Wally: I am working here at the post office for Kevin.<br/>
+''Player'': '''[[Kevin]]'''<br/>
+Wally: Oh, our boss is upstairs. Better only disturb him with important issues though.<br/>
+''Player'': '''mission'''<br/>
+Wally: Ask Mr. Postner about your current missions.<br/>
+''Player'': '''name'''<br/>
+Wally: I'm Wally the post officer.<br/>
+''Player'': '''Wally'''<br/>
+Wally: Yes, <u>thats</u> me, Wally!<br/>
+''Player'': '''elven'''<br/>
+Wally: Elven volunteers for becoming a postofficer are quite rare. We had to rely on a human living there to ensure our postsystems function. Most elvish members of the guild prefer to work as <u>courriers</u>.
+}}
+
+==== Cities ====
+{{Infobox Transcript|
+''Player'': '''[[Edron]]'''<br/>
+Wally: I <u>gues</u> Edron isn't the source of wealth and <u>rescources</u> as the <u>thaians</u> hoped. The defection of those knights did cause the expansion and exploitation there to an halt.<br/>
+''Player'': '''dwarfs''' or '''[[Kazordoon]]'''<br/>
+Wally: The city of the dwarfs is a bit hidden and new postoficers often get lost while looking for it. Just look for a hidden passage to a western valley in the <u>mountaion</u> called the big old one.<br/>
+''Player'': '''[[The Big Old One]]'''<br/>
+Wally: Its a huge <u>Mountain</u>, north of here, just across the river.<br/>
+''Player'': '''[[Thais]]'''<br/>
+Wally: One of the oldest holdings of humanity that still exist and the heart of the biggest kingdom in the known world.<br/>
+''Player'': '''[[Venore]]'''<br/>
+Wally: I think no longer is king Tibianus reigning this city, nor are the merchants ruling it, regardless what they might think. The true monarch before whom all there bow is the money.
+}}
+
+==== Tips over quests ====
+{{Infobox Transcript|
+''Player'': '''bones'''<br/>
+Wally: If I would be looking for bones I'd inspect some skeletons ... If I weren't so <u>affraid</u> of them that is.<br/>
+''Player'': '''[[Markwin]]'''<br/>
+Wally: This minotaur is quite moody. Better make sure not to anger him. He's likely to call for his guards as soon as he notices a stranger, so you are on tough luck if you ever find him.<br/>
+''Player'': '''[[Noodles]]'''<br/>
+Wally: This dog is his <u>majestys</u> most priced <u>possesion</u> and heavily guarded. Anger the dog and you anger the king.
+}}
+
+==== Other postmen ====
+{{Infobox Transcript|
+''Player'': '''[[Benjamin]]'''<br/>
+Wally: Old Ben lost some of his marbles in some battle long ago. He is still a quite capable postman though ... on second thought thats some disturbing fact.<br/>
+''Player'': '''[[Dove]]'''<br/>
+Wally: Dove is as good as a dozend pigeons. He He He.<br/>
+''Player'': '''[[Liane]]'''<br/>
+Wally: Although I never met her in person we became penpals over the time.<br/>
+''Player'': '''[[Lokur]]'''<br/>
+Wally: Dwarfs make quite good postmen. They are stubborn, strong and ... sturdy. Its a waste that he prefers a job behind the counter.<br/>
+''Player'': '''[[Olrik]]'''<br/>
+Wally: This Olrik was made postman only for convenience. He is quite aware that his attitude and affiliation with the thaian government makes it impossible for him to rise in rank. This leads only to him behaving even worse tough.<br/>
+''Player'': '''bye'''<br/>
+Wally: It was a pleasure to help you.
+}}
+[[Category:Transcripts]]

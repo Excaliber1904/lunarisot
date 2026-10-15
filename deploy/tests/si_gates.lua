@@ -105,7 +105,7 @@ return function(t)
 			talk("Sebastian", "nargor", "Ah, I see. Ready to go to Nargor for 50 gold pieces?"),
 			talk("Sebastian", "no", nil),
 			-- Ocelus: the date from "mermaid" (it needed "eleonore" and Raymond's and Marina's talks first)
-			talk("Ocelus", "hi", "Greetings, dear visitor Bot Tester 1."),
+			talk("Ocelus", "hi", "Greetings, dear {visitor} Bot Tester 1."),
 			talk("Ocelus", "mermaid", "Oh yes, I noticed that lovely mermaid. From afar of course."),
 			talk("Ocelus", "date", "Will you ask the mermaid Marina if she would date me?"),
 			talk("Ocelus", "yes", "Thank you. How ironic, a human granting a djinn a wish."),
@@ -173,7 +173,7 @@ return function(t)
 			act("an atlas", function(t, bot)
 				bot:addItem(6108, 1)
 			end),
-			talk("Duncan", "hi", "Hi Bot Tester 1, come closer. Have a look at my wares and such."),
+			talk("Duncan", "hi", "Hi Bot Tester 1, come closer. Have a look at my {wares} and such."),
 			talk("Duncan", "mission", "I need a new quality atlas for our captains."),
 			talk("Duncan", "mission", "Did you get an atlas of the explorers society as I requested?"),
 			talk("Duncan", "yes", "Indeed, what a fine work... the book I mean."),
@@ -187,12 +187,12 @@ return function(t)
 				set(bot, { SabrehavenAriella = 2, ReputationInSabrehaven = 9 }) -- the bread brought: three missions
 				is(t, bot, S.ReputationInSabrehaven, 9, "reputation after three missions")
 			end),
-			talk("Ariella", "hi", "Hi there Bot Tester 1, and welcome to my tavern."),
+			talk("Ariella", "hi", "Hi there Bot Tester 1, and welcome to my {tavern}."),
 			talk("Ariella", "mission", "The sailors always tell tales about the famous beer of Carlin."),
 			talk("Karl", "hi", "Pshhhht! Not that loud ... but welcome."),
 			talk("Karl", "whisper beer", "Do you want to buy a bottle of our finest whisper beer for 80 gold?"),
 			talk("Karl", "yes", "Here. Don't take it into the city though."),
-			talk("Ariella", "hi", "Hi there Bot Tester 1, and welcome to my tavern."),
+			talk("Ariella", "hi", "Hi there Bot Tester 1, and welcome to my {tavern}."),
 			talk("Ariella", "mission", "Did you get a sample of the whisper beer from Carlin?"),
 			talk("Ariella", "yes", "Thank you very much. I will test this beauty in privacy."),
 			talk("Ariella", "mission", "I have no further missions for you, sorry."),
@@ -201,7 +201,7 @@ return function(t)
 				is(t, bot, S.ReputationInSabrehaven, 11, "reputation after four missions")
 			end),
 			-- Morgan's letter (the letter to Eremo, 6113)
-			talk("Morgan", "hi", "Hello there, Bot Tester 1. What can I do for you?"),
+			talk("Morgan", "hi", "Hello there, Bot Tester 1. What can I {do for you}?"),
 			talk("Morgan", "mission", "Hm, if you are that eager to work I have an idea how you could help me out."),
 			talk("Morgan", "yes", "Alright, we will see. Here, take this letter and deliver it safely to old Eremo on Cormaya."),
 			act("the letter lost, 8 days ago", function(t, bot)
@@ -216,7 +216,7 @@ return function(t)
 			talk("Morgan", "no", "Then hurry, old Eremo lives on Cormaya, near Edron."),
 			talk("Eremo", "hi", nil),
 			talk("Eremo", "letter", "A letter from that youngster Morgan? I believed him dead since years."),
-			talk("Morgan", "hi", "Hello there, Bot Tester 1. What can I do for you?"),
+			talk("Morgan", "hi", "Hello there, Bot Tester 1. What can I {do for you}?"),
 			talk("Morgan", "mission", "Thank you for delivering my letter to Eremo. I have no more missions for you."),
 			act("five missions: Friendly", function(t, bot)
 				is(t, bot, S.ReputationInSabrehaven, 13, "reputation after five missions")

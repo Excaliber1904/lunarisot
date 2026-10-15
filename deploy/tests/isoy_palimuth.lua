@@ -52,7 +52,7 @@ local steps = L.join(L.opening(), {
 	talk("Yalahari", "mission", "As you probably noticed, once our city had a park and a zoo around a grand arena."),
 	talk("Palimuth", "hi", "Greetings."),
 	talk("Palimuth", "mission", "Warbeasts? Is this true? People are already starving."),
-	talk("Tamerin", "hi", "Hello, what brings you here?"),
+	talk("Tamerin", "hi", "Hello, what brings you {here}?"),
 	talk("Tamerin", "mission", "Why should I do something for another human being?"),
 	talk("Tamerin", "yes", "I ask you for two things!"),
 	act("400 gold for the animal cure", function(t, bot)
@@ -64,7 +64,7 @@ local steps = L.join(L.opening(), {
 	act("the animal cure bought", function(t, bot)
 		t.check(bot:getItemCount(8819) == L.saved().items[8819] + 1, "Siflind sold an animal cure")
 	end),
-	talk("Tamerin", "hi", "Hello, what brings you here?"),
+	talk("Tamerin", "hi", "Hello, what brings you {here}?"),
 	talk("Tamerin", "animal cure", function(answers)
 		local a = answers[1] or ""
 		return a == "Thank you very much. As I said, as soon as you have helped me to solve both of my problems, we will talk about your mission.", a
@@ -90,7 +90,7 @@ local steps = L.join(L.opening(), {
 		t.check(helmet, "Morik always drops his helmet (MonsterType loot)")
 		bot:addItem(8820, 1)
 	end),
-	talk("Tamerin", "hi", "Hello, what brings you here?"),
+	talk("Tamerin", "hi", "Hello, what brings you {here}?"),
 	talk("Tamerin", "morik", "So he finally got what he deserved."),
 	talk("Tamerin", "mission", "You have kept your promise. Now, it's time to fulfil my part of the bargain."),
 	talk("Tamerin", "cattle", "So be it!"),

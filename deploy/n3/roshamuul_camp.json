@@ -4,6 +4,29 @@
     "npcs": [
         {
             "name": "Sandomo",
+            "ours": [
+                "bridge",
+                "bucket",
+                "command",
+                "critters",
+                "demon",
+                "demonic",
+                "gratitude",
+                "guzzlemaw",
+                "guzzlemaws",
+                "inquisition",
+                "maun",
+                "mission",
+                "monsters",
+                "mortar",
+                "overmaw",
+                "prospect",
+                "roshamuul",
+                "supplies",
+                "surroundings",
+                "traverse",
+                "wall"
+            ],
             "file": "sandomo.lua",
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Roshamuul/Lower_Roshamuul/Sandomo.txt; copy in deploy/n3/src/roshamuul) and TibiaWiki BR's \"Roshamuul Quest\" (2025-07-23: \"mortar\", \"wall\" after the breach; copy Sandomo_BR.txt): his plain topics (P0-G); gratitude, repairs, books, trade and record stay in his quest code",
             "greet": "Hm. Greetings.",
@@ -14,27 +37,27 @@
                         "mission",
                         "command"
                     ],
-                    "text": "First, you will help us rebuilding this wretched bridge we cannot cross. We need mortar and there are several types of monsters who try to keep us away from it. ...\nThen there is this enormous wall in the distance. Once we crossed the bridge, we will have to breach this monument. As I see it, you are working for the Inquisition now, I will hear no objection. You may even earn our gratitude."
+                    "text": "First, you will help us rebuilding this wretched {bridge} we cannot cross. We need {mortar} and there are several types of {monsters} who try to keep us away from it. ...\nThen there is this enormous {wall} in the distance. Once we crossed the bridge, we will have to breach this monument. As I see it, you are working for the {Inquisition} now, I will hear no objection. You may even earn our {gratitude}."
                 },
                 {
                     "words": [
                         "bridge",
                         "traverse"
                     ],
-                    "text": "Our brother Mortis is constantly working on keeping the bridge intact. We tried some simple wood planks first but it didn't work out that... well. ...\nWhat we need is enough mortar to actually build a durable traverse. And we will need even more mortar to maintain it as it constantly gets attacked by vile critters."
+                    "text": "Our brother Mortis is constantly working on keeping the bridge intact. We tried some simple wood planks first but it didn't work out that... well. ...\nWhat we need is enough {mortar} to actually build a durable traverse. And we will need even more mortar to maintain it as it constantly gets attacked by vile {critters}."
                 },
                 {
                     "words": [
                         "bucket",
                         "supplies"
                     ],
-                    "text": "Head to brother Maun if you are in need of basic supplies. He will help you - for a small fee."
+                    "text": "Head to brother {Maun} if you are in need of basic supplies. He will help you - for a small fee."
                 },
                 {
                     "words": [
                         "maun"
                     ],
-                    "text": "Brother Maun is a valuable member of the Inquisition. He will help you out with supplies. Provided you can actually compensate of course."
+                    "text": "Brother Maun is a valuable member of the {Inquisition}. He will help you out with {supplies}. Provided you can actually compensate of course."
                 },
                 {
                     "words": [
@@ -42,7 +65,7 @@
                         "monsters",
                         "critters"
                     ],
-                    "text": "Several of the evil critters of this land will simply not cease to attack us and every project we undertook on this island. ...\nThey seem to keep us from fixing the giant traverse separating us from the rest of the island and you can see numerous guards in front of the wall even from down here. ...\nThere must be ways to draw them away from us - your mission is to find them. Now get to it and keep us these monsters at bay."
+                    "text": "Several of the evil critters of this land will simply not cease to attack us and every project we undertook on this island. ...\nThey seem to keep us from fixing the giant {traverse} separating us from the rest of the island and you can see numerous guards in front of the {wall} even from down here. ...\nThere must be ways to draw them away from us - your {mission} is to find them. Now get to it and keep us these monsters at bay."
                 },
                 {
                     "words": [
@@ -54,7 +77,7 @@
                     "words": [
                         "job"
                     ],
-                    "text": "I am Sandomo, lightbringer of the inquisition and commander of the Roshamuul mission. Well, at least of what is now left of that mission."
+                    "text": "I am Sandomo, lightbringer of the {inquisition} and commander of the {Roshamuul} mission. Well, at least of what is now left of that mission."
                 },
                 {
                     "words": [
@@ -72,13 +95,13 @@
                     "words": [
                         "roshamuul"
                     ],
-                    "text": "A dreadful and accursed place we have to prospect. I thank the gods that I can see this place so that I can praise the mercy of the divine to spare us from such an abominable fate."
+                    "text": "A dreadful and accursed place we have to {prospect}. I thank the gods that I can see this place so that I can praise the mercy of the divine to spare us from such an abominable fate."
                 },
                 {
                     "words": [
                         "prospect"
                     ],
-                    "text": "We are here to explore and prospect this desecrated shard of the gods creation. ...\nThis island is currently in a state of demonic stranglehold. Yet, the Inquisition WILL win this land back from the grasp of evil. ...\nIn my position as of the righteous Inquisition, I hereby declare you adjutant of the Inquisition - basically that means you are under MY command now."
+                    "text": "We are here to explore and prospect this desecrated shard of the gods creation. ...\nThis island is currently in a state of {demonic} stranglehold. Yet, the {Inquisition} WILL win this land back from the grasp of evil. ...\nIn my position as of the righteous Inquisition, I hereby declare you adjutant of the Inquisition - basically that means you are under MY {command} now."
                 },
                 {
                     "words": [
@@ -92,7 +115,7 @@
                     "words": [
                         "gold"
                     ],
-                    "text": "Gold? Gold! Yes, well. Gold. Quite the predicament we're currently in here, right? Heh... well, there is not much I can do. ...\nThe ways of the inquisition to show gratitude are manyfold. Yes. Well, I hope you have some other important questions, I currently don't have a lot of time on my hands."
+                    "text": "Gold? Gold! Yes, well. Gold. Quite the predicament we're currently in here, right? Heh... well, there is not much I can do. ...\nThe ways of the {inquisition} to show {gratitude} are manyfold. Yes. Well, I hope you have some other important questions, I currently don't have a lot of time on my hands."
                 },
                 {
                     "words": [
@@ -105,14 +128,14 @@
                         "frazzlemaw",
                         "frazzlemaws"
                     ],
-                    "text": "As with the guzzlemaws there seems to be an endless supply of these creatures. A frazzlemaw however, is far larger than the guzzlemaw and even more dangerous. ...\nRemember to keep your distance when fighting them, their bite can not only hurt - you may be swallowed whole. Based on what I found out so far, they seemed to have a false god, the Overmaw."
+                    "text": "As with the {guzzlemaws} there seems to be an endless supply of these creatures. A frazzlemaw however, is far larger than the {guzzlemaw} and even more dangerous. ...\nRemember to keep your distance when fighting them, their bite can not only hurt - you may be swallowed whole. Based on what I found out so far, they seemed to have a false god, the {Overmaw}."
                 },
                 {
                     "words": [
                         "guzzlemaw",
                         "guzzlemaws"
                     ],
-                    "text": "There are a lot of these snappy creatures on this island. We cannot say how many but so far we already fought countless specimens while defending the bridge, yet they keep coming. ...\nIf you happen to get bitten by one of them and the infected ichor starts spreading on your body... well, try to get rid of that part of your body. Good luck!"
+                    "text": "There are a lot of these snappy creatures on this island. We cannot say how many but so far we already fought countless specimens while defending the {bridge}, yet they keep coming. ...\nIf you happen to get bitten by one of them and the infected ichor starts spreading on your body... well, try to get rid of that part of your body. Good luck!"
                 },
                 {
                     "words": [
@@ -125,44 +148,56 @@
                         "sight of surrender",
                         "sights of surrender"
                     ],
-                    "text": "Oh well, these huge eyeballs are not to be trifled with. They can pack a punch and may be the most sturdy living thing I have ever seen in my devoted life in the inquisition. ...\nTry not to attack them with blunt weapons, focus on their head gear and you may... well you may as well just flee before surrendering to them."
+                    "text": "Oh well, these huge eyeballs are not to be trifled with. They can pack a punch and may be the most sturdy living thing I have ever seen in my devoted life in the {inquisition}. ...\nTry not to attack them with blunt weapons, focus on their head gear and you may... well you may as well just flee before surrendering to them."
                 },
                 {
                     "words": [
                         "silencer",
                         "silencers"
                     ],
-                    "text": "They seem to be very focussed on sounds. They have a distinct siren call and seem to actually 'communicate' with each other. Maybe there is a way to distract them from attacking us when using this against them. ...\nFrom what I have seen and heard from up here, they are annoyed by extremely loud noises. When I say 'annoyed', I mean they get angry. And when I say 'angry', well those vicious beasts are as fast as lightning and as a demon itself."
+                    "text": "They seem to be very focussed on sounds. They have a distinct siren call and seem to actually 'communicate' with each other. Maybe there is a way to distract them from attacking us when using this against them. ...\nFrom what I have seen and heard from up here, they are annoyed by extremely loud noises. When I say 'annoyed', I mean they get angry. And when I say 'angry', well those vicious beasts are as fast as lightning and as a {demon} itself."
                 },
                 {
                     "words": [
                         "shock head",
                         "shock heads"
                     ],
-                    "text": "I do not know a lot about these creatures. If we could only muster enough men, we could probably tame them and use them to transport supplies deeper into the island."
+                    "text": "I do not know a lot about these creatures. If we could only muster enough men, we could probably tame them and use them to transport {supplies} deeper into the island."
                 },
                 {
                     "words": [
                         "morax"
                     ],
-                    "text": "Well, That is another story. As an archivist of the inquisition he should have known better than to venture out on his own. I assume he got pretty far. ...\nYou know, he is not exactly one to be trifled with, yet he is more of a solitary scholar. Help from his brothers? No way. ...\nHe would rather sit in his tent on his own for days, drinking tea and studying whatever artifact he could find on this wretched island. ...\nHe would also spend days, arguing with me about my ways - even doubting my command. I did what I could to keep him back but that's what he wanted. ...\nThis island however... this is something different, I would not wish the evil of this place on anybody. If you can find him... ah better don't tell him anything of what I said."
+                    "text": "Well, That is another story. As an archivist of the {inquisition} he should have known better than to venture out on his own. I assume he got pretty far. ...\nYou know, he is not exactly one to be trifled with, yet he is more of a solitary scholar. Help from his brothers? No way. ...\nHe would rather sit in his tent on his own for days, drinking tea and studying whatever artifact he could find on this wretched island. ...\nHe would also spend days, arguing with me about my ways - even doubting my {command}. I did what I could to keep him back but that's what he wanted. ...\nThis island however... this is something different, I would not wish the evil of this place on anybody. If you can find him... ah better don't tell him anything of what I said."
                 },
                 {
                     "words": [
                         "mortar"
                     ],
-                    "text": "We scouted some caves beneath the island which hold plenty of chalk to mix some good mortar. The entrances are not very far from here in fact. ...\nHowever, the entrances are somewhat... twisted. The entrance we had mapped to a certain cave one day, would lead to a completely different cave on the next. ...\nAnd even when emerging from one of the caves you never know where you are since its exits are just as deceptive. I will try to mark the general area on your map. ...\nOnce you gathered some chalk, you should also find gravel on the island. If you have a pick or similar tool and a bucket, you should be able to collect enough fine gravel to mix some mortar by just combining the gravel and chalk and adding water. ...\nDo not forget to bring some buckets, you can pick up gravel or chalk as long as you have one of those in your inventory. If you are in short supply, brother Maun will hand some out to you - for a fee of course."
+                    "text": "We scouted some caves beneath the island which hold plenty of chalk to mix some good mortar. The entrances are not very far from here in fact. ...\nHowever, the entrances are somewhat... twisted. The entrance we had mapped to a certain cave one day, would lead to a completely different cave on the next. ...\nAnd even when emerging from one of the caves you never know where you are since its exits are just as deceptive. I will try to mark the general area on your map. ...\nOnce you gathered some chalk, you should also find gravel on the island. If you have a pick or similar tool and a {bucket}, you should be able to collect enough fine gravel to mix some mortar by just combining the gravel and chalk and adding water. ...\nDo not forget to bring some buckets, you can pick up gravel or chalk as long as you have one of those in your inventory. If you are in short supply, brother {Maun} will hand some out to you - for a fee of course."
                 },
                 {
                     "words": [
                         "wall"
                     ],
-                    "text": "The wall has been breached. Yet, I still lack the men I need to bring the fight to the cursed inhabitants of this sordid place. ...\nI will bring every trained man, woman and every volunteer I can muster to this battlefield. We will! Prevail. We will! Throw them back into the abyss they spawned from. ...\nAs I did not get that far into the island yet, I cannot give you much advice. Try to use your surroundings. Find something that works and make this wall tumble down. Maybe you can even make use of those mouthpieces someone brought. ...\nIt would also still help the warriors down there if we could draw some of the creatures there away from it, as they are surely connected to this thing. I presume it is similar to the creatures guarding the bridge. ...\nWe saw an elevated plateau somewhere after the bridge, maybe some creatures can be lured to that spot somehow to draw their attention off the wall. ...\nMaybe you can also make some creatures angry somehow to make them focus on something else? We saw a few really strange constructions, something like shrines. ...\nMaybe they worship something there, wouldn't it be a pity if those would be... desecrated by something? ...\nWell, whatever you do, put your utmost effort into it. I will also mark some of the spots I mentioned on your map."
+                    "text": "The wall has been breached. Yet, I still lack the men I need to bring the fight to the cursed inhabitants of this sordid place. ...\nI will bring every trained man, woman and every volunteer I can muster to this battlefield. We will! Prevail. We will! Throw them back into the abyss they spawned from. ...\nAs I did not get that far into the island yet, I cannot give you much advice. Try to use your {surroundings}. Find something that works and make this wall tumble down. Maybe you can even make use of those mouthpieces someone brought. ...\nIt would also still help the warriors down there if we could draw some of the creatures there away from it, as they are surely connected to this thing. I presume it is similar to the creatures guarding the {bridge}. ...\nWe saw an elevated plateau somewhere after the bridge, maybe some creatures can be lured to that spot somehow to draw their attention off the wall. ...\nMaybe you can also make some creatures angry somehow to make them focus on something else? We saw a few really strange constructions, something like shrines. ...\nMaybe they worship something there, wouldn't it be a pity if those would be... desecrated by something? ...\nWell, whatever you do, put your utmost effort into it. I will also mark some of the spots I mentioned on your map."
                 }
             ]
         },
         {
             "name": "Mortis",
+            "ours": [
+                "bridge",
+                "bucket",
+                "chalk",
+                "demonic",
+                "gods",
+                "gravel",
+                "inquisition",
+                "mortar",
+                "pay",
+                "troughs"
+            ],
             "file": "mortis.lua",
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Roshamuul/Lower_Roshamuul/Mortis.txt; copy in deploy/n3/src/roshamuul): all his lines (P0-G; N3 batch 15 missed the transcript folder's sub-folders)",
             "greet": "Yes yes, hello there. Praise and all.",
@@ -172,7 +207,7 @@
                     "words": [
                         "inquisition"
                     ],
-                    "text": "We all have our reasons to fight. The gods, justice, revenge or just to do the right thing. Regardless what the reasons are, the enemies are all the same: heretics, cultists and servants of the lords of evil."
+                    "text": "We all have our reasons to fight. The {gods}, justice, revenge or just to do the right thing. Regardless what the reasons are, the enemies are all the same: heretics, cultists and servants of the lords of evil."
                 },
                 {
                     "words": [
@@ -184,13 +219,13 @@
                     "words": [
                         "isle"
                     ],
-                    "text": "Look around you, it's a fiendish wasteland. There's nothing to it. And I am repairing the very pathway that will lead even deeper into its tainted heart. ...\nYet, if it is of use to the inqusition, I will not complain. There IS a demonic presence here that needs to be purged after all."
+                    "text": "Look around you, it's a fiendish wasteland. There's nothing to it. And I am repairing the very pathway that will lead even deeper into its tainted heart. ...\nYet, if it is of use to the inqusition, I will not complain. There IS a {demonic} presence here that needs to be purged after all."
                 },
                 {
                     "words": [
                         "demonic"
                     ],
-                    "text": "There are vile creatures roaming these lands. We are currently under attack from all sorts of critters while working on this bridge. ...\nI believe Sandomo has named them 'Frazzlemaw'. They seem to feast not only on us but on everything we add to the bridge! ...\nMortar? A sweet treat to them. Stone and bricks? One giant bite. Wooden planks? Gone in an instant. ...\nI, however, need mortar to maintain this bridge. If we want to sustain this giant traverse, the only way is by using stone, chalk and gravel."
+                    "text": "There are vile creatures roaming these lands. We are currently under attack from all sorts of critters while working on this {bridge}. ...\nI believe Sandomo has named them 'Frazzlemaw'. They seem to feast not only on us but on everything we add to the bridge! ...\n{Mortar}? A sweet treat to them. Stone and bricks? One giant bite. Wooden planks? Gone in an instant. ...\nI, however, need mortar to maintain this bridge. If we want to sustain this giant traverse, the only way is by using stone, {chalk} and {gravel}."
                 },
                 {
                     "words": [
@@ -204,26 +239,26 @@
                         "chalk",
                         "gravel"
                     ],
-                    "text": "Mortar consists of chalk and gravel. Mix those ingredients with water and you will get a fine building material. ...\nThere are enough stones for me around here, but I also need mortar to repair the bridge. If Sandomo says I shall repair this bridge, I shall. But I cannot fight these fiends and do repair work at the same time. ...\nWell, now you know my dilemma, feel free to help me out. Mix some mortar and fill it into these troughs. Oh and... Sandomo will pay you, I guess."
+                    "text": "Mortar consists of chalk and gravel. Mix those ingredients with water and you will get a fine building material. ...\nThere are enough stones for me around here, but I also need mortar to repair the {bridge}. If Sandomo says I shall repair this bridge, I shall. But I cannot fight these fiends and do repair work at the same time. ...\nWell, now you know my dilemma, feel free to help me out. Mix some mortar and fill it into these {troughs}. Oh and... Sandomo will {pay} you, I guess."
                 },
                 {
                     "words": [
                         "troughs",
                         "trough"
                     ],
-                    "text": "Once you have mixed mortar by adding water to a bucket of gravel and chalk, fill the mix into one of the troughs over there."
+                    "text": "Once you have mixed {mortar} by adding water to a {bucket} of {gravel} and {chalk}, fill the mix into one of the troughs over there."
                 },
                 {
                     "words": [
                         "bucket"
                     ],
-                    "text": "You will need a bucket to fill the water, gravel or chalk into. You can get one down at the outpost from brother Maun."
+                    "text": "You will need a bucket to fill the water, {gravel} or {chalk} into. You can get one down at the outpost from brother Maun."
                 },
                 {
                     "words": [
                         "pay"
                     ],
-                    "text": "I know we brothers all do this for the inquisition, the gods and all that but... I know this is dangerous work. Talk to Sandomo and I am sure he can offer some kind of reward."
+                    "text": "I know we brothers all do this for the {inquisition}, the {gods} and all that but... I know this is dangerous work. Talk to Sandomo and I am sure he can offer some kind of reward."
                 },
                 {
                     "words": [
@@ -241,6 +276,10 @@
         },
         {
             "name": "Maun",
+            "ours": [
+                "demon",
+                "gods"
+            ],
             "file": "maun.lua",
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Roshamuul/Lower_Roshamuul/Maun.txt; copy in deploy/n3/src/roshamuul): his plain topics (P0-G); trade, supplies, ammunition and runes open his trade windows (his quest code)",
             "greet": "Yes? Here to trade? I may have just the supplies you're looking for.",
@@ -250,7 +289,7 @@
                     "words": [
                         "roshamuul"
                     ],
-                    "text": "The very place we are stuck in right now. It's dark, it's wretched. Gods protect us. So, are you here to trade or what? I got supplies, runes, potions and ammunition."
+                    "text": "The very place we are stuck in right now. It's dark, it's wretched. {Gods} protect us. So, are you here to trade or what? I got supplies, runes, potions and ammunition."
                 },
                 {
                     "words": [
@@ -287,7 +326,7 @@
                     "words": [
                         "dream"
                     ],
-                    "text": "Neither demon nor dreams will shake my will."
+                    "text": "Neither {demon} nor dreams will shake my will."
                 },
                 {
                     "words": [
@@ -299,7 +338,7 @@
                     "words": [
                         "henricus"
                     ],
-                    "text": "A great man, surely blessed by the gods. And it is our blessing to have him amongst us."
+                    "text": "A great man, surely blessed by the {gods}. And it is our blessing to have him amongst us."
                 },
                 {
                     "words": [
@@ -311,6 +350,16 @@
         },
         {
             "name": "Gederas",
+            "ours": [
+                "demon",
+                "demons",
+                "gods",
+                "inquisition",
+                "research",
+                "roshamuul",
+                "studies",
+                "yalahari"
+            ],
             "file": "gederas.lua",
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Roshamuul/Lower_Roshamuul/Gederas.txt; copy in deploy/n3/src/roshamuul): all his lines (P0-G; N3 batch 15 missed the transcript folder's sub-folders)",
             "greet": "I hope you have a good reason to come here.",
@@ -332,19 +381,19 @@
                     "words": [
                         "inquisition"
                     ],
-                    "text": "The inquisition has to wipe out all demon resistance in this area. Before we can begin to heal the land, these abominations have to vanish. ...\nIt were my studies that unearthed the location of this abominable isle."
+                    "text": "The inquisition has to wipe out all {demon} resistance in this area. Before we can begin to heal the land, these abominations have to vanish. ...\nIt were my {studies} that unearthed the location of this abominable isle."
                 },
                 {
                     "words": [
                         "studies"
                     ],
-                    "text": "I was just a simple sub-leader of a branch of the inquisition, when a demon we purged from a desecrated temple tried to bargain for its freedom with information. ...\nOf course we killed the vile abomination, but first we extracted the very information it deemed valuable to us. ...\nIt thought we might trade it in for his existence. Its information was of course vague and spiced with lies, but it was a start. ...\nFrom thereon I dedicated my time in referencing books and praying for enlightenments from the gods. ...\nI managed to deduce many facts about a base of the most evil of all demons, an unholy gathering place to plot and indulge in unspeakable rites. Some Yalahari texts even referenced this place as Roshamuul and to be avoided. ...\nWith an adventuring party, I located a compass-like device of Yalahari origin that pointed to that place. By the guidance of the gods, I had also found an artefact that allowed ships to travel the treacherous waters around this isle. ...\nWhen our vanguard arrived here, we were unprepared for the sheer number of opponents and the massive fortifications. So it was only natural to call upon the heroes of the land to face this threat. ...\nDespite all fortifications, the demons obviously never expected to be attacked here. Regardless of the progress we make though, this place is far from free from demonic presence and the purge has to continue."
+                    "text": "I was just a simple sub-leader of a branch of the {inquisition}, when a {demon} we purged from a desecrated temple tried to bargain for its freedom with information. ...\nOf course we killed the vile abomination, but first we extracted the very information it deemed valuable to us. ...\nIt thought we might trade it in for his existence. Its information was of course vague and spiced with lies, but it was a start. ...\nFrom thereon I dedicated my time in referencing books and praying for enlightenments from the {gods}. ...\nI managed to deduce many facts about a base of the most evil of all {demons}, an unholy gathering place to plot and indulge in unspeakable rites. Some {Yalahari} texts even referenced this place as {Roshamuul} and to be avoided. ...\nWith an adventuring party, I located a compass-like device of Yalahari origin that pointed to that place. By the guidance of the gods, I had also found an artefact that allowed ships to travel the treacherous waters around this isle. ...\nWhen our vanguard arrived here, we were unprepared for the sheer number of opponents and the massive fortifications. So it was only natural to call upon the heroes of the land to face this threat. ...\nDespite all fortifications, the demons obviously never expected to be attacked here. Regardless of the progress we make though, this place is far from free from demonic presence and the purge has to continue."
                 },
                 {
                     "words": [
                         "yalahari"
                     ],
-                    "text": "At least they did not consort with demons, but their disregard of the gods is inexcusable and probably the reason for their downfall. Of course all their work is tainted and must be handled with care. ...\nAfter my successes, I was granted to oversee all research about the Yalahari."
+                    "text": "At least they did not consort with {demons}, but their disregard of the {gods} is inexcusable and probably the reason for their downfall. Of course all their work is tainted and must be handled with care. ...\nAfter my successes, I was granted to oversee all {research} about the Yalahari."
                 },
                 {
                     "words": [
@@ -376,7 +425,7 @@
                         "dreams",
                         "dream"
                     ],
-                    "text": "Beware of your dreams. They might be just the door to your soul the demons need."
+                    "text": "Beware of your dreams. They might be just the door to your soul the {demons} need."
                 },
                 {
                     "words": [

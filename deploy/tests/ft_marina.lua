@@ -44,7 +44,7 @@ return function(t)
 			t.log("put back: " .. (fixed == "" and "nothing else" or fixed))
 		end,
 		steps = {
-			talk("hi", "Oh, hello Bot Tester 1. A visitor, how nice!"),
+			talk("hi", "Oh, hello Bot Tester 1. A {visitor}, how nice!"),
 			talk("silk", DJ.exactly("Spider silk? I used to make yarn from spider silk when I was young - I mean, even younger than I am now, of course!")),
 			act("silk starts nothing", function(t, bot)
 				t.check(bot:getStorageValue(F.TheMermaidMarina) == -1, "\"silk\" alone starts nothing")

@@ -107,6 +107,14 @@ $spec = [
 	'note' => 'The Almanac of the Dark Orders (deploy/quests/almanac-of-the-dark-orders.md), 2026-10-05: the plain topics of its two new NPCs, built by deploy/n3/almanac_build.php from the design (every line ours, D-AL20). Their words that depend on the quest (mission, page, almanac, key, chart, slip, pieces, the lost things; Suhayla\'s domizian, antirra, antaly, howls; Antaly\'s antirra and gate) live in lib/quests/almanac.lua.',
 	'npcs' => $npcs,
 ];
+// the keyword highlights (owner D108; playtest chat A, part A2): the design's own braces kept and listed as ours, the
+// NPC's other words marked by the same rule as every N3 spec (tools/npc-audit/n3-marks-lib.php); n3-apply refuses a
+// spec without them
+require_once "$repo/tools/npc-audit/n3-marks-lib.php";
+[$spec, $markProblems] = n3m_mark_spec($spec, $repo);
+foreach ($markProblems as $mp) {
+	fwrite(STDERR, "highlights: $mp\n");
+}
 file_put_contents("$repo/deploy/n3/almanac.json", json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
 foreach ($npcs as $n) {
 	printf("%s: %d topics (%s)\n", $n['name'], count($n['keywords']), implode(', ', array_map(fn($k) => $k['words'][0], $n['keywords'])));

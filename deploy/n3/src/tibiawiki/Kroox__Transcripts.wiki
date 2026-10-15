@@ -1,0 +1,31 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br>
+Kroox: Welcome to Kroox Quality Armor, ''Player''!<br>
+
+''Player'': '''job'''<br>
+Kroox: I sell best armor in land. My armor save you life. Better buy much.<br>
+
+''Player'': '''armor'''<br>
+Kroox: I sell chain armor, brass armor, and plate armor. What you need?<br>
+
+''Player'': '''name'''<br>
+Kroox: My name is Kroox Shieldbearer, son of Earth, from the [[Molten Rock]].<br>
+
+''Player'': '''offer'''<br>
+Kroox: I offer armor, helmets, legs, and shields.<br>
+
+''Player'': '''time'''<br>
+Kroox: It's 10:47 am now.<br>
+
+''Player'': '''weapon'''<br>
+Kroox: Ask in the shop next tunnel about that.<br>
+
+''Player'': '''dungeon'''<br>
+Kroox: Much fun you can have in dungeons. Much battle and much gold, jawoll!<br>
+
+''Player'': '''monsters'''<br>
+Kroox: You not be afraid, here you be save.<br>
+
+''Player'': '''bye'''<br>
+Kroox: Good bye. Come back soon.}}
+[[Category:Transcripts]]

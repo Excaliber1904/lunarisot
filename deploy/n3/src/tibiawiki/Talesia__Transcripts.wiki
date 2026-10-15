@@ -1,0 +1,41 @@
+<i>You see a sign.<br />
+You read: Crunor's Finest<br />
+Warehouse of Talesia De'Mir</i>
+
+{{Infobox Transcript|
+''Player'': '''hi'''<br/>
+[[Talesia]]: Salutation, ''Player''! What brings you to {Crunor}'s Finest {Warehouse}? <br/>
+''Player'': '''job'''<br/>
+Talesia: I am a the owner of {Crunor}'s Finest {Warehouse} of course.<br/>
+''Player'': '''name'''<br/>
+Talesia: I am Talesia De'Mir, owner of {Crunor}'s Finest {Warehouse}.<br/>
+''Player'': '''time'''<br/>
+Talesia: It's 1:25 am right now.<br/>
+''Player'': '''king''' or '''[[Tibianus]]'''<br/>
+Talesia: We pay this man enough to live here undisturbed of major interventions.<br/>
+''Player'': '''Tibia'''<br/>
+Talesia: The world is a treasure chest for those of knowledge and skill.<br/>
+''Player'': '''[[Royal Army|army]]'''<br/>
+Talesia: At least they are useful, but we pay enough taxes to supply the entire Thaian army.<br/>
+''Player'': '''taxes'''<br/>
+Talesia: [[Venore]] is the major tax payer in the whole realm. So we more than deserve the {privileges} the king granted us.<br/>
+''Player'': '''privileges'''<br/>
+Talesia: We are alowed to trade with anyone, Thaian subject or not, have no Thaian noble as governor, and own the exclusive {gambling} license.<br/>
+''Player'': '''gambling'''<br/>
+Talesia: I don't care much about it, though others profit greatly.<br/>
+''Player'': '''[[Ferumbras]]'''<br/>
+Talesia: I hope he is aware that his enemies live elsewhere.<br/>
+''Player'': '''[[Excalibug]]'''<br/>
+Talesia: I am contend with my familysword meloncutter.<br/>
+''Player'': '''[[Carlin]]'''<br/>
+Talesia: They are a bit problematic as business partners, but their independence from [[Thais]] is... interesting.<br/>
+''Player'': '''[[Thais]]'''<br/>
+Talesia: I hope they live well from our taxes...<br/>
+''Player'': '''[[Crunor]]'''<br/>
+Talesia: A god worth to worship. At least he gives something useful back to the faithful.<br/>
+''Player'': '''warehouse'''<br/>
+Talesia: My warehouse is only one of many. We merchants hold this city together and lead it to prosperity.<br/>
+''Player'': '''bye'''<br/>
+Talesia: Fare thee well.
+}}
+[[Category:Transcripts]]

@@ -1,0 +1,175 @@
+{{Infobox Transcript|
+Player: Hi / Hail<br>
+Daniel Steelsoul: Greetings and [[Banor]] with you, ''Player''!<br/>
+
+Player: name<br>
+Daniel Steelsoul: I am Sir Daniel Steelsoul of the Sacred Order of Banor's Blood.<br>
+
+Player: job / within us<br>
+Daniel Steelsoul: I am the '''governor''' of this isle, '''Edron''', and grandmaster of the Knights of '''Banor's Blood'''.<br>
+
+Player: governor / general<br>
+Daniel Steelsoul: Harkath Bloodblade declined the governorship because he's needed more in Thais.<br>
+
+Player: Banor's Blood<br>
+Daniel Steelsoul: We believe that the blood of Banor runs through the veins of all humans. Therefore, we are responsible to live up to Banors standards and not to stain his legacy with sinful acts.<br>
+
+Player: colony<br>
+Daniel Steelsoul: With the Thaian '''army''' bound to other duties, our order was entrusted to secure the area. We defeated the evil minotaurs living right here and cleansed the isle of their unholy presence.<br>
+
+Player: army / guards<br>
+Daniel Steelsoul: The army protects the Thaian realm. The order of the Knights of Banor's Blood supports them with all our skills.<br>
+
+Player: leader<br>
+Daniel Steelsoul: King Tibianus III is our wise and just leader.<br>
+
+Player: king<br>
+Daniel Steelsoul: LONG LIVE THE KING!<br>
+
+Player: bravery / honour / piety<br>
+Daniel Steelsoul: Only those who live a life of bravery, honour, and piety may join our sacred order.<br>
+
+Player: join<br>
+Daniel Steelsoul: You may join the order of Banor's blood if you prove your '''honour'''.<br>
+
+Player: ancient / ruins<br>
+Daniel Steelsoul: An ancient '''taboo''' forbids to enter the northern ruins.<br>
+
+Player: taboo<br>
+Daniel Steelsoul: We thought it was only superstition and no one bothered that [[Kaine]] and his friends went there to hunt servants of evil that might have hidden there. So we did not notice the dark '''cult''' they started.<br>
+
+Player: cult<br>
+Daniel Steelsoul: We know only little about them. Kaine and his fallen knights were joined by criminals and remaining forces of darkness that escaped us. They were joined by some ominous dark '''monks'''.<br>
+
+Player: minotaur<br>
+Daniel Steelsoul: The minotaurs, though evil, were worthy opponents. After the treason of the man who is now known as '''Kaine''' Kinslayer, we lack the manpower to crush their cyclopean allies, too.<br>
+
+Player: monks<br>
+Daniel Steelsoul: We don't know if they came here or already hid in the '''ruins''' when we arrived. Maybe they seduced '''Kaine''' or '''Agaltha''', maybe they were theirs for years.<br>
+
+Player: cyclops / allies<br>
+Daniel Steelsoul: They live in an underground city, known as Cyclopolis in the north of the isle. Constantly forging weapons for the servants of darkness.<br>
+
+Player: enemy<br>
+Daniel Steelsoul: Evil challenges the forces of good in any shape. Be it the claws of vicious monsters or the seductive dark secrets of rotten power.<br>
+
+Player: monsters<br>
+Daniel Steelsoul: We cleansed the south of any major enemy, but watch out while travelling the north.<br>
+
+Player: news<br>
+Daniel Steelsoul: Nothing new from the north.<br>
+
+Player: castle<br>
+Daniel Steelsoul: The castle was built on elder foundations we found on this isle.<br>
+
+Player: academy<br>
+Daniel Steelsoul: After the treason of Kaine, we observe these mages closely. If even a knight falls prey to the seduction of the forbidden ruins, no one can tell how easy some of these mystics might betray his people.<br>
+
+Player: god<br>
+Daniel Steelsoul: I worship Banor, the first champion of good!<br>
+
+Player: falcon<br>
+Daniel Steelsoul: The Order of the Falcon inhabited an impressive stronghold here in Edron. It lies dormant ever since the disappearance of the order and is unlikely to ever be used again. ...<br>
+Daniel Steelsoul: Not many even go near the thing, especially during the night. They told stories about weird lights at the tower after midnight since I was a child. I never saw any myself, naturally.<br>
+
+Player: how are you?<br>
+Daniel Steelsoul: I did not have much sleep lately, but I am fine.<br>
+
+''Player'': '''[[Excalibug]]'''<br>
+Daniel Steelsoul: With this weapon in my hand, I would teach the servants of darkness the true meaning of the word fear.<br/>
+
+Player: weapon / armor<br>
+Daniel Steelsoul: Look for [[Willard]], our local blacksmith.<br/>
+
+''Player'': '''Kaine'''<br>
+Daniel Steelsoul: He was my second in command. After learning about the forbidden ruins, he,the priestess [[Agaltha]], and their followers freed the criminals we brought here as workers and headed to the north.<br/>
+''Player'': '''Agaltha'''<br>
+Daniel Steelsoul: She was beautiful but seemed cold hearted. She spoke little to me, preferred the company of Kaine.<br/>
+
+Player: fisherman<br>
+Daniel Steelsoul: Pemaret is a fisherman on '''Cormaya'''.<br>
+
+Player: changed / unsettling<br>
+Daniel Steelsoul: Rumour has it that some of the inhabitants are affected by were-sickness. And yes, I believe it. Not because I am of a facile nature, no. Rather because there are '''strange''' things happening right here on Edron that teach me better.<br>
+
+Player: sell<br>
+Daniel Steelsoul: Are you suggesting I am corruptible?<br>
+
+Player: yes<br>
+Daniel Steelsoul: Take this!<br>
+(He burns you.)<br>
+
+Player: sell<br>
+Daniel Steelsoul: Are you suggesting I am corruptible?<br>
+
+Player: no<br>
+Daniel Steelsoul: Be more careful with your words!<br>
+
+Player: ass / (swearing)<br>
+Daniel Steelsoul: Take this!<br>
+(He burns you.)<br>
+
+''Player'': '''Bye'''<br/>
+Daniel Steelsoul: PRAISE TO [[Banor|BANOR]]!<br/>
+}}
+
+=== Cities ===
+{{Infobox Transcript|
+Player: Carlin<br>
+Daniel Steelsoul: I belong to a sacred order and don't care about mundane politics.<br>
+
+Player: Cormaya<br>
+Daniel Steelsoul: It is a peaceful isle next to Edron with a nice village. You should visit the wonderful garden there.<br>
+
+Player: Edron / isle<br>
+Daniel Steelsoul: This isle is rumoured to have been the home of a powerful ancient race which became extinct before the corpsewars. It was up to King Tibianus III to reclaim it for humanity and to found this '''colony'''.<br>
+
+Player: Grimvale<br>
+Daniel Steelsoul: Grimvale is a small island in the north-east of Edron. Its few inhabitants live quite out of the world but for a long time it was a peaceful place. However, this might have '''changed''' lately.<br>
+
+Player: Kazordoon / dwarf<br>
+Daniel Steelsoul: Now and then a dwarf comes to this isle. Most behave secretive about their reason to come here. As far as I can tell, they are looking for some dwarfish artefact which was lost in ancient times.<br>
+}}
+
+=== NPC's ===
+{{Infobox Transcript|
+Player: Amanda<br>
+Daniel Steelsoul: I think this nun might be a bit young for this position, but I won't question the decisions of the church of Banor's Blood.<br>
+
+Player: Benjamin<br>
+Daniel Steelsoul: He and his men fought against '''Ferumbras''' somewhere in the north of this isle, long before there were even plans of a colony. Only old Ben returned alive from the battle, but his mind was broken.<br>
+
+Player: Eremo<br>
+Daniel Steelsoul: Eremo is a very wise man. I visit him sometimes on his little island near Edron. Just ask a '''fisherman''' for a passage.<br>
+
+Player: Falk<br>
+Daniel Steelsoul: A promising young fellow.<br>
+
+Player: Maeryn<br>
+Daniel Steelsoul: You could call her the protector of '''Grimvale'''. When she was a girl she lived in Edron with her parents, thus I know her from my days of childhood. Later she moved to Grimvale but now and again she used to visit Edron. ...<br>
+Daniel Steelsoul: But lately I haven't seen her all too often. I guess the '''unsettling''' occurrences on Grimvale demand all of her attention.<br>
+
+Player: Mirabell / The Horn of Plenty<br>
+Daniel Steelsoul: I hardly find the time to visit the tavern.<br>
+
+Player: Willard<br>
+Daniel Steelsoul: When he was young, Willard served in the royal army.<br>
+}}
+
+=== Gods and Demons ===
+{{Infobox Transcript|
+Player: Banor<br>
+Daniel Steelsoul: His spirit and blood are '''within us'''. Honour this fact or be cast into hell.<br>
+
+''Player'': '''[[Ferumbras]]'''<br>
+Daniel Steelsoul: He searched something in the north of the isle years ago. Probably he needed something from the forbidden ruins. He was chased and fought by the troops of [[Benjamin|General Benjamin]].<br/>
+
+Player: Zathroth<br>
+Daniel Steelsoul: Do not mention the name of the cursed one!<br>
+(He burns you.)<br>
+
+Player: Brog<br>
+Daniel Steelsoul: The rotten cyclops worship the raging giant of hell.<br>
+}}
+
+[[Category:Transcripts]]

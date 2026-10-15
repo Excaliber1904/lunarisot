@@ -1,0 +1,94 @@
+{{Infobox Transcript|
+Player: hi<br>
+Falk: LONG LIVE KING TIBIANUS! Welcome to the '''isle''' of Edron!<br>
+
+Player: name<br>
+Falk: I'm Lieutenant Falk.<br>
+
+Player: how are you?<br>
+Falk: I'm well prepared for my duty.<br>
+
+Player: job<br>
+Falk: I'm the Edron harbour guard. I protect Edron castle and inform visitors about this building and Edron itself.<br>
+
+Player: work<br>
+Falk: Explore the isle and destroy any enemy forces encountered. The honour shall be your reward.<br>
+
+Player: Edron / isle<br>
+Falk: This mysterious isle has many secrets and sights outside the '''castle'''. The areas of interest are in the '''west''', the '''southwest''', the '''north''', and the '''northwest'''.<br>
+
+Player: west<br>
+Falk: There are rumours of two tribes of minor monsters who battle each other for dominance over the area. Not worth to crawl the sewers to get there.<br>
+
+Player: southwest<br>
+Falk: There are rumours of orc buildings in the southwest. They say some daring fellows found a passage to this area in an old cavern beneath the Edron flats.<br>
+
+Player: north<br>
+Falk: In the north, there is an ancient city of cyclopses, called the cyclopolis. They are wary of us, but trade with servants of evil from any known race.<br>
+
+Player: northwest<br>
+Falk: Don't even think about going there. Renegade Knights of Banor's Blood went there to unearth forbidden secrets in an ancient ruin.<br>
+
+Player: castle<br>
+Falk: The Edron castle is the heart of the '''city'''. It's the home of many '''shops''', a '''tavern''', a '''bank''', a '''depot''', a '''post''' office and the '''temple''' of Banor's blood.<br>
+
+Player: city<br>
+Falk: In the city there is a furniture store and a jeweller. The Noodles '''Academy''' and the '''cemetery''' are outside.<br>
+
+Player: Academy<br>
+Falk: The Noodles Academy of the magic arts is in the east of Edron city.<br>
+
+Player: cemetery<br>
+Falk: The cemetery is north of the hamlet of Stonehome, which is at the east coast, northeast of Edron city. The cemetary is rumoured to be haunted.<br>
+
+Player: shops<br>
+Falk: The shops are on the eastern side of the castle. Upstairs you'll find a tailor, a blacksmith, and an equipment store.<br>
+
+Player: tavern<br>
+Falk: The tavern is called the Horn of Plenty, and it's located upstairs in the southwest corner of the castle.<br>
+
+Player: bank<br>
+Falk: You'll find the bank in the southwest of the castle. Look for Ebenizer, you can't miss him.<br>
+
+Player: depot<br>
+Falk: The depot is in the southwest corner of the castle, on the first underground floor. The steps leading down to it are right next to the post office.<br>
+
+Player: post<br>
+Falk: The post office, run by the lovely Chrystal, is in the southwest corner of the castle, near the Royal Bank.<br>
+
+Player: temple / citizen<br>
+Falk: The temple can be found underground, in the southeast corner of the castle. There you can become a citizen of '''Edron'''.<br>
+
+Player: battlegroup<br>
+Falk: There are the Dogs of War, the Red Guards, and the Silver Guards.<br>
+
+Player: guard / army<br>
+Falk: The local army consists only of the Knights of Banor's Blood.<br>
+
+Player: Falcon<br>
+Falk: Well, my father was apparently quite fascinated with the story. My name is partially testament to that. ...<br>
+Falk: The tales about mysterious things going on at the top of the stronghold are greatly exaggerated if you ask me. But check it out for yourself if you like, I've had my fill of this.<br>
+
+Player: king / leader<br>
+Falk: LONG LIVE THE KING!<br>
+
+Player: news<br>
+Falk: Sorry, that's confidential.<br>
+
+Player: quest / mission<br>
+Falk: Explore the isle and destroy any enemy forces encountered. The honour shall be your reward.<br>
+
+Player: sell<br>
+Falk: Visit the shopkeepers to buy their fine wares.<br>
+
+Player: subject<br>
+Falk: We all live under the benevolent guidance of our king.<br>
+
+Player: idiot / (insult)<br>
+Falk: Take this!<br>
+(He will burn you.)<br>
+
+Player: bye<br>
+Falk: LONG LIVE THE KING!<br>
+}}
+[[Category:Transcripts]]

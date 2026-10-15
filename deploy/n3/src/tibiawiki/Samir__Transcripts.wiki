@@ -1,0 +1,26 @@
+{{Infobox_Transcript|
+Player: life<br />
+Samir: You would not want to lead such a life, believe me. And I simply refuse to take anyone as my apprentice anymore.<br />
+
+Player: job<br />
+Samir: I don't have a job anymore. Long time ago, I used to be an assassin... but that is a dark chapter of my past. Nowadays I'm a simple hermit.<br />
+
+Player: hermit<br />
+Samir: That is the life I chose now. My sins can't be made undone, but my life in solitude is my self-imposed punishment.<br />
+
+Player: assassin<br />
+Samir: It is true - I once made a living from... well, putting people away who made others feel uncomfortable. It is not an easy life.<br />
+
+Player: apprentice<br />
+Samir: No way. I am old and weary. If you really want to throw your life away and become an assassin, go bother Atrad, Vescu or Erayo and try not to get killed.<br />
+
+Player: [[Atrad]]<br />
+Samir: The red death. As far as I know, he hides somewhere on the Forbidden Islands. Usually he prefers hot places, which fits his temper.<br />
+
+Player: [[Vescu]]<br />
+Samir: The green death. I think the last time I heard about him, he roamed Tiquanda. In his spare time he prefers jungle surroundings, which matches his confused mind.<br />
+
+Player: [[Erayo]]<br />
+Samir: The blue death. If he isn't on a killing spree, he loves places with a lot of water, such as the Laguna Islands. He is a quiet one, but don't underestimate him.<br />
+}}
+[[Category:Transcripts]]

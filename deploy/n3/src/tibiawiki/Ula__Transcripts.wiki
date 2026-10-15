@@ -1,0 +1,22 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br>
+Ula: Hi there! You should really check out Tylius' staff and rod training!<br>
+''Player'': '''name'''<br>
+Ula: Me? <giggles> I am {Ula}, magic assistant to the grand sorcerer {Estrella} and humble spectator at our festival.<br>
+''Player'': '''Ula'''<br>
+Ula: Yes? <giggles><br>
+''Player'': '''Estrella'''<br>
+Ula: She's awesome. She is our {sorcerer} vocation trainer on the Island of Destiny. ...<br>
+Ula: You should talk to her after the festival if you want to become a sorc, too.<br>
+''Player'': '''sorcerer'''<br>
+Ula: That's us! Casting magic since - um, always, actually! We're the coolest cats in any town. ...<br>
+Ula: I mean, cast fire and hurl death at your enemies? What's not to like about that? ...<br>
+Ula: Anyway, go visit {Tylius} next door here if you wish to know more stuff -  like, how to use a staff <giggles>. It's really cool.<br>
+''Player'': '''Tylius'''<br>
+Ula: He's sooo cute. <blushes> ...<br>
+Ula: I mean, he's an apprentice sorcerer, like me. He's in this tent right here. He's really good in staff and rod combat, you should totally check it out!<br>
+''Player'': '''magic'''<br>
+Ula: Really handy to keep all kinds of jerks at a distance, let me tell you! And it's quite the thing to impress cute boys, too. <giggles>.<br>
+''Player'': '''bye'''<br>
+Ula: See you at the academy!
+}}

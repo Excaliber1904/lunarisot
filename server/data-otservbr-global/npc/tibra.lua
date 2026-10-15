@@ -128,7 +128,7 @@ keywordHandler:addKeyword({ "urgith" }, StdModule.say, { npcHandler = npcHandler
 keywordHandler:addKeyword({ "archdemons" }, StdModule.say, { npcHandler = npcHandler, text = "The demons are followers of Zathroth. The cruelest are known as the ruthless seven." })
 keywordHandler:addKeyword({ "ruthless seven" }, StdModule.say, { npcHandler = npcHandler, text = "I don't want to talk about that subject!" })
 
-npcHandler:setMessage(MESSAGE_GREET, "Welcome in the name of the gods, pilgrim |PLAYERNAME|!")
+npcHandler:setMessage(MESSAGE_GREET, "Welcome in the name of the {gods}, {pilgrim} |PLAYERNAME|!")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Good bye, |PLAYERNAME|. May the gods be with you to guard and guide you, my child!")
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)

@@ -1,0 +1,117 @@
+__TOC__
+
+<i>You see a blackboard.<br/>
+You read: Resting Room</i>
+
+{{Infobox Transcript|
+
+=== General keywords ===
+
+''Player'': '''hi'''<br/>
+[[Amber]]: Oh hello, nice to see you ''Player''.<br/>
+
+''Player'': '''job'''<br/>
+Amber: I explore and seek adventure.<br/>
+
+''Player'': '''adventure'''<br/>
+Amber: I fought fierce monsters, climbed the highest mountains, and crossed the sea on a raft.<br/>
+
+''Player'': '''sea'''<br/>
+Amber: My trip over the sea was horrible. The weather was bad, the waves high and my raft quite simple.<br/>
+
+''Player'': '''explore'''<br/>
+Amber: I have been almost everywhere in Tibia.<br/>
+
+''Player'': '''Tibia'''<br/>
+Amber: I try to explore each spot of Tibia, and one day I will succeed.<br/>
+
+''Player'': '''time'''<br/>
+Amber: Sorry, I lost my watch in a storm.<br/>
+
+''Player'': '''dungeon'''<br/>
+Amber: I have not had the time to explore the dungeons of this isle, but I have seen two big caves in the east, and there is a ruined tower in the northwest.<br/>
+
+
+=== Mainland ===
+
+''Player'': '''king'''<br/>
+Amber: King [[Tibianus]] is the ruler of [[Thais]].<br/>
+
+''Player'': '''[[Thais]]'''<br/>
+Amber: A fine city, but the king has some problems enforcing the law.<br/>
+
+''Player'': '''castle'''<br/>
+Amber: If you travel to [[Thais]], you really should visit the [[Rain Castle|marvelous castle]].<br/>
+
+''Player'': '''magic'''<br/>
+Amber: You can learn spells only in the guildhalls of the mainland.<br/>
+
+''Player'': '''weapon'''<br/>
+Amber: The best weapons on this isle are just toothpicks, compared with the weapons warriors of the mainland wield.<br/>
+
+
+=== Orcish language ===
+
+''Player'': '''monsters'''<br/>
+Amber: Oh, I fought orcs, cyclopses, minotaurs, and even green dragons.<br/>
+
+''Player'': '''cyclopses''' or '''minotaurs''' or '''dragons'''<br/>
+Amber: Horrible monsters they are.<br/>
+
+''Player'': '''orcs'''<br/>
+Amber: Not the nicest guys you can encounter. I had some clashes with them and was prisoner of the orcs for some months.<br/>
+
+''Player'': '''prisoner'''<br/>
+Amber: I speak some orcish words, not much though, just 'yes' and 'no' and such basic.<br/>
+
+''Player'': '''orcish'''<br/>
+Amber: I speak some orcish words, not much though, just 'yes' and 'no' and such basic.
+
+''Player'': '''yes'''<br/>
+Amber: It's 'mok' in orcish. I help you more about that if you have some food.<br/>
+
+''Player'': '''orcish'''<br/>
+Amber: I speak some orcish words, not much though, just 'yes' and 'no' and such basic.<br/>
+
+''Player'': '''no'''<br/>
+Amber: In orcish that's 'burp'. I help you more about that if you have some food.<br/>
+
+''Player'': '''food'''<br/>
+Amber: My favorite dish is salmon. Oh please, bring me some of it.<br/>
+
+''Player'': '''salmon'''<br/>
+Amber: Yeah! If you give me some salmon I will tell you more about the orcish language.<br/>
+
+
+=== Rookgaard NPCs ===
+
+''Player'': '''[[Cipfried]]'''<br/>
+Amber: A gentle person. You should visit him, if you have problems.<br/>
+
+''Player'': '''[[Dallheim]]'''<br/>
+Amber: An extraordinary warrior. He's the first and last line of defense of [[Rookgaard]].<br/>
+
+''Player'': '''[[Hyacinth]]'''<br/>
+Amber: Hyacinth is a great healer. He lives somewhere hidden on this isle.<br/>
+
+
+=== Notebook quest ===
+
+''Player'': '''raft''' or '''mission''' or '''quest'''<br/>
+Amber: I left my raft at the south eastern shore. I forgot my private notebook on it. If you could return it to me I would be very grateful.<br/>
+
+''Player'': '''book'''<br/>
+Amber: Do you bring me my notebook?<br/>
+
+''Player'': '''no'''<br/>
+Amber: Too bad.<br/>
+
+
+''Player'': '''bye'''<br/>
+Amber: See you later.<br/>
+
+''Player'': '''hi'''<br/>
+Amber: Oh hello, nice to see you ''Player''.<br/>
+Amber: See you later.}}
+
+[[Category:Transcripts]]

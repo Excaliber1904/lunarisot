@@ -1,0 +1,25 @@
+===Access to Yalahar===
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+[[Wyrdin's Apprentice]]: Hm? Who's disturbing my perusal! I've just returned from Yalahar and have a lot of reading to do - make it short.<br /> 
+''Player'': '''yalahar'''<br />
+Wyrdin's Apprentice: They discovered a new city to the far north. I've been there, it's huge and bustling, filled to the brim with exotic wares, magic and adventure. ...<br /> 
+Wyrdin's Apprentice: I was an apprentice to the researcher Wyrdin in Edron, he sent me there. He wanted to retrieve some research from the explorer society's representative Timothy, who is stationed there. ...<br /> 
+Wyrdin's Apprentice: However, after seeing what the city had to offer, I took matters in my own hands and started my own venture. Independence and stuff. ...<br /> 
+Wyrdin's Apprentice: I am now translating scientific books from all kinds of sources in Yalahar and beyond. Once I have completed enough tracts, reports and encyclopedias, I will open a store. ...<br /> 
+Wyrdin's Apprentice: I also cut Captain Bluebear a deal to provide passage to the city's harbour, a simple investment. He brings me there, he gets a cut of my published books. ...<br />
+Wyrdin's Apprentice: And since I'm a man of business at heart, I could let you in, too - provided an appropriate sum of gold for my expenses of course. You in?<br />
+''Player'': '''yes'''<br />
+Wyrdin's Apprentice: Great. To cover my expenses, you will have to pay me a... one-time fee. Let's make it 250 gold and you're good to go. What do you say?<br />
+''Player'': '''yes'''<br />
+Wyrdin's Apprentice: Done deal! The password is 'whizzkid'. Say this to captain Bluebear in Thais and he will know. Please be on your way now, these books won't translate themselves.
+}}
+
+===Other dialog===
+{{Infobox Transcript|
+''Player'': '''wyrdin'''<br />
+Wyrdin's Apprentice: Pah, Wyrdin. With a mentor like that, you'll get absolutely nowhere, let me tell you. This guy is completely stuck in his research - because he never gets out. ...<br />
+Wyrdin's Apprentice: Seeing Yalahar for the first time was a revelation. The knowledge, the mystery, the adventure - pure excitement compared to dusty tomes in mouldy rooms up in the academy.
+}}
+
+[[Category:Transcripts]]

@@ -2,16 +2,16 @@
 -- greeting, transcript answers and farewell word for word (deploy/tests/n3_lib.lua). Needs 1 bot.
 return dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 	{ npc = "Milos", lines = {
-		{ "hi", "Oh hello. I hardly noticed you. I'm afraid I am a bit distracted at the moment." },
-		{ "dust", "If you have some gold or silver nuggets, grind them into dust. We have a gem grinder here in the Academy which you can use." },
+		{ "hi", "Oh hello. I hardly noticed you. I'm afraid I am a bit {distracted} at the moment." },
+		{ "dust", "If you have some {gold} or {silver} nuggets, grind them into dust. We have a gem grinder here in the {Academy} which you can use." },
 		{ "gold", "The metal has to be in an unprocessed state. Coins or jewellery won't do it. The best bet is to go to a mine and dig up some of the required metal. ... Deep underneath the Venorean swamps are tunnels where you might find what you are searching for. But beware of the Corym there and be sure to take a pick with you!" },
-		{ "brew", "You have to distil the crimson nightshade first. You can use the alchemical devices in Sinclair's laboratory, here in the Academy. Then you have to add the silver and gold powder, in this order! At last you add the Shadow Bite Berries." },
+		{ "brew", "You have to distil the {crimson} nightshade first. You can use the alchemical devices in Sinclair's laboratory, here in the {Academy}. Then you have to add the {silver} and gold {powder}, in this order! At last you add the Shadow Bite Berries." },
 		{ "crimson", "This is a very rare subspecies of the purple nightshade. It grows exclusively on the small island Grimvale, and even there it is anything but common. In fact, it is so rare, it didn't even have a scientific name as of yet. ... So, with becoming modesty, I called it 'solanum coccinea'." },
 		{ "enhanced", "Just have a look at my notes. The required components are listed there." },
-		{ "ley", "Most Tibian cultures have some knowledge about those straight lines that run across the landscape, connecting both, natural and sacred sites. Some also call them 'fairy paths' or 'spirit lines'. ... As far as I know, in Zao they are called 'dragon lines'. Markers connecting the ley lines can be mounds, cairns, standing stones, stone circles, ponds, wells, shrines, temples or cross-roads." },
+		{ "ley", "Most Tibian cultures have some {knowledge} about those straight lines that run across the landscape, connecting both, natural and sacred sites. Some also call them 'fairy paths' or 'spirit lines'. ... As far as I know, in Zao they are called 'dragon lines'. Markers connecting the ley lines can be mounds, cairns, standing stones, stone circles, ponds, wells, shrines, temples or cross-roads." },
 		{ "yalahar", "I am still waiting for a good book about Yalahar. Preferably with some drawings. That would be so interesting." },
 		{ "yalahari", "I have read some reports about the Yalahari and they sound extremely interesting. Sadly, information about the Yalahari is rather rare due to the fact that they are so elusive." },
-		{ "zathroth", "Zathroth is represents the quest for knowledge in order to gain power. He stands for those who seek to gain knowledge regardless of its cost, and for progress for the sake of progress alone." },
+		{ "zathroth", "Zathroth is represents the quest for {knowledge} in order to gain power. He stands for those who seek to gain knowledge regardless of its cost, and for progress for the sake of progress alone." },
 		{ "bye", "Good bye." },
 	} },
 })

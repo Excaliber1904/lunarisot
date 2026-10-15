@@ -100,7 +100,7 @@ local steps = {
 		set(bot, { Questline = 30, MrWestDoor = -1 })
 		bot:teleportTo(home)
 	end),
-	{ npc = "Mr. West", say = "hi", expect = "Hello. What brings you here?" },
+	{ npc = "Mr. West", say = "hi", expect = "Hello. What brings you {here}?" },
 	{ npc = "Mr. West", say = "crime", expect = "The city offers great possibilities as long as order is maintained in some way. ... It's easy" },
 	{ npc = "Mr. West", say = "bye", expect = "Good bye." },
 	act("mission 4, a murderer", function(t, bot)
@@ -111,13 +111,13 @@ local steps = {
 	act("off the mission again", function(t, bot)
 		set(bot, { Questline = 30, MrWestDoor = -1 })
 	end),
-	{ npc = "Mr. West", say = "hi", expect = "Hello. What brings you here?" },
+	{ npc = "Mr. West", say = "hi", expect = "Hello. What brings you {here}?" },
 	{ npc = "Mr. West", say = "bye", expect = "Good bye." },
 	act("mission 4, no man killed", function(t, bot)
 		set(bot, { Questline = 24 })
 	end),
 	{ npc = "Mr. West", say = "hi", expect = "Wh .. What? How did you get here? Where are all the guards?" },
-	{ npc = "Mr. West", say = "friend", expect = "I guess you are here on a mission." },
+	{ npc = "Mr. West", say = "friend", expect = "I guess you are here on a {mission}." },
 	{ npc = "Mr. West", say = "bye", expect = "Good bye." },
 	act("the Yalahari before the end", function(t, bot)
 		set(bot, { Questline = 51, SideDecision = 2 })

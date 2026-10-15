@@ -1,0 +1,20 @@
+{{Spoiler|name=Loose Ends Quest}}
+
+There are 5 missions given (at once) during this quest. You do not need to speak to an NPC to get them, as your quest log is updated as soon as you leave [[Isle of Destiny]].
+
+You can do the missions in any order, just talk to the respective NPC and start their quest. Once you do so, you will earn 100 experience. After all NPCs have been talked to, the Loose Ends quest will disappear from your [[Quest Log]].
+
+==Ankrahmun: Meet Ahmet==
+Travel to [[Ankrahmun]] (north of the [[Depot]], up one level, {{Mapper Coords|129.106|128.43|6|2|text=here}}) and talk to the [[Ahmet]]. From there, you will start the [[Steal from Thieves Quest]].
+
+==Edron: Meet Spectulus==
+Travel to [[Edron]] ([[Ivory Towers]], top of the {{Mapper Coords|129.241|124.88|6|4|text=central tower}}) and talk to [[Spectulus]]. From there, you will start the [[Sea of Light Quest]].
+
+==Outlaw Camp: Meet Rottin Wood==
+Travel to [[Outlaw Camp]] (between Venore and Thais, {{Mapper Coords|127.143|125.200|7|2|text=here}}) and talk to [[Rottin Wood]]. From there, you will start the [[Rottin Wood and the Married Men Quest]].
+
+==Thais: Meet Eclesius==
+Travel to [[Thais]] and head south ({{Mapper Coords|126.34|126.36|7|2|text=here}}) and talk to [[Eclesius]]. From there, you will start [[The Scatterbrained Sorcerer Quest]]. You can also reach Eclesius from the [[Adventurers' Guild]].
+
+==Venore: Meet Boozer==
+Travel to [[Venore]] (2 floors above the central [[depot]], {{Mapper Coords|128.151|125.68|5|4|text=here}}) and talk to [[Boozer]]. From there, you will start [[The Ultimate Booze Quest]].

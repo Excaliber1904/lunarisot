@@ -283,7 +283,7 @@ return function(t)
 				set(bot, { JoiningTheExplorers = 1 })
 			end),
 			talk("Uzgod", "hi", nil),
-			talk("Uzgod", "excalibug", "You want sell me excalibug for 1,000 platinum coins and an enchanted armor?"),
+			talk("Uzgod", "excalibug", "You want sell me excalibug for 1,000 platinum coins and an enchanted {armor}?"),
 			talk("Uzgod", "pickaxe", "True dwarven pickaxes having to be maked by true weaponsmith! You wanting to get pickaxe for explorer society?"),
 			talk("Uzgod", "yes", "Me order book quite full is."),
 			-- the brooch handed in, the talk cut short before the pickaxe: he asks again (the brooch was gone, the pickaxe

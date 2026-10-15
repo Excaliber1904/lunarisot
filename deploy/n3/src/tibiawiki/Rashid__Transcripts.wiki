@@ -1,0 +1,55 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+[[Rashid]]: Ah, a customer! Be greeted, ''Player''!<br />
+''Player'': '''job''' or '''customer'''<br />
+Rashid: I am a travelling trader. I don't buy everything, though. And not from everyone, for that matter.<br />
+''Player'': '''name'''<br />
+Rashid: I am Rashid, son of the desert.<br />
+''Player'': '''offers''' or '''trade'''<br />
+Rashid: Of course, old friend. You can also browse only armor, legs, shields, helmets, boots, weapons, enchanted weapons, jewelry or miscellaneous stuff.<br />
+''Player'': '''offers''' or '''trade''' (without quest)<br />
+Rashid: Sorry, but you do not belong to my exclusive customers. I have to make sure that I can trust in the quality of your wares.<br />
+''Player'': '''mission''' (wrong day)<br />
+Rashid: I'm not in the mood to talk about that right now. Come find me on another day.<br />
+''Player'': '''[[ab'dendriel]]'''<br />
+Rashid: Elves... I don't really trust them. All this talk about nature and flowers and treehugging... I'm sure there's some wicked scheme behind all this.<br />
+''Player'': '''[[ankrahmun]]'''<br />
+Rashid: My beloved hometown! Ah, the sweet scent of the desert sands, the perfect shape of the pyramids... stunningly beautiful.<br />
+''Player'': '''[[carlin]]'''<br />
+Rashid: I have to go to Carlin once in a while, since the queen wishes to see my exclusive wares in regular intervals.<br />
+''Player'': '''[[cormaya]]'''<br />
+Rashid: Cormaya? Not a good place to make business, it's way too far and small.<br />
+''Player'': '''[[darashia]]'''<br />
+Rashid: It's not the real thing, but almost as good. The merchants there claim ridiculous prices, which is fine for my own business.<br />
+''Player'': '''[[edron]]'''<br />
+Rashid: Ah yes, Edron! Such a lovely and quiet island! I usually make some nice business there.<br />
+''Player'': '''[[fibula]]'''<br />
+Rashid: Too few customers there, it's not worth the trip.<br />
+''Player'': '''[[greenshore]]'''<br />
+Rashid: Um... I don't think so.<br />
+''Player'': '''[[kazordoon]]'''<br />
+Rashid: I don't like being underground much. I also tend to get lost in these labyrinthine dwarven tunnels, so I rather avoid them.<br />
+''Player'': '''[[liberty bay]]'''<br />
+Rashid: When you avoid the slums, it's a really pretty city. Almost as pretty as the governor's daughter.<br />
+''Player'': '''[[northport]]'''<br />
+Rashid: Um... I don't think so.<br />
+''Player'': '''[[port hope]]'''<br />
+Rashid: I like the settlement itself, but I don't set my foot into the jungle. Have you seen the size of these centipedes??<br />
+''Player'': '''[[senja]]'''<br />
+Rashid: Um... I don't think so.<br />
+''Player'': '''[[svargrond]]'''<br />
+Rashid: I wish it was a little bit warmer there, but with a good mug of barbarian mead in your tummy everything gets a lot cosier.<br />
+''Player'': '''[[thais]]'''<br />
+Rashid: I feel uncomfortable and rather unsafe in Thais, so I don't really travel there.<br />
+''Player'': '''[[vega]]'''<br />
+Rashid: Um... I don't think so.<br />
+''Player'': '''[[venore]]'''<br />
+Rashid: Although it's the flourishing trade centre of Tibia, I don't like going there. Too much competition for my taste.<br />
+''Player'': '''time'''<br />
+Rashid: It's almost time to journey on.<br />
+''Player'': '''king'''<br />
+Rashid: Kings, queens, emperors and kaliphs... everyone claims to be different and unique, but actually it's the same thing everywhere.<br />
+''Player'': '''bye'''<br />
+Rashid: Farewell, ''Player'', may the winds guide your way.
+}}
+[[Category:Transcripts]]

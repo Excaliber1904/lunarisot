@@ -3,39 +3,40 @@
     "note": "N3 batch 8 (deploy/LAUNCH-PLAN.md). Lines from CipSoft's transcripts (github.com/s2ward/tibia) and TibiaWiki transcripts and sound lists, drafted by tools/npc-audit/n3-draft.php and reviewed. Brutus: every line except starting a fight (the Duelling Arenas are a task of their own). Djema: TibiaWiki's transcript lost \"ma: I\" in five lines, restored. Left as they are: Cobra (no transcript).",
     "templates": {
         "darashiaGuard": {
-            "greet": "Daraman's blessings! Welcome to Darashia.",
+            "ours": ["darama","daraman","darashia","devourer","drefia","plague spike","pyramid"],
+            "greet": "{Daraman}'s blessings! Welcome to {Darashia}.",
             "farewell": "Daraman's blessings!",
             "keywords": [
                 {
                     "words": [
                         "job"
                     ],
-                    "text": "I am a protector of the people of Darashia."
+                    "text": "I am a protector of the people of {Darashia}."
                 },
                 {
                     "words": [
                         "news"
                     ],
-                    "text": "The evil of Drefia is strong these days."
+                    "text": "The evil of {Drefia} is strong these days."
                 },
                 {
                     "words": [
                         "caliph",
                         "kazzan"
                     ],
-                    "text": "Our leader is enlightened by Daraman, thrice praised be his name!"
+                    "text": "Our leader is enlightened by {Daraman}, thrice praised be his name!"
                 },
                 {
                     "words": [
                         "darashia"
                     ],
-                    "text": "This city is lovely Darashia, pearl of Darama."
+                    "text": "This city is lovely Darashia, pearl of {Darama}."
                 },
                 {
                     "words": [
                         "darama"
                     ],
-                    "text": "Darashia is the heart of Darama. In the northeast, across the Devourer, there is the dark pyramid. In the west, across the Plague Spike, are the cursed ruins of Drefia."
+                    "text": "{Darashia} is the heart of Darama. In the northeast, across the {Devourer}, there is the dark {pyramid}. In the west, across the {Plague Spike}, are the cursed ruins of {Drefia}."
                 },
                 {
                     "words": [
@@ -53,7 +54,7 @@
                     "words": [
                         "plague spike"
                     ],
-                    "text": "Mountain of Poison, Scorpions Rock, it's known by many names. It's to the west of Darashia."
+                    "text": "Mountain of Poison, Scorpions Rock, it's known by many names. It's to the west of {Darashia}."
                 },
                 {
                     "words": [
@@ -65,7 +66,7 @@
                     "words": [
                         "pilgrimage"
                     ],
-                    "text": "Darama led his people on a pilgrimage to the holy lands of Darama to escape temptations and distractions."
+                    "text": "{Darama} led his people on a pilgrimage to the holy lands of Darama to escape temptations and distractions."
                 },
                 {
                     "words": [
@@ -107,39 +108,40 @@
         },
         {
             "name": "Bozarn",
+            "ours": ["master","nobility"],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Darashia/Bozarn.txt)",
-            "greet": "Greetings. The master is waiting for you in the basement.",
+            "greet": "Greetings. The {master} is waiting for you in the basement.",
             "farewell": "Good bye!",
             "keywords": [
                 {
                     "words": [
                         "job"
                     ],
-                    "text": "I'm a manservant, like my father and my grandfather before me."
+                    "text": "I'm a {manservant}, like my father and my grandfather before me."
                 },
                 {
                     "words": [
                         "master"
                     ],
-                    "text": "My master is a noble and wise man. He dedicated his life and fortune to the pursuit of knowledge. ...\nHe became a scholar of note at a young age, and in our days he is often consulted amongst his peers for his vast knowledge of diverse topics."
+                    "text": "My master is a noble and wise man. He dedicated his life and fortune to the pursuit of knowledge. ...\nHe became a {scholar} of note at a young age, and in our days he is often consulted amongst his peers for his vast knowledge of diverse topics."
                 },
                 {
                     "words": [
                         "scholar"
                     ],
-                    "text": "I'm not knowledgeable enough to comment on my master's studies, but he certainly is well known for them to men of learning from all over the world."
+                    "text": "I'm not knowledgeable enough to comment on my {master}'s studies, but he certainly is well known for them to men of learning from all over the world."
                 },
                 {
                     "words": [
                         "manservant"
                     ],
-                    "text": "In modern days our responsibilities are numerous."
+                    "text": "In {modern} days our responsibilities are numerous."
                 },
                 {
                     "words": [
                         "modern"
                     ],
-                    "text": "Times have changed, and the nobility and the rich usually don't employ large staffs of people any more. Only the most important ones are kept and entrusted with more and more duties."
+                    "text": "Times have changed, and the {nobility} and the {rich} usually don't employ large staffs of people any more. Only the most important ones are kept and entrusted with more and more duties."
                 },
                 {
                     "words": [
@@ -151,13 +153,13 @@
                     "words": [
                         "rich"
                     ],
-                    "text": "There is a new breed of nobility. Sophisticated men and women, who, through determination and intelligence, rise to a status that allows them to be recognised by the true nobility as almost, but not quite, equals."
+                    "text": "There is a new breed of {nobility}. Sophisticated men and women, who, through determination and intelligence, rise to a status that allows them to be recognised by the true nobility as almost, but not quite, equals."
                 },
                 {
                     "words": [
                         "ferumbras"
                     ],
-                    "text": "Who hasn't heard about that madman. A threat to society and civilisation indeed! The master is more familiar with this topic, though."
+                    "text": "Who hasn't heard about that madman. A threat to society and civilisation indeed! The {master} is more familiar with this topic, though."
                 },
                 {
                     "words": [
@@ -169,6 +171,7 @@
         },
         {
             "name": "Djema",
+            "ours": ["adopted","books","dad","daraman","djema","djinn","efreet","humans","librarian","marid","pharaoh"],
             "source": "TibiaWiki (Djema/Transcripts)",
             "greet": "Wow! A human? Here? Hey? Where do you come from, |PLAYERNAME|? Oh, I'm so {excited}!",
             "farewell": "Aww - you really have to leave so soon? You must come and visit me again. Please - promise me!",
@@ -177,68 +180,68 @@
                     "words": [
                         "excited"
                     ],
-                    "text": "I am the librarian in this place. I don't like the work too much because we do not really have that many books, and most of them are written by people who have died thousands of years ago. ...\nIf dad wanted me to have a job to keep me entertained that was a real non-starter."
+                    "text": "I am the {librarian} in this place. I don't like the work too much because we do not really have that many {books}, and most of them are written by people who have died thousands of years ago. ...\nIf {dad} wanted me to have a job to keep me entertained that was a real non-starter."
                 },
                 {
                     "words": [
                         "librarian"
                     ],
-                    "text": "Yes. I administrate the library. You know - registering new books, sorting them in alphabetical order etc. ...\nTo be honest I am not very good in this. Thank goodness daddy gave that magical blackboard to me. It is quite useful."
+                    "text": "Yes. I administrate the library. You know - registering new {books}, sorting them in alphabetical order etc. ...\nTo be honest I am not very good in this. Thank goodness daddy gave that magical blackboard to me. It is quite useful."
                 },
                 {
                     "words": [
                         "dad",
                         "gabel"
                     ],
-                    "text": "Gabel is my father. He runs this place. Of course, he is not my real daddy. But he adopted me, you know. Or rather, all the Marid adopted me."
+                    "text": "Gabel is my father. He runs this place. Of course, he is not my real daddy. But he {adopted} me, you know. Or rather, all the {Marid} adopted me."
                 },
                 {
                     "words": [
                         "marid"
                     ],
-                    "text": "The djinn you have met call themselves the Marid. They are generally very nice. Nice, but boring."
+                    "text": "The {djinn} you have met call themselves the Marid. They are generally very nice. Nice, but boring."
                 },
                 {
                     "words": [
                         "efreet"
                     ],
-                    "text": "Apparently the greenskins are different from the Marid who have raised me. I don't know. Perhaps the Efreet would be more fun than the djinn around here, but then daddy says they are really evil."
+                    "text": "Apparently the greenskins are different from the {Marid} who have raised me. I don't know. Perhaps the Efreet would be more fun than the {djinn} around here, but then daddy says they are really evil."
                 },
                 {
                     "words": [
                         "malor"
                     ],
-                    "text": "Malor is the leader of the Efreet. I have never seen him, but they say he is really nasty. Daddy always gets upset when this name is pronounced."
+                    "text": "Malor is the leader of the {Efreet}. I have never seen him, but they say he is really nasty. Daddy always gets upset when this name is pronounced."
                 },
                 {
                     "words": [
                         "djinn"
                     ],
-                    "text": "The djinn are a curious race. They are nice, but they are always so serious. Oh, don't get me wrong, there is not a single djinn around here I do not like, but, you know, they are not much fun. ...\nI guess that is because they are all such devout followers of Daraman, but perhaps it is just because of all the bad things that have happened."
+                    "text": "The djinn are a curious race. They are nice, but they are always so serious. Oh, don't get me wrong, there is not a single djinn around here I do not like, but, you know, they are not much fun. ...\nI guess that is because they are all such devout followers of {Daraman}, but perhaps it is just because of all the bad things that have happened."
                 },
                 {
                     "words": [
                         "daraman"
                     ],
-                    "text": "Daraman was a human, but he must have been something very special - he was a holy man. To this day daddy and all the other djinn around here look up to Daraman as a true prophet."
+                    "text": "Daraman was a human, but he must have been something very special - he was a holy man. To this day daddy and all the other {djinn} around here look up to Daraman as a true prophet."
                 },
                 {
                     "words": [
                         "tibia"
                     ],
-                    "text": "Daddy has often told me about how huge and mysterious this world is. <Sighs> How much I would like to see it all. But he won't let me go. ...\nI have read books about the northern continent inhabited by thousands and thousands of people. Ordinary humans just like you and me! Imagine that!"
+                    "text": "Daddy has often told me about how huge and mysterious this world is. <Sighs> How much I would like to see it all. But he won't let me go. ...\nI have read {books} about the northern continent inhabited by thousands and thousands of people. Ordinary {humans} just like you and me! Imagine that!"
                 },
                 {
                     "words": [
                         "job"
                     ],
-                    "text": "I am the librarian in this place. I don't like the work too much because we do not really have that many books, and most of them are written by people who have died thousands of years ago. ...\nIf dad wanted me to have a job to keep me entertained that was a real non-starter."
+                    "text": "I am the {librarian} in this place. I don't like the work too much because we do not really have that many {books}, and most of them are written by people who have died thousands of years ago. ...\nIf {dad} wanted me to have a job to keep me entertained that was a real non-starter."
                 },
                 {
                     "words": [
                         "name"
                     ],
-                    "text": "My name is Djema. Daddy says it means 'Moonflower' in the old language."
+                    "text": "My name is {Djema}. Daddy says it means 'Moonflower' in the old language."
                 },
                 {
                     "words": [
@@ -285,7 +288,7 @@
                     "words": [
                         "ankrahmun"
                     ],
-                    "text": "If there is one city I don't want to see it is Ankrahmun. I have heard all kinds of stories about the pharaoh and his cult of weirdos!"
+                    "text": "If there is one city I don't want to see it is Ankrahmun. I have heard all kinds of stories about the {pharaoh} and his cult of weirdos!"
                 },
                 {
                     "words": [
@@ -298,7 +301,7 @@
                         "war",
                         "warrior"
                     ],
-                    "text": "Daddy and all the other djinn around here are so restive lately. I know they try not to show it, but I can sense that they are tense and perhaps even a bit afraid. ...\nTo be honest I am sick of being patronised. I am a grown-up woman now, and I don't need anybody else's protection anymore!"
+                    "text": "Daddy and all the other {djinn} around here are so restive lately. I know they try not to show it, but I can sense that they are tense and perhaps even a bit afraid. ...\nTo be honest I am sick of being patronised. I am a grown-up woman now, and I don't need anybody else's protection anymore!"
                 },
                 {
                     "words": [
@@ -310,7 +313,7 @@
                     "words": [
                         "king"
                     ],
-                    "text": "Officially there is no king of the djinn. Daddy used to hold the title, but he has chosen to put if off. Of course, he is still the undisputed leader of the Marid. He simply dislikes the title."
+                    "text": "Officially there is no king of the {djinn}. Daddy used to hold the title, but he has chosen to put if off. Of course, he is still the undisputed leader of the {Marid}. He simply dislikes the title."
                 },
                 {
                     "words": [
@@ -328,19 +331,20 @@
         },
         {
             "name": "Samir",
+            "ours": ["apprentice","assassin","atrad","erayo","hermit","vescu"],
             "source": "TibiaWiki (Samir/Transcripts)",
             "keywords": [
                 {
                     "words": [
                         "life"
                     ],
-                    "text": "You would not want to lead such a life, believe me. And I simply refuse to take anyone as my apprentice anymore."
+                    "text": "You would not want to lead such a life, believe me. And I simply refuse to take anyone as my {apprentice} anymore."
                 },
                 {
                     "words": [
                         "job"
                     ],
-                    "text": "I don't have a job anymore. Long time ago, I used to be an assassin... but that is a dark chapter of my past. Nowadays I'm a simple hermit."
+                    "text": "I don't have a job anymore. Long time ago, I used to be an {assassin}... but that is a dark chapter of my past. Nowadays I'm a simple {hermit}."
                 },
                 {
                     "words": [
@@ -358,7 +362,7 @@
                     "words": [
                         "apprentice"
                     ],
-                    "text": "No way. I am old and weary. If you really want to throw your life away and become an assassin, go bother Atrad, Vescu or Erayo and try not to get killed."
+                    "text": "No way. I am old and weary. If you really want to throw your life away and become an {assassin}, go bother {Atrad}, {Vescu} or {Erayo} and try not to get killed."
                 },
                 {
                     "words": [
@@ -382,8 +386,9 @@
         },
         {
             "name": "The Gate Keeper",
+            "ours": ["ancients","here","key","soon"],
             "source": "TibiaWiki (The Gate Keeper/Transcripts)",
-            "greet": "Are you the Key Master?",
+            "greet": "Are you the {Key} Master?",
             "farewell": "Yes. For a while.",
             "keywords": [
                 {
@@ -414,7 +419,7 @@
                     "words": [
                         "other door"
                     ],
-                    "text": "The Key Master will know."
+                    "text": "The {Key} Master will know."
                 },
                 {
                     "words": [
@@ -450,13 +455,13 @@
                     "words": [
                         "called"
                     ],
-                    "text": "The call of the Ancients was sounded. The Key Master knows it. We too have been summoned to prepare for their arrival."
+                    "text": "The call of the {Ancients} was sounded. The {Key} Master knows it. We too have been summoned to prepare for their arrival."
                 },
                 {
                     "words": [
                         "ancients"
                     ],
-                    "text": "Enough! Don't waste your breath, mortal. Go now onto the grounds to do what you came here to do."
+                    "text": "Enough! Don't waste your breath, mortal. Go now onto the grounds to do what you came {here} to do."
                 },
                 {
                     "words": [
@@ -480,7 +485,7 @@
                     "words": [
                         "gods"
                     ],
-                    "text": "We are in their atrium. Some doors lead to them. Soon..."
+                    "text": "We are in their atrium. Some doors lead to them. {Soon}..."
                 },
                 {
                     "words": [
@@ -497,201 +502,203 @@
         },
         {
             "name": "An Ancient Priest",
+            "ours": ["caves","dynasty","horestis","secrets","spirits","temple"],
             "source": "TibiaWiki (An Ancient Priest/Transcripts)",
-            "greet": "Greetings mortal! What brings you here? I have a job to do you know.",
+            "greet": "Greetings mortal! What brings you here? I have a {job} to do you know.",
             "keywords": [
                 {
                     "words": [
                         "job"
                     ],
-                    "text": "I'm the caretaker of this tomb. I also know these parts like the back of my hand - just in case you need a status update."
+                    "text": "I'm the {caretaker} of this tomb. I also know these parts like the back of my hand - just in case you need a {status} update."
                 },
                 {
                     "words": [
                         "caretaker"
                     ],
-                    "text": "I preserve the history of the great Pharaoh Horestis."
+                    "text": "I preserve the history of the great Pharaoh {Horestis}."
                 },
                 {
                     "words": [
                         "status"
                     ],
-                    "text": "Horestis's body has been desecrated. His curse now hangs over the land like the shadow of the vulture. Abandon all hope mortals, his vengeance will be dreadful."
+                    "text": "{Horestis}'s body has been desecrated. His curse now hangs over the land like the shadow of the vulture. Abandon all hope mortals, his vengeance will be dreadful."
                 },
                 {
                     "words": [
                         "horestis"
                     ],
-                    "text": "He was one of the first Pharaohs of the united tribes and under his rule the race of man flourished to formerly unknown heights."
+                    "text": "He was one of the first Pharaohs of the united tribes and under his rule the race of man flourished to formerly unknown {heights}."
                 },
                 {
                     "words": [
                         "heights"
                     ],
-                    "text": "He wisely used the power of his position to unite the tribes of the desert who formerly defied the rules of the dynasty."
+                    "text": "He wisely used the power of his position to unite the tribes of the desert who formerly defied the rules of the {dynasty}."
                 },
                 {
                     "words": [
                         "dynasty"
                     ],
-                    "text": "The ancestors of the dynasty led the human tribes from the lizard-ruled jungles to the desert where they could finally live without prosecution."
+                    "text": "The ancestors of the dynasty led the human tribes from the lizard-ruled jungles to the desert where they could finally live without {prosecution}."
                 },
                 {
                     "words": [
                         "prosecution"
                     ],
-                    "text": "In the jungle the cruel lizards hunted humans for sport and although food was abundant, the humans were denied any hunting grounds as the lizards claimed everything for themselves."
+                    "text": "In the jungle the cruel {lizards} hunted humans for sport and although food was abundant, the humans were denied any hunting grounds as the lizards claimed everything for themselves."
                 },
                 {
                     "words": [
                         "lizards"
                     ],
-                    "text": "The lizards were powerful and many. They wielded magic unknown to the race of man at this time. Nothing could oppose their rule in these days. ...\nThe desert was harsh but avoided by the lizards. Due to cunning and resilience the humans prevailed where the lizards had failed."
+                    "text": "The lizards were powerful and many. They wielded magic unknown to the race of man at this time. Nothing could oppose their rule in these days. ...\nThe desert was harsh but avoided by the lizards. Due to cunning and resilience the humans {prevailed} where the lizards had failed."
                 },
                 {
                     "words": [
                         "prevailed"
                     ],
-                    "text": "They learned to live with that little that the desert and the sea had to offer. They dwelt in the caves of the mountains, however, some split and rather roamed the desert."
+                    "text": "They learned to live with that little that the desert and the sea had to offer. They dwelt in the {caves} of the mountains, however, some split and rather roamed the desert."
                 },
                 {
                     "words": [
                         "caves"
                     ],
-                    "text": "The caves were the first safe haven of humankind since the beginning of time. They were widened and artificial caves were added. ...\nEven later when a settlement had been built at the coast, the caves served as final retreat and fortress in times of danger."
+                    "text": "The caves were the first safe haven of humankind since the beginning of time. They were widened and artificial caves were added. ...\nEven later when a settlement had been built at the coast, the caves served as final retreat and fortress in times of {danger}."
                 },
                 {
                     "words": [
                         "danger"
                     ],
-                    "text": "Some defied the rules of the dynasty that had made the jungle of Tiquanda taboo for all humans. When they wandered into the jungle to hunt and steal equipment and secrets about the desert, they provoked punishing raids by the lizard people."
+                    "text": "Some defied the rules of the dynasty that had made the jungle of Tiquanda taboo for all humans. When they wandered into the jungle to hunt and steal equipment and secrets about the desert, they provoked punishing {raids} by the lizard people."
                 },
                 {
                     "words": [
                         "raids"
                     ],
-                    "text": "The raids were a great danger for the tribes of man in these days. They had not the manpower or weapons to stand against the might of the lizards."
+                    "text": "The raids were a great danger for the tribes of man in these days. They had not the manpower or weapons to stand against the {might} of the lizards."
                 },
                 {
                     "words": [
                         "might"
                     ],
-                    "text": "Only slowly the humans became a power on their own. They learned from the desert, they learned from its inhabitants and finally, they learned how to communicate with its spirits."
+                    "text": "Only slowly the humans became a power on their own. They learned from the desert, they learned from its inhabitants and finally, they learned how to communicate with its {spirits}."
                 },
                 {
                     "words": [
                         "spirits"
                     ],
-                    "text": "The spirits of nature and of the animals began to talk to selected individuals. Individuals that used forbidden arts derived from what had been stolen from the lizards."
+                    "text": "The spirits of nature and of the animals began to talk to selected individuals. Individuals that used forbidden {arts} derived from what had been stolen from the lizards."
                 },
                 {
                     "words": [
                         "arts"
                     ],
-                    "text": "In the jungle, the humans had learned some of the most basic principles of magic through observation and experimentation. ...\nAlthough everything connected with the lizard was seen as tainted, many of the greatest minds turned their attention to those studies."
+                    "text": "In the jungle, the humans had learned some of the most basic principles of magic through observation and experimentation. ...\nAlthough everything connected with the lizard was seen as tainted, many of the greatest minds turned their attention to those {studies}."
                 },
                 {
                     "words": [
                         "studies"
                     ],
-                    "text": "The first shamans of mankind wielded only little power and there was only a small distinction between magic and making fire or creating a tool. ...\nBut when their dabbling with magic brought them into connection with the spirit world it became a breakthrough."
+                    "text": "The first shamans of mankind wielded only little power and there was only a small distinction between magic and making fire or creating a tool. ...\nBut when their dabbling with magic brought them into connection with the spirit world it became a {breakthrough}."
                 },
                 {
                     "words": [
                         "breakthrough"
                     ],
-                    "text": "The spirits talked to the shamans and taught them many new things. The rock revealed its secrets and taught the humans to build with stone and to melt ore to metal. The water taught them about the places where to find it and how to conserve it. ...\nThe scorpion taught the use of poison and medicine, explained how to craft an armor and told them much about warfare. Many more spirits revealed their secrets, big and small."
+                    "text": "The {spirits} talked to the shamans and taught them many new things. The rock revealed its secrets and taught the humans to build with stone and to melt ore to metal. The water taught them about the places where to find it and how to conserve it. ...\nThe scorpion taught the use of poison and medicine, explained how to craft an armor and told them much about warfare. Many more spirits revealed their {secrets}, big and small."
                 },
                 {
                     "words": [
                         "secrets"
                     ],
-                    "text": "With the emergence of these secrets, the shamans came out of hiding and boldly rose to power. Fights ensued and only the most mighty would prevail as leaders."
+                    "text": "With the emergence of these secrets, the shamans came out of hiding and boldly rose to power. Fights ensued and only the most mighty would prevail as {leaders}."
                 },
                 {
                     "words": [
                         "leaders"
                     ],
-                    "text": "The most powerful shaman and fighter became the chieftain and the others became priests under his rule. ...\nThe chieftain married only into the families of priests and soon the first dynasty emerged."
+                    "text": "The most powerful shaman and fighter became the {chieftain} and the others became priests under his rule. ...\nThe chieftain married only into the families of priests and soon the first {dynasty} emerged."
                 },
                 {
                     "words": [
                         "chieftain"
                     ],
-                    "text": "When the dynasty emerged, the chieftains were called Pharaohs. They were the absolute rulers on this side of the mountains. Soon the caves were abandoned and people left for fortified settlements."
+                    "text": "When the dynasty emerged, the chieftains were called Pharaohs. They were the absolute rulers on this side of the mountains. Soon the caves were {abandoned} and people left for fortified settlements."
                 },
                 {
                     "words": [
                         "abandoned"
                     ],
-                    "text": "When the caves were abandoned, Horestis ordered to rebuild them into a temple and a tomb at once."
+                    "text": "When the caves were abandoned, Horestis ordered to rebuild them into a {temple} and a tomb at once."
                 },
                 {
                     "words": [
                         "temple"
                     ],
-                    "text": "Wide parts of the caves were planned to become a temple where the spirits of nature could be worshipped. ...\nIt served as spiritual centre of the realm and Horestis's tomb was an integral part of the complex."
+                    "text": "Wide parts of the {caves} were planned to become a temple where the {spirits} of nature could be worshipped. ...\nIt served as spiritual {centre} of the realm and Horestis's tomb was an integral part of the complex."
                 },
                 {
                     "words": [
                         "centre"
                     ],
-                    "text": "For a few generations after Horestis's death, the complex has been used as planned by the Pharaoh. ...\nThen the interest in the old spirits waned and new rulers embraced more sinister secrets ...\nThose were stolen and traded from the lizards and gained by bargains with the envious and reclusive scarab spirit. ...\nThe spirits turned more and more away from the humans and the humans turned away from the spirits. So the old pact had been broken."
+                    "text": "For a few generations after {Horestis}'s death, the complex has been used as planned by the Pharaoh. ...\nThen the interest in the old {spirits} waned and new rulers embraced more sinister {secrets} ...\nThose were stolen and traded from the lizards and gained by bargains with the envious and reclusive scarab spirit. ...\nThe spirits turned more and more away from the humans and the humans turned away from the spirits. So the old {pact} had been broken."
                 },
                 {
                     "words": [
                         "pact"
                     ],
-                    "text": "The spirits, the temple and the tomb became forgotten. ...\nA few of the remaining priests, loyal to the pact, exiled themselves to the complex and summoned vengeful spirits as guardians of the tomb and the temple and they constructed several protections to ensure that Horestis's eternal rest is not disturbed."
+                    "text": "The {spirits}, the {temple} and the tomb became forgotten. ...\nA few of the remaining priests, loyal to the pact, exiled themselves to the complex and summoned vengeful spirits as guardians of the tomb and the temple and they constructed several {protections} to ensure that Horestis's eternal rest is not disturbed."
                 },
                 {
                     "words": [
                         "protections"
                     ],
-                    "text": "Many of the protections faded away over the centuries. ...\nA few of the most powerful remain though. Foremost there are the spirits and guardians of the temple that will fight every intruder. ...\nBut their might is bound to the tomb and if Horestis's rest is disturbed, they will eventually fade away. The tomb itself is sealed with the help of Horestis' canopic jars. ...\nAs long as the canopic jars are intact, the tomb is sealed against any intruder. Also Horestis's honour guards keep watch. ...\nIf Horestis's body will ever be desecrated, they will rise from the desert to take revenge upon the living. Vast armies of undead warriors will seek revenge and try to strike down the living. ...\nFinally there is Horestis's scorpion curse. He was the high priest of the scorpion spirit and his scorpions will spawn, particularly from the bodies of scarabs."
+                    "text": "Many of the protections faded away over the centuries. ...\nA few of the most powerful remain though. Foremost there are the {spirits} and guardians of the {temple} that will fight every intruder. ...\nBut their might is bound to the tomb and if Horestis's rest is disturbed, they will eventually fade away. The tomb itself is sealed with the help of Horestis' {canopic jars}. ...\nAs long as the canopic jars are intact, the tomb is sealed against any intruder. Also {Horestis}'s honour guards keep watch. ...\nIf Horestis's body will ever be desecrated, they will rise from the desert to take revenge upon the living. Vast armies of undead warriors will seek revenge and try to strike down the living. ...\nFinally there is Horestis's scorpion curse. He was the high priest of the scorpion spirit and his scorpions will spawn, particularly from the bodies of scarabs."
                 },
                 {
                     "words": [
                         "canopic jars"
                     ],
-                    "text": "The canopic jars contain the preserved organs of Horestis's mummified body. ...\nThey are powerful magic talismans that ward off any intrusion into Horestis's tomb."
+                    "text": "The canopic jars contain the preserved organs of {Horestis}'s mummified body. ...\nThey are powerful magic talismans that ward off any intrusion into Horestis's tomb."
                 }
             ]
         },
         {
             "name": "Messenger of Heaven",
+            "ours": ["damage","heart of destruction","thing"],
             "source": "TibiaWiki (Messenger of Heaven/Transcripts)",
-            "greet": "Greetings, |PLAYERNAME|! It's good to see you alive.",
+            "greet": "Greetings, |PLAYERNAME|! It's good to see you {alive}.",
             "keywords": [
                 {
                     "words": [
                         "alive"
                     ],
-                    "text": "With the world in peril, everyone's life is at stake."
+                    "text": "With the world in {peril}, everyone's life is at stake."
                 },
                 {
                     "words": [
                         "peril"
                     ],
-                    "text": "The actions of Ferumbras and the sinister minions of the thing from beyond have shattered the world. The thing is worming its way into our reality and its workings will cause further damage."
+                    "text": "The actions of Ferumbras and the sinister minions of the {thing} from beyond have shattered the world. The thing is worming its way into our reality and its workings will cause further {damage}."
                 },
                 {
                     "words": [
                         "thing"
                     ],
-                    "text": "To name it is to give it power. Even to think about it gives it a hold. But it can't be helped and now that it is entering our world it doesn't worsen the matter significantly. ...\nYet, thinking about it might call for its attention and might give it a hold upon you. At least that was the case in the past."
+                    "text": "To name it is to give it power. Even to think about it gives it a hold. But it can't be helped and now that it is entering our world it doesn't worsen the matter significantly. ...\nYet, thinking about it might call for its attention and might give it a hold upon you. At least that was the case in the {past}."
                 },
                 {
                     "words": [
                         "past"
                     ],
-                    "text": "Through history several of those who were too curious became aware of its existence - or better its lack. They were touched and tainted by the knowledge. ...\nIt is assumed that the ancient Yalahari were the first to really grasp at least part of the concept of what it is. This knowledge gave it a tremendous hold over the Yalahari's minds and it even gave it a name."
+                    "text": "Through history several of those who were too curious became aware of its existence - or better its lack. They were touched and tainted by the knowledge. ...\nIt is assumed that the ancient Yalahari were the first to really grasp at least part of the concept of what it is. This knowledge gave it a tremendous hold over the Yalahari's minds and it even gave it a {name}."
                 },
                 {
                     "words": [
                         "name"
                     ],
-                    "text": "Names hold power. The gods called things into existence by naming them. By giving something a name, it becomes more real. Ideas become concepts, feelings become expressible and so on. ...\nIn the case of the thing that wasn't, the name gave it a hold on reality, gave it a glimpse at our world. By naming it, the Yalahari began to understand it, in a twisted way at least. ...\nA knowledge that was twisted in itself and twisted the minds of those who knew. At last, the Yalahari vanished from the world and even the gods don't know their fate for sure. ...\nNow that this thing - which was not meant to be - entered our world, its name might be old news, so to say. However, it's still dangerous and malignant, nothing to be spoken or thought of lightly, especially not by you mortals."
+                    "text": "Names hold power. The gods called things into existence by naming them. By giving something a name, it becomes more real. Ideas become concepts, feelings become expressible and so on. ...\nIn the case of the {thing} that wasn't, the name gave it a hold on reality, gave it a glimpse at our world. By naming it, the Yalahari began to understand it, in a twisted way at least. ...\nA knowledge that was twisted in itself and twisted the minds of those who knew. At last, the Yalahari vanished from the world and even the gods don't know their fate for sure. ...\nNow that this thing - which was not meant to be - entered our world, its name might be old news, so to say. However, it's still dangerous and malignant, nothing to be spoken or thought of lightly, especially not by you mortals."
                 },
                 {
                     "words": [
@@ -703,25 +710,25 @@
                     "words": [
                         "damage"
                     ],
-                    "text": "While the thing becomes more real, it sheds layers of destruction and negligence of reality. Those layers are becoming threats on their own. ...\nThey eat away matter as well as laws of nature. They are threatening the creation as a whole. Even without doing anything more than becoming more and more real, the thing might win by simply undoing creation. This has to be stopped!"
+                    "text": "While the {thing} becomes more real, it sheds layers of destruction and negligence of reality. Those layers are becoming threats on their own. ...\nThey eat away matter as well as laws of nature. They are threatening the creation as a whole. Even without doing anything more than becoming more and more real, the thing might win by simply undoing creation. This has to be {stopped}!"
                 },
                 {
                     "words": [
                         "stopped"
                     ],
-                    "text": "The destruction that comes with that thing shares the intention of its progenitor to become more real. Therefore, the destruction has gathered into something that - under other circumstances - would be called avatars. ...\nSome destructive and unnatural forces have condensed themselves to highly dangerous constructs that are gnawing at existence itself. Even now their workings can be felt. ...\nAll over the world incursions like this one here can be encountered. They eat away matter, sanity and order - sucking them into nothingness. Behind these incursions, on the brink to nothingness and annihilation, the non-avatars are lurking. ...\nTheir most potent incarnation has been named Heart of Destruction. But there are others - less potent but disruptive on their own. The heart gives those mindless forces unity and purpose. ...\nIt unites them to the threat that they are. Every incursion itself it only restricted to time and space. Reality will eventually heal and recover, although not for an unlimited amount of time. ...\nIt is the heart what makes them so dangerous and gives them drive. Under the hunger and anger of the Heart of Destruction, the incursions are more potent and reality is breaking. ...\nTo stop them from devouring reality, the destruction has to be stopped by destroying its heart."
+                    "text": "The destruction that comes with that {thing} shares the intention of its progenitor to become more real. Therefore, the destruction has gathered into something that - under other circumstances - would be called avatars. ...\nSome destructive and unnatural forces have condensed themselves to highly dangerous constructs that are gnawing at existence itself. Even now their workings can be felt. ...\nAll over the world incursions like this one here can be encountered. They eat away matter, sanity and order - sucking them into nothingness. Behind these incursions, on the brink to nothingness and annihilation, the non-avatars are lurking. ...\nTheir most potent incarnation has been named {Heart of Destruction}. But there are others - less potent but disruptive on their own. The heart gives those mindless forces unity and purpose. ...\nIt unites them to the threat that they are. Every incursion itself it only restricted to time and space. Reality will eventually heal and recover, although not for an unlimited amount of time. ...\nIt is the heart what makes them so dangerous and gives them drive. Under the hunger and anger of the Heart of Destruction, the incursions are more potent and reality is breaking. ...\nTo stop them from devouring reality, the destruction has to be stopped by {destroying} its heart."
                 },
                 {
                     "words": [
                         "destroying"
                     ],
-                    "text": "You will notice many incursions throughout the world. They are accompanied by waves of uncreated beings. By killing them, you weaken the incursion which they are part of. Yet, you will get tainted with their disruptive nature. ...\nA person of strong will might resist the taint and even use it to enter the incursions. Beyond them awaits only a thin layer of ... let's call it yet undigested reality in which the non-avatars nest. ...\nEach incursion, aside from similarities, hosts another of those things. All of them are kin to their source, the Heart of Destruction. ...\nIf you manage to destroy one of them, a part of its ungodly charge will be passed upon you. Again you might be able to use that to your advantage, though. ...\nIf you manage to slay the different masters of the greater incursions, you'll eventually blend in with their disruptive nature and might venture further into the incursions and challenge the heart itself. ...\nBut even getting to the masters of the incursions will not be an easy task. Each of them will be guarded by some kind of instinctive reaction that will have to be dealt with before you might advance to the incursion's master."
+                    "text": "You will notice many incursions throughout the world. They are accompanied by waves of uncreated beings. By killing them, you weaken the incursion which they are part of. Yet, you will get tainted with their disruptive nature. ...\nA person of strong will might resist the taint and even use it to enter the incursions. Beyond them awaits only a thin layer of ... let's call it yet undigested reality in which the non-avatars nest. ...\nEach incursion, aside from similarities, hosts another of those things. All of them are kin to their source, the {Heart of Destruction}. ...\nIf you manage to destroy one of them, a part of its ungodly charge will be passed upon you. Again you might be able to use that to your advantage, though. ...\nIf you manage to slay the different masters of the greater incursions, you'll eventually blend in with their disruptive nature and might venture further into the incursions and challenge the heart itself. ...\nBut even getting to the masters of the incursions will not be an easy task. Each of them will be guarded by some kind of instinctive reaction that will have to be dealt with before you might advance to the incursion's master."
                 },
                 {
                     "words": [
                         "heart of destruction"
                     ],
-                    "text": "One can only call this thing the world devourer. It eats away reality and feeds on the world itself. ...\nThe thing is as unfathomable as the thing that spawned it. It is doubtful that its creation was an act of will. Regardless it is the utmost threat that we face right now. ...\nAs long as the world devourer exists, the healing powers of reality will not suffice to contain the damage caused by the incursions. Likely sooner than later reality and its laws will begin to break. ...\nThe thing itself is nothing anyone has ever encountered yet. Its existence alone is an anathema to creation and is hurting the world. ...\nIt's something between existence and destruction, between force and creature. Its whole existence is a paradox itself and harmful to the world. We have no idea how it works or what are its weaknesses. ...\nIt will take a keen mind to figure this out and a strong heart and soul to endure the perils on the way."
+                    "text": "One can only call this {thing} the world devourer. It eats away reality and feeds on the world itself. ...\nThe thing is as unfathomable as the thing that spawned it. It is doubtful that its creation was an act of will. Regardless it is the utmost threat that we face right now. ...\nAs long as the world devourer exists, the healing powers of reality will not suffice to contain the {damage} caused by the incursions. Likely sooner than later reality and its laws will begin to break. ...\nThe thing itself is nothing anyone has ever encountered yet. Its existence alone is an anathema to creation and is hurting the world. ...\nIt's something between existence and destruction, between force and creature. Its whole existence is a paradox itself and harmful to the world. We have no idea how it works or what are its weaknesses. ...\nIt will take a keen mind to figure this out and a {strong} heart and soul to endure the perils on the way."
                 },
                 {
                     "words": [
@@ -733,6 +740,7 @@
         },
         {
             "name": "The Crone",
+            "ours": ["mortal","vashresamun"],
             "source": "TibiaWiki (The Crone/Transcripts)",
             "greet": "Be greeted, |PLAYERNAME|... {mortal}.",
             "farewell": "Good bye.",
@@ -748,7 +756,7 @@
                     "words": [
                         "grace"
                     ],
-                    "text": "Don't ask about it, mortal. Memories bring too much grief."
+                    "text": "Don't ask about it, {mortal}. Memories bring too much grief."
                 },
                 {
                     "words": [
@@ -766,13 +774,13 @@
                     "words": [
                         "melody"
                     ],
-                    "text": "Vashresamun erased the memory of the tune from my mind, I only remember its name: The Secret of the Rose Garden."
+                    "text": "{Vashresamun} erased the memory of the tune from my mind, I only remember its name: The Secret of the Rose Garden."
                 },
                 {
                     "words": [
                         "name"
                     ],
-                    "text": "I don't remember my name, neither my days as a mortal."
+                    "text": "I don't remember my name, neither my days as a {mortal}."
                 }
             ],
             "voices": [
@@ -781,6 +789,7 @@
         },
         {
             "name": "Brutus",
+            "ours": ["stakes"],
             "source": "TibiaWiki (Brutus/Transcripts)",
             "greet": "We both know it's the thrill of combat you're here for, so let's get to it. Just tell me if you're ready to {fight} or if you need me to {explain} everything to you.",
             "farewell": "Good fight, good night.",
@@ -801,7 +810,7 @@
                     "words": [
                         "initiate"
                     ],
-                    "text": "Every premium player can participate in the arena. To initiate the arena, just talk to me and tell me if you want to play last man standing or a team deathmatch. ...\nIf the arena is not currently occupied you will then be able to tell me how many players will take part. You can also create one-on-one matches in both modes by adding only 2 players. ...\nIf you opted for a team deathmatch, you will have to select the members for each team by telling me the correct names. ...\nAfter that you will have to specify the stakes for the fight."
+                    "text": "Every premium player can participate in the arena. To initiate the arena, just talk to me and tell me if you want to play last man standing or a team deathmatch. ...\nIf the arena is not currently occupied you will then be able to tell me how many players will take part. You can also create one-on-one matches in both modes by adding only 2 players. ...\nIf you opted for a team deathmatch, you will have to select the members for each team by telling me the correct names. ...\nAfter that you will have to specify the {stakes} for the fight."
                 },
                 {
                     "words": [
@@ -819,7 +828,7 @@
                     "words": [
                         "split"
                     ],
-                    "text": "In a last man standing fight, the prize money which consists of all stakes of each player together, will go to the last player standing. ...\nIn a team deathmatch this money is split evenly among each player of the winning team (please note that the final share will be rounded down in case of uneven splits). ...\nIf a winning team consists of 5 players and only 2 members are still standing at the end of a fight, the money will still be split among all 5 members of the team."
+                    "text": "In a last man standing fight, the prize money which consists of all {stakes} of each player together, will go to the last player standing. ...\nIn a team deathmatch this money is split evenly among each player of the winning team (please note that the final share will be rounded down in case of uneven splits). ...\nIf a winning team consists of 5 players and only 2 members are still standing at the end of a fight, the money will still be split among all 5 members of the team."
                 },
                 {
                     "words": [

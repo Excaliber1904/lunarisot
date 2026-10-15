@@ -1,0 +1,23 @@
+{{Infobox Transcript|
+''Player'': '''Hello'''<br>
+[[Alwin]]: LONG LIVE THE KING!<br>
+''Player'': '''Job'''<br>
+Alwin: I am a protector of the people of [[Venore]].<br>
+''Player'': '''Venore'''<br>
+Alwin: The harbour is to the north, [[Ironhouse|the weapon market]] in the south, the general market to the west, and the bank to the east. You will find other shops and the [[Hard Rock Tavern]] in the center.<br>
+''Player'': '''King'''<br>
+Alwin: [[Tibianus|Tibianus III]] is our beloved king!<br>
+''Player'': '''Tibianus'''<br>
+Alwin: Tibianus III is our beloved king!<br>
+''Player'': '''[[Swamp Troll Cave|Swamp]]'''<br>
+Alwin: The swamp is a dangerous place and full of monsters, not to mention all those swampelves living at [[shadowthorn]], [[amazon]]s, and [[Swamp Troll|swamptrolls]].<br>
+''Player'': '''Monsters'''<br>
+Alwin: The swamp is full of nasty [[snake]]s and there's a [[dragon]] breeding ground somewhere in the swamps.<br>
+''Player'': '''Amazons'''<br>
+Alwin: They are the best example for the results of the [[Carlin]] madness.<br>
+''Player'': '''Swamptroll'''<br>
+Alwin: This hideous creatures are even more ugly than the normal [[troll]]s. They are treacherous and use several poisons.<br>
+''Player'': '''Bye'''<br>
+Alwin: LONG LIVE THE KING!
+}}
+[[Category:Transcripts]]

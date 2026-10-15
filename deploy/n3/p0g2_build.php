@@ -376,6 +376,13 @@ foreach ($lines as $npc => $keys) {
 	$lua .= "\t},\n";
 }
 $lua .= "}\n";
+// the keyword highlights (owner D108; playtest chat A, part A2): CipSoft's marks where TibiaWiki records the line, else
+// the NPC's own words (tools/npc-audit/n3-marks-lib.php); n3-apply refuses a spec without them
+require_once $repo . '/tools/npc-audit/n3-marks-lib.php';
+[$spec, $markProblems] = n3m_mark_spec($spec, $repo);
+foreach ($markProblems as $mp) {
+	fwrite(STDERR, "highlights: $mp\n");
+}
 $json = json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
 
 // the dreaming Morax's plain topics for rs9_dream.lua (each group's first word, its answer's lines joined by spaces as

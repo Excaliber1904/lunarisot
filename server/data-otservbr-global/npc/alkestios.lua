@@ -74,7 +74,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:setTopic(playerId, 2)
 		elseif player:getStorageValue(ThreatenedDreams.Mission01[1]) == 15 then
 			npcHandler:say({
-				"I'm very happy that you could help fae and animals alike. You earned our trust and may now visit our secret realm. I marked you with an arcane fae seal. Hereby you will be able to use the elemental shrines strewn about Tibia. ...",
+				"I'm very happy that you could help {fae} and animals alike. You earned our trust and may now visit our secret realm. I marked you with an arcane fae seal. Hereby you will be able to use the elemental shrines strewn about Tibia. ...",
 				"There are fire, ice, energy and earth shrines. If you don't know their locations you can also reach them by most temples in this world. The elemental shrines will transport you to Feyrist now that you bear the magical seal.",
 			}, npc, creature)
 			player:setStorageValue(ThreatenedDreams.Mission01[1], 16)
@@ -102,7 +102,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			end
 		elseif npcHandler:getTopic(playerId) == 2 then
 			npcHandler:say({
-				"I heard there is a problem with a wolf mother and her whelps. However, I don't know more about it. One of my sisters, Ikassis, has taken over the body of a snake. ...",
+				"I heard there is a problem with a wolf mother and her whelps. However, I don't know more about it. One of my sisters, {Ikassis}, has taken over the body of a snake. ...",
 				"She knows more about the wolf. Seek her out in the north-west of Edron, near a circle of standing stones.",
 			}, npc, creature)
 			player:setStorageValue(ThreatenedDreams.Mission01[1], 4)

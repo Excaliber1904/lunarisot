@@ -1,0 +1,44 @@
+(note: underlined words are spelling mistakes and might be corrected atm by Cipsoft)
+{{Infobox Transcript|
+''Player'': '''hi'''<br>
+[[Elvith]]: Ashari ''Player''.<br />
+''Player'': '''job'''<br>
+Elvith: I sell musical instruments of many kinds.<br />
+''Player'': '''instruments'''<br>
+Elvith: I sell lyres, lutes, drums, and simple fanfares.<br />
+''Player'': '''music'''<br>
+Elvith: Music is an attempt to condensate emotions in harmonies and save them for the times to come.<br />
+''Player'': '''time'''<br>
+Elvith: Time has its own song. Close your eyes and listen to the symphony of the seasons.<br />
+''Player'': '''song''' or '''melody'''<br>
+Elvith: Everything is a song. Life, death, history ... everything. To listen to the song of something is the first step to understand it.<br />
+''Player'': '''[[Elves|elf]]'''<br>
+Elvith: We are the most graceful of all races. We feel the music of the universe in our hearts and souls.<br />
+''Player'': '''[[Kuridai]]'''<br>
+Elvith: They could dig some halls for a big musical event, but they won't listen to me about that matter.<br />
+''Player'': '''[[Teshial]]'''<br>
+Elvith: I bet they were great musicians.<br />
+''Player'': '''[[Crunor]]'''<br>
+Elvith: That is some god the humans worship. Our <u>pople</u> are not interested in this gods anymore.<br />
+''Player'': '''human'''<br>
+Elvith: They are too loud and don't even understand the concept of a melody.<br />
+''Player'': '''[[Deraisim]]'''<br>
+Elvith: The other deraisim are too much concerned with mastering the nature so they don't listen to its music anymore.<br />
+''Player'': '''[[Cenath]]'''<br>
+Elvith: The Cenath think they know the 'art' but the only true art is the music.<br />
+''Player'': '''[[troll]]'''<br>
+Elvith: I went down to the mines and tried to lighten up their spirit, the foolish creatures did not listen to my songs, though.<br />
+''Player'': '''magic'''<br>
+Elvith: Sorry, I don't feel like teaching magic today.<br />
+
+Player: [[Songs of the Forest]]<br>
+Elvith: The last issue I had was bought by Randor Swiftfinger. He was banished through the [[hellgate]] and probably took the book with him ...<br>
+Elvith: I would not recommend seeking him or the book there, but of course it is possible.<br>
+
+Player: hellgate<br>
+Elvith: For the worst of crimes, criminals are cast into hellgate. It is said no one can return from there. Since it is not actually forbidden to enter hellgate, you might convince [[Elathriel]] to grant you entrance.<br>
+
+''Player'': '''bye'''<br>
+Elvith: Asha Thrazi.
+}}
+[[Category:Transcripts]]

@@ -1,0 +1,26 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br>
+An Imprisoned Goblin: What want with starving goblin, hu-man?<br>
+''Player'': '''name'''<br>
+An Imprisoned Goblin: Name lost in sorrow! Took new one to show tragic fate of goblinkind! Garamor Avolok Tor-Mazak!<br>
+''Player'': '''Garamor Avolok Tor-Mazak'''<br>
+An Imprisoned Goblin: Black Veil on Mind, Shadow on Heart, Tears of Blood, Weeping for Thousands Killed by Greed! Near enough translation.<br>
+''Player'': '''imprisoned'''<br>
+An Imprisoned Goblin: Got sealed in as example to others, without food or water! Me left here to die! But wait for help! Pray to Frog God that it will come!<br>
+''Player'': '''goblins'''<br>
+An Imprisoned Goblin: Once, goblins stupid and greedy like rest of this world! But then, Frog God gave vision to Sugatrap how to progress. Went to holy mountain! Grew goblin civilization! Peace! Plenty! Harmony! ...<br>
+An Imprisoned Goblin: But alas, goblins lost greatness again, devoured by insatiable ogre appetite for goblin flesh.<br>
+''Player'': '''Swordfish'''<br>
+An Imprisoned Goblin: Him best friend of Sugatrap. Found city founding stone, and him become protector of city. ...<br>
+An Imprisoned Goblin: Many great deeds defending first goblin generations from hungry ogres poking around in mountains! Long we safe because of him!<br>
+''Player'': '''Hopgoblin'''<br>
+An Imprisoned Goblin: Greatest thinker of golden age. 'I think, therefore I goblin!' When ogre found secret tunnel entrance, it Hopgoblin who told famous riddle to make ogre think long enough, saving hundreds of goblins!<br>
+''Player'': '''Sugatrap'''<br>
+An Imprisoned Goblin: Long time ago, he given vision by Frog God, and founded hidden city of goblins. Free goblins! First among equals he was! But great times long gone. All devastated by greedy ogres.<br>
+''Player'': '''ogres'''<br>
+An Imprisoned Goblin: Bane of goblins! Maybe sent to punish us? But why? All we know, they greedy, and they enslave and eat goblins. Horrible fate!<br>
+''Player'': '''mines'''<br>
+An Imprisoned Goblin: Slavery! Poor goblins dig through hard earth for precious stones and crystals, all for greedy ogres.<br>
+''Player'': '''bye'''<br>
+An Imprisoned Goblin: All go away.
+}}

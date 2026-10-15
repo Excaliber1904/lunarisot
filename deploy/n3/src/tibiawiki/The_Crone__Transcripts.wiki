@@ -1,0 +1,18 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+[[The Crone]]: Be greeted, ''Player''... {mortal}.<br />
+''Player'': '''job''' or '''mortal'''<br />
+The Crone: Once I was [[Vashresamun]]'s favourite handmaid. But I have fallen from {grace} and now I'm exiled from her tomb.<br />
+''Player'': '''grace'''<br />
+The Crone: Don't ask about it, mortal. Memories bring too much grief.<br />
+''Player'': '''Vashresamun'''<br />
+The Crone: I mourn the dark day I was exiled from her {tomb}.<br />
+''Player'': '''tomb'''<br />
+The Crone: Her tomb is sealed and can only be entered with a certain {melody}.<br />
+''Player'': '''melody'''<br />
+The Crone: Vashresamun erased the memory of the tune from my mind, I only remember its name: [[The Secret of the Rose Garden]].<br />
+''Player'': '''name'''<br />
+The Crone: I don't remember my name, neither my days as a mortal.<br />
+''Player'': '''bye'''<br />
+The Crone: Good bye.
+}}

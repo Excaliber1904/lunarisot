@@ -1,0 +1,51 @@
+{{Infobox Transcript|
+'''Player''': (idle) <br/>
+Willow: Make runes, not death! <br/>
+Willow: Druids rock! <br/>
+'''Player''': hi <br/>
+Willow: Hi there, friend. Follow the path of nature! <br/>
+'''Player''': nature <br/>
+Willow: Mother Nature is our element, the element of the druids. ... <br/>
+Willow: If you want to learn how to use the magical forces of nature, and not just use a crude weapon, talk to Salbra. She will teach you the use of runes and spells. <br/>
+'''Player''': druids <br/>
+Willow: We are healers, and versed in the use of ice and earth magic. We seek the balance of things. ... <br/>
+Willow: Salbra will teach you how to use spells and runes, should you wish to learn the ways of magic. <br/>
+'''Player''': salbra <br/>
+Willow: She is wise in the craft. A master of spells and runes, and a gentle teacher to all young initiates. ... <br/>
+Willow: Go see her in her tent northeast from here to learn about the different ways of magic. <br/>
+'''Player''': runes <br/>
+Willow: Runes are stones that store spells. ... <br/>
+Willow: Each rune can hold only one spell and can be used only once. ... <br/>
+Willow: Salbra will tell you how to make spell runes, if you wish to learn. <br/>
+'''Player''': spells <br/>
+Willow: Spells are words of wisdom and power that perform magic in the world. ... <br/>
+Willow: Salbra will tell you how to learn them. <br/>
+'''Player''': magic <br/>
+Willow: We druids have the unique gift of healing our allies. Unlike sorcerers, who use fire, death and energy magic. And only the strong paladins use holy magic, to slay undead creatures. <br/>
+'''Player''': name <br/>
+Willow: I am Willow, a fellowcraft druid of the sage Yandur. <br/>
+'''Player''': willow <br/>
+Willow: I am called that because it is my favourite tree. A gentle creature is the willow tree, and the wind sings in its boughs. <br/>
+'''Player''': yandur <br/>
+Willow: Our beloved master. He is the druid vocation trainer on the Island of Destiny. ... <br/>
+Willow: Go visit him straight after the festival if you know your destiny is to be a druid. <br/>
+'''Player''': sorcerer <br/>
+Willow: Our dark brothers in the magic arts. ... <br/>
+Willow: Where we rely on nature's magic to defend ourselves and heal our friends, they cast fire, death and energy spells to wound their foes. ... <br/>
+Willow: Go visit Tylius in the northwestern tent if you wish to learn more. <br/>
+'''Player''': tylius <br/>
+Willow: A young sorcerer-to-be. I heard he's gifted in the use of magic weapons, like staves and rods. ... <br/>
+Willow: He's in the northwestern tent, and will show you how to use these weapons, if you wish to learn. We druids use them too, if need be. <br/>
+'''Player''': paladins <br/>
+Willow: Hunters, skilled with bow and spear. ... <br/>
+Willow: Their magic is different from ours. It is for slaying the unholy, the undead. ... <br/>
+Willow: Go visit Shanoya in the northern tent if you wish to learn how to hunt with spear or bow. <br/>
+'''Player''': shanoya <br/>
+Willow: A fine huntress, and a nemesis to the undead. Go see her if you wish to learn how paladins fight. <br/>
+'''Player''': bye <br/>
+Willow: Be well. <br/>
+'''Player''': (walks away) <br/>
+Willow: Follow your nature. <br/>
+}}
+
+[[Category:Transcripts]]

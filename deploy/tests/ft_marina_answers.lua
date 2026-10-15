@@ -44,7 +44,7 @@ return function(t)
 			t.log("put back: " .. (fixed == "" and "nothing else" or fixed))
 		end,
 		steps = {
-			talk("hi", "Oh, hello Bot Tester 1. A visitor, how nice!"),
+			talk("hi", "Oh, hello Bot Tester 1. A {visitor}, how nice!"),
 			talk("10 pieces of spider silk", DJ.exactly("Spider silk? I used to make yarn from spider silk when I was young - I mean, even younger than I am now, of course!")),
 			talk("silk yarn", "Um. You mean, you really want me to touch that gooey spider silk just because you need yarn?"),
 			talk("yes, you are pretty", DJ.exactly("Well, everyone would say that in your position. Do you think that I'm really, absolutely the most stunning being that you have ever seen?")),

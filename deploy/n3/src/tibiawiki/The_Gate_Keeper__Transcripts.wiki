@@ -1,0 +1,43 @@
+{{Infobox Transcript|
+Player: hi<br />
+The Gate Keeper: Are you the Key Master?<br />
+Player: name<br />
+The Gate Keeper: My name is {unpronouncable} in your language.<br />
+Player: unpronouncable<br />
+The Gate Keeper: The nearest you may come to is Zg'!kch of Cthle-ZüuKh'lkrlxchwr.<br />
+Player: job<br />
+The Gate Keeper: I am the Gate Keeper. I guard the doors and await the {Key} Master.<br />
+Player: key<br />
+The Gate Keeper: The balance has been broken, the doors pried open, the keys scattered and lost.<br />
+The Gate Keeper: The Key Master will find them and close the doors that were not meant to be open.<br />
+The Gate Keeper: And then he will unlock the {Other Door}.<br />
+Player: Other Door<br />
+The Gate Keeper: The Key Master will know.<br />
+Player: undead<br />
+The Gate Keeper: Travellers between the doors.<br />
+Player: death<br />
+The Gate Keeper: A broken seal on a letter long read.<br />
+Player: tibia<br />
+The Gate Keeper: Too many doors open. Too tempting for some. The shadows run and hide.<br />
+Player: shadow<br />
+The Gate Keeper: The breath of darkness, the eye of the night, the body of the other.<br />
+Player: spirit ground<br />
+The Gate Keeper: The realm between realms, where all doors open on themselves only. The place where the spirits dwell that have unfinished business or were... {called}.<br />
+Player: called<br />
+The Gate Keeper: The call of the Ancients was sounded. The Key Master knows it. We too have been summoned to prepare for their arrival.<br />
+Player: ancients<br />
+The Gate Keeper: Enough! Don't waste your breath, mortal. Go now onto the grounds to do what you came here to do.<br />
+Player: what<br />
+The Gate Keeper: Use a sharp blade, a powerful staff or spell to send them on their way.<br />
+Player: pupil<br />
+The Gate Keeper: Ah. Some were keys, some were leaves. All scattered, all blown away in the icy draft between the doors.<br />
+Player: here<br />
+The Gate Keeper: This is a... pause between two breaths. All times, held and spent at once in a place that is not a place.<br />
+Player: gods<br />
+The Gate Keeper: We are in their atrium. Some doors lead to them. Soon...<br />
+Player: soon<br />
+The Gate Keeper: Yes, soon. Or maybe it has happened already, long ago.<br />
+The Gate Keeper: Time has no meaning to them.<br />
+Player: bye<br />
+The Gate Keeper: Yes. For a while.
+}}

@@ -154,6 +154,13 @@ foreach ($npcs as $cfg) {
 	}
 	$spec['npcs'][] = $entry;
 }
+// the keyword highlights (owner D108; playtest chat A, part A2): CipSoft's marks where TibiaWiki records the line, else
+// the NPC's own words (tools/npc-audit/n3-marks-lib.php); n3-apply refuses a spec without them
+require_once dirname(__DIR__, 2) . '/tools/npc-audit/n3-marks-lib.php';
+[$spec, $markProblems] = n3m_mark_spec($spec, dirname(__DIR__, 2));
+foreach ($markProblems as $mp) {
+	fwrite(STDERR, "highlights: $mp\n");
+}
 $json = json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
 file_put_contents(__DIR__ . '/blue_valley.json', $json);
 echo 'written deploy/n3/blue_valley.json: ' . count($spec['npcs']) . " NPCs\n";

@@ -1,0 +1,40 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br>
+Vuzrog: Hello, tasty little snack.<br>
+''Player'': '''name'''<br>
+Vuzrog: Me Vuzrog.<br>
+''Player'': '''time'''<br>
+Vuzrog: It's mealtime!<br>
+''Player'': '''job'''<br>
+Vuzrog: Vuzrog {chieftain}. Big boss of {Bloody Skull} tribe.<br>
+''Player'': '''chieftain'''<br>
+Vuzrog: Chieftain is big boss of ogre tribe. Strongest ogre always chieftain. Vuzrog strongest ogre here. So Vuzrog is big boss!<br>
+''Player'': '''Bloody Skull'''<br>
+Vuzrog: Bloody Skulls are ogres who live here. This tribe. Most big clan of {Krailos}. Most strong {chieftain}. Most wise {shaman}.<br>
+''Player'': '''Krailos'''<br>
+Vuzrog: This steppe and grassland here. That Krailos. Home of ogres. Sourrounded by mountains and much water. We not know what behind water or mountains.<br>
+''Player'': '''shaman'''<br>
+Vuzrog: Shaman is spirit leader of tribe. Makes things right with spirits and {Great Hunger}. Blesses newborn ogrelings. {Ghorza} is {Bloody Skulls} shaman.<br>
+''Player'': '''Great Hunger'''<br>
+Vuzrog: Great Hunger powerful spirit. Always needs food, very much food. If Great Hunger not getting enough food, its stomach rumbling. Then earth quaking, trembling. At end Great Hunger will eat up entire world. So ogres always feeding Great Hunger.<br>
+''Player'': '''Ghorza'''<br>
+Vuzrog: Ghorza tribe {shaman}. She wise, old woman. But also stubborn. Seems to like shrimpy {humans}. Vuzrog not knowing why. But Vuzrog has deal with Ghorza. ...<br>
+Vuzrog: Allows humans coming here. As long as tasty small titches not causing trouble.<br>
+''Player'': '''humans'''<br>
+Vuzrog: Humans tasty. Ogres often eat them, taste better than goblins. But {Ghorza}, Bloody Skulls {shaman}, says: Not eat human visitors anymore.<br>
+''Player'': '''Larek'''<br>
+Vuzrog: Is shrimpy human living here. First Vuzrog want eat him. But Larek bringing sweets. Cookies and candy. Vuzrog likes sweets! So allowed Larek to stay, if Larek brings sweets for Vuzrog.<br>
+''Player'': '''Nibble'''<br>
+Vuzrog: Nibble small {goblin}. Cooking for Vuzrog. Clearing away rubbish. Useful at moment. Perhaps later Vuzrog eats tiny titch.<br>
+''Player'': '''goblins'''<br>
+Vuzrog: Arrgh, wimpy shrimps! Stumbling around like warty toads. Sometimes ogres let them getting black stones from mountains. Small tunnels there, ogres not getting in. But small goblins can. And sometimes ogres eat them.<br>
+''Player'': '''Grubokk'''<br>
+Vuzrog: Grubokk young and impatient. Strong arms, but narrow in head. Oversees {goblins} in mines near high mountains.<br>
+''Player'': '''Mugruu'''<br>
+Vuzrog: Mugruu friend of {chieftain}. Makes things like shrimpy human {Larek} now. Buying things. But not for you! If want trading with Mugruu, first must help Vuzrog.<br>
+''Player'': '''Thunder Tusks'''<br>
+Vuzrog: Hrmpf. Causing trouble all time. Attacking our village, plundering, taking away our food and {water}.<br>
+''Player'': '''water'''<br>
+Vuzrog: Very few water in {Krailos}. Most seas drying out. Ogres fighting for water. If want know more, ask {Ghorza}.<br>
+''Player'': '''bye'''<br>
+Vuzrog: Push off!}}

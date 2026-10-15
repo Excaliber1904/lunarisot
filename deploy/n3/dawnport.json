@@ -4,6 +4,17 @@
     "npcs": [
         {
             "name": "Mr Morris",
+            "ours": [
+                "adventurers",
+                "archeological",
+                "cults",
+                "dawnport",
+                "guild",
+                "mission",
+                "mr morris",
+                "quest",
+                "quests"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Mr_Morris.txt; copy in deploy/n3/src/dawnport); the Dawnport Quest steps and the after-quest answers are the quest code above (P0-A2)",
             "keywords": [
                 {
@@ -13,19 +24,19 @@
                         "adventurer",
                         "adventurers"
                     ],
-                    "text": "Ah, I couldn't live without the thrill of adventure! The Adventurer's Guild has grown too relaxed, to my mind. I wasn't content staying there or just going on some small field trip into the Pits of Inferno! ...\nThe Guild really needs some shaking up, some fresh blood. Well, anyway, the old adventurers were very keen on me exploring the far-off corners of our world. That odd magical signal was a welcome excuse to see me off. ...\nAnd I certainly wasn't going to miss the opportunity. When we found the source of the strange magical pulse was this island, I decided to stay and investigate. ...\nHowever, turns out we're a little understaffed what with all these monsters that infest the caves and trample any archeological hints that Dawnport may offer - so you see, your help with our quests is needed."
+                    "text": "Ah, I couldn't live without the thrill of adventure! The Adventurer's {Guild} has grown too relaxed, to my mind. I wasn't content staying there or just going on some small field trip into the Pits of Inferno! ...\nThe Guild really needs some shaking up, some fresh blood. Well, anyway, the old adventurers were very keen on me exploring the far-off corners of our world. That odd magical signal was a welcome excuse to see me off. ...\nAnd I certainly wasn't going to miss the opportunity. When we found the source of the strange magical pulse was this island, I decided to stay and investigate. ...\nHowever, turns out we're a little understaffed what with all these monsters that infest the caves and trample any {archeological} hints that {Dawnport} may offer - so you see, your help with our {quests} is needed."
                 },
                 {
                     "words": [
                         "guild"
                     ],
-                    "text": "The Adventurer's Guild is a loose association of hardened adventurers which investigate mysteries and always have directions and advice for young adventurers uncertain of which quest to undertake. ...\nThe Guild is situated on an uninhabited island off the Tibian mainland. When you leave Dawnport, you can go there if you feel like a little peace and quiet, or if you need some advice or want to apply for a mission. ...\nOnce you choose your vocation and leave Dawnport, you'll receive the Adventurer's Stone, a magical stone that, if used in a city temple, will bring you to the Adventurer's Guild."
+                    "text": "The Adventurer's Guild is a loose association of hardened {adventurers} which investigate mysteries and always have directions and advice for young adventurers uncertain of which {quest} to undertake. ...\nThe Guild is situated on an uninhabited island off the Tibian mainland. When you leave {Dawnport}, you can go there if you feel like a little peace and quiet, or if you need some advice or want to apply for a {mission}. ...\nOnce you choose your vocation and leave Dawnport, you'll receive the Adventurer's Stone, a magical stone that, if used in a city temple, will bring you to the Adventurer's Guild."
                 },
                 {
                     "words": [
                         "stone"
                     ],
-                    "text": "The Adventurer's Stone is imbued with magic that resonates in harmony with the magical energies of the temples in the cities of Tibia. . ...\nIt only works if you're inside a city temple, but it can be any city temple - like Venore or Liberty Bay or Darashia - the stone will always work in a city temple and teleport you to the Adventurer's Guild upon use. ...\nOnce you choose your vocation and leave Dawnport, you'll receive the Adventurer's Stone along with your vocation equipment. ...\nOnce you're on the mainland in a city, maybe Venore, I recommend you use it in a temple and check out the Guild - old Rotem Valos is a nice guy to chat to."
+                    "text": "The Adventurer's Stone is imbued with magic that resonates in harmony with the magical energies of the temples in the cities of Tibia. . ...\nIt only works if you're inside a city temple, but it can be any city temple - like Venore or Liberty Bay or Darashia - the stone will always work in a city temple and teleport you to the Adventurer's {Guild} upon use. ...\nOnce you choose your vocation and leave {Dawnport}, you'll receive the Adventurer's Stone along with your vocation equipment. ...\nOnce you're on the mainland in a city, maybe Venore, I recommend you use it in a temple and check out the Guild - old Rotem Valos is a nice guy to chat to."
                 },
                 {
                     "words": [
@@ -37,7 +48,7 @@
                     "words": [
                         "dawnport"
                     ],
-                    "text": "Ah yes. Well, the magic that led us here seems to be most potent at a certain time, close before sunrise. Perhaps like a giant pulse, or beacon. Maybe the gods set it here, or a mad sorcerer, we don't know for sure yet. ...\nThe portal deep down in the caves, resonating with magical energy where you came through, can maybe bring something else into this world as well. So it must be carefully guarded while we investigate the island for more clues. ...\nThere are some very interesting archeological findings here on the island throughout. Seems the island has drawn some cults here, but why they are gone now, no one knows."
+                    "text": "Ah yes. Well, the magic that led us here seems to be most potent at a certain time, close before sunrise. Perhaps like a giant pulse, or beacon. Maybe the gods set it here, or a mad sorcerer, we don't know for sure yet. ...\nThe portal deep down in the caves, resonating with magical energy where you came through, can maybe bring something else into this world as well. So it must be carefully guarded while we investigate the island for more clues. ...\nThere are some very interesting {archeological} findings here on the island throughout. Seems the island has drawn some {cults} here, but why they are gone now, no one knows."
                 },
                 {
                     "words": [
@@ -46,7 +57,7 @@
                         "archaeology",
                         "archaeological"
                     ],
-                    "text": "It seems that throughout its history, this island was inhabited by very different species. I like to study their remains and try to find out what they did here, and why. A lot of ancient cults seem to have been here, and then vanished. Very strange."
+                    "text": "It seems that throughout its history, this island was inhabited by very different species. I like to study their remains and try to find out what they did here, and why. A lot of ancient {cults} seem to have been here, and then vanished. Very strange."
                 },
                 {
                     "words": [
@@ -71,7 +82,7 @@
                     "words": [
                         "inigo"
                     ],
-                    "text": "Ran across Inigo a few times on some remote islands, years and years ago. Talked him into coming along here, and he seems to enjoy passing his knowledge on to the next generation of adventurers, how to fight monsters and explore Tibia's mysteries."
+                    "text": "Ran across Inigo a few times on some remote islands, years and years ago. Talked him into coming along here, and he seems to enjoy passing his knowledge on to the next generation of {adventurers}, how to fight monsters and explore Tibia's mysteries."
                 },
                 {
                     "words": [
@@ -92,19 +103,19 @@
                         "quest",
                         "quests"
                     ],
-                    "text": "Hm. Well, you look like you want to take a look at the unknown yourself. I might have a job for you. Choose what you would like to do - fetch some things, or kill some monsters."
+                    "text": "Hm. Well, you look like you want to take a look at the unknown yourself. I might have a job for you. Choose what you would like to do - {fetch} some things, or {kill} some monsters."
                 },
                 {
                     "words": [
                         "fetch"
                     ],
-                    "text": "There's three things that need to be found. You can look for an amulet, a log book or pick some rare herbs. Take your pick."
+                    "text": "There's three things that need to be found. You can look for an {amulet}, a {log book} or pick some rare {herbs}. Take your pick."
                 },
                 {
                     "words": [
                         "kill"
                     ],
-                    "text": "Well, those monsters have grown very uppity lately. There's a choice of three - mountain trolls, muglex clan goblins or, if you are up to it or together with some friends, there's a need to weed out some risky minotaur bruisers. Choose your target."
+                    "text": "Well, those monsters have grown very uppity lately. There's a choice of three - mountain {trolls}, muglex clan {goblins} or, if you are up to it or together with some friends, there's a need to weed out some risky {minotaur} bruisers. Choose your target."
                 },
                 {
                     "words": [
@@ -128,7 +139,7 @@
                     "words": [
                         "name"
                     ],
-                    "text": "Mr Morris will do."
+                    "text": "{Mr Morris} will do."
                 },
                 {
                     "words": [
@@ -179,25 +190,30 @@
                     "text": "Be careful that he doesn't bore you to death with accountants of, well, your bank account history."
                 }
             ],
-            "greet": "Welcome, young adventurer. If you seek to help me with some things, I might have a little quest or mission for you.",
+            "greet": "Welcome, young adventurer. If you seek to help me with some things, I might have a little {quest} or {mission} for you.",
             "farewell": "Watch your back, young friend."
         },
         {
             "name": "Woblin",
+            "ours": [
+                "old nasty",
+                "precious",
+                "reward"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Woblin.txt; copy in deploy/n3/src/dawnport); his key, reward and Old Nasty are the quest code above (P0-A2)",
             "keywords": [
                 {
                     "words": [
                         "fish"
                     ],
-                    "text": "Fish good. Fish quiet and tasty. Woblin try to catch Old Nasty, but... hm you could earn yourself reward!"
+                    "text": "Fish good. Fish quiet and tasty. Woblin try to catch {Old Nasty}, but... hm you could earn yourself {reward}!"
                 },
                 {
                     "words": [
                         "goblin",
                         "goblins"
                     ],
-                    "text": "No part of clan. Me prefer company of precious. Or mirror image. Always nice to see pretty me!"
+                    "text": "No part of clan. Me prefer company of {precious}. Or mirror image. Always nice to see pretty me!"
                 },
                 {
                     "words": [
@@ -205,7 +221,7 @@
                         "quests",
                         "mission"
                     ],
-                    "text": "What you on quest for? Go leave Woblin alone with precious."
+                    "text": "What you on quest for? Go leave Woblin alone with {precious}."
                 },
                 {
                     "words": [
@@ -244,38 +260,54 @@
         },
         {
             "name": "Oressa",
+            "ours": [
+                "choosing",
+                "dawnport",
+                "decided",
+                "garamond",
+                "heal",
+                "healer",
+                "healing",
+                "help",
+                "magic",
+                "mr morris",
+                "oressa",
+                "ser tybald",
+                "spell",
+                "vocation"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Oressa.txt) and TibiaWiki BR \"Oressa\" (copies in deploy/n3/src/dawnport); healing, the vocations and the choice are the code above (P0-A2)",
             "keywords": [
                 {
                     "words": [
                         "name"
                     ],
-                    "text": "I am Oressa Fourwinds, the healer."
+                    "text": "I am {Oressa} Fourwinds, the {healer}."
                 },
                 {
                     "words": [
                         "job"
                     ],
-                    "text": "I can heal you if you are hurt. I can also help you choose your vocation."
+                    "text": "I can {heal} you if you are hurt. I can also {help} you choose your {vocation}."
                 },
                 {
                     "words": [
                         "healer"
                     ],
-                    "text": "If you are hurt my child, I will heal your wounds."
+                    "text": "If you are hurt my child, I will {heal} your wounds."
                 },
                 {
                     "words": [
                         "door",
                         "doors"
                     ],
-                    "text": "Behind each of those doors, the equipment and skills of one vocation lies - sorcerer, paladin, knight or druid. ...\nWhen you have reached level 8, you can choose your definite vocation. You have to talk to me to receive it, and then you may open one of the doors, take up your vocation's gear, and leave the island. But be aware: ...\nOnce you have chosen your vocation and stepped through a door, you cannot go back or choose a different vocation. So choose well!"
+                    "text": "Behind each of those doors, the equipment and skills of one {vocation} lies - sorcerer, paladin, knight or druid. ...\nWhen you have reached level 8, you can choose your definite vocation. You have to talk to me to receive it, and then you may open one of the doors, take up your vocation's gear, and leave the island. But be aware: ...\nOnce you have chosen your vocation and stepped through a door, you cannot go back or choose a different vocation. So choose well!"
                 },
                 {
                     "words": [
                         "inigo"
                     ],
-                    "text": "He has seen much, and likes to help the younger ones. If you have questions about what to do, or whom to ask for anything, go to Inigo."
+                    "text": "He has seen much, and likes to {help} the younger ones. If you have questions about what to do, or whom to ask for anything, go to Inigo."
                 },
                 {
                     "words": [
@@ -287,14 +319,14 @@
                     "words": [
                         "coltrayne"
                     ],
-                    "text": "Ah. Some wounds never heal. <sighs> Shipwrecked in body and mind. Nowhere to go, so he doesn't leave."
+                    "text": "Ah. Some wounds never {heal}. <sighs> Shipwrecked in body and mind. Nowhere to go, so he doesn't leave."
                 },
                 {
                     "words": [
                         "morris",
                         "mr morris"
                     ],
-                    "text": "He broods over problems he won't share. But maybe you can help him with a little quest or two."
+                    "text": "He broods over problems he won't share. But maybe you can {help} him with a little quest or two."
                 },
                 {
                     "words": [
@@ -318,20 +350,20 @@
                     "words": [
                         "oressa"
                     ],
-                    "text": "Yes, that is my name. Please tell me if you need healing or help in choosing a vocation."
+                    "text": "Yes, that is my name. Please tell me if you need {healing} or {help} in {choosing} a {vocation}."
                 },
                 {
                     "words": [
                         "garamond"
                     ],
-                    "text": "He was known far and wide as a very able spell teacher, but some day he decided not to lead a quiet life anymore."
+                    "text": "He was known far and wide as a very able {spell} teacher, but some day he {decided} not to lead a quiet life anymore."
                 },
                 {
                     "words": [
                         "spell",
                         "spells"
                     ],
-                    "text": "Spells are magic cast. Each vocation has their own unique spells to boost their attack or increase their defense. Sorcerers and druids have more spells at the ready than paladins or knights. ...\nYou can learn spells at a spell teacher. Normally, you have to buy your spells at a teacher on the mainland. ...\nHere on Dawnport, you can try out some spells for free - you only need the required vocation and the minimum level for the spell of your choice. Talk to Garamond for sorcerer and druid spells, and to Ser Tybald for knight and paladin spells. ...\nOnce you choose your definite vocation, you will forget these tryout spells. In order to really learn a spell, you will have to visit a spell teacher of your vocation in one of the major cities on the mainland."
+                    "text": "Spells are {magic} cast. Each {vocation} has their own unique spells to boost their attack or increase their defense. Sorcerers and druids have more spells at the ready than paladins or knights. ...\nYou can learn spells at a spell teacher. Normally, you have to buy your spells at a teacher on the mainland. ...\nHere on {Dawnport}, you can try out some spells for free - you only need the required vocation and the minimum level for the spell of your choice. Talk to {Garamond} for sorcerer and druid spells, and to {Ser Tybald} for knight and paladin spells. ...\nOnce you choose your definite vocation, you will forget these tryout spells. In order to really learn a spell, you will have to visit a spell teacher of your vocation in one of the major cities on the mainland."
                 },
                 {
                     "words": [
@@ -362,13 +394,20 @@
                     "words": [
                         "key"
                     ],
-                    "text": "I believe it has been lost. You should ask Mr Morris or some of the others about it."
+                    "text": "I believe it has been lost. You should ask {Mr Morris} or some of the others about it."
                 }
             ],
             "farewell": "Good bye, child."
         },
         {
             "name": "Captain Dreadnought",
+            "ours": [
+                "continent",
+                "oramond",
+                "premium",
+                "rathleton",
+                "vocation"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Captain_Dreadnought.txt; copy in deploy/n3/src/dawnport): the topics her file lacked; the voyage, her cities and the other topics are the code above (P0-A2)",
             "keywords": [
                 {
@@ -383,7 +422,7 @@
                         "knight",
                         "knights"
                     ],
-                    "text": "Rock solid vocation. Easy to play, hard to master."
+                    "text": "Rock solid {vocation}. Easy to play, hard to master."
                 },
                 {
                     "words": [
@@ -397,7 +436,7 @@
                         "druid",
                         "druids"
                     ],
-                    "text": "Decent vocation. Healing's always nice."
+                    "text": "Decent {vocation}. Healing's always nice."
                 },
                 {
                     "words": [
@@ -430,67 +469,77 @@
                     "words": [
                         "zao"
                     ],
-                    "text": "Only for premium travellers! Zao is a recently human-discovered continent north of Edron and south-east of Yalahar. The continent is massive and inhabited by lizards as well as dwarves and humans."
+                    "text": "Only for {premium} travellers! Zao is a recently human-discovered {continent} north of Edron and south-east of Yalahar. The continent is massive and inhabited by lizards as well as dwarves and humans."
                 },
                 {
                     "words": [
                         "farmine"
                     ],
-                    "text": "Only for premium travellers! The dwarves established it as a first base in a seemingly untouched cave system with rare ores."
+                    "text": "Only for {premium} travellers! The dwarves established it as a first base in a seemingly untouched cave system with rare ores."
                 },
                 {
                     "words": [
                         "oramond"
                     ],
-                    "text": "Only for premium travellers! Oramond is an island, located east of Cormaya. It has one major city, Rathleton."
+                    "text": "Only for {premium} travellers! Oramond is an island, located east of Cormaya. It has one major city, {Rathleton}."
                 },
                 {
                     "words": [
                         "rathleton"
                     ],
-                    "text": "Only for premium travellers! Rathleton is located on the island of Oramond. It is primarily known for its production and use of glooth. ...\nMuch of the town is constructed of glooth-based mechanics and it is also used to make numerous items like weapons and even food."
+                    "text": "Only for {premium} travellers! Rathleton is located on the island of {Oramond}. It is primarily known for its production and use of glooth. ...\nMuch of the town is constructed of glooth-based mechanics and it is also used to make numerous items like weapons and even food."
                 },
                 {
                     "words": [
                         "roshamuul"
                     ],
-                    "text": "Only for premium travellers! Roshamuul is an island located east of Darashia. It is full of old ruins and inhabited by unholy, demonic creatures."
+                    "text": "Only for {premium} travellers! Roshamuul is an island located east of Darashia. It is full of old ruins and inhabited by unholy, demonic creatures."
                 },
                 {
                     "words": [
                         "krailos"
                     ],
-                    "text": "Only for premium travellers! Krailos is a dangerous, faraway grassland, inhabited by savage ogres. I would avoid it if I were you."
+                    "text": "Only for {premium} travellers! Krailos is a dangerous, faraway grassland, inhabited by savage ogres. I would avoid it if I were you."
                 },
                 {
                     "words": [
                         "issavi"
                     ],
-                    "text": "Only for premium travellers! Issavi is a really big city on the continent Kilmaresh. The creatures there are powerful and enigmatic. Also dangerous, so be careful if you want to go there."
+                    "text": "Only for {premium} travellers! Issavi is a really big city on the {continent} Kilmaresh. The creatures there are powerful and enigmatic. Also dangerous, so be careful if you want to go there."
                 }
             ]
         },
         {
             "name": "Garamond",
+            "ours": [
+                "main",
+                "mainland",
+                "oressa",
+                "ser tybald",
+                "spell",
+                "tibia",
+                "tybald",
+                "vocation"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Garamond.txt; copy in deploy/n3/src/dawnport): the topics his file lacked (P0-A2); his spells stay with his code",
             "keywords": [
                 {
                     "words": [
                         "mainland"
                     ],
-                    "text": "The Mainland offers many more adventures, dangers and quests than this small isle, and also has spell teachers where you can permanently learn a spell for your vocation. ...\nOnce you reach level 8 you may choose your definite vocation and leave for Main. Go to a city and seek out the spell trainer of your vocation to learn a spell. And make sure you have enough gold! ...\nThe art of spell teaching is complex and dangerous, and we will only impart our valuable knowledge of a spell to a novice if they can pay the price."
+                    "text": "The Mainland offers many more adventures, dangers and quests than this small isle, and also has {spell} teachers where you can permanently learn a spell for your {vocation}. ...\nOnce you reach level 8 you may choose your definite vocation and leave for {Main}. Go to a city and seek out the spell trainer of your vocation to learn a spell. And make sure you have enough gold! ...\nThe art of spell teaching is complex and dangerous, and we will only impart our valuable knowledge of a spell to a novice if they can pay the price."
                 },
                 {
                     "words": [
                         "tibian"
                     ],
-                    "text": "Ah, the beauty of our world! It is vast and extraordinarily diverse. Strange islands, beautiful cities and fierce monsters that roam the wildernesses. Mysteries, adventures, danger around every corner. ...\nOnce you have reached level 8, you are ready to choose a vocation and go to the Tibian Mainland."
+                    "text": "Ah, the beauty of our world! It is vast and extraordinarily diverse. Strange islands, beautiful cities and fierce monsters that roam the wildernesses. Mysteries, adventures, danger around every corner. ...\nOnce you have reached level 8, you are ready to choose a {vocation} and go to the Tibian {Mainland}."
                 },
                 {
                     "words": [
                         "vocations"
                     ],
-                    "text": "Your choice of vocation will determine your life in Tibia, and the skills and fighting techniques you may use. ...\nThere are four vocation: knight, druid, paladin and sorcerer. If you want to know more about them, talk to Oressa in the temple. ...\nI myself teach try-out spells for both the magical classes, whereas Tybald in the next room specialises in knight and paladin spells."
+                    "text": "Your choice of {vocation} will determine your life in {Tibia}, and the skills and fighting techniques you may use. ...\nThere are four vocation: knight, druid, paladin and sorcerer. If you want to know more about them, talk to {Oressa} in the temple. ...\nI myself teach try-out spells for both the magical classes, whereas {Tybald} in the next room specialises in knight and paladin spells."
                 },
                 {
                     "words": [
@@ -502,7 +551,7 @@
                     "words": [
                         "tybald"
                     ],
-                    "text": "He is proficient in the martial arts. A very skilled teacher of spells for knights and paladins. If that is your vocation, you should talk to Ser Tybald."
+                    "text": "He is proficient in the martial arts. A very skilled teacher of spells for knights and paladins. If that is your {vocation}, you should talk to {Ser Tybald}."
                 }
             ],
             "greet": "Welcome, child. Have you come to learn about spells? Then you are in the right place.",
@@ -514,20 +563,25 @@
                 ],
                 [
                     "mainland",
-                    "The Mainland offers many more adventures, dangers and quests than this small isle, and also has spell teachers where you can permanently learn a spell for your vocation. ... Once you reach level 8 you may choose your definite vocation and leave for Main. Go to a city and seek out the spell trainer of your vocation to learn a spell. And make sure you have enough gold! ... The art of spell teaching is complex and dangerous, and we will only impart our valuable knowledge of a spell to a novice if they can pay the price."
+                    "The Mainland offers many more adventures, dangers and quests than this small isle, and also has {spell} teachers where you can permanently learn a spell for your {vocation}. ... Once you reach level 8 you may choose your definite vocation and leave for {Main}. Go to a city and seek out the spell trainer of your vocation to learn a spell. And make sure you have enough gold! ... The art of spell teaching is complex and dangerous, and we will only impart our valuable knowledge of a spell to a novice if they can pay the price."
                 ],
                 [
                     "tibian",
-                    "Ah, the beauty of our world! It is vast and extraordinarily diverse. Strange islands, beautiful cities and fierce monsters that roam the wildernesses. Mysteries, adventures, danger around every corner. ... Once you have reached level 8, you are ready to choose a vocation and go to the Tibian Mainland."
+                    "Ah, the beauty of our world! It is vast and extraordinarily diverse. Strange islands, beautiful cities and fierce monsters that roam the wildernesses. Mysteries, adventures, danger around every corner. ... Once you have reached level 8, you are ready to choose a {vocation} and go to the Tibian {Mainland}."
                 ],
                 [
                     "vocations",
-                    "Your choice of vocation will determine your life in Tibia, and the skills and fighting techniques you may use. ... There are four vocation: knight, druid, paladin and sorcerer. If you want to know more about them, talk to Oressa in the temple. ... I myself teach try-out spells for both the magical classes, whereas Tybald in the next room specialises in knight and paladin spells."
+                    "Your choice of {vocation} will determine your life in {Tibia}, and the skills and fighting techniques you may use. ... There are four vocation: knight, druid, paladin and sorcerer. If you want to know more about them, talk to {Oressa} in the temple. ... I myself teach try-out spells for both the magical classes, whereas {Tybald} in the next room specialises in knight and paladin spells."
                 ]
             ]
         },
         {
             "name": "Ser Tybald",
+            "ours": [
+                "dawnport",
+                "main",
+                "tibia"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Ser_Tybald.txt; copy in deploy/n3/src/dawnport): the topics his file lacked (P0-A2); his spells stay with his code",
             "keywords": [
                 {
@@ -535,7 +589,7 @@
                         "tibian mainland",
                         "mainland"
                     ],
-                    "text": "Tibia is the world we live in. Dawnport is not far off from the Tibian Mainland, though it's a tricky passage with contrary winds. On Main, you will find more adventure, mystery and monsters and can prove yuorself a hero or villain."
+                    "text": "{Tibia} is the world we live in. {Dawnport} is not far off from the Tibian Mainland, though it's a tricky passage with contrary winds. On {Main}, you will find more adventure, mystery and monsters and can prove yuorself a hero or villain."
                 },
                 {
                     "words": [
@@ -575,12 +629,17 @@
                 ],
                 [
                     "tibian mainland",
-                    "Tibia is the world we live in. Dawnport is not far off from the Tibian Mainland, though it's a tricky passage with contrary winds. On Main, you will find more adventure, mystery and monsters and can prove yuorself a hero or villain."
+                    "{Tibia} is the world we live in. {Dawnport} is not far off from the Tibian Mainland, though it's a tricky passage with contrary winds. On {Main}, you will find more adventure, mystery and monsters and can prove yuorself a hero or villain."
                 ]
             ]
         },
         {
             "name": "Richard",
+            "ours": [
+                "dawnport",
+                "quest",
+                "trade"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Richard.txt; copy in deploy/n3/src/dawnport): the topics his file lacked (P0-A2); his trade words stay with his shop",
             "keywords": [
                 {
@@ -615,7 +674,7 @@
                     "words": [
                         "morris"
                     ],
-                    "text": "Don't know what to make of him. Great researcher in all Dawnport matters, though. Always has a quest or two where he needs help, if you're looking for adventuring work."
+                    "text": "Don't know what to make of him. Great researcher in all {Dawnport} matters, though. Always has a {quest} or two where he needs help, if you're looking for adventuring work."
                 },
                 {
                     "words": [
@@ -625,7 +684,7 @@
                     "text": "Always acts his part, that one. Trustworthy in any plight. If it wasn't for his prowess in paladin and knight spells, we'd have had a tough time when the minotaurs once decided to attack - ah long story."
                 }
             ],
-            "greet": "Hello there, mate. Here for a trade? My stock's just been refilled.",
+            "greet": "Hello there, mate. Here for a {trade}? My stock's just been refilled.",
             "farewell": "Have fun!",
             "test": [
                 [
@@ -640,6 +699,9 @@
         },
         {
             "name": "Coltrayne",
+            "ours": [
+                "trade"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Coltrayne.txt; copy in deploy/n3/src/dawnport): the topics his file lacked (P0-A2)",
             "keywords": [
                 {
@@ -655,17 +717,33 @@
                     "text": "I'm sure I've seen his face before somewhere... never mind. Anyway, he's the knight and paladin spell teacher around here, letting you try them out for free. Don't underestimate the use of spells, even if you're not a mage."
                 }
             ],
-            "greet": "Hey there. Need some armor or weapon? Then ask me for a trade."
+            "greet": "Hey there. Need some armor or weapon? Then ask me for a {trade}."
         },
         {
             "name": "Wentworth",
+            "ours": [
+                "account",
+                "advanced",
+                "balance",
+                "bank",
+                "bank account",
+                "deposit",
+                "dying",
+                "functions",
+                "gold",
+                "mainland",
+                "pirate",
+                "pirates",
+                "wentworth",
+                "withdraw"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Wentworth.txt; copy in deploy/n3/src/dawnport): the topics his file lacked (P0-A2); his bank words stay with his code",
             "keywords": [
                 {
                     "words": [
                         "advance"
                     ],
-                    "text": "Once you are on the Tibian mainland, you can access new functions of your bank account, such as transferring money to other players safely, accessing your guild account or taking part in house auctions. ...\nJust ask any of my colleagues on the Mainland and they'll be happy to tell you all about the advanced functions of your bank account."
+                    "text": "Once you are on the Tibian {mainland}, you can access new {functions} of your {bank account}, such as transferring money to other players safely, accessing your guild {account} or taking part in house auctions. ...\nJust ask any of my colleagues on the Mainland and they'll be happy to tell you all about the {advanced} functions of your {bank} account."
                 },
                 {
                     "words": [
@@ -682,14 +760,14 @@
                         "die",
                         "dying"
                     ],
-                    "text": "If you die, you lose experience, skills and some of your items - including gold. So it's best to deposit your gold somewhere safe before you go back out hunting. ...\nHere on Dawnport, I run the bank. I keep any gold you deposit safe, so you can't lose it when you're out fighting or if you die, aye."
+                    "text": "If you die, you lose experience, skills and some of your items - including {gold}. So it's best to {deposit} your gold somewhere safe before you go back out hunting. ...\nHere on Dawnport, I run the {bank}. I keep any gold you deposit safe, so you can't lose it when you're out fighting or if you die, aye."
                 },
                 {
                     "words": [
                         "function",
                         "account"
                     ],
-                    "text": "Every Tibian has a global bank account. This means you can deposit your gold in one bank, and withdraw it from the same or any other Tibian bank in any city. ...\nHere on Dawnport, I run the bank. I keep any gold you deposit safe, so you can't lose it when you're out fighting or dying, heh. Ask me for your balance to learn how much money you've already saved. ...\nThere are also advanced functions, but those are only available to you once you have reached the Tibian mainland."
+                    "text": "Every Tibian has a global {bank account}. This means you can {deposit} your {gold} in one {bank}, and {withdraw} it from the same or any other Tibian bank in any city. ...\nHere on Dawnport, I run the bank. I keep any gold you deposit safe, so you can't lose it when you're out fighting or {dying}, heh. Ask me for your {balance} to learn how much money you've already saved. ...\nThere are also advanced {functions}, but those are only available to you once you have reached the Tibian {mainland}."
                 },
                 {
                     "words": [
@@ -708,21 +786,21 @@
                     "words": [
                         "name"
                     ],
-                    "text": "Keeran Wentworth, pleased to meet you."
+                    "text": "Keeran {Wentworth}, pleased to meet you."
                 },
                 {
                     "words": [
                         "pirate",
                         "pirates"
                     ],
-                    "text": "After a while, I could convince him that my way of pirating is much more profitable. He became a clerk. Isn't that a happy ending? <smiles happily> ...\nBut I shouldn't detain you. You should deposit your money before you go to the Mainland!"
+                    "text": "After a while, I could convince him that my way of pirating is much more profitable. He became a clerk. Isn't that a happy ending? <smiles happily> ...\nBut I shouldn't detain you. You should {deposit} your money before you go to the {Mainland}!"
                 },
                 {
                     "words": [
                         "shanghaied",
                         "shanghai"
                     ],
-                    "text": "I was minding my own business, going over the latest deposits, when pirates attacked our city. ...\nWell, I fought like a lion, but that stubborn pirate just wouldn't let go of the gold chest! Neither would I ...\nHe brought the chest with me clinging to it aboard his ship and, well, what can I say, the rest is history."
+                    "text": "I was minding my own business, going over the latest deposits, when {pirates} attacked our city. ...\nWell, I fought like a lion, but that stubborn {pirate} just wouldn't let go of the {gold} chest! Neither would I ...\nHe brought the chest with me clinging to it aboard his ship and, well, what can I say, the rest is history."
                 },
                 {
                     "words": [
@@ -741,6 +819,24 @@
         },
         {
             "name": "Plunderpurse",
+            "ours": [
+                "account",
+                "advanced",
+                "balance",
+                "bank",
+                "bank account",
+                "dawnport",
+                "deposit",
+                "dying",
+                "functions",
+                "gold",
+                "inigo",
+                "mainland",
+                "mr morris",
+                "quest",
+                "vocation",
+                "withdraw"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Plunderpurse.txt; copy in deploy/n3/src/dawnport): the topics his file lacked (P0-A2); his bank words stay with his code",
             "keywords": [
                 {
@@ -753,13 +849,13 @@
                     "words": [
                         "advance"
                     ],
-                    "text": "Once you are on the Tibian mainland, you can access new functions of your bank account, such as transferring money to other players safely, accessing your guild account or taking part in house auctions. ...\nJust ask any of my colleagues on the Mainland and they'll be happy to tell you all about the advanced functions of your bank account."
+                    "text": "Once you are on the Tibian {mainland}, you can access new {functions} of your {bank account}, such as transferring money to other players safely, accessing your guild {account} or taking part in house auctions. ...\nJust ask any of my colleagues on the Mainland and they'll be happy to tell you all about the {advanced} functions of your {bank} account."
                 },
                 {
                     "words": [
                         "dawn"
                     ],
-                    "text": "Yeah, well, some romantic at work there. Island was reached at dawn, new heroes and adventurers forthcoming, stuff like that. ...\nIt's a nice enough island, but a bit small. Perfect training grounds before we unleash you on the Mainland! <winks>"
+                    "text": "Yeah, well, some romantic at work there. Island was reached at dawn, new heroes and adventurers forthcoming, stuff like that. ...\nIt's a nice enough island, but a bit small. Perfect training grounds before we unleash you on the {Mainland}! <winks>"
                 },
                 {
                     "words": [
@@ -767,7 +863,7 @@
                         "die",
                         "dying"
                     ],
-                    "text": "If you die, you lose experience, skills and some of your items - including gold. So it's best to deposit your gold somewhere safe before you go back out hunting. ...\nHere on Dawnport, I run the bank. I keep any gold you deposit safe, so you can't lose it when you're out fighting or if you die, aye."
+                    "text": "If you die, you lose experience, skills and some of your items - including {gold}. So it's best to {deposit} your gold somewhere safe before you go back out hunting. ...\nHere on {Dawnport}, I run the {bank}. I keep any gold you deposit safe, so you can't lose it when you're out fighting or if you die, aye."
                 },
                 {
                     "words": [
@@ -775,31 +871,31 @@
                         "account",
                         "help"
                     ],
-                    "text": "Every Tibian has a global bank account. This means you can deposit your gold in one bank, and withdraw it from the same or any other Tibian bank in any city. ...\nHere on Dawnport, I run the bank. I keep any gold you deposit safe, so you can't lose it when you're out fighting or dying, heh. Ask me for your balance to learn how much money you've already saved. ...\nThere are also advanced functions, but those are only available to you once you have reached the Tibian mainland."
+                    "text": "Every Tibian has a global {bank account}. This means you can {deposit} your {gold} in one {bank}, and {withdraw} it from the same or any other Tibian bank in any city. ...\nHere on {Dawnport}, I run the bank. I keep any gold you deposit safe, so you can't lose it when you're out fighting or {dying}, heh. Ask me for your {balance} to learn how much money you've already saved. ...\nThere are also advanced {functions}, but those are only available to you once you have reached the Tibian {mainland}."
                 },
                 {
                     "words": [
                         "main"
                     ],
-                    "text": "Aye, Tibia is a vast world, my friend, with plenty of adventures, harbours, and loot! The Mainland is open to everyone; but there are many beautiful islands and more cities to explore, if you have premium rights and can use a ship. ...\nOnce you have reached level 8 here on this isle, you can choose your definite vocation and leave for the Mainland."
+                    "text": "Aye, Tibia is a vast world, my friend, with plenty of adventures, harbours, and loot! The {Mainland} is open to everyone; but there are many beautiful islands and more cities to explore, if you have premium rights and can use a ship. ...\nOnce you have reached level 8 here on this isle, you can choose your definite {vocation} and leave for the Mainland."
                 },
                 {
                     "words": [
                         "menesto"
                     ],
-                    "text": "Heh heh. Took his gold off him in that last poker round, aye. Nice lad though, nice lad."
+                    "text": "Heh heh. Took his {gold} off him in that last poker round, aye. Nice lad though, nice lad."
                 },
                 {
                     "words": [
                         "morris"
                     ],
-                    "text": "That's Mr Morris to you, friend. Go get yourself a useful thing to do and ask him about a quest, will you."
+                    "text": "That's {Mr Morris} to you, friend. Go get yourself a useful thing to do and ask him about a {quest}, will you."
                 },
                 {
                     "words": [
                         "mission"
                     ],
-                    "text": "Not my line of trade, friend! Mr Morris next door will tell you what needs doin' around here."
+                    "text": "Not my line of trade, friend! {Mr Morris} next door will tell you what needs doin' around here."
                 },
                 {
                     "words": [
@@ -811,10 +907,10 @@
                     "words": [
                         "vocations"
                     ],
-                    "text": "There's a choice of four: knight, sorcerer, paladin or druid. ...\nExit through one of the four gates and you will be equipped with the specific gear of that vocation, so you can see which one suits you best. ...\nIf you need more information on this subject, go ask Inigo."
+                    "text": "There's a choice of four: knight, sorcerer, paladin or druid. ...\nExit through one of the four gates and you will be equipped with the specific gear of that {vocation}, so you can see which one suits you best. ...\nIf you need more information on this subject, go ask {Inigo}."
                 }
             ],
-            "greet": "Welcome, young adventurer! Harr! Deposit your gold or withdraw your money from your bank account. I can also explain the functions of your bank account to ya.",
+            "greet": "Welcome, young adventurer! Harr! {Deposit} your {gold} or {withdraw} your money from your {bank account}. I can also explain the {functions} of your bank {account} to ya.",
             "farewell": "Good bye, and remember: entrusting us with your gold is the safest way of storing it! Heh heh.",
             "test": [
                 [
@@ -823,12 +919,28 @@
                 ],
                 [
                     "vocations",
-                    "There's a choice of four: knight, sorcerer, paladin or druid. ... Exit through one of the four gates and you will be equipped with the specific gear of that vocation, so you can see which one suits you best. ... If you need more information on this subject, go ask Inigo."
+                    "There's a choice of four: knight, sorcerer, paladin or druid. ... Exit through one of the four gates and you will be equipped with the specific gear of that {vocation}, so you can see which one suits you best. ... If you need more information on this subject, go ask {Inigo}."
                 ]
             ]
         },
         {
             "name": "Hamish",
+            "ours": [
+                "dawnport",
+                "garamond",
+                "mainland",
+                "mana",
+                "mr morris",
+                "oressa",
+                "potions",
+                "runes",
+                "spell",
+                "spells",
+                "tibia",
+                "tybald",
+                "vocation",
+                "wands"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Hamish.txt; copy in deploy/n3/src/dawnport): the topics his file lacked (P0-A2); his trade words stay with his shop",
             "keywords": [
                 {
@@ -837,64 +949,64 @@
                         "rod",
                         "rods"
                     ],
-                    "text": "Wands and rods are a magic user's weapon of choice! You can distinguish a specific weapon by its name: WANDS are used by SORCERERS, and DRUIDS use RODS. Simply equip one and aim at a monster to shoot. Mana will be consumed with each shot. ...\nA sorcerer can't use a rod, and a druid can't use a wand. Simple, really. When you advance some more levels, check back to see if you can buy a new wand or rod that would make more damage!...\nEach wand or rod makes a specific type of damage, which is useful to know if you're hunting monsters which may be immune or weak to a certain element! ...\nTraditionally, druid rods focus on ice or earth damage, whereas sorcerer wands deal death, fire or energy damage. Here on Dawnport, the druids deal ice damage with their chiller, while the sorcerers wield the fire-dealing scorcher. ..."
+                    "text": "{Wands} and rods are a magic user's weapon of choice! You can distinguish a specific weapon by its name: WANDS are used by SORCERERS, and DRUIDS use RODS. Simply equip one and aim at a monster to shoot. {Mana} will be consumed with each shot. ...\nA sorcerer can't use a rod, and a druid can't use a wand. Simple, really. When you advance some more levels, check back to see if you can buy a new wand or rod that would make more damage!...\nEach wand or rod makes a specific type of damage, which is useful to know if you're hunting monsters which may be immune or weak to a certain element! ...\nTraditionally, druid rods focus on ice or earth damage, whereas sorcerer wands deal death, fire or energy damage. Here on {Dawnport}, the druids deal ice damage with their chiller, while the sorcerers wield the fire-dealing scorcher. ..."
                 },
                 {
                     "words": [
                         "potion"
                     ],
-                    "text": "Great stuff. Potions will instantly refill something of your health or mana, which makes them very useful in a tight corner during a fight! ...\nBut you should always leave some capacity to carry your loot - loot can be made into gold to buy even more potions and stuff! <grins> ...\nThere are three kinds of potions in Tibia. Health and mana potions are the most frequently used, and can be used by everyone. ...\nThen there's the spirit potion, which only very experienced paladins can use, to refill their holy magic powers. But that's for much later! ...\nHere on Dawnport, I offer mana potions as well as small health potions and normal health potions. That's all you need right now, so don't worry. You will be able to purchase bigger mana and health potions in shops on the mainland, of course."
+                    "text": "Great stuff. {Potions} will instantly refill something of your health or {mana}, which makes them very useful in a tight corner during a fight! ...\nBut you should always leave some capacity to carry your loot - loot can be made into gold to buy even more potions and stuff! <grins> ...\nThere are three kinds of potions in {Tibia}. Health and mana potions are the most frequently used, and can be used by everyone. ...\nThen there's the spirit potion, which only very experienced paladins can use, to refill their holy magic powers. But that's for much later! ...\nHere on {Dawnport}, I offer mana potions as well as small health potions and normal health potions. That's all you need right now, so don't worry. You will be able to purchase bigger mana and health potions in shops on the {mainland}, of course."
                 },
                 {
                     "words": [
                         "rune"
                     ],
-                    "text": "Runes become very important for magic users later on. Knights are not really talented at using runes, and paladins are average at them - but they don't need to, the sturdy fellows! ...\nA rune is like a stone that stores a specific magic spell. Most runes require a certain magic level to be cast, so the more you train your magic level, the more runes you will eventually be able to use. ...\nThere are different kinds of runes. Some are aggressive and deal area damage, some target a single victim, while others are healing runes, and some do other stuff as well - you will learn about them on the mainland as you grow more experienced. ...\nHere at my store, you can buy runes that store specific spells, which is all you need at the beginning. Later on, you can use a blank rune to store a spell in it that you have learned, and then cast it. ...\nWhen you go out hunting, try to cast a rune on a monster to see what it does! If you're short on runes, come and buy them here at my place. Just say trade and I'll show you my stock."
+                    "text": "{Runes} become very important for magic users later on. Knights are not really talented at using runes, and paladins are average at them - but they don't need to, the sturdy fellows! ...\nA rune is like a stone that stores a specific magic {spell}. Most runes require a certain magic level to be cast, so the more you train your magic level, the more runes you will eventually be able to use. ...\nThere are different kinds of runes. Some are aggressive and deal area damage, some target a single victim, while others are healing runes, and some do other stuff as well - you will learn about them on the {mainland} as you grow more experienced. ...\nHere at my store, you can buy runes that store specific {spells}, which is all you need at the beginning. Later on, you can use a blank rune to store a spell in it that you have learned, and then cast it. ...\nWhen you go out hunting, try to cast a rune on a monster to see what it does! If you're short on runes, come and buy them here at my place. Just say trade and I'll show you my stock."
                 },
                 {
                     "words": [
                         "mana"
                     ],
-                    "text": "That's the magic energy. Each magic spell costs mana and will decrease your energy, but your mana storage slowly refills itself as long as you eat. You can also use potions to fill up your mana instantly."
+                    "text": "That's the magic energy. Each magic {spell} costs mana and will decrease your energy, but your mana storage slowly refills itself as long as you eat. You can also use {potions} to fill up your mana instantly."
                 },
                 {
                     "words": [
                         "fluid",
                         "fluids"
                     ],
-                    "text": "Ahah, you're a seasoned expert I see! But I'm sorry to say that life and mana fluids nowadays are no longer traded. However, we offer health and mana potions up to two sizes, just ask me for a trade."
+                    "text": "Ahah, you're a seasoned expert I see! But I'm sorry to say that life and {mana} fluids nowadays are no longer traded. However, we offer health and mana {potions} up to two sizes, just ask me for a trade."
                 },
                 {
                     "words": [
                         "quest",
                         "mission"
                     ],
-                    "text": "Oh, you are looking for a quest or some such? Then you should talk to Mr Morris upstairs. He's planning quests and such and never has the time to do them all himself. He'll be glad to have help."
+                    "text": "Oh, you are looking for a quest or some such? Then you should talk to {Mr Morris} upstairs. He's planning quests and such and never has the time to do them all himself. He'll be glad to have help."
                 },
                 {
                     "words": [
                         "morris"
                     ],
-                    "text": "If it wasn't for Mr Morris, maybe none of us would be alive. Or at least, none of us would be here. He's been everywhere and gathered some adventurers around him to investigate the secrets of Dawnport."
+                    "text": "If it wasn't for {Mr Morris}, maybe none of us would be alive. Or at least, none of us would be here. He's been everywhere and gathered some adventurers around him to investigate the secrets of {Dawnport}."
                 },
                 {
                     "words": [
                         "spell",
                         "spells"
                     ],
-                    "text": "To learn magic spells, you have to visit a spell trainer. There are spell trainers in every city on the mainland. Here on Dawnport, you can try out some spells for free at Garamond or Tybald."
+                    "text": "To learn magic spells, you have to visit a spell trainer. There are spell trainers in every city on the {mainland}. Here on {Dawnport}, you can try out some spells for free at {Garamond} or {Tybald}."
                 },
                 {
                     "words": [
                         "tybald"
                     ],
-                    "text": "I wish I had thought of changing my name to that of a hero. Would have smoothed my way no end! ...\nAnyway, whatever he was before he joined, Tybald now fits the bill of the legendary hero. He even has a crush on lady Oressa. Cute. <chuckles>"
+                    "text": "I wish I had thought of changing my name to that of a hero. Would have smoothed my way no end! ...\nAnyway, whatever he was before he joined, Tybald now fits the bill of the legendary hero. He even has a crush on lady {Oressa}. Cute. <chuckles>"
                 },
                 {
                     "words": [
                         "mainland"
                     ],
-                    "text": "Dawnport is not far off from the coast of the Tibian mainland. Lots of cities, monsters, bandits, brigands, mean folk and people of low understanding with no sense of respect towards alchemical genius. <mutters to himself> ...\nAhem. Once you're level 8, you should be experienced enough to choose your definite vocation and leave Dawnport for the mainland - and Tibia definitely needs more skilled adventurers to keep those monsters in check which roam our lands!"
+                    "text": "{Dawnport} is not far off from the coast of the Tibian mainland. Lots of cities, monsters, bandits, brigands, mean folk and people of low understanding with no sense of respect towards alchemical genius. <mutters to himself> ...\nAhem. Once you're level 8, you should be experienced enough to choose your definite {vocation} and leave Dawnport for the mainland - and {Tibia} definitely needs more skilled adventurers to keep those monsters in check which roam our lands!"
                 },
                 {
                     "words": [
@@ -907,10 +1019,10 @@
                         "vocation",
                         "vocations"
                     ],
-                    "text": "A profession or destiny that every adventurer in Tibia has to choose for himself once they reached level 8. There are four vocations - knight, druid, paladin or sorcerer. ...\nEvery vocation has specific skills and advantages to slay the evil monsters that roam the Tibian lands. Choosing your vocation will shape your skills and adventuring life forever. ...\nIf you want to know more or when you have decided on your definite vocation, then you should talk to Oressa. She can send you on your way."
+                    "text": "A profession or destiny that every adventurer in {Tibia} has to choose for himself once they reached level 8. There are four vocations - knight, druid, paladin or sorcerer. ...\nEvery vocation has specific skills and advantages to slay the evil monsters that roam the Tibian lands. Choosing your vocation will shape your skills and adventuring life forever. ...\nIf you want to know more or when you have decided on your definite vocation, then you should talk to {Oressa}. She can send you on your way."
                 }
             ],
-            "greet": "Hi there, fellow adventurer. What's your need? Say trade and we'll soon get you fixed up. Or ask me about potions, wands, or runes.",
+            "greet": "Hi there, fellow adventurer. What's your need? Say trade and we'll soon get you fixed up. Or ask me about {potions}, {wands}, or {runes}.",
             "farewell": "Use your runes wisely!",
             "test": [
                 [
@@ -919,12 +1031,63 @@
                 ],
                 [
                     "mainland",
-                    "Dawnport is not far off from the coast of the Tibian mainland. Lots of cities, monsters, bandits, brigands, mean folk and people of low understanding with no sense of respect towards alchemical genius. <mutters to himself> ... Ahem. Once you're level 8, you should be experienced enough to choose your definite vocation and leave Dawnport for the mainland - and Tibia definitely needs more skilled adventurers to keep those monsters in check which roam our lands!"
+                    "{Dawnport} is not far off from the coast of the Tibian mainland. Lots of cities, monsters, bandits, brigands, mean folk and people of low understanding with no sense of respect towards alchemical genius. <mutters to himself> ... Ahem. Once you're level 8, you should be experienced enough to choose your definite {vocation} and leave Dawnport for the mainland - and {Tibia} definitely needs more skilled adventurers to keep those monsters in check which roam our lands!"
                 ]
             ]
         },
         {
             "name": "Inigo",
+            "ours": [
+                "adventures",
+                "coltrayne",
+                "creature",
+                "dawnport",
+                "destiny",
+                "die",
+                "druid",
+                "dying",
+                "fight",
+                "garamond",
+                "gods",
+                "gold",
+                "hamish",
+                "help",
+                "knight",
+                "leave",
+                "mainland",
+                "mana",
+                "merchants",
+                "monster",
+                "monsters",
+                "morris",
+                "npc",
+                "oressa",
+                "paladin",
+                "players",
+                "premium",
+                "pvp",
+                "quest",
+                "question",
+                "rope",
+                "scythe",
+                "ship",
+                "shop",
+                "skill",
+                "skills",
+                "sorcerer",
+                "spells",
+                "sure",
+                "temple",
+                "tibia",
+                "train",
+                "training",
+                "travel",
+                "tybald",
+                "vocation",
+                "vocations",
+                "weapon",
+                "weapons"
+            ],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Dawnport/Inigo.txt; copy in deploy/n3/src/dawnport): the topics his file lacked (P0-A2); his Rookgaard trip, hints and trade stay with his code",
             "keywords": [
                 {
@@ -932,7 +1095,7 @@
                         "adventure",
                         "adventures"
                     ],
-                    "text": "We are all part of the Adventurers' Guild - a loose assembly of hardened explorers and adventurers that have set out to find adventure, and to pass on the secrets of the adventuring trade to new ones such as you! ...\nThis here is just a small outpost, which was set up to explore the island and see if there is a major threat or treasure to be found. At least, that's what I was told. If you are looking for a quest, you should talk to Morris upstairs."
+                    "text": "We are all part of the Adventurers' Guild - a loose assembly of hardened explorers and adventurers that have set out to find adventure, and to pass on the secrets of the adventuring trade to new ones such as you! ...\nThis here is just a small outpost, which was set up to explore the island and see if there is a major threat or treasure to be found. At least, that's what I was told. If you are looking for a {quest}, you should talk to {Morris} upstairs."
                 },
                 {
                     "words": [
@@ -940,14 +1103,14 @@
                         "shield",
                         "shields"
                     ],
-                    "text": "To defend yourself against enemies, you will need armor and shields. You can purchase both at Coltrayne's shop."
+                    "text": "To defend yourself against enemies, you will need armor and shields. You can purchase both at {Coltrayne}'s {shop}."
                 },
                 {
                     "words": [
                         "blessing",
                         "blessings"
                     ],
-                    "text": "The blessings of the gods will protect you from item loss and alleviate the skill and experience loss when you die. But you will have to undertake the Pilgrimage of Ashes on the mainland to get the blessings. ...\nIf you die in a fight from a monster's attack, your blessings will be lost, and you will have to get them again. ...\nThere is also a blessing that will protect you specifically from losses in a PvP fight. This blessing you willl need to get again when you have been killed in a PvP fight. ...\nHere on Dawnport, you are protected from losses in a PvP fight by the Adventurer's Blessing - unless you attack another player. If you attack another player or reach level 21, you will lose this blessing."
+                    "text": "The blessings of the {gods} will protect you from item loss and alleviate the {skill} and experience loss when you {die}. But you will have to undertake the Pilgrimage of Ashes on the {mainland} to get the blessings. ...\nIf you die in a {fight} from a {monster}'s attack, your blessings will be lost, and you will have to get them again. ...\nThere is also a blessing that will protect you specifically from losses in a {PvP} fight. This blessing you willl need to get again when you have been killed in a PvP fight. ...\nHere on {Dawnport}, you are protected from losses in a PvP fight by the Adventurer's Blessing - unless you attack another player. If you attack another player or reach level 21, you will lose this blessing."
                 },
                 {
                     "words": [
@@ -956,64 +1119,64 @@
                         "product",
                         "products"
                     ],
-                    "text": "Oh, you have some creature products you want to sell? Let me see... just ask me for a trade."
+                    "text": "Oh, you have some creature products you want to sell? Let me see... just ask me for a {trade}."
                 },
                 {
                     "words": [
                         "death"
                     ],
-                    "text": "Don't be deceived by its sweet looks - Tibia is a rough world. If you die, you will lose skill and experience and perhaps even some items, and other players can rob your corpse. ...\nOn the Mainland, you can buy blessings from temple NPCs to prevent item loss, but you will always lose some skills and experience, so be careful. ...\nAlways have a rope with you, for a start. A rope is essential."
+                    "text": "Don't be deceived by its sweet looks - {Tibia} is a rough world. If you {die}, you will lose {skill} and experience and perhaps even some items, and other {players} can rob your corpse. ...\nOn the Mainland, you can buy {blessings} from {temple} NPCs to prevent item loss, but you will always lose some skills and experience, so be careful. ...\nAlways have a {rope} with you, for a start. A rope is essential."
                 },
                 {
                     "words": [
                         "depot"
                     ],
-                    "text": "On the Mainland, in every city there is a bank and a depot. A depot is a local stash for items. If you leave an item in a city depot, you need to return to that exact city to retrieve the item. ...\nAs you can lose items when you die, always make sure you have a reserve rope and items in a depot, just in case!"
+                    "text": "On the {Mainland}, in every city there is a bank and a depot. A depot is a local stash for items. If you {leave} an item in a city depot, you need to return to that exact city to retrieve the item. ...\nAs you can lose items when you {die}, always make {sure} you have a reserve {rope} and items in a depot, just in case!"
                 },
                 {
                     "words": [
                         "destiny"
                     ],
-                    "text": "Your near destiny will be to choose a definite vocation with level 8. Whether you become a knight, sorcerer, paladin or druid is a big decision that will shape your future, because it determines your powers and abilities once and for all. ...\nAfter that, your destiny is your own to seek. Our world is in dire need of adventurers that help defend it against the undead, evil monsters, demons or power-hungry sorcerers that roam the world ever since the Age of Chaos."
+                    "text": "Your near destiny will be to choose a definite {vocation} with level 8. Whether you become a {knight}, {sorcerer}, {paladin} or {druid} is a big decision that will shape your future, because it determines your powers and abilities once and for all. ...\nAfter that, your destiny is your own to seek. Our world is in dire need of adventurers that {help} defend it against the undead, evil {monsters}, demons or power-hungry sorcerers that roam the world ever since the Age of Chaos."
                 },
                 {
                     "words": [
                         "die"
                     ],
-                    "text": "Tibia is a harsh world. If you die, you lose some of your items - and your skills! And any passerby can rob your corpse before you come back. So be careful. ...\nMany an adventurer died simply because he did not have a rope with him when he went down a hole full of monsters. Always make sure you have a rope with you to get out of caves quickly!"
+                    "text": "{Tibia} is a harsh world. If you die, you lose some of your items - and your {skills}! And any passerby can rob your corpse before you come back. So be careful. ...\nMany an adventurer died simply because he did not have a {rope} with him when he went down a hole full of monsters. Always make sure you have a rope with you to get out of caves quickly!"
                 },
                 {
                     "words": [
                         "explore"
                     ],
-                    "text": "Yes, there is a lot to explore in Tibia, our world. Many dungeons lie lost or hidden, and monsters may surprise you behind every corner. A wonderful world!"
+                    "text": "Yes, there is a lot to explore in {Tibia}, our world. Many dungeons lie lost or hidden, and {monsters} may surprise you behind every corner. A wonderful world!"
                 },
                 {
                     "words": [
                         "fight"
                     ],
-                    "text": "Go through one of the open gates on this floor and you will be equipped with training weapons and spells of a specific vocation. ...\nThere are four vocations in Tibia: knight, druid, paladin and sorcerer. Each one has its unique abilities, strengths and weaknesses. Just try them out to see which one suits you best. ...\nWe need your help in our battle. Fight monsters to gain experience and better skills, until you reach level 8 at least. Make sure you always have not only a weapon, but a rope with you, as well! ...\nOnce you reached level 8 or more, you have to choose one vocation as your definite vocation before you can leave for the Tibian mainland, where more dangers await you. ...\nTo choose your definite vocation, talk to Oressa downstairs in the temple. She can also heal you if you are severely wounded or poisoned - just say 'heal' or 'help' to her. ...\nIf you have any other questions, tell me."
+                    "text": "Go through one of the open gates on this floor and you will be equipped with {training} weapons and {spells} of a specific {vocation}. ...\nThere are four {vocations} in {Tibia}: {knight}, {druid}, {paladin} and {sorcerer}. Each one has its unique abilities, strengths and weaknesses. Just try them out to see which one suits you best. ...\nWe need your {help} in our battle. Fight {monsters} to gain experience and better {skills}, until you reach level 8 at least. Make {sure} you always have not only a {weapon}, but a {rope} with you, as well! ...\nOnce you reached level 8 or more, you have to choose one vocation as your definite vocation before you can {leave} for the Tibian {mainland}, where more dangers await you. ...\nTo choose your definite vocation, talk to {Oressa} downstairs in the {temple}. She can also heal you if you are severely wounded or poisoned - just say 'heal' or 'help' to her. ...\nIf you have any other questions, tell me."
                 },
                 {
                     "words": [
                         "god",
                         "gods"
                     ],
-                    "text": "Haven't seen one so far, but I was told they created Tibia and all life on it. Well. Perhaps some priest on the Mainland can tell you more about them."
+                    "text": "Haven't seen one so far, but I was told they created {Tibia} and all life on it. Well. Perhaps some priest on the {Mainland} can tell you more about them."
                 },
                 {
                     "words": [
                         "gold",
                         "money"
                     ],
-                    "text": "Gold is important, as you will need to resupply. You can earn a fair amount of gold by fighting monsters and picking up the things they carry. On Dawnport, I am buying some of that loot, simply ask me for a trade to see for yourself."
+                    "text": "Gold is important, as you will need to resupply. You can earn a fair amount of gold by fighting {monsters} and picking up the things they carry. On {Dawnport}, I am buying some of that loot, simply ask me for a {trade} to see for yourself."
                 },
                 {
                     "words": [
                         "hunt",
                         "hunting"
                     ],
-                    "text": "You can leave through one of the four gates here, where you will be equipped with a specific vocation's hunting gear, and go hunting monsters on the lower plains of Dawnport. ...\nBut beware, you're not very strong at the beginning! Dying will cost you some of your items and skills, in Tibia. Here at Dawnport it's less harsh, but you better get used to being careful in Tibia!"
+                    "text": "You can {leave} through one of the four gates here, where you will be equipped with a specific {vocation}'s hunting gear, and go hunting {monsters} on the lower plains of {Dawnport}. ...\nBut beware, you're not very strong at the beginning! {Dying} will cost you some of your items and {skills}, in {Tibia}. Here at Dawnport it's less harsh, but you better get used to being careful in Tibia!"
                 },
                 {
                     "words": [
@@ -1025,25 +1188,25 @@
                     "words": [
                         "legion"
                     ],
-                    "text": "That's a remarkable helmet - I know a friend in Thais who can transform it into a fetching feather hat for your citizen outfit, if you bring it to her! ...\nHanna is her name. She runs the jewelry shop there, as I recall. Talk to her about an 'addon' and she'll tell you which materials beside the helmet she needs to make your feather hat."
+                    "text": "That's a remarkable helmet - I know a friend in Thais who can transform it into a fetching feather hat for your citizen outfit, if you bring it to her! ...\nHanna is her name. She runs the jewelry {shop} there, as I recall. Talk to her about an 'addon' and she'll tell you which materials beside the helmet she needs to make your feather hat."
                 },
                 {
                     "words": [
                         "machete"
                     ],
-                    "text": "Good for cutting jungle grass. If you want to cut wheat, though, better use a scythe."
+                    "text": "Good for cutting jungle grass. If you want to cut wheat, though, better use a {scythe}."
                 },
                 {
                     "words": [
                         "main"
                     ],
-                    "text": "The mainland harbours the most ancient cities of Tibia, and many dangers and adventures as well. When you have helped us defend Dawnport, and learned enough of the ways of Tibia to reach level 8 at least, you should leave for the mainland. ...\nThere you can continue to battle evil - and believe me, there is much of that in our world, alas. <sigh> ...\nPremium adventurers can also sail to the many islands that surround the mainland, which offer many more dangers and mysteries to be explored; and you can do quests to ride mounts, and dress in a variety of new outfits."
+                    "text": "The {mainland} harbours the most ancient cities of {Tibia}, and many dangers and {adventures} as well. When you have helped us defend {Dawnport}, and learned enough of the ways of Tibia to reach level 8 at least, you should {leave} for the mainland. ...\nThere you can continue to battle evil - and believe me, there is much of that in our world, alas. <sigh> ...\n{Premium} adventurers can also sail to the many islands that surround the mainland, which offer many more dangers and mysteries to be explored; and you can do quests to ride mounts, and dress in a variety of new outfits."
                 },
                 {
                     "words": [
                         "mana"
                     ],
-                    "text": "Mana is your magic resource. You need it if you want to cast spells or make runes. If your mana is used up, drink a mana potion to refill it or eat some food to regenerate it."
+                    "text": "Mana is your magic resource. You need it if you want to cast spells or make runes. If your mana is used up, drink a mana potion to refill it or eat some {food} to regenerate it."
                 },
                 {
                     "words": [
@@ -1051,38 +1214,38 @@
                         "merchants",
                         "supplies"
                     ],
-                    "text": "These lads here are retired adventurers and don't like to be called merchants, but yes - you can buy and sell goods from them. ...\nTo do so, simply talk to them and ask them for a trade. They will gladly show you their offers and also the things they buy from you"
+                    "text": "These lads here are retired adventurers and don't like to be called merchants, but yes - you can buy and sell goods from them. ...\nTo do so, simply talk to them and ask them for a {trade}. They will gladly show you their offers and also the things they buy from you"
                 },
                 {
                     "words": [
                         "mission",
                         "quest"
                     ],
-                    "text": "If you're looking for a mission or task, you should talk to Morris upstairs. He's the leader of this adventurous crowd and can always use helping hands in one of his schemes."
+                    "text": "If you're looking for a mission or task, you should talk to {Morris} upstairs. He's the leader of this adventurous crowd and can always use helping hands in one of his schemes."
                 },
                 {
                     "words": [
                         "monster"
                     ],
-                    "text": "Marvellous specimen we have here on Dawnport! Just be careful when you go hunting them, dying hurts in Tibia! I will happily buy any creature products you may find."
+                    "text": "Marvellous specimen we have here on {Dawnport}! Just be careful when you go hunting them, {dying} hurts in {Tibia}! I will happily buy any {creature} products you may find."
                 },
                 {
                     "words": [
                         "mr morris"
                     ],
-                    "text": "Ah, there are lots of stories about Morris. Likes to insist on the 'Mr'. Nobody knows his first name, and the telling goes that he has gambled with a demon and lost his first name to him. ...\nThe demon is said to have set Morris free so he can reclaim him at the end of his life, meanwhile having fun watching Morris struggle through hardship and adventures. ...\nAnyway. One way or another, Morris picked us all up and gathered us here. Not sure that sending others on missions is really all it's about for him, but if you're looking for a quest, go ask Morris for one."
+                    "text": "Ah, there are lots of stories about Morris. Likes to insist on the 'Mr'. Nobody knows his first name, and the telling goes that he has gambled with a demon and lost his first name to him. ...\nThe demon is said to have set Morris free so he can reclaim him at the end of his life, meanwhile having fun watching Morris struggle through hardship and {adventures}. ...\nAnyway. One way or another, Morris picked us all up and gathered us here. Not {sure} that sending others on missions is really all it's about for him, but if you're looking for a {quest}, go ask Morris for one."
                 },
                 {
                     "words": [
                         "talk"
                     ],
-                    "text": "NPC means someone like me or Hamish or Coltrayne, for example. You can easily discern us from players like you, because there is a speech bubble next to our name. ...\nWe all have our different ways, but normally, addressing an NPC with 'hi' or 'hello' will open a conversation. ...\nSome NPCs will have secret words that they react to that are not highlighted in their conversation. In that case, you need to type in your question. ...\nTo do so, open the NPC Chat Channel and click on the empty space below the NPCs dialogue, and start typing. ...\nYou can try this out by asking an NPC about their job, as this is a keyword most will react to. If you have any other questions, tell me."
+                    "text": "{NPC} means someone like me or {Hamish} or {Coltrayne}, for example. You can easily discern us from {players} like you, because there is a speech bubble next to our name. ...\nWe all have our different ways, but normally, addressing an NPC with 'hi' or 'hello' will open a conversation. ...\nSome NPCs will have secret words that they react to that are not highlighted in their conversation. In that case, you need to type in your {question}. ...\nTo do so, open the NPC Chat Channel and click on the empty space below the NPCs dialogue, and start typing. ...\nYou can try this out by asking an NPC about their job, as this is a keyword most will react to. If you have any other questions, tell me."
                 },
                 {
                     "words": [
                         "player"
                     ],
-                    "text": "To chat with other players, you can click on one of the chat channels and see who is posting in there. ...\nIf you want to message a specific player, right-click on his or her name and select 'Message to <player name>'. This will open up a chat channel where you can type in your message to him or her."
+                    "text": "To chat with other {players}, you can click on one of the chat channels and see who is posting in there. ...\nIf you want to message a specific player, right-click on his or her name and select 'Message to <player name>'. This will open up a chat channel where you can type in your message to him or her."
                 },
                 {
                     "words": [
@@ -1094,7 +1257,7 @@
                     "words": [
                         "premium"
                     ],
-                    "text": "As a premium adventurer, you are an official tax payer and thus privileged in many ways. For example, you can travel by ship and get better deals from merchants."
+                    "text": "As a premium adventurer, you are an official tax payer and thus privileged in many ways. For example, you can {travel} by {ship} and get better deals from {merchants}."
                 },
                 {
                     "words": [
@@ -1102,27 +1265,27 @@
                         "direction",
                         "directions"
                     ],
-                    "text": "I can give you directions how to play, some basic survival and combat tips, or explain PvP, ...\nI can also tell you how to talk with other players or NPCs, or can inform you about questing or spells. ...\nI also have a list of small hints if you prefer that, and can tell you something of the people here. Just tell me what you want to know."
+                    "text": "I can give you directions how to {play}, some basic survival and {combat} tips, or explain {PvP}, ...\nI can also tell you how to talk with other {players} or {NPCs}, or can inform you about {questing} or {spells}. ...\nI also have a list of small {hints} if you prefer that, and can tell you something of the {people} here. Just tell me what you want to know."
                 },
                 {
                     "words": [
                         "questlog",
                         "quest log"
                     ],
-                    "text": "Oh, I can handle my tasks myself, thank you. If you are looking for something to do, you should go to Morris and ask him for quests. You can also help us fight monsters."
+                    "text": "Oh, I can handle my tasks myself, thank you. If you are looking for something to do, you should go to {Morris} and ask him for quests. You can also {help} us fight {monsters}."
                 },
                 {
                     "words": [
                         "rules"
                     ],
-                    "text": "A general rule is to be polite and kind towards fellow Tibians. This includes not to insult them or to steal their monsters. If you are friendly, you will quickly make friends."
+                    "text": "A general rule is to be polite and kind towards fellow Tibians. This includes not to insult them or to steal their {monsters}. If you are friendly, you will quickly make friends."
                 },
                 {
                     "words": [
                         "salamander",
                         "salamanders"
                     ],
-                    "text": "Yes, the salamanders keep growing in numbers. It seems they are deliberately being aimed at us by the trolls. And I heard them mention something like a 'venerable trainer' who rears them. ...\nI am sure that it would be a good idea to investigate the troll caves. But you should make sure to bring some friends along for help - that old boss troll sounds like a lot of trouble. Don't confront him alone!"
+                    "text": "Yes, the salamanders keep growing in numbers. It seems they are deliberately being aimed at us by the trolls. And I heard them mention something like a 'venerable trainer' who rears them. ...\nI am {sure} that it would be a good idea to investigate the troll caves. But you should make sure to bring some friends along for {help} - that old boss troll sounds like a lot of trouble. Don't confront him alone!"
                 },
                 {
                     "words": [
@@ -1136,51 +1299,51 @@
                         "travel",
                         "transport"
                     ],
-                    "text": "Ships are a comfortable way of travelling to distant cities. At any harbour, you can board the ship and ask its captain where he sails to. ...\nTravelling by ship will cost you some gold, though, so be sure to have money with you."
+                    "text": "Ships are a comfortable way of travelling to distant cities. At any harbour, you can board the ship and ask its captain where he sails to. ...\nTravelling by ship will cost you some {gold}, though, so be {sure} to have money with you."
                 },
                 {
                     "words": [
                         "shop"
                     ],
-                    "text": "These lads here are retired adventurers and don't like to be called shopkeepers, but yes - you can buy and sell goods from them. ...\nTo do so, simply talk to them and ask them for a trade. They will gladly show you their offers and also the things they buy from you"
+                    "text": "These lads here are retired adventurers and don't like to be called shopkeepers, but yes - you can buy and sell goods from them. ...\nTo do so, simply talk to them and ask them for a {trade}. They will gladly show you their offers and also the things they buy from you"
                 },
                 {
                     "words": [
                         "skill"
                     ],
-                    "text": "Not your level, but your skill with your weapon determines how much damage you make. With a distance weapon like a bow, you train your distance fighting skill, with a sword your sword fighting, etc. ...\nDruids and sorcerers train their magic level by using their mana through spells and runes. Their wand or rod damage is not affected by their magic level. If you have any other questions, tell me."
+                    "text": "Not your level, but your skill with your {weapon} determines how much damage you make. With a distance weapon like a bow, you {train} your distance fighting skill, with a sword your sword fighting, etc. ...\nDruids and sorcerers train their magic level by using their {mana} through {spells} and runes. Their wand or rod damage is not affected by their magic level. If you have any other questions, tell me."
                 },
                 {
                     "words": [
                         "spell"
                     ],
-                    "text": "Every vocation has specific spells that can only be used if you have that vocation. Sorcerers and druids of course rely heavily on spells, while knights only have a few at their disposal. ...\nAs an adventurer in training, you have a few spells at your disposal at the beginning, but more will become available as you progress. ...\nOnce you're level 8, new spells become available upstairs at the spell trainers Garamond and Tybald. They can tell you more."
+                    "text": "Every {vocation} has specific {spells} that can only be used if you have that vocation. Sorcerers and druids of course rely heavily on spells, while knights only have a few at their disposal. ...\nAs an adventurer in {training}, you have a few spells at your disposal at the beginning, but more will become available as you progress. ...\nOnce you're level 8, new spells become available upstairs at the spell trainers {Garamond} and {Tybald}. They can tell you more."
                 },
                 {
                     "words": [
                         "spider",
                         "spiders"
                     ],
-                    "text": "If you face spiders, beware of the poisonous ones. If you are poisoned, you will constantly lose health. Come to Oressa the healer, and she'll heal you from poison."
+                    "text": "If you face spiders, beware of the {poisonous} ones. If you are poisoned, you will constantly lose health. Come to {Oressa} the healer, and she'll heal you from poison."
                 },
                 {
                     "words": [
                         "training"
                     ],
-                    "text": "Go through one of the open gates on this floor and you will be equipped with training weapons and spells of a specific vocation. ...\nThere are four vocations in Tibia: knight, druid, paladin and sorcerer. Each one has its unique abilities, strengths and weaknesses. Just try them out to see which one suits you best. ...\nWe need your help in our battle. Fight monsters to gain experience and better skills, until you reach level 8 at least. Make sure you always have not only a weapon, but a rope with you, as well! ...\nOnce you reached level 8 or more, you have to choose one vocation as your definite vocation before you can leave for the Tibian mainland, where more dangers await you. ...\nTo choose your definite vocation, talk to Oressa downstairs in the temple. She can also heal you if you are severely wounded or poisoned - just say 'heal' or 'help' to her. ...\nIf you have any other questions, tell me."
+                    "text": "Go through one of the open gates on this floor and you will be equipped with training {weapons} and {spells} of a specific {vocation}. ...\nThere are four {vocations} in {Tibia}: {knight}, {druid}, {paladin} and {sorcerer}. Each one has its unique abilities, strengths and weaknesses. Just try them out to see which one suits you best. ...\nWe need your {help} in our battle. Fight {monsters} to gain experience and better {skills}, until you reach level 8 at least. Make {sure} you always have not only a {weapon}, but a {rope} with you, as well! ...\nOnce you reached level 8 or more, you have to choose one vocation as your definite vocation before you can {leave} for the Tibian {mainland}, where more dangers await you. ...\nTo choose your definite vocation, talk to {Oressa} downstairs in the {temple}. She can also heal you if you are severely wounded or poisoned - just say 'heal' or 'help' to her. ...\nIf you have any other questions, tell me."
                 },
                 {
                     "words": [
                         "vocation"
                     ],
-                    "text": "A vocation is your profession and chosen destiny, rolled into one. There are four vocations in Tibia: knight, sorcerer, paladin or druid. Each vocation has its unique special abilities with which to fight evil. ...\nYou need to choose your vocation before you can leave Dawnport to go to the Mainland. But first, you have to gain enough experience to reach level 8 in order to do so. ...\nOnce you've reached level 8 and want to choose your definite vocation, talk to Oressa downstairs in the temple. She can also heal you if you are hurt or poisoned. ...\nIf you have any other questions, tell me."
+                    "text": "A vocation is your profession and chosen {destiny}, rolled into one. There are four {vocations} in {Tibia}: {knight}, {sorcerer}, {paladin} or {druid}. Each vocation has its unique special abilities with which to {fight} evil. ...\nYou need to choose your vocation before you can leave {Dawnport} to go to the {Mainland}. But first, you have to gain enough experience to reach level 8 in order to do so. ...\nOnce you've reached level 8 and want to choose your definite vocation, talk to {Oressa} downstairs in the {temple}. She can also heal you if you are hurt or poisoned. ...\nIf you have any other questions, tell me."
                 },
                 {
                     "words": [
                         "weapon",
                         "weapons"
                     ],
-                    "text": "To defend yourself against enemies, you will need a weapon. You can purchase weapons at Coltrayne's shop."
+                    "text": "To defend yourself against enemies, you will need a weapon. You can purchase weapons at {Coltrayne}'s {shop}."
                 }
             ]
         }

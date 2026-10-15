@@ -60,7 +60,7 @@ local function greetCallback(npc, creature)
 		npcHandler:say("Arrrrgh! A dirty paleskin! To me my children! Kill them my guards!", npc, creature, 1000, TALKTYPE_SAY)
 		return false
 	else
-		npcHandler:setMessage(MESSAGE_GREET, "Harrrrk! You think you are strong now? You shall never escape my wrath! I am immortal!")
+		npcHandler:setMessage(MESSAGE_GREET, "Harrrrk! You think you are strong now? You shall never escape my wrath! I am {immortal}!")
 	end
 	return true
 end
@@ -138,8 +138,8 @@ keywordHandler:addKeyword({ "immortal" }, StdModule.say, { npcHandler = npcHandl
 keywordHandler:addKeyword({ "orcs" }, StdModule.say, { npcHandler = npcHandler, text = "The orcs are the bearers of Blogs rage. This makes us the ultimate fighters and the most powerful of all races." })
 keywordHandler:addKeyword({ "divine" }, StdModule.say, { npcHandler = npcHandler, text = "The orcs are the bearers of Blogs rage. This makes us the ultimate fighters and the most powerful of all races." })
 keywordHandler:addKeyword({ "hive" }, StdModule.say, { npcHandler = npcHandler, text = "I can sense the presence and the feelings of my underlings and {minions}. I embrace the rage of the horde." })
-keywordHandler:addKeyword({ "minions" }, StdModule.say, { npcHandler = npcHandler, text = "The orcish horde of this hive is under my control. I sense their emotions and their needs and provide them with the leadership they need to focus their hate and rage" })
-keywordHandler:addKeyword({ "hate" }, StdModule.say, { npcHandler = npcHandler, text = "Hate and rage are the true blessings of Blog, since they are powerful weapons. They give the hive strength. I provide them with direction and focus." })
+keywordHandler:addKeyword({ "minions" }, StdModule.say, { npcHandler = npcHandler, text = "The orcish horde of this hive is under my control. I sense their emotions and their needs and provide them with the leadership they need to focus their {hate} and rage" })
+keywordHandler:addKeyword({ "hate" }, StdModule.say, { npcHandler = npcHandler, text = "Hate and rage are the true blessings of {Blog}, since they are powerful weapons. They give the hive strength. I provide them with {direction} and focus." })
 keywordHandler:addKeyword({ "blog" }, StdModule.say, { npcHandler = npcHandler, text = "The Raging One blessed us with his burning hate. We are truly his children and therefore {divine}." })
 keywordHandler:addKeyword({ "direction" }, StdModule.say, { npcHandler = npcHandler, text = "To conquer, to destroy and to dominate. Orcs are born to rule the {world}." })
 keywordHandler:addKeyword({ "world" }, StdModule.say, { npcHandler = npcHandler, text = "One day I will rule the world, even when turned into a {slime}." })
@@ -151,7 +151,7 @@ keywordHandler:addKeyword({ "third" }, StdModule.say, { npcHandler = npcHandler,
 keywordHandler:addKeyword({ "deathwish" }, StdModule.say, { npcHandler = npcHandler, text = "His ancient fortress on Darama was deserted as the evil Djinn fled this world after his imprisonment. Now the time has come for the evil Djinns to return to their master although this will certainly awaken the {good Djinn} too." })
 keywordHandler:addKeyword({ "good djinn" }, StdModule.say, { npcHandler = npcHandler, text = "I will not share anything more about that topic with you {paleskins}." })
 keywordHandler:addKeyword({ "paleskins" }, StdModule.say, { npcHandler = npcHandler, text = "You are as ugly as maggots, although not quite as as tasty." })
-keywordHandler:addKeyword({ "malor" }, StdModule.say, { npcHandler = npcHandler, text = "This cursed djinn king! I set him free from an enchanted lamp, and he cheated me!" }, function(player)
+keywordHandler:addKeyword({ "malor" }, StdModule.say, { npcHandler = npcHandler, text = "This cursed djinn king! I set him free from an enchanted {lamp}, and he {cheated} me!" }, function(player)
 	return player:getStorageValue(Storage.Quest.U7_4.DjinnWar.RecievedLamp) == 1
 end)
 

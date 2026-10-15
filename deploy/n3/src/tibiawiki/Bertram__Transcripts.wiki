@@ -1,0 +1,45 @@
+{{Infobox Transcript|
+Player: hi<br>
+Bertram: Hello. Please don't '''interrupt''' me for too long!<br>
+
+Player: interrupt / job<br>
+Bertram: I'm a '''servant''' of Mr. '''Loveless'''.<br>
+
+Player: servant<br>
+Bertram: I'm responsible for Mr. Loveless's wellness and happiness ...<br>
+Bertram: I see to it that his slippers are ready in the morning, prepare his meals and serve them to him, and other things like that.<br>
+
+Player: name<br>
+Bertram: My name is Bertram.<br>
+
+Player: gossip / rumor<br>
+Bertram: A good servant would never lower himself to participate in gossip.<br>
+
+Player: Thais<br>
+Bertram: Thais is by far not at the forefront when it comes to '''manners''' and cultivated behaviour.<br>
+
+Player: manners<br>
+Bertram: As a servant I'm schooled in proper behaviour and adequate speech.<br>
+
+Player: Venore<br>
+Bertram: Venore is a wonderful town. I'm positive, one day, Mr. '''Loveless''' will return to Venore.<br>
+
+Player: Liberty Bay<br>
+Bertram: A lovely little place, isn't it?<br>
+
+Player: Loveless<br>
+Bertram: Mr. Loveless is a very important person. It's my privilege to help him sometimes.<br>
+
+Player: pirates<br>
+Bertram: What a disgusting topic. I'd expected something else of you.<br>
+
+Player: Herbert<br>
+Bertram: He is not only extremely stupid and uncultivated, but also quite greedy.<br>
+
+Player: (anything)<br>
+Bertram: I'm sorry but I'm not supposed to indulge in gossip.<br>
+
+Player: bye<br>
+Bertram: Farewell.<br>
+}}
+[[Category:Transcripts]]

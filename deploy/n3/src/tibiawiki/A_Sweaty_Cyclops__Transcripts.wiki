@@ -1,0 +1,77 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+[[A Sweaty Cyclops]]: Hum Humm! Welcume {here} li'l ''Player''.<br />
+''Player'': '''job''' or '''here'''<br />
+A Sweaty Cyclops: I am {smith}.<br />
+''Player'': '''smith'''<br />
+A Sweaty Cyclops: Working {steel} is my profession.<br />
+''Player'': '''steel'''<br />
+A Sweaty Cyclops: Many kinds of. Some I {forge}. But not {ancient steel}.<br />
+''Player'': '''forge'''<br />
+A Sweaty Cyclops: Me can forge equipment back to steel. Like {Za'Ralator}, {Uth'Kean}, {Uth'Lokr}, {Uth'Prta}.<br />
+''Player'': '''ancient steel'''<br />
+A Sweaty Cyclops: Very old. Like {Mesh Kaha Rogh}, {Za'Kalortith}, {Uth'Byth}, {Uth'Morc}, {Uth'Amon}, {Uth'Maer}, {Uth'Doon}, and {Zatragil}.<br />
+''Player'': '''Zatragil'''<br />
+A Sweaty Cyclops: Most ancients use dream silver for different stuff. Now ancients most gone. Most not know about.<br />
+''Player'': '''Uth'Doon'''<br />
+A Sweaty Cyclops: It's high steel called. Only li'l li'l ones know how make.<br />
+''Player'': '''Za'Kalortith'''<br />
+A Sweaty Cyclops: It's evil. Demon iron is. No good cyclops goes where you can find and need evil flame to melt.<br />
+''Player'': '''Mesh Kaha Rogh'''<br />
+A Sweaty Cyclops: Steel that is singing when forged. No one knows where find today.<br />
+''Player'': '''Uth'Byth'''<br />
+A Sweaty Cyclops: Not good to make stuff off. Bad steel it is. But eating magic, so useful is.<br />
+''Player'': '''Uth'Amon'''<br />
+A Sweaty Cyclops: Brightsteel is. Much art made with it. Sorcerers too lazy and afraid to enchant much.<br />
+''Player'': '''Uth'Maer'''<br />
+A Sweaty Cyclops: Heartiron from heart of big old mountain, found very deep. Li'l li'l ones fiercely defend. Not wanting to have it used for stuff but holy stuff.<br />
+''Player'': '''Uth'Morc'''<br />
+A Sweaty Cyclops: Li'l ones it thieves' steel call sometimes. It's dark and making not much noise.<br />
+''Player'': '''Uth'Lokr'''<br />
+A Sweaty Cyclops: Firy steel it is. Need green ones' breath to melt. Or red even better. Me can make from shield. Li'l one want to trade?<br />
+''Player'': '''Uth'Prta'''<br />
+A Sweaty Cyclops: Good iron is. Me friends use it much for fight. Me can make from weapon. Li'l one want to trade?<br />
+''Player'': '''Uth'Kean'''<br />
+A Sweaty Cyclops: Very noble. Shiny. Me like. But breaks so fast. Me can make from shiny armour. Li'l one want to trade?<br />
+''Player'': '''Za'Ralator'''<br />
+A Sweaty Cyclops: Hellsteel is. Cursed and evil. Dangerous to work with. Me can make from evil helmet. Li'l one want to trade?<br />
+''Player'': '''no'''<br />
+A Sweaty Cyclops: Silly li'l one you are.<br />
+''Player'': '''[[Ab'Dendriel]]'''<br />
+A Sweaty Cyclops: Me parents live here before town was. Me not care about li'l ones.<br />
+''Player'': '''lil' lil''''<br />
+A Sweaty Cyclops: Li'l li'l ones are so fun. We often chat.<br />
+''Player'': '''tibia'''<br />
+A Sweaty Cyclops: One day I'll go and look.<br />
+''Player'': '''[[Teshial]]''' or '''[[Cenath]]'''<br />
+A Sweaty Cyclops: Is one of elven family or such thing. Me not understand li'l ones and their business.<br />
+''Player'': '''name'''<br />
+A Sweaty Cyclops: I called Bencthyclthrtrprr by me people. Li'l ones me call Big Ben.<br />
+''Player'': '''god'''<br />
+A Sweaty Cyclops: You shut up. Me not want to hear.<br />
+''Player'': '''fire sword'''<br />
+A Sweaty Cyclops: Do li'l one want to trade a fire sword?<br />
+''Player'': '''dragon shield'''<br />
+A Sweaty Cyclops: Do li'l one want to trade a dragon shield?<br />
+''Player'': '''sword of valor'''<br />
+A Sweaty Cyclops: Do li'l one want to trade a sword of valor?<br />
+''Player'': '''serpent sword'''<br />
+A Sweaty Cyclops: Do li'l one want to trade a serpent sword?<br />
+''Player'': '''warlord sword'''<br />
+A Sweaty Cyclops: Do li'l one want to trade a warlord sword?<br />
+''Player'': '''enchanted plate'''<br />
+A Sweaty Cyclops: Do li'l one want to trade an enchanted plate armor?<br />
+''Player'': '''minotaurs'''<br />
+A Sweaty Cyclops: They were friend with me parents. Long before elves here, they often made visit. No longer come here.<br />
+''Player'': '''elves'''<br />
+A Sweaty Cyclops: Me not fight them, they not fight me.<br />
+''Player'': '''melt'''<br />
+A Sweaty Cyclops: Can melt gold ingot for li'l one. You want?<br />
+''Player'': '''excalibug'''<br />
+A Sweaty Cyclops: Me wish I could make weapon like it.<br />
+''Player'': '''cyclops'''<br />
+A Sweaty Cyclops: Me people not live here much. Most are far away.<br />
+''Player'': '''bye'''<br />
+A Sweaty Cyclops: Good bye li'l one.
+}}
+[[Category:Transcripts]]

@@ -1,0 +1,82 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br>
+Telas Golem: Where .. am I?<br>
+''Player'': '''job'''<br>
+Telas Golem: There ...<br>
+Telas Golem: is a {mission}. I have a mission to fulfil. ...<br>
+Telas Golem: My memory is coming back. ...<br>
+Telas Golem: Some of it.<br>
+''Player'': '''mission'''<br>
+Telas Golem: I ...<br>
+Telas Golem: must find order in the chaos. ...<br>
+Telas Golem: It .. will take time. But ...<br>
+Telas Golem: my mission is important. I will need {help} ...<br>
+Telas Golem: all the help I can get. ...<br>
+Telas Golem: My mission is ...<br>
+Telas Golem: to save the {world}.<br>
+''Player'': '''help'''<br>
+Telas Golem: When ...<br>
+Telas Golem: I understand what ...<br>
+Telas Golem: happened, I will need ...<br>
+Telas Golem: help. ...<br>
+Telas Golem: Lots of help. ...<br>
+Telas Golem: Alliances will have ...<br>
+Telas Golem: to be forged. ...<br>
+Telas Golem: If I could only remember. ...<br>
+Telas Golem: If I could only ...<br>
+Telas Golem: understand. ...<br>
+Telas Golem: I need time. ...<br>
+Telas Golem: When the time comes ...<br>
+Telas Golem: I will need you!<br>
+''Player'': '''world'''<br>
+Telas Golem: The world is ...<br>
+Telas Golem: in great {danger}. I ...<br>
+Telas Golem: have forgotten why. ...<br>
+Telas Golem: Or have I? There is something ...<br>
+Telas Golem: I have to {remember} ...<br>
+Telas Golem: or was it to forget?<br>
+''Player'': '''danger'''<br>
+Telas Golem: No danger ...<br>
+Telas Golem: just certain and complete destruction.<br>
+''Player'': '''remember''' or '''memory'''<br>
+Telas Golem: My {memory} is hazy. ...<br>
+Telas Golem: My thoughts are in ...<br>
+Telas Golem: chaos. I need time to ...<br>
+Telas Golem: sort all these thoughts ...<br>
+Telas Golem: to make sense of ...<br>
+Telas Golem: pictures ...<br>
+Telas Golem: sentences.<br>
+''Player'': '''Telas'''<br>
+Telas Golem: The person ...<br>
+Telas Golem: over there.<br>
+''Player'': '''golem'''<br>
+Telas Golem: The body ...<br>
+Telas Golem: is nothing but a vessel.<br>
+''Player'': '''time'''<br>
+Telas Golem: The ...<br>
+Telas Golem: {enemy} knows no time. ...<br>
+Telas Golem: He knows no haste.  ...<br>
+Telas Golem: Our only chance.<br>
+''Player'': '''enemy'''<br>
+Telas Golem: I can't remember. ...<br>
+Telas Golem: I ...<br>
+Telas Golem: must not remember.<br>
+''Player'': '''Yalahar'''<br>
+Telas Golem: The source ...<br>
+Telas Golem: we could not {cleanse} it.<br>
+''Player'': '''name'''<br>
+Telas Golem: There ...<br>
+Telas Golem: was a name once. ...<br>
+Telas Golem: So long ago.<br>
+''Player'': '''cleanse'''<br>
+Telas Golem: Things ...<br>
+Telas Golem: can't be undone. The only hope ...<br>
+Telas Golem: for the future ...<br>
+Telas Golem: is the future.<br>
+''Player'': '''past'''<br>
+Telas Golem: It is ...<br>
+Telas Golem: of no importance how much ...<br>
+Telas Golem: time has past.<br>
+''Player'': '''bye'''<br>
+Telas Golem: Good .. bye.
+}}

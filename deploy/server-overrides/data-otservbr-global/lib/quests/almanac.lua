@@ -194,8 +194,8 @@ A.LINES = {
 		farewell = "Go, then. And take your heartbeat with you; it echoes terribly in here.",
 		walkaway = "Leaving without a word. The living have no manners. The dead have nothing else.",
 		antirra = {
-			"Antirra Grayhound. She asked me for my chart very politely, the way a cat asks a mouse for a moment of its time. Then she bound my shade to her hall, so that the chart's author would always be at hand. She is very thorough. ...",
-			"Dead? Antirra? She became a lich before the djinns buried the city. The dead are patient, and she has an almanac's worth of nights.",
+			"Antirra Grayhound. She asked me for my {chart} very politely, the way a cat asks a mouse for a moment of its time. Then she bound my shade to her hall, so that the chart's author would always be at hand. She is very thorough. ...",
+			"Dead? Antirra? She became a lich before the {djinns} buried the city. The dead are patient, and she has an {almanac}'s worth of nights.",
 		},
 		gate = "The Gate of Phases is in the hall below. Step into the moonlight beside me and it will take you down. Stand on the gate's stones with your friends, and it will give you a wing of the hall to yourselves.",
 		gateKnown = "The gate knows you now; you have walked the moon's road. The door beside it will open for you and spare you the walk.",

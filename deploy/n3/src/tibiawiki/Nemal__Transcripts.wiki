@@ -1,0 +1,55 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+Nemal: Hello. How are you? Maybe you can help me: Do my shoes have the same colour?<br />
+Player: yes<br>
+Nemal: That's good. Thank you. Oh, but what brings you to '''me'''?<br>
+Player: me / job<br>
+Nemal: I have no job. I'm a '''wanderer'''.<br>
+Player: wanderer / blind<br>
+Nemal: Yes, I seem to be blind. But I am not sure - maybe the '''dungeons''' are too dark!<br />
+''Player'': '''book'''<br />
+Nemal: I can't read. I've never learned it.<br />
+''Player'': '''door'''<br />
+Nemal: Closed doors need keys. What a pity keys are not lying around like rubbish!<br />
+Player: dungeons / treasure<br>
+Nemal: You can find some treasures here - some are bigger, some are smaller, some are of true value, some are of materialistic value.<br />
+''Player'': '''[[Gods|god]]'''<br />
+Nemal: I don't believe in gods, but a lot of people do. I never saw a god, why should I trust in someone I never met?<br />
+''Player'': '''[[gharonk]]'''<br />
+Nemal: My father knew this language.<br />
+''Player'': '''help'''<br />
+Nemal: Hmm.. help? How can I help you?<br />
+''Player'': '''[[Tibianus|king]]'''<br />
+Nemal: King...king...yes, there is one. I still can remember the time when we had an other king. What was his name again?<br />
+''Player'': '''library'''<br />
+Nemal: I can't read or write. What use would I have of a library?<br />
+''Player'': '''name'''<br />
+Nemal: My name is Nemal.<br />
+''Player'': '''offer'''<br />
+Nemal: I don't sell things. If you really need somthing, better walk straight to one of the towns or ask another adventurer.<br />
+''Player'': '''secret'''<br />
+Nemal: Secrets should remain secret. No need of making them public.<br />
+''Player'': '''time'''<br />
+Nemal: I had a watch. It was nice, but I can't see the hands anymore.<br />
+''Player'': '''weapon'''<br />
+Nemal: I always have weapons with me. You never know what's behind the next corner.<br />
+''Player'': '''sword'''<br />
+Nemal: I have a sword. It's very sharp. But I don't give it away, you never know.<br />
+''Player'': '''[[Excalibug]]'''<br />
+Nemal: I heard the name, but I don't trust rumours.<br />
+''Player'': '''[[Carlin]]'''<br />
+Nemal: Aaaahh, Carlin, yes. I know this town. Strange graveyard there, isn't it?<br />
+''Player'': '''Desert'''<br />
+Nemal: Desert? Where is one?<br />
+''Player'': '''[[Thais]]'''<br />
+Nemal: Yes, I used to live there a while ago. Nice town.<br />
+''Player'': '''fight'''<br />
+Nemal: Better know how to fight!<br />
+Player: guild<br>
+Nemal: Hmmm.. I wouldn't ever join a guild, but i know of the existance of some.<br>
+Player: way<br>
+Nemal: There are many ways. I don't know all of them.<br>
+''Player'': '''bye'''<br />
+Nemal: Farewell!
+}}
+[[Category:Transcripts]]

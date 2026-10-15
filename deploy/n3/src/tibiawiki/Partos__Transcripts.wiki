@@ -1,0 +1,44 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br/>
+[[Partos]]: Welcome to my little kingdom, ''Player''.<br />
+''Player'': '''How are you?'''<br/>
+Partos: I am great! Free food, free room, and now and then someone coming down here to ask me silly questions. Wouldn't you love that, too?<br />
+''Player'': '''job'''<br/>
+Partos: Guess it! I give you a hint: I am not in this cell to clean it up! ...<br/>
+Partos: I wish I had never left Ankrahmun...<br />
+''Player'': '''gold'''<br/>
+Partos: Gold got me in here.<br />
+''Player'': '''fight'''<br/>
+Partos: Hey, most people I killed were even worse than me.<br />
+''Player'': '''god'''<br/>
+Partos: The gods seldom show up down here, so don't ask me.<br />
+''Player'': '''king'''<br/>
+Partos: Yeah, a king is a man that can rob people by law, and not by night like me.<br />
+''Player'': '''name'''<br/>
+Partos: My name is Partos, but you can call me Party.<br />
+''Player'': '''prison'''<br/>
+Partos: You mean that's a JAIL? They told me it's the finest hotel in town! THAT explains the lousy roomservice!<br />
+''Player'': '''tibia'''<br/>
+Partos: I love this world. I just wish I could see some other part of it now and then.<br />
+''Player'': '''time'''<br/>
+Partos: Geee, someone stole my watch. Bad company down here.<br />
+''Player'': '''city'''<br/>
+Partos: I love the city. I just wish I could see some other part of it now and then.<br />
+''Player'': '''djinns'''<br/>
+Partos: I won't talk about that.<br />
+''Player'': '''[[Quentin]]'''<br/>
+Partos: By the gods, he visits us 'criminals' now and then to 'save' us. Who is going to save me from this boredom on two legs?<br />
+''Player'': '''[[Ankrahmun]]'''<br/>
+Partos: Yes, I've lived in Ankrahmun for quite some time. Ahh, good old times! ...<br/>
+Partos: Unfortunately I had to relocate. <sigh> ...<br/>
+Partos: Business reasons - you know.<br />
+''Player'': '''criminalists'''<br/>
+Partos: Bah, I did nothing serious. I just had a little fun. In Ankrahmun nobody would have cared about these kind of things...<br />
+''Player'': '''noodles'''<br/>
+Partos: I bet one could get some fine ransom, if he dognappes this furball.<br />
+''Player'': '''party'''<br/>
+Partos: Yeah! Come in and let's have a party.<br />
+''Player'': '''bye'''<br/>
+Partos: Good bye, visit me again. I will be here, promised.
+}}
+[[Category:Transcripts]]

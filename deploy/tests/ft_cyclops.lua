@@ -50,7 +50,7 @@ return function(t)
 			t.log("put back: " .. (fixed == "" and "nothing else" or fixed))
 		end,
 		steps = {
-			talk("hi", "Hum Humm! Welcume here li'l Bot Tester 1."),
+			talk("hi", "Hum Humm! Welcume {here} li'l Bot Tester 1."),
 			talk("uth'kean", "Very noble. Shiny. Me like. But breaks so fast. Me can make from shiny armour. Li'l one want to trade?"),
 			talk("no", DJ.exactly("Silly li'l one you are.")),
 			talk("uth'lokr", DJ.exactly("Firy steel it is. Need green ones' breath to melt. Or red even better. Me can make from shield. Li'l one want to trade?")),

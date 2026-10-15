@@ -1,0 +1,30 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br>
+Grubokk: Huh! Talking food! Hello!<br>
+''Player'': '''job'''<br>
+Grubokk: Me guard goblin slaves. Good job! Free food! Hur hur!<br>
+''Player'': '''name'''<br>
+Grubokk: Grrrrrr! Me mighty Grubokk! You puny morsel!<br>
+''Player'': '''Grubokk'''<br>
+Grubokk: Name of great warrior hero! Ate eighty-eight goblins alive in twenty-two mouthfuls while fighting eleven Thunder Tusk ogres at same time! Belched hugely when won!<br>
+Player: tribe<br>
+Grubokk: Tribes always at war with others! Bash in enemy heads! Harharr!<br>
+''Player'': '''Thunder Tusk'''<br>
+Grubokk: Other tribe, stupid and mean, steal from us. We fight them always!<br>
+''Player'': '''Krailos'''<br>
+Grubokk: Land of ogres you see out there, hu-man!<br>
+''Player'': '''ogres'''<br>
+Grubokk: Ogres strong! And our tribe strongest!<br>
+''Player'': '''goblins'''<br>
+Grubokk: Full of air from too much fan-ci-ful words. Worship puny, powerless frog. Tinker with tools without own strength. Not know true power. Not earthed like ogres. Deserve to be slaves!<br>
+Player: tools / pliers<br>
+Grubokk: Puny goblins tinker with fiddly tools, huh. Never get anywhere with their repairs! Pah! Ogre strong, use big pliers to cut through bone and hide!<br>
+''Player'': '''revolt/mission'''<br>
+Grubokk: Huh! Grubokk got all under control! Goblins quiet! But if not... tell me and Grubokk may have task for you! Harhar!<br>
+''Player'': '''The Great Hunger'''<br>
+Grubokk: Yes, I always hungry! Chosen by Great Hunger! Hurhur! I made joke!<br>
+Player: chief<br>
+Grubokk: Me want to be chieftain instead of chieftain!<br>
+''Player'': '''bye'''<br>
+Grubokk: Hur! <belch><br>
+}}

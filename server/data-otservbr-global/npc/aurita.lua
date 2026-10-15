@@ -59,7 +59,7 @@ local function creatureSayCallback(npc, creature, type, message)
 	if MsgContains(message, "mission") then
 		if player:getStorageValue(ThreatenedDreams.Mission03[1]) < 1 then
 			npcHandler:say({
-				"Yes, there is something. I'm in love with Taegen, but he is a faun. As such he's inhabiting the forests, dancing with fairies. And I, being a mermaid, am living in the ocean, swimming with the fish between coral reefs. ...",
+				"Yes, there is something. I'm in love with {Taegen}, but he is a faun. As such he's inhabiting the forests, dancing with fairies. And I, being a mermaid, am living in the ocean, swimming with the fish between coral reefs. ...",
 				"But I lost my heart to Taegen, I can't help it. We would love to spend some time together, but not just sitting on the beach. ...",
 				"I'd love to show him my homestead beneath the waves. I have an idea but I can't do it alone. Would you help me?",
 			}, npc, creature)
@@ -100,7 +100,7 @@ local function creatureSayCallback(npc, creature, type, message)
 		if npcHandler:getTopic(playerId) == 1 then
 			npcHandler:say({
 				"That's very kind of you, my friend! Listen: I know there is a spell to transform my fishtail into legs. It is a temporary effect, so I could return to the ocean as soon as the spell ends. Unfortunately I don't know how to cast this spell. ...",
-				"But there is a fairy who once told me about it. Perhaps she will share her knowledge. You can find her in a small fairy village in the southwest of Feyrist.",
+				"But there is a fairy who once told me about it. Perhaps she will share her knowledge. You can find her in a small fairy village in the southwest of {Feyrist}.",
 			}, npc, creature)
 			player:setStorageValue(ThreatenedDreams.Mission03[1], 1)
 			player:setStorageValue(ThreatenedDreams.Mission03.UnlikelyCouple, 1)

@@ -17,7 +17,9 @@ local function beside(bot, npc)
 	for _, d in ipairs({ { 0, 1 }, { 1, 0 }, { -1, 0 }, { 0, -1 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 }, { 0, 2 }, { 2, 0 }, { -2, 0 }, { 0, -2 } }) do
 		local pos = Position(p.x + d[1], p.y + d[2], p.z)
 		local tile = Tile(pos)
-		if tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:getTopCreature() then
+		-- (no teleport square either, playtest chat A; a square whose step-in script moves a player shows no flag: the
+		-- engine logged "Blocked recursive teleport" beside a Lizard Tunnel Guard, so such an NPC's case has its `at`)
+		if tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:hasFlag(TILESTATE_TELEPORT) and not tile:getTopCreature() then
 			bot:teleportTo(pos)
 			if bot:getPosition() == pos then
 				return true

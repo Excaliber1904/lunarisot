@@ -4,6 +4,14 @@
     "npcs": [
         {
             "name": "A Sweaty Cyclops",
+            "ours": [
+                "cyclops",
+                "elves",
+                "here",
+                "li'l li'l",
+                "melt",
+                "steel"
+            ],
             "file": "a_sweaty_cyclops.lua",
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Ab'Dendriel/A_Sweaty_Cyclops.txt; copy in deploy/n3/src/friends_traders): his topics, greeting and goodbye (P0-C1); the forging, the favour, melting and the amulet stay in his quest code",
             "keywords": [
@@ -12,55 +20,55 @@
                         "here",
                         "job"
                     ],
-                    "text": "I am smith."
+                    "text": "I am {smith}."
                 },
                 {
                     "words": [
                         "smith"
                     ],
-                    "text": "Working steel is my profession."
+                    "text": "Working {steel} is my profession."
                 },
                 {
                     "words": [
                         "steel"
                     ],
-                    "text": "Many kinds of. Some I forge. But not ancient steel."
+                    "text": "Many kinds of. Some I {forge}. But not {ancient steel}."
                 },
                 {
                     "words": [
                         "forge"
                     ],
-                    "text": "Me can forge equipment back to steel. Like Za'Ralator, Uth'Kean, Uth'Lokr, Uth'Prta."
+                    "text": "Me can forge equipment back to steel. Like {Za'Ralator}, {Uth'Kean}, {Uth'Lokr}, {Uth'Prta}."
                 },
                 {
                     "words": [
                         "ancient steel"
                     ],
-                    "text": "Very old. Like Mesh Kaha Rogh, Za'Kalortith, Uth'Byth, Uth'Morc, Uth'Amon, Uth'Maer, Uth'Doon, and Zatragil."
+                    "text": "Very old. Like {Mesh Kaha Rogh}, {Za'Kalortith}, {Uth'Byth}, {Uth'Morc}, {Uth'Amon}, {Uth'Maer}, {Uth'Doon}, and {Zatragil}."
                 },
                 {
                     "words": [
                         "mesh kaha rogh"
                     ],
-                    "text": "Steel that is singing when forged. No one knows where find today."
+                    "text": "{Steel} that is singing when forged. No one knows where find today."
                 },
                 {
                     "words": [
                         "za'kalortith"
                     ],
-                    "text": "It's evil. Demon iron is. No good cyclops goes where you can find and need evil flame to melt."
+                    "text": "It's evil. Demon iron is. No good {cyclops} goes where you can find and need evil flame to {melt}."
                 },
                 {
                     "words": [
                         "uth'byth"
                     ],
-                    "text": "Not good to make stuff off. Bad steel it is. But eating magic, so useful is."
+                    "text": "Not good to make stuff off. Bad {steel} it is. But eating magic, so useful is."
                 },
                 {
                     "words": [
                         "uth'morc"
                     ],
-                    "text": "Li'l ones it thieves' steel call sometimes. It's dark and making not much noise."
+                    "text": "Li'l ones it thieves' {steel} call sometimes. It's dark and making not much noise."
                 },
                 {
                     "words": [
@@ -72,13 +80,13 @@
                     "words": [
                         "uth'maer"
                     ],
-                    "text": "Heartiron from heart of big old mountain, found very deep. Li'l li'l ones fiercely defend. Not wanting to have it used for stuff but holy stuff."
+                    "text": "Heartiron from heart of big old mountain, found very deep. {Li'l li'l} ones fiercely defend. Not wanting to have it used for stuff but holy stuff."
                 },
                 {
                     "words": [
                         "uth'doon"
                     ],
-                    "text": "It's high steel called. Only li'l li'l ones know how make."
+                    "text": "It's high {steel} called. Only {li'l li'l} ones know how make."
                 },
                 {
                     "words": [
@@ -118,7 +126,7 @@
                         "minotaurs",
                         "minotaur"
                     ],
-                    "text": "They were friend with me parents. Long before elves here, they often made visit. No longer come here."
+                    "text": "They were friend with me parents. Long before {elves} here, they often made visit. No longer come here."
                 },
                 {
                     "words": [
@@ -126,19 +134,19 @@
                         "dwarves",
                         "dwarf"
                     ],
-                    "text": "Li'l li'l ones are so fun. We often chat."
+                    "text": "{Li'l li'l} ones are so fun. We often chat."
                 },
                 {
                     "words": [
                         "ab'dendriel"
                     ],
-                    "text": "Me parents live here before town was. Me not care about li'l ones."
+                    "text": "Me parents live {here} before town was. Me not care about li'l ones."
                 },
                 {
                     "words": [
                         "cyclops"
                     ],
-                    "text": "Me people not live here much. Most are far away."
+                    "text": "Me people not live {here} much. Most are far away."
                 },
                 {
                     "words": [
@@ -185,14 +193,21 @@
                     "words": [
                         "big old one"
                     ],
-                    "text": "Mountain in south. Li'l li'l ones living there."
+                    "text": "Mountain in south. {Li'l li'l} ones living there."
                 }
             ],
-            "greet": "Hum Humm! Welcume here li'l |PLAYERNAME|.",
+            "greet": "Hum Humm! Welcume {here} li'l |PLAYERNAME|.",
             "farewell": "Good bye li'l one."
         },
         {
             "name": "Marina",
+            "ours": [
+                "beautiful",
+                "beauty",
+                "calassa",
+                "obligation",
+                "pretty"
+            ],
             "file": "marina.lua",
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Liberty_Bay/Meriana/Marina.txt; copy in deploy/n3/src/friends_traders): her topics and goodbye (P0-C1); the yarn, the silk, the honeycombs, the date, Striker and the turtles stay in her quest code (they depend on the player)",
             "keywords": [
@@ -200,25 +215,25 @@
                     "words": [
                         "visitor"
                     ],
-                    "text": "I am a creature of stunning beauty and intellect. I really hate people who think I am dumb just because I am beautiful. I even have read at least two books!"
+                    "text": "I am a creature of stunning {beauty} and intellect. I really hate people who think I am dumb just because I am {beautiful}. I even have read at least two books!"
                 },
                 {
                     "words": [
                         "job"
                     ],
-                    "text": "Me? A job?? I am pretty!!"
+                    "text": "Me? A job?? I am {pretty}!!"
                 },
                 {
                     "words": [
                         "beautiful"
                     ],
-                    "text": "Well, pretty does not describe my incredible beauty even remotely."
+                    "text": "Well, {pretty} does not describe my incredible {beauty} even remotely."
                 },
                 {
                     "words": [
                         "beauty"
                     ],
-                    "text": "My beauty is an obligation to grace the world and people with my presence of course."
+                    "text": "My beauty is an {obligation} to grace the world and people with my presence of course."
                 },
                 {
                     "words": [
@@ -230,7 +245,7 @@
                     "words": [
                         "comb"
                     ],
-                    "text": "Sorry, I don't have a spare comb. I lost my favourite one when diving around in Calassa."
+                    "text": "Sorry, I don't have a spare comb. I lost my favourite one when diving around in {Calassa}."
                 },
                 {
                     "words": [
@@ -242,31 +257,31 @@
                     "words": [
                         "people"
                     ],
-                    "text": "Humans are funny and entertaining. Once in a while at least. They are always so possessive and can't understand that my beauty is an obligation."
+                    "text": "Humans are funny and entertaining. Once in a while at least. They are always so possessive and can't understand that my {beauty} is an {obligation}."
                 },
                 {
                     "words": [
                         "obligation"
                     ],
-                    "text": "My beauty is an obligation to grace the world and people with my presence of course."
+                    "text": "My {beauty} is an obligation to grace the world and people with my presence of course."
                 },
                 {
                     "words": [
                         "cult"
                     ],
-                    "text": "Why would anyone waste his time to worship some anonymous powers if they could worship ME and my beauty?"
+                    "text": "Why would anyone waste his time to worship some anonymous powers if they could worship ME and my {beauty}?"
                 },
                 {
                     "words": [
                         "eleonore"
                     ],
-                    "text": "She is some fat human maid who lives on one of the isles here. For some stupid reason, she has the foolish illusion that she'd be pretty."
+                    "text": "She is some fat human maid who lives on one of the isles here. For some stupid reason, she has the foolish illusion that she'd be {pretty}."
                 },
                 {
                     "words": [
                         "ferumbras"
                     ],
-                    "text": "Uhm, that one has probably no sense for beauty at all."
+                    "text": "Uhm, that one has probably no sense for {beauty} at all."
                 },
                 {
                     "words": [
@@ -284,39 +299,39 @@
                     "words": [
                         "liberty bay"
                     ],
-                    "text": "Humans are funny and entertaining. Once in a while at least. They are always so possessive and can't understand that my beauty is an obligation."
+                    "text": "Humans are funny and entertaining. Once in a while at least. They are always so possessive and can't understand that my {beauty} is an {obligation}."
                 },
                 {
                     "words": [
                         "loveless",
                         "theodore"
                     ],
-                    "text": "I vaguely remember that name. Probably one of my admirers. On the other hand, who isn't an admirer of my beauty."
+                    "text": "I vaguely remember that name. Probably one of my admirers. On the other hand, who isn't an admirer of my {beauty}."
                 },
                 {
                     "words": [
                         "magic currents"
                     ],
-                    "text": "Are you suggesting that my beauty is not magic and enchanting enough? I don't care for magic currents. I care only for the tides of the sea."
+                    "text": "Are you suggesting that my {beauty} is not magic and enchanting enough? I don't care for magic currents. I care only for the tides of the sea."
                 },
                 {
                     "words": [
                         "mermaid"
                     ],
-                    "text": "I am a creature of stunning beauty and intellect. I really hate people who think I am dumb just because I am beautiful. I even have read at least two books!"
+                    "text": "I am a creature of stunning {beauty} and intellect. I really hate people who think I am dumb just because I am {beautiful}. I even have read at least two books!"
                 },
                 {
                     "words": [
                         "pirate",
                         "pirates"
                     ],
-                    "text": "Pirates are so romantic. Doing all kinds of silly and dangerous things just to impress a woman of beauty."
+                    "text": "Pirates are so romantic. Doing all kinds of silly and dangerous things just to impress a woman of {beauty}."
                 },
                 {
                     "words": [
                         "pretty"
                     ],
-                    "text": "Well, pretty does not describe my incredible beauty even remotely."
+                    "text": "Well, pretty does not describe my incredible {beauty} even remotely."
                 },
                 {
                     "words": [
@@ -352,7 +367,7 @@
                     "words": [
                         "wyrmslicer"
                     ],
-                    "text": "Some old soldier from the human settlement. Tried to impress me with some boring war stories. As if there were anything more important than fashion, hairstyles and beauty. Imagine!"
+                    "text": "Some old soldier from the human settlement. Tried to impress me with some boring war stories. As if there were anything more important than fashion, hairstyles and {beauty}. Imagine!"
                 }
             ],
             "farewell": "Bye for now, |PLAYERNAME|."

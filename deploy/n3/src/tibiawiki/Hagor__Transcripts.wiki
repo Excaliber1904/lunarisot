@@ -1,0 +1,59 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br>
+Hagor: Greetings, adventurer ''Player''. What '''leads''' you to me?<br />
+Player: leads / job<br>
+Hagor: I am a traveller. I have been travelling through the lands of Tibia for many years. Recently I have been spending my time exploring the Jakundaf '''Desert'''.<br>
+''Player'': '''door'''<br>
+Hagor: Which door are you talking about? If it is locked, maybe you should try to find a key for it!<br />
+''Player'': '''book'''<br>
+Hagor: Yes, I really can recommend reading books. It might help you find what you are looking for!<br />
+''Player'': '''king'''<br>
+Hagor: [[Tibianus]] is our king. To be honest, I didn't hear much of him till now.<br />
+''Player'': '''library'''<br>
+Hagor: There is a [[Desert Dungeon Library|library]] in here, right. I assume you are talking about this library. It's locked, as far as I know. But somewhere there has to be a key... maybe the librarian knows more?<br />
+''Player'': '''name'''<br>
+Hagor: My name is Hagor, the old hunter.<br />
+''Player'': '''offer'''<br>
+Hagor: Go ahead. I don't sell or buy anything!<br />
+Player: roll<br>
+Hagor: Oh, yes, I love them!<br>
+''Player'': '''secret'''<br>
+Hagor: There are many secrets. But I fear, I can't tell you much about them. They are also secret to me...<br />
+''Player'': '''Tibia'''<br />
+Hagor: The [[Gods|gods]] made this world full of fascinating secrets and I will search them till my end.<br />
+''Player'': '''treasure'''<br>
+Hagor: Someone told me - I can't remember who it was - that there was a treasure hidden nearby.<br />
+Player: god<br>
+Hagor: There are a lot of gods we believe in. Maybe you should check out different books to find out something about them.<br>
+Player: gharonk<br>
+Hagor: Gharonk is a very old language, only spoken by a few people. It's not a very complex language, but that does not mean that it is easy to understand!<br>
+Player: time<br>
+Hagor: Time has no meaning to me.<br>
+''Player'': '''weapon'''<br>
+Hagor: Weapons? Do you have some? You better know how to use them!<br />
+''Player'': '''sword'''<br>
+Hagor: Do you mean any sword in particular? Or just any sword?<br />
+''Player'': '''[[Excalibug]]'''<br>
+Hagor: I heared rumours that there is a sword called so. I don't know if it exists.<br />
+Player: fight<br>
+Hagor: Fighting is an art. Know it and you will be strong, ignore it and you will die soon!<br>
+Player: guild<br>
+Hagor: There are many different guilds in Tibia. They come and go, come and go...<br>
+''Player'': '''[[Carlin]]'''<br>
+Hagor: Is this the city to the north? I heard rumours about it.<br />
+''Player'': '''[[Jakundaf Desert|Desert]]'''<br>
+Hagor: Yes, it's big, isn't it?<br />
+Player: Thais<br>
+Hagor: Thais... It's a big city in Middle-Tibia. Lots of people live there.<br>
+''Player'': '''[[Morrin]]'''<br>
+Hagor: Ah, I remember that man. We made a deal, guess about what.<br />
+Player: help<br>
+Hagor: I'd really like to help you. Could you specify your request?<br>
+Player: exit<br>
+Hagor: Yes, there is an exit for these dungeons. Just find the teleporter.<br>
+Player: way<br>
+Hagor: Which way are you looking for in particular?<br>
+''Player'': '''bye'''<br>
+Hagor: Good bye.
+}}
+[[Category:Transcripts]]

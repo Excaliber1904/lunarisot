@@ -103,7 +103,7 @@ return function(t)
 			t.log("put back: " .. (fixed == "" and "nothing else" or fixed))
 		end,
 		steps = {
-			talk("hi", "Hum Humm! Welcume here li'l Bot Tester 1."),
+			talk("hi", "Hum Humm! Welcume {here} li'l Bot Tester 1."),
 			-- M2: a weapon question replaces the trade question
 			act("a crown armor", function(t, bot)
 				bot:addItem(3381, 1)

@@ -238,7 +238,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			player:setStorageValue(S.Mission02, 1)
 		elseif topic == 9 and value(player, S.Mission02) >= 2 and value(player, S.Rank) < 1 then
 			-- (>= 2: a character the old code left at mission 2's step 3 without the title gets it now)
-			npcHandler:say("For your noble deeds I grant you the title Assistant Postofficer. All Postofficers will charge you less money from now on. After every second mission ask me for an ADVANCEMENT. Your next task will be a bit more challenging. Do you feel ready for it?", npc, creature)
+			npcHandler:say("For your noble deeds I grant you the title Assistant Postofficer. {All Postofficers will charge you less money from now on}. After every second mission ask me for an ADVANCEMENT. Your next task will be a bit more challenging. Do you feel ready for it?", npc, creature)
 			player:setStorageValue(S.Mission02, 3)
 			player:setStorageValue(S.Rank, 1)
 			npcHandler:setTopic(playerId, 10)

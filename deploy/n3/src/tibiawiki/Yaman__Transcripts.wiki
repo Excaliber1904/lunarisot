@@ -1,0 +1,56 @@
+{{Infobox Transcript|
+''Player'': '''Fa'hradin'''<br />
+Yaman: I feel a strange kind of respect for Fa'hradin even though he is a Marid. He is more level-headed and clear-sighted than most Efreet I know. ...<br />
+Yaman: I don't know what made him side with Gabel, but he is the only djinn I miss. ...<br />
+Yaman: In fact he was one of the few djinn I ever liked.<br />
+Player: '''Kha'zeel'''<br />
+Yaman: Djinns have lived in these mountains, called Kha'zeel, for as long as anyone can remember. ...<br />
+Yaman: Humans rarely come up here, and few djinn care to travel down to the Kha'labal. It is probably better this way. For both our races.<br />
+Player: '''Gabel'''<br />
+Yaman: Even though Malor would never admit it, Gabel is a strong and charismatic leader. We cannot win this war as long as he is alive.<br />
+Player: '''Ankrahmun'''<br />
+Yaman: Ankrahmun is the oldest human settlement in Tibia. I remember how surprised we were when we found that humans were capable of building such fine cities.<br />
+Player: '''marid'''<br />
+Yaman: I do not hate the Marid - not more than anybody else, anyhow. I joined the Efreet because it seemed the logical thing to do.<br />
+Player: '''efreet'''<br />
+Yaman: Curious how we have changed physically in the course of time, isn't it? But the fact that we have different skin colours cannot hide the fact that Efreet and Marid are still related by blood.<br />
+Player: '''job'''<br />
+Yaman: I am a trader. Not a popular job around here since it involves dealing with humans, but I don't mind. I rather sit here than have my brain bashed out in this childish war. ...<br />
+Yaman: If you have the permission of Malor to trade with us, I will buy all magical equipment you have to offer.<br />
+Player: '''Kha'labal'''<br />
+Yaman: The Kha'labal we know today was created at the height of the djinn war. Not exactly a glorious chapter in the war's history.<br />
+Player: '''Darashia'''<br />
+Yaman: The wealth of Darashia is proverbial. I have my own little plans with it.<br />
+Player: '''humans'''<br />
+Yaman: Humans are selfish, greedy and unnecessarily cruel. In other words, they resemble us in many ways. ...<br />
+Yaman: Unlike other Efreet I would not kill a human just for the fun of it. However, I would not hesitate to do it if it seemed profitable. No offence.<br />
+Player: '''malor'''<br />
+Yaman: Malor is our leader. He is driven by greed and by ambition. He is clever, though. Personally, I sided with him because Daraman's creed did not appeal to me. ...<br />
+Yaman: 'Everybody for himself' is my motto. As an Efreet, I can do what I want. No artificial moral restraints. I take what I want.<br />
+Player: '''lamp'''<br />
+Yaman: Yes - djinns sleep in lamps. How long did it take you to work that one out?<br />
+Player: '''tibia'''<br />
+Yaman: This world is our playground.<br />
+Player: '''pharaoh'''<br />
+Yaman: They say that pharaoh established his own religion. Amazing. We djinn are notoriously given to pride, but no djinn would ever have the arrogance to proclaim himself god.<br />
+Player: '''Scarab'''<br />
+Yaman: Some people find scarabs fascinating. Exactly why is simply beyond me.<br />
+Player: '''Melchior'''<br />
+Yaman: Melchior tried to double-cross us. That worm! He paid his treachery dearly. No human messes with the Efreet and lives to tell the tale.<br />
+Player: '''Mal'ouquah'''<br />
+Yaman: Mal'ouquah is the name of this place. Malor built it - hence the name. It means 'Malor's rage'.<br />
+Player: '''ascension'''<br />
+Yaman: Hm. I don't know about this, human.<br />
+Player: '''king'''<br />
+Yaman: The djinns do not have kings these days. Gabel renounced his right to the title - a clever move. Malor would love to proclaim himself king, but he does not have the authority to do it. Perhaps one day he will.<br />
+Player: '''Alesar'''<br />
+Yaman: Ah yes - Alesar... Everybody here is really excited because of him. These fools seem to believe that winning the war will be a trifle now Malor is back and we have Alesar on our side. I am far more cautious. ...<br />
+Yaman: I don't think Alesar is trying to double-cross us, but I have a bad feeling about him. I still don't understand what made him switch sides.<br />
+Player: '''Baa'Leal'''<br />
+Yaman: Baa'leal is our side's commander-in-chief. No wonder I can't be asked to join the service.<br />
+Player: '''Ashta'daramai'''<br />
+Yaman: Ashta'daramai is the name of the Marids' fortress. Gabel tore his former fortress down and erected Ashta'daramai in its place. ...<br />
+Yaman: Personally I preferred the older fortress, but it does not make much difference. If our side wins the war it will be torn down anyway.<br />
+Player: '''palace'''<br />
+Yaman: They say that palace has turned into a home for the living dead under the new pharaoh's rule.<br />
+}}

@@ -1,0 +1,31 @@
+{{Infobox Transcript|
+Player: hi<br>
+Mr. West: Wh .. What? How did you get here? Where are all the guards? You .. you could have killed me but yet you chose to talk? What a relief! ...<br>
+Mr. West: So what brings you here my '''friend''', if I might call you like that?<br>
+Player: friend<br>
+Mr. West: I guess you are here on a '''mission'''.<br>
+Player: mission<br>
+Mr. West: Indeed, I can see the benefits of a mutual agreement. I will later read the details and send a letter to your superior.<br>
+Player: bye<br>
+Mr. West: Good bye.<br>
+}}
+{{Infobox Transcript|
+Player: hi<br>
+Mr. West: Hello. What brings you '''here'''?<br />
+''Player'': '''here'''<br />
+Mr. West: I guess you are here on a '''mission'''.<br />
+''Player'': '''yalahar'''<br />
+Mr. West: Yalahar is an oyster. Its treasure is waiting to be excavated by someone with the necessary determination.<br />
+''Player'': '''thais'''<br />
+Mr. West: The word is that Thais is a dangerous place which you better do not visit unprepared.<br />
+''Player'': '''venore'''<br />
+Mr. West: The trade barons know how to run a city, that's for sure. Unfortunately, they are greedier than it is good for them. I'm prepared to deal with their intrusion into my territory.<br />
+''Player'': '''carlin'''<br />
+Mr. West: The illusion of peace that this city is offering often distracts the attention from the dangers lurking there.<br />
+''Player'': '''kazordoon'''<br />
+Mr. West: Those dwarfs know how to fortify a city. Perhaps one day, when I've earned enough money and have grown too old for the trouble in Yalahar, I will retire there.<br />
+''Player'': '''ab'dendriel'''<br />
+Mr. West: I wouldn't trust a single elf, let alone a whole city of them.<br />
+''Player'': '''bye'''<br />
+Mr. West: Good bye.
+}}

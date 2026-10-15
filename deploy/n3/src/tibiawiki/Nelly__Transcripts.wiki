@@ -1,0 +1,82 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br/>
+[[Nelly]]: Hello ''Player'', What can I do for you? I'm working for the post office, but I also '''{trade}''' with important potions, runes and other magical equipment.<br/>
+''Player'': '''name'''<br/>
+Nelly: I am Nelly ... Any special reason you ask?<br/>
+''Player'': '''job'''<br/>
+Nelly: I am working for the local post office. I also happen to have some recently imported potions and runes to sell for a very special price.<br/>
+''Player'': '''mission''' or '''task'''<br/>
+Nelly: I don't have anything to do for you. Not even for me. What a boring place!<br/>
+''Player'': '''king'''<br/>
+Nelly: I wonder if the king in Thais even knows that this post office exists.<br/>
+''Player'': '''Queen'''<br/>
+Nelly: At least the queen has some representatives here. Not that anyone in Thais would care about this block of ice.<br/>
+''Player'': '''Enemies'''<br/>
+Nelly: The city seems to be surrounded by enemies. It's just horrible.<br/>
+''Player'': '''druids'''<br/>
+Nelly: Druids of [[Carlin]] come here now and then to meet with the local shaman.<br/>
+''Player'': '''shamans'''<br/>
+Nelly: Just another name for the same magic users as usual. Probably spying on unsuspecting people like all those magic guys do.<br/>
+''Player'': '''[[gods]]'''<br/>
+Nelly: This place is godforsaken.<br/>
+''Player'': '''[[Ferumbras]]'''<br/>
+Nelly: May his name be cursed.<br/>
+''Player'': '''[[Excalibug]]'''<br/>
+Nelly: A myth the locals probably enjoy.<br/>
+''Player'': '''news'''<br/>
+Nelly: As if anything you'd get to hear, could be considered new.<br/>
+''Player'': '''[[Carlin]]'''<br/>
+Nelly: Carlin lost interest in this place quite fast.<br/>
+''Player'': '''[[Edron]]'''<br/>
+Nelly: What are you suggesting? What do you know ... No, you can't know anything at all. Just forget it.<br/>
+''Player'': '''[[Svargrond]]'''<br/>
+Nelly: Yes, that's Svargrond. Welcome to the end of the world.<br/>
+''Player'': '''[[Thais]]'''<br/>
+Nelly: Thais has no affairs here.<br/>
+''Player'': '''[[Venore]]'''<br/>
+Nelly: I wonder if things were better if Venore ran the mining operations.<br/>
+''Player'': '''Port Hope'''<br/>
+Nelly: It probably would be even better to be in that backwater town than here.<br/>
+''Player'': '''[[Dwarfs|dwarf]]'''<br/>
+Nelly: It seems even the dwarfs know better than to try their luck here.<br/>
+''Player'': '''[[Elves|elf]]'''<br/>
+Nelly: The elves are of no great help here. They prefer to stay in warmer climates.<br/>
+''Player'': '''potion'''<br/>
+Nelly: We offer health, spirit and mana potions in up to four sizes: normal, strong, great and ultimate. Ask me for a {trade} to see my offers.<br/>
+''Player'': '''[[yeti]]'''<br/>
+Nelly: The locals have so many superstitions, who can tell what's the truth and what is a myth.<br/>
+''Player'': '''[[chakoya]]'''<br/>
+Nelly: Those chakoyas are hopefully just a local myth.<br/>
+''Player'': '''cult'''<br/>
+Nelly: There were several strange people passing through the city some months ago. As far as I heard, they headed to the west and probably died in the cold.<br/>
+''Player'': '''[[jarl]]'''<br/>
+Nelly: The local authority and the first man here. He seems quite reasonable for a northman to me.<br/>
+''Player'': '''barbarian'''<br/>
+Nelly: Those barbarians are just ruffians with no manners.<br/>
+''Player'': '''raiders'''<br/>
+Nelly: Who cares, I would not be that stupid to leave this frozen town anyway.<br/>
+''Player'': '''[[Formorgar Mines|mines]]'''<br/>
+Nelly: The loss of the mines doomed this place to complete insignificance.<br/>
+''Player'': '''Chyll'''<br/>
+Nelly: I think that's how the natives call the wind.<br/>
+''Player'': '''[[Nibelor]]'''<br/>
+Nelly: I am not sure if it's a real place. Perhaps it's only some myth. Who knows or cares?<br/>
+''Player'': '''[[years of serpents]]'''<br/>
+Nelly: If only these sea serpents had never disappeared.<br/>
+''Player'': '''how are you?'''<br/>
+Nelly: What do you know that makes you asking??<br/>
+''Player'': '''bye'''<br/>
+Nelly: Good bye, ''Player''.}}
+
+== About mail system==
+{{Infobox Transcript|
+''Player'': '''sell''' or '''offer'''<br/>
+Nelly: I sell parcels, letters, health potions, mana potions and runes.<br/>
+''Player'': '''post''' or '''mailbox'''<br/>
+Nelly: With our mail system you can send '''{letters}''' and '''{parcels}''' to other Tibians. I can give you detailed '''{information}''' or sell letters and parcels to you if you ask me for a '''{trade}'''.<br/>
+''Player'': '''letter'''<br/>
+Nelly: If you want to buy a letter, ask me for a '''{trade}'''. Or do you want me to explain how letters work?<br/>
+''Player'': '''yes'''<br/>
+Nelly: With a letter you can send a message to another Tibian's '''{depot}'''. If you want to send it to 'Ben' in 'Thais', use the letter - so that a form opens - and write 'Ben' in the first line and 'Thais' in the second line. Write your message below that. ...<br/>
+''Player'': '''information''' or '''Help'''<br/>
+Nelly: I can explain the '''{mail}''' system to you, or how '''{parcels}''' and '''{letters}''' work. If you want to buy something, ask me for a '''{trade}'''.}}

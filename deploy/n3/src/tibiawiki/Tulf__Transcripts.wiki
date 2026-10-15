@@ -1,0 +1,31 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+Tulf: Hiho ''Player''! <mumbles> What's {up}?<br />
+''Player'': '''up / job'''<br />
+Tulf: I'm the captain of the [[Emperor Kruzak|emperor]]'s personal bodyguards.<br />
+''Player'': '''bodyguards'''<br />
+Tulf: We keep up law and order here.<br />
+''Player'': '''name'''<br />
+Tulf: My name is Tulf Beardweaver, son of Earth from the [[Dragoneaters]].<br />
+''Player'': '''mines'''<br />
+Tulf: The mines aren't meant for foreigners. The miners there have enough trouble.<br />
+''Player'': '''dungeons'''<br />
+Tulf: I despise the habit to challenge the prisoners of [[Dwacatra]] or to provoke the boys in the mines.<br />
+''Player'': '''monsters'''<br />
+Tulf: I doubt anyone can make it through our lines of defence.<br />
+''Player'': '''poem'''<br />
+Tulf: Sorry, I'm on duty!<br />
+''Player'': '''time'''<br />
+Tulf: It's 1:28 pm right now.<br />
+''Player'': '''dwarfs'''<br />
+Tulf: If you go to a dwarven city, do as the dwarfs do.<br />
+''Player'': '''troubles'''<br/>
+Tulf: The mines are raided again and again by the bandits of the [[Horned Fox]].<br/>
+''Player'': '''[[Horned Fox]]'''<br />
+Tulf: It's a renegade minotaur who has a hidden lair somewhere near our mines.<br />
+''Player'': '''lair'''<br />
+Tulf: The lair of the Horned Fox is surely well-guarded and even better hidden.<br />
+''Player'': '''bye'''<br />
+Tulf: Yeah, bye ''Player''.
+}}
+[[Category:Transcripts]]

@@ -4,6 +4,15 @@
     "npcs": [
         {
             "name": "Morax",
+            "ours": [
+                "dream",
+                "dreams",
+                "morax",
+                "shiversleeps",
+                "tea",
+                "terror",
+                "waters"
+            ],
             "file": "morax.lua",
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Roshamuul/Upper_Roshamuul/Morax.txt; copy in deploy/n3/src/roshamuul): his plain topics (P0-G2); tea, cup, leaves, spoon, terrors, killed, ancient, dream, give, waters, water, guardian and pendulum are his quest code",
             "greet": "Chrzzz.... {tea}... hm? Oh - hello...",
@@ -19,7 +28,7 @@
                     "words": [
                         "name"
                     ],
-                    "text": "...Morax. ...zzz ...Astrolabius."
+                    "text": "...{Morax}. ...zzz ...Astrolabius."
                 },
                 {
                     "words": [
@@ -33,14 +42,14 @@
                         "quest",
                         "task"
                     ],
-                    "text": "Yes... zzz tea...<mumble> the terror... the ancient <mumble>... the waters..."
+                    "text": "Yes... zzz {tea}...<mumble> the {terror}... the ancient <mumble>... the {waters}..."
                 },
                 {
                     "words": [
                         "roshamuul",
                         "city"
                     ],
-                    "text": "The Heart of Midnight... <mumble> so beautiful... dream."
+                    "text": "The Heart of Midnight... <mumble> so beautiful... {dream}."
                 },
                 {
                     "words": [
@@ -91,7 +100,7 @@
                     "words": [
                         "essence of dread"
                     ],
-                    "text": "Gist of dark dreams... used <mumble> interrogation of test subjects <mumble> strong hallucinations <mumble> poison."
+                    "text": "Gist of dark {dreams}... used <mumble> interrogation of test subjects <mumble> strong hallucinations <mumble> poison."
                 },
                 {
                     "words": [
@@ -103,12 +112,17 @@
                     "words": [
                         "guardians"
                     ],
-                    "text": "Used to ward off pests... Now, without masters... grown wild, feral... multiplied... Waters soiled... ...\nGuardian shiversleeps must be transformed back. But many others there now... dangerous."
+                    "text": "Used to ward off pests... Now, without masters... grown wild, feral... multiplied... {Waters} soiled... ...\nGuardian {shiversleeps} must be transformed back. But many others there now... dangerous."
                 }
             ]
         },
         {
             "name": "Morax (Dream)",
+            "ours": [
+                "city",
+                "help",
+                "sandomo"
+            ],
             "file": "morax_dream.lua",
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Roshamuul/Upper_Roshamuul/Morax_Dream.txt; copy in deploy/n3/src/roshamuul): the dreaming Morax's plain topics (P0-G2); parched, yes, no, pendulum and trick are his quest code",
             "skipTest": true,
@@ -124,7 +138,7 @@
                     "words": [
                         "city"
                     ],
-                    "text": "This must have been some settlement of importance, I imagine. I wonder why the demons are here - oh well, the items we're cataloguing will help find out."
+                    "text": "This must have been some settlement of importance, I imagine. I wonder why the demons are here - oh well, the items we're cataloguing will {help} find out."
                 },
                 {
                     "words": [
@@ -148,7 +162,7 @@
                     "words": [
                         "help"
                     ],
-                    "text": "Ah, I believe you are the assistant brother Sandomo promised me? You can start by cataloguing the artefacts. Fetch some more; all you can find, in fact."
+                    "text": "Ah, I believe you are the assistant brother {Sandomo} promised me? You can start by cataloguing the artefacts. Fetch some more; all you can find, in fact."
                 },
                 {
                     "words": [
@@ -167,7 +181,7 @@
                         "mine",
                         "mines"
                     ],
-                    "text": "Ah, yes. No doubt they mined some valuable ore or so. But why they abandoned the mines and their city, I wonder."
+                    "text": "Ah, yes. No doubt they mined some valuable ore or so. But why they abandoned the mines and their {city}, I wonder."
                 },
                 {
                     "words": [
@@ -209,6 +223,12 @@
         },
         {
             "name": "Dream Butterfly",
+            "ours": [
+                "dance",
+                "dream",
+                "lost",
+                "sing"
+            ],
             "file": "dream_butterfly.lua",
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Roshamuul/Upper_Roshamuul/Dream_Butterfly.txt; copy in deploy/n3/src/roshamuul): its plain topics (P0-G2); the words of its four tasks (mission, help, horrors, fears, fear, again, mend, free, soothe, pan) are not among them",
             "greet": "Hello, stranger, stranger, stranger...",
@@ -217,7 +237,7 @@
                     "words": [
                         "name"
                     ],
-                    "text": "A dream we are, all are, dear dream; dear, dream."
+                    "text": "A {dream} we are, all are, dear dream; dear, dream."
                 },
                 {
                     "words": [
@@ -253,26 +273,26 @@
                     "words": [
                         "sing"
                     ],
-                    "text": "Secret, secret... the melody we hum, we hum, for the dance, the dance. You cannot hear it, alas, alas."
+                    "text": "Secret, secret... the melody we hum, we hum, for the {dance}, the dance. You cannot hear it, alas, alas."
                 },
                 {
                     "words": [
                         "morax"
                     ],
-                    "text": "Ah, ah, lost his way, gone astray, fell a prey, fell a prey to the dark."
+                    "text": "Ah, ah, {lost} his way, gone astray, fell a prey, fell a prey to the dark."
                 },
                 {
                     "words": [
                         "sand"
                     ],
-                    "text": "The dream sand, the sand, is in the waters, the waters of the mountain river, quiver, shiver ..."
+                    "text": "The {dream} sand, the sand, is in the waters, the waters of the mountain river, quiver, shiver ..."
                 },
                 {
                     "words": [
                         "blossoms",
                         "blossom"
                     ],
-                    "text": "Listen! The blossoms like fine water spray, they live alone near a water or bay, and a strange thing, an eerie song they sing!"
+                    "text": "Listen! The blossoms like fine water spray, they live alone near a water or bay, and a strange thing, an eerie song they {sing}!"
                 }
             ]
         }

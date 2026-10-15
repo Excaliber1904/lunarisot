@@ -1,0 +1,30 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+Dove: Be greeted, noble ''Player'' and welcome to the post office.<br />
+''Player'': '''office'''<br />
+Dove: I am responsible for this post office. If you have questions about the mail system or the depots, just ask me.<br />
+''Player'': '''post'''<br />
+Dove: With our mail system you can send letters and parcels to other Tibians. I can either explain how letters and parcels work or sell them to you if you ask me for a trade.<br />
+''Player'': '''Thais''' / '''Carlin'''<br />
+Dove: All cities are covered by our mail system.<br />
+''Player'': '''King Tibianus'''<br />
+Dove: Even the king can be reached by the mail system.<br />
+''Player'': '''job'''<br />
+Dove: I am responsible for this post office. If you have questions about the mail system or the depots, just ask me.<br />
+''Player'': '''name'''<br />
+Dove: My name is Dove.<br />
+''Player'': '''Dove'''<br />
+Dove: Yes, like the bird. <giggles><br />
+''Player'': '''news'''<br />
+Dove: Well, there are rumours about the swampelves and the amazons, as usual.<br />
+''Player'': '''amazons'''<br />
+Dove: These women are renegades from Carlin, and one of their hidden villages or hideouts might be in the swamp.<br />
+''Player'': '''Ferumbras'''<br />
+Dove: Try to contact him by mail.<br />
+''Player'': '''Excalibug'''<br />
+Dove: If i find it in an undeliverable parcel, I will contact you.<br />
+''Player'': '''parcel'''<br />
+Dove: If you want to buy a parcel, ask me for a trade. Or do you want me to explain how parcels work?<br />
+''Player'': '''time'''<br />
+Dove: Now it's 1:40 pm.
+}}

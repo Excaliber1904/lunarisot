@@ -1,0 +1,27 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+[[Murim]]: Hello and welcome to the [[Farmine]] bank and post office, ''Player''!<br />
+''Player'': '''farmine'''<br />
+Murim: A promising project for [[Kazordoon]].<br />
+''Player'': '''kazordoon'''<br />
+Murim: I hope this new project lets Kazordoon prosper. Half of my family is involved in Farmine one way or another. If things turn out well, we will earn a hefty sum of money.<br />
+''Player'': '''mission'''<br />
+Murim: My only mission is to keep this little office running.<br />
+''Player'': '''[[Excalibug]]'''<br />
+Murim: A weapon of pure power - or a weapon of pure imagination. Who knows?<br />
+''Player'': '''dwarf'''<br />
+Murim: Ah, my proud brothers and sisters. Only dwarfs could succeed with such an immense tunnelling project.<br />
+''Player'': '''[[Ongulf]]'''<br />
+Murim: Now he is one-of-a-kind and a born leader.<br />
+''Player'': '''[[Esrik]]'''<br />
+Murim: If he only stopped bugging Ongulf about resources. We've already spent too much money on things that yield no immediate profit. ...<br />
+Murim: But in the end, only profit will convince the imperial mining guild to continue their support.<br />
+''Player'': '''mining guild'''<br />
+Murim: It took my three weeks with almost no sleep to do all the paperwork for my business permission, but it was worth it! ...<br />
+Murim: The guild is sticking to the old traditions and that is a good thing for sure.<br />
+''Player'': '''[[elves]]'''<br />
+Murim: Luckily we're far away from them.<br />
+''Player'': '''bye'''<br />
+Murim: Bye.<br />
+}}
+[[Category:Transcripts]]

@@ -398,6 +398,28 @@ foreach ($groups[$group]['npcs'] as $base => $cfg) {
 	$luaLines[$cfg['name']] = $lines;
 }
 
+// the keyword highlights (owner D108; playtest chat A, part A2): CipSoft's marks where TibiaWiki records the line, else
+// the NPC's own words (tools/npc-audit/n3-marks-lib.php); n3-apply refuses a spec without them. The quest tests' lines
+// below are the marked ones, as the NPCs say them.
+require_once dirname(__DIR__, 2) . '/tools/npc-audit/n3-marks-lib.php';
+[$spec, $markProblems] = n3m_mark_spec($spec, dirname(__DIR__, 2));
+foreach ($markProblems as $mp) {
+	fwrite(STDERR, "highlights: $mp\n");
+}
+$luaLines = [];
+foreach ($spec['npcs'] as $e) {
+	$lines = [];
+	foreach ($e['keywords'] as $kw) {
+		$lines[] = [$kw['words'][0], $kw['text']];
+		foreach ($kw['children'] ?? [] as $i => $child) {
+			if ($i > 0) {
+				$lines[] = [$kw['words'][0], $kw['text']];
+			}
+			$lines[] = [$child['words'][0], $child['text']];
+		}
+	}
+	$luaLines[$e['name']] = $lines;
+}
 $json = json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
 file_put_contents(__DIR__ . "/{$groups[$group]['spec']}.json", $json);
 

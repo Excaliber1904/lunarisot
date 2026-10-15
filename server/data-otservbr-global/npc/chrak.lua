@@ -59,7 +59,7 @@ local function creatureSayCallback(npc, creature, type, message)
 	if MsgContains(message, "battle") then
 		if player:getStorageValue(TheNewFrontier.Questline) == 24 then
 			npcHandler:say({
-				"Zo you want to enter ze arena, you know ze rulez and zat zere will be no ozer option zan deaz or victory?",
+				"Zo you want to enter ze arena, you know ze {rulez} and zat zere will be no ozer option zan deaz or victory?",
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 1)
 		end

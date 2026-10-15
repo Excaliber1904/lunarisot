@@ -208,16 +208,16 @@ end
 function L.opening()
 	return {
 		-- The Way to Yalahar
-		talk("Wyrdin", "hi", "Hello, what brings you here?"),
+		talk("Wyrdin", "hi", "Hello, what brings you {here}?"),
 		talk("Wyrdin", "mission", "There is indeed something that needs our attention. In the far north, a new city named Yalahar has been discovered."),
-		talk("Timothy", "hi", "Oh, hello! It's a pleasure to see a visitor from the continent."),
+		talk("Timothy", "hi", "Oh, hello! It's a pleasure to see a {visitor} from the continent."),
 		talk("Timothy", "research notes", "Oh, you are the contact person of the academy? Here are the notes"),
 		act("Timothy hands over the notes", function(t, bot)
 			t.check(bot:getItemCount(9171) == saved.items[9171] + 1 and storage(bot, S.TheWayToYalahar) == 2, "Timothy gave the research notes with his first words (TheWayToYalahar 2)")
 		end),
 		talk("Timothy", "yes", "Excellent! You will find Palimuth near the entrance of the city centre."),
 		talk("Timothy", "research notes", "You've already received my notes."),
-		talk("Wyrdin", "hi", "Hello, what brings you here?"),
+		talk("Wyrdin", "hi", "Hello, what brings you {here}?"),
 		talk("Wyrdin", "mission", "Did you bring the papers I asked you for?"),
 		talk("Wyrdin", "yes", "Oh marvellous, please excuse me. I need to read this text immediately."),
 		act("Wyrdin's reward", function(t, bot)
@@ -228,7 +228,7 @@ function L.opening()
 
 		-- Mission 01: Something Rotten
 		talk("Palimuth", "hi", "Greetings."),
-		talk("Palimuth", "job", "I'm an Augur of the city of Yalahar."),
+		talk("Palimuth", "job", "I'm an Augur of the city of {Yalahar}."),
 		talk("Palimuth", "mission", "You probably heard that we have numerous problems in different quarters of our city."),
 		talk("Palimuth", "yes", "I'm pleased to hear that. We rarely meet outsiders that care about our problems."),
 		talk("Palimuth", "mission", "I hope your first mission will not scare you off."),

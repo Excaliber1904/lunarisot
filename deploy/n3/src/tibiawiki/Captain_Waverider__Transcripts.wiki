@@ -1,0 +1,100 @@
+{{Infobox Transcript|
+Player: hi<br>
+Captain Waverider: Greetings, daring adventurer. If you need a '''passage''', let me know.<br>
+
+Player: passage<br>
+Captain Waverider: <sigh> I knew someone else would claim all the treasure someday. But at least it will be you and not some greedy and selfish person. For a small fee of 200 gold pieces I will sail you to your rendezvous with fate. Do we have a deal?<br>
+
+Player: no<br>
+Captain Waverider: As you wish. Wealth isn't good for everyone of course. Some prefer a simple life.<br>
+
+Player: cult<br>
+Captain Waverider: Well, there are rumours you know ... If you anger the wrong person, you could wake up the next day with some curse upon you, or even worse, vanish without a trace.<br>
+
+Player: quara<br>
+Captain Waverider: The quara pose a constant threat. They raid ships and our town alike and know no mercy in their bloodlust.<br>
+
+Player: pirate<br>
+Captain Waverider: Ah, pirates ... you know, most pirates are only bandits today. Only the young Striker has the heart on the right place. In former times, pirates were the nobility of the seas ...<br>
+Captain Waverider: They stole from the rich and gave it to the poor. Of course only that portion of the plunders that they did not hide on Treasure Island. Oh no! I should not have said that.<br>
+
+Player: voodoo<br>
+Captain Waverider: Uhm, that is nothing someone should talk or even think about.<br>
+
+Player: job<br>
+Captain Waverider: Oh I do nothing of importance. I mind my own business, catch a fish now and then, and try to find some riches on Treasure Island ... oops, I guess I should not have mentioned that.<br>
+
+Player: Raymond Striker<br>
+Captain Waverider: That young fellow is not as bad as the authorities want us to believe. All the cruel things that are accredited to him were actually done by other pirates. Actually there are two kinds of pirates ...<br>
+Captain Waverider: The ones around the young Striker see themselves as some sort of freedom fighters. They don't kill without need and show no unnecessary cruelty. But there are other pirates that kill and burn. No one knows where they come from or from where they operate.<br>
+
+Player: Chondur<br>
+Captain Waverider: He knows many things that others don't even understand rudimentary. And he's a nice and helpful person if treated with respect.<br>
+
+Player: Thais<br>
+Captain Waverider: A rough place with rough people as far as I have heard.<br>
+
+Player: Venore<br>
+Captain Waverider: You are nothing without money in Venore. On the other hand, with all the treasures of Treasure Island you could be king over there. Oops, I should not mention Treasure Island. You better forget what I just said.<br>
+
+Player: king<br>
+Captain Waverider: The king is enormously rich. His wealth is only dwarfed by the treasures of Treasure Island ... Oops, I guess I should not have mentioned that.<br>
+
+Player: sugar<br>
+Captain Waverider: We ship lots of sugar to the continent.<br>
+
+Player: rum<br>
+Captain Waverider: Can you imagine a sailor without rum?<br>
+
+Player: governor<br>
+Captain Waverider: I did never feel the need for a governor but I don't mind having him around here either.<br>
+
+Player: Eleonore<br>
+Captain Waverider: What a charming young lady! Of course you have to be incredibly rich to win the heart of this true beauty ...<br>
+Captain Waverider: If I were younger, I'd unearth the treasures of Treasure Island and then try to win her heart. Uhm, did I just mention Treasure Island? Just forget about it please.<br>
+
+Player: Liberty Bay<br>
+Captain Waverider: Just like me the city has seen its best days already.<br>
+
+Player: Carlin<br>
+Captain Waverider: This city is too far away to care about.<br>
+
+Player: Isolde<br>
+Captain Waverider: A pretty young lady. I often see her strolling along the beach - alone and lost in thought.<br>
+
+Player: Theodore Loveless<br>
+Captain Waverider: He has tried to send me bribes to find out the secret location of Treasure Island. But old Captain Waverider is too smart to reveal it to greedy people.<br>
+
+Player: Tristan<br>
+Captain Waverider: Some young knight who is responsible for the guards and the training of knights.<br>
+
+Player: Ferumbras<br>
+Captain Waverider: As legend has it, he has hidden some of his magical treasures on Treasure Island. Oh my, I should not mention Treasure Island in front of strangers.<br>
+
+Player: Explorer Society<br>
+Captain Waverider: They do many expeditions and such. I guess it's only a matter of time until they even find Treasure Island. Oops, I'm an old fool who should mind his words.<br>
+
+Player: treasure island<br>
+Captain Waverider: Well, well, Treasure Island is the place where all pirates have hidden their treasures in the last decades. Most of them never returned to reclaim them ...<br>
+Captain Waverider: Sadly I'm too old to dig deep and diligent enough to earn all that wealth that is hidden there. But ... Now that I think about it you might have the energy to unearth a fortune there ...<br>
+Captain Waverider: I tell you what, since you seem a honest and nice person, I consider you worthy of all that gold hidden there. Just ask me for a '''passage''', and for a small fee I will bring you to that secret isle.<br>
+
+Player: plantations<br>
+Captain Waverider: I don't know much about those plantations.<br>
+
+Player: Admiral Wyrmslicer<br>
+Captain Waverider: He is the living proof that even Thaians can become good sailors.<br>
+
+Player: natives<br>
+Captain Waverider: Yes, that's what they call us, the descendants of the first settlers. And of course we are native here.<br>
+
+Player: Excalibug<br>
+Captain Waverider: Rumour has it that old Captain Blackbeard found it in a dead sea serpent once and hid it on Treasure Island. Oh my, why can't I keep my mouth shut about Treasure Island.<br>
+
+Player: klabautermen<br>
+Captain Waverider: Of course I know about klabautermen. They are little spirits that are invisible most of the time. They live on ships and haunt those that they don't like. If you befriend a klabauterman though, he might become an useful ally.<br>
+
+Player: bye<br>
+Captain Waverider: Good bye.<br>
+}}
+[[Category:Transcripts]]

@@ -4,6 +4,7 @@
     "npcs":  [
                  {
                      "name":  "Old Rock Boy",
+                     "ours": ["cut","deeplings","gems","god","guardians","library","pits","qjell","rock","rogue"],
                      "source":  "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Gray_Beach/Old_Rock_Boy.txt)",
                      "greet":  "Greetings traveller! I wonder what brings you here. I really do. Are you here to help us maybe? Or do you want the latest news perhaps? I really wonder.",
                      "farewell":  "You are leaving so soon? Well, alright.",
@@ -13,7 +14,7 @@
                                           "words":  [
                                                         "name"
                                                     ],
-                                          "text":  "We are the Rock Boys. I am Old Rock Boy. The one over there is Rock Steady, not a very \u0027amusing\u0027 fellow, and that guy at the other end of the beach is Alternative."
+                                          "text":  "We are the {Rock} Boys. I am Old Rock Boy. The one over there is Rock Steady, not a very \u0027amusing\u0027 fellow, and that guy at the other end of the beach is Alternative."
                                       },
                                       {
                                           "words":  [
@@ -32,7 +33,7 @@
                                                         "qjell",
                                                         "god"
                                                     ],
-                                          "text":  "The only thing I know about this is that their god-king Qjell is the one that made the Deeplings what they are. Supposedly Qjell led them out of the dark and \u0027into the light\u0027. ...\nWhether he is a superstition or a real part of their history is beyond my knowledge."
+                                          "text":  "The only thing I know about this is that their god-king Qjell is the one that made the {Deeplings} what they are. Supposedly Qjell led them out of the dark and \u0027into the light\u0027. ...\nWhether he is a superstition or a real part of their history is beyond my knowledge."
                                       },
                                       {
                                           "words":  [
@@ -45,13 +46,13 @@
                                                         "heart of the sea",
                                                         "gems"
                                                     ],
-                                          "text":  "There once was a dark red ruby, the creatures of the deep called \u0027Heart of the Sea\u0027. It was lost over the centuries, however. ...\nAlthough quite primitive, this stone was cut in the vortexes of the sea in a most unusual way. Its distinctive shape was no coincidence, however. ...\nMaybe it was something they used to activate a mechanism of some sort. I believe the \u0027sacrifice\u0027 of the heart to their god is only a metaphor. I know where you could mine some rough red gems, though. You should mark the \u0027Blue Grotto\u0027 on your map - here."
+                                          "text":  "There once was a dark red ruby, the creatures of the deep called \u0027Heart of the Sea\u0027. It was lost over the centuries, however. ...\nAlthough quite primitive, this stone was {cut} in the vortexes of the sea in a most unusual way. Its distinctive shape was no coincidence, however. ...\nMaybe it was something they used to activate a mechanism of some sort. I believe the \u0027sacrifice\u0027 of the heart to their {god} is only a metaphor. I know where you could mine some rough red gems, though. You should mark the \u0027Blue Grotto\u0027 on your map - here."
                                       },
                                       {
                                           "words":  [
                                                         "cut"
                                                     ],
-                                          "text":  "It is possible to cut gems with the power of water. If you can find a vortex or drift down there strong enough to make stones break and swirl, put a rough red gem right into it. ...\nIf you can get it back out, the stone should look like a fine gem - closely resembling what the Deeplings called their \u0027Heart of the Sea\u0027. I know of a strong vortex where you could do that, on your map it should be right - there."
+                                          "text":  "It is possible to cut {gems} with the power of water. If you can find a vortex or drift down there strong enough to make stones break and swirl, put a rough red gem right into it. ...\nIf you can get it back out, the stone should look like a fine gem - closely resembling what the {Deeplings} called their \u0027Heart of the Sea\u0027. I know of a strong vortex where you could do that, on your map it should be right - there."
                                       },
                                       {
                                           "words":  [
@@ -63,19 +64,19 @@
                                           "words":  [
                                                         "rogue"
                                                     ],
-                                          "text":  "The inner temples of the Deeplings, the library and their sanctums where once guarded by the three highest ranked warriors of the deep. They went rogue a long time ago and are constantly amassing new forces in their pits deep in the black depths."
+                                          "text":  "The inner temples of the {Deeplings}, the {library} and their sanctums where once guarded by the three highest ranked warriors of the deep. They went rogue a long time ago and are constantly amassing new forces in their {pits} deep in the black depths."
                                       },
                                       {
                                           "words":  [
                                                         "pits"
                                                     ],
-                                          "text":  "I know there must be at least three training pits where the battle leaders of the Deeplings can be found. ...\nIf they are really dragged away from what was once a great culture, they will start amassing their core forces right there. ...\nIf you can find one of the rogue guardians of Qjell and defeat him... well that would certainly be a massive blow to their invasion plans. You should be able to reach from this area on your map - right there."
+                                          "text":  "I know there must be at least three training pits where the battle leaders of the {Deeplings} can be found. ...\nIf they are really dragged away from what was once a great culture, they will start amassing their core forces right there. ...\nIf you can find one of the rogue {guardians} of {Qjell} and defeat him... well that would certainly be a massive blow to their invasion plans. You should be able to reach from this area on your map - right there."
                                       },
                                       {
                                           "words":  [
                                                         "guardians"
                                                     ],
-                                          "text":  "The inner temples of the Deeplings, the library and their sanctums where once guarded by the three highest ranked warriors of the deep. They went rogue a long time ago and are constantly amassing new forces in their pits deep in the black depths."
+                                          "text":  "The inner temples of the {Deeplings}, the {library} and their sanctums where once guarded by the three highest ranked warriors of the deep. They went {rogue} a long time ago and are constantly amassing new forces in their {pits} deep in the black depths."
                                       },
                                       {
                                           "words":  [
@@ -98,6 +99,7 @@
                  },
                  {
                      "name":  "Kizar",
+                     "ours": ["bard"],
                      "source":  "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Various/Kizar.txt)",
                      "greet":  "Greetings, brave adventurer!",
                      "keywords":  [
@@ -111,55 +113,55 @@
                                           "words":  [
                                                         "job"
                                                     ],
-                                          "text":  "I\u0027m kind of a butler of the First Dragon. I used to be a bard but I decided I needed a job change."
+                                          "text":  "I\u0027m kind of a {butler} of the First {Dragon}. I used to be a {bard} but I decided I needed a job change."
                                       },
                                       {
                                           "words":  [
                                                         "butler"
                                                     ],
-                                          "text":  "He has no unreasonable demands so the job is acceptable. Sometimes he\u0027s moody and some of his demands are strange, especially the deliveries he orders now and then. ...\nWell, rich and eccentric people are all the same, be they humans or dragons."
+                                          "text":  "He has no unreasonable demands so the {job} is acceptable. Sometimes he\u0027s moody and some of his demands are strange, especially the {deliveries} he orders now and then. ...\nWell, rich and eccentric people are all the same, be they humans or dragons."
                                       },
                                       {
                                           "words":  [
                                                         "deliveries"
                                                     ],
-                                          "text":  "The boss has some kind of agreement with the amazons of the Green Claw Swamp. They sent us all the goods we need."
+                                          "text":  "The boss has some kind of agreement with the amazons of the Green Claw Swamp. They sent us all the {goods} we need."
                                       },
                                       {
                                           "words":  [
                                                         "goods"
                                                     ],
-                                          "text":  "For a while they tried to train local wasps for deliveries, but later on they preferred to assign them to dragons."
+                                          "text":  "For a while they tried to train local wasps for {deliveries}, but later on they preferred to assign them to dragons."
                                       },
                                       {
                                           "words":  [
                                                         "bard"
                                                     ],
-                                          "text":  "Yes, I travelled from town to town to perform my songs - sometimes for the populace, sometimes for the nobility. But eventually it took its toll on me."
+                                          "text":  "Yes, I travelled from town to town to perform my songs - sometimes for the populace, sometimes for the nobility. But eventually it took its {toll} on me."
                                       },
                                       {
                                           "words":  [
                                                         "toll"
                                                     ],
-                                          "text":  "There is always this pressure and the possibility of failure. Also, there is a good chance that people hold you - a travelling stranger - responsible for everything from weather to bad harvests."
+                                          "text":  "There is always this pressure and the possibility of failure. Also, there is a good chance that people hold you - a travelling stranger - {responsible} for everything from weather to bad harvests."
                                       },
                                       {
                                           "words":  [
                                                         "responsible"
                                                     ],
-                                          "text":  "I couldn\u0027t stand the pressure anymore and decided I\u0027d prefer working for a dragon."
+                                          "text":  "I couldn\u0027t stand the pressure anymore and decided I\u0027d prefer working for a {dragon}."
                                       },
                                       {
                                           "words":  [
                                                         "dragon"
                                                     ],
-                                          "text":  "Yes he hired me as his butler so to say. He is a real pain sometimes and requires me to bath in hot water - along with loads of vegetables. However, he is also not worse than my boss before him."
+                                          "text":  "Yes he hired me as his {butler} so to say. He is a real pain sometimes and requires me to bath in hot water - along with loads of vegetables. However, he is also not worse than my boss before him."
                                       },
                                       {
                                           "words":  [
                                                         "thais"
                                                     ],
-                                          "text":  "I was born and raised there. Later I travelled the whole world as a bard."
+                                          "text":  "I was born and raised there. Later I travelled the whole world as a {bard}."
                                       },
                                       {
                                           "words":  [

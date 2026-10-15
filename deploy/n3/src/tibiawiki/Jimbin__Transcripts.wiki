@@ -1,0 +1,41 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br/>
+Jimbin: Talking to me, ''Player''?<br>
+''Player'': '''hi Jimbin'''<br/>
+Jimbin: Welcome to the [[Jolly Axeman]], have a good time, ''Player''!<br>
+''Player'': '''army'''<br/>
+Jimbin: I supply the army with dwarfish beer to keep morals high.<br>
+''Player'': '''food'''<br/>
+Jimbin: Ask my wife Maryza for food.<br>
+''Player'': '''drink or offer'''<br/>
+Jimbin: I can offer you beer... or water if you are sick. If you'd like to see my offers, ask me for a trade.<br>
+''Player'': '''general'''<br/>
+Jimbin: The general is a fine man. Can drink as much as he wants and still is sober.<br>
+''Player'': '''book''' / '''cookbook'''<br/>
+Jimbin: The [[cookbook]]? It belongs to Maryza. I think she has a few copies for sale.<br>
+''Player'': '''job''' or '''tavern'''<br/>
+Jimbin: I'm runing the [[Jolly Axeman]] together with my wife [[Maryza]].<br>
+''Player'': '''[[Tibianus|king]]'''<br/>
+Jimbin: The king orders huge amounts of mushroombeer for festivities.<br>
+''Player'': '''name'''<br/>
+Jimbin: I am Jimbin Luckythroat, son of Earth, from the [[Molten Rock]].<br>
+''Player'': '''Tibia'''<br/>
+Jimbin: The Tibia our race was born into was even more fierce than the world you young ones know.<br>
+''Player'': '''time'''<br/>
+Jimbin: It is about 12:28 pm.<br>
+''Player'': '''[[Excalibug]]'''<br/>
+Jimbin: Actually I belive it's more than a taverntale.<br>
+''Player'': '''[[Ferumbras]]'''<br/>
+Jimbin: Hah! He never dares to trespass our realm.<br>
+''Player'': '''[[Carlin]]'''<br/>
+Jimbin: Silly town. Alcohol is forbidden there and elves visit this town quite often, what certainly suggests nothing good about a town, jawoll.<br>
+''Player'': '''[[Thais]]'''<br/>
+Jimbin: Bah! Humans, can't stand a drink, jawoll.<br>
+''Player'': '''[[Maryza]]'''<br/>
+Jimbin: She's a fine cook; likes it bloddy, though. Humans call her Bloody Mary, but don't mention that to her if you're smart.<br>
+''Player'': '''news''' or '''rumour''' or '''rumor'''<br/>
+Jimbin: Oh well, many hidden places of ancient times appear seemingly out of nowhere in these times.<br>
+''Player'': '''bye'''<br/>
+Jimbin: Come back if you enjoyed my tavern, if not ... well, get eaten by a dragon, jawoll.
+}}
+[[Category:Transcripts]]

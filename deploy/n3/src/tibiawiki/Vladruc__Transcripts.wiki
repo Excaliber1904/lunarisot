@@ -1,0 +1,47 @@
+{{Infobox Transcript
+|''Player'': '''hi'''<br/>
+[[Vladruc]]: I am Vladruc Urghain and welcome you, ''Player'', to my {house}.<br/>
+''Player'': '''help'''<br/>
+Vladruc: I am sorry, but I can't be of much assistance to you.<br/>
+''Player'': '''job''' / '''house'''<br/>
+Vladruc: I am a humble merchant of little importance to the beautiful Venore.<br/>
+''Player'': '''name'''<br/>
+Vladruc: I am Vladruc Urghain. Welcome to my house!<br/>
+''Player'': '''time'''<br/>
+Vladruc: It is 2:42 pm.<br/>
+''Player'': '''king'''<br/>
+Vladruc: I am of noble blood myself. I have been so long master that none other should be master of me.<br/>
+''Player'': '''magic'''<br/>
+Vladruc: Magic is a tool to be mastered.<br/>
+''Player'': '''Tibia'''<br/>
+Vladruc: What a wonderful world we do live in ... so full of life.<br/>
+''Player'': '''army'''<br/>
+Vladruc: The Thaian garrison serves its purpose very well.<br/>
+''Player'': '''undead'''<br/>
+Vladruc: It is not dead, which can eternal lie, and in strange aeons, even death may die.<br/>
+''Player'': '''books'''<br/>
+Vladruc: These companions have been good friends and teachers to me.<br/>
+''Player'': '''blood'''<br/>
+Vladruc: I like blood ... only the color, that is, of course ... <chuckles><br/>
+''Player'': '''coffin'''<br/>
+Vladruc: The final resting place for all of us, isn't it?<br/>
+''Player'': '''dungeon'''<br/>
+Vladruc: Such lovely places, unjustly shunned by the people.<br/>
+''Player'': '''necromants'''<br/>
+Vladruc: Death is the final frontier. Necromancers boldly go, where no one has gone before.<br/>
+''Player'': '''vampires'''<br/>
+Vladruc: Please don't talk about such creatures. You are scaring me.<br/>
+''Player'': '''monsters'''<br/>
+Vladruc: Oh yes, the children of the night ... you dwellers in the city cannot enter into the feelings of the hunter.<br/>
+''Player'': '''[[Ferumbras]]'''<br/>
+Vladruc: You think he is of ancient evil? Little you know about ancientness or evilness.<br/>
+''Player'': '''[[Excalibug]]'''<br/>
+Vladruc: A terrifying weapon if it does exist at all.<br/>
+''Player'': '''[[Thais]]'''<br/>
+Vladruc: Sadly only through books I have come to know your great [[Thais]], and to know her is to love her.<br/>
+''Player'': '''[[Venore]]'''<br/>
+Vladruc: Our ways are not your ways, and there shall be to you many strange things.<br/>
+''Player'': '''bye'''<br/>
+Vladruc: Go safely, and leave something of the happiness you bring!<br/>
+}}
+[[Category:Transcripts]]

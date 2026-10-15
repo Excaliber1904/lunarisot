@@ -1,0 +1,42 @@
+(note: underlined words are spelling mistakes and might be corrected atm by Cipsoft)
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+[[Roderick]]: Salutations ''Player''.<br />
+''Player'': '''name'''<br />
+Roderick: I am Roderick of Thais, commoner.<br />
+''Player'': '''job'''<br />
+Roderick: I am ambassador of our beloved king, Tibianus III.<br />
+''Player'': '''[[Olrik]]'''<br />
+Roderick: He is my servant and responsible for the mail. I wish he would not spent so much time with elven ladies and work harder.<br />
+''Player'': '''[[Tibianus]]'''<br />
+Roderick: Our beloved ruler seeks friendship and peace with the elves of [[Ab'Dendriel]].<br />
+''Player'': '''[[elves]]'''<br />
+Roderick: Though there are differences, I am sure we can live in peace and harmony with that noble race.<br />
+''Player'': '''magic'''<br />
+Roderick: I am impressed by the magic the elves are able to wield. Many of them can cast and even teach spells.<br />
+''Player'': '''druid'''<br />
+Roderick: The elven magic is somewhat similar to that of the druids.<br />
+''Player'': '''sorcerer'''<br />
+Roderick: Perhaps Thaian sorcerers can teach the elves their magic in exchange for knowledge of that noble race.<br />
+''Player'': '''Kazordoon'''<br />
+Roderick: The dwarves are very dilligent and crafty people. Our contracts with Kazordoon asure the best for both of our races.<br />
+''Player'': '''Carlin'''<br />
+Roderick: We are watching their relations with Ab'Dendriel closely.<br />
+''Player'': '''Venore'''<br />
+Roderick: The tradesmen of venore show great interest in trade contracts with the elves.<br />
+''Player'': '''[[Crunor]]'''<br />
+Roderick: I am not familiar enough with the different <u>faithes</u> to discuss them properly.<br />
+''Player'': '''[[Teshial]]'''<br />
+Roderick: They hardly seem more then an elven myth.<br />
+''Player'': '''time'''<br />
+Roderick: Ask someone else.<br />
+''Player'': '''[[Deraisim]]'''<br />
+Roderick: I look forward to improve our relations with them.<br />
+''Player'': '''troll'''<br />
+Roderick: I <u>heared</u> about them working in the local mines.<br />
+''Player'': [[Excalibug|'''Excalibug''']]<br />
+Roderick: A nice myth but nothing more.<br />
+''Playr'': '''bye'''<br />
+Roderick: Farewell.<br />
+}}
+[[Category:Transcripts]]

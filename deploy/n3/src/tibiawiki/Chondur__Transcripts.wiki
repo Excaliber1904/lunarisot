@@ -1,0 +1,57 @@
+{{Infobox Transcript|
+Player: hi<br>
+Chondur: Be greeted, child. What do you want in an old '''shaman''''s hut?<br>
+Player: shaman<br>
+Chondur: I was chosen by the '''spirits''' of the '''ancestors''' to serve the people as healer and spiritual leader.<br>
+Player: spirits<br>
+Chondur: Spirits are all around us and on these '''isles''' they are especially strong and numerous.<br>
+Player: ancestors<br>
+Chondur: The ancestors still have contact to the world of those alive. If you know how to talk to them, they can be wise guides and powerful friends.<br>
+Player: isles<br>
+Chondur: These isles are a place of strong but secret '''magic'''. This magic is strong enough to devour the souls of the weak.<br>
+Player: magic<br>
+Chondur: Magic here is like a powerful and wild beast. You need all your strength to master it. If you fail, your punishment will be swift and hard. '''Voodoo''' gives me the power and wisdom necessary to handle those energies.<br>
+Player: magic currents<br>
+Chondur: Hm, well one could call it like this I guess. Magic is strong on these isles. Too strong for many to handle it safely.<br>
+Player: secrets<br>
+Chondur: The spirits speak about a great battle on these isles. Cause for the conflict was the strong magic here. ...<br>
+Chondur: The peaceful dwellers, that used to live here in a magical paradise created by themselves, were attacked by a '''dark power''' from the depths of the ocean. ...<br>
+Chondur: The war destroyed both races and changed the flow of magic '''forever'''.<br>
+Player: voodoo<br>
+Chondur: Together with the spirits of the ancestors, I seek for wisdom. Together we can change the flow of magic to do things that are beyond the limits of ordinary magic. ...<br>
+Chondur: In conversations with the spirits, I gain insight into secrets that would have been lost otherwise.<br>
+Player: dark power<br>
+Chondur: In the shadow of the depth, a strange and enigmatic race evolved. Using magic to the darkest purposes. ...<br>
+Chondur: What they lacked in understanding magic like the dwellers, they made up for in number and destructive determination.<br>
+Player: forever or disaster<br>
+Chondur: Yes, the ancestors hint that there has been some disaster in the past that '''disarranged''' the magic of the isles and destroyed whole '''civilisations'''.<br>
+Player: disarranged<br>
+Chondur: Hm, well one could call it like this I guess. Magic is strong on these isles. Too strong for many to handle it safely.<br>
+Player: civilisations<br>
+Chondur: The spirits tell about two powerful races that once called this area their home. They annihilated themselves in a war.<br>
+Player: quaras<br>
+Chondur: This race rose from slavery to a shadow of their former masters. The dark power that once ruled the ocean here was annihilated by some disaster and the quara used to be one of their serving races.<br>
+Player: mermaid<br>
+Chondur: The mermaids are a possible offspring of one of the magical creatures that some ancient race once created here. ...<br>
+Chondur: They are vain and self-centred. Their magic is powerful and almost impossible to reverse once it is cast on some human. ...<br>
+Chondur: The only good thing is they quickly lose interest into their victims if something of slightly more interest comes up. ...<br>
+Chondur: If you are ever in trouble with a mermaid, look for a distraction.<br>
+Player: king<br>
+Chondur: The king is far away. Our myth are closer to us than any king in faraway '''Thais''' could ever be.<br>
+Player: thais<br>
+Chondur: The people see the Thaian occupation like a crippling disease that befalls our isles. Some try to live with it, others are looking for a '''cure'''.<br>
+Player: cure<br>
+Chondur: It's my part to cure the body and the spirit. Only the people can cure the land they inhabit.<br>
+Player: venore<br>
+Chondur: The tradesmen of Venore are tainted with greed. They have so little spirituality that their souls must be starving.<br>
+Player: cult<br>
+Chondur: The cult is a mockery of true voodoo. They play with powers they don't even rudimentarily understand and some dark and sinister power is working behind the curtains. Some evil puppet master is misusing them for plans unknown to me.<br>
+Player: goroma<br>
+Chondur: One of the Forbidden Islands. No sane captain will agree to bring you there.<br>
+Player: banana<br>
+Chondur: A banana staff is the sign of a high ape magician.<br>
+Player: pirates<br>
+Chondur: You have to understand that there are two groups of people that are called pirates. One consists of evil thieves and murderers for whom the word pirate actually stands for. ...<br>
+Chondur: The others are resistance fighters for whom old ideals are hold true and that are the assertors of the native people.<br>
+}}
+[[Category:Transcripts]]

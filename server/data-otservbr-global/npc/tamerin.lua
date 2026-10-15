@@ -59,7 +59,7 @@ local function greetCallback(npc, creature)
 
 	-- TibiaOT (P0-E): always CipSoft's greeting (TibiaWiki's transcript); OTServBR asked "Have you the animal cure?" and
 	-- "Have you killed morik?" instead
-	npcHandler:setMessage(MESSAGE_GREET, "Hello, what brings you here?")
+	npcHandler:setMessage(MESSAGE_GREET, "Hello, what brings you {here}?")
 	return true
 end
 

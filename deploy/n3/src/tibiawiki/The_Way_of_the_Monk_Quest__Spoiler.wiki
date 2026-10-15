@@ -1,0 +1,103 @@
+{{Spoiler|name=The Way of the Monk Quest}}
+== Requirements ==
+* Level 275 is required for full completion.
+* [[Rope]], [[Shovel]], and [[Machete]]; or [[Secret Agent Tools]] with similar functionalities.
+* [[Levitate]] spell, or parcels.
+* Started the '''Nibelor 2: Ecological Terrorism''' mission of [[The Ice Islands Quest]] (for access to [[Tyrsung]]).
+* Reached the '''The Levers''' mission of [[The Pits of Inferno Quest]] (requires all five vocations, or players with a high health pool to cross the purple flames).
+* Completed [[The New Frontier Quest]].
+* Handed in eight {{Ilink|Tome of Knowledge}} [[Tome of Knowledge]]s to NPC [[Cael]] (access to [[Corruption Hole]]; see [[Tomes of Knowledge Quest]]).
+* Reached the '''The Powerful Relic''' stage of the Barkless mission in the [[Cults of Tibia Quest]].
+
+== The Three-Fold Path ==
+=== Blue Valley ===
+:'''''Note:''' If you are playing any vocation other than [[Monk]], begin the quest from this section.''
+
+Meet [[Enpa-Deia Pema]] in the [[Blue Valley]] and ask him about {{KW|pilgrimage}}. You can reach the [[Blue Valley]] via the [[Adventurer's Guild]]. On the upper floor, next to the [[Reward Shrine]], you will find an [[Enchanted Guarded Crystal Sphere]]. Use it to be teleported to the island.
+
+He will explain that all are welcome to visit the ancient Merudri shrines, though the journey is arduous and requires endurance. Use one of the nearby [[Guarded Crystal Sphere]]s to begin your pilgrimage.  
+
+The shrines are scattered across different locations and **must be visited in the correct order**, from lowest to highest level. Skipping a shrine will prevent you from progressing further. Each shrine has a minimum level requirement, grants rewards, and offers additional unique rewards to [[Monk]]s.  
+
+{|class="wikitable" style="text-align:center;"
+! rowspan = "2" | '''Shrine #'''
+! rowspan = "2" | '''Shrine'''
+! rowspan = "2" | '''Level'''
+! rowspan = "2" | '''Location'''
+! colspan = "2" | '''Reward'''
+|-
+! Monk only
+! Other vocations
+|-
+| 1
+| Guidance
+| 6
+| <center>{{Minimap|x=124.187|y=124.123|z=7|zoom=2|width=0.3|height=0.3|centermark=yes}}<br>[[Targuna]]</center>
+| {{Ilink|Boots of Enlightenment}} [[Boots of Enlightenment]]<br>+ 2% damage reduction against melee auto attacks
+| 300 [[XP]]
+|-
+| 2
+| Tranquility
+| 20
+| <center>{{Minimap|x=126.67|y=126.125|z=6|zoom=2|width=0.3|height=0.3|centermark=yes}}<br>[[Thais]]</center>
+| {{Ilink|Fists of Enlightenment}} [[Fists of Enlightenment]]<br>+ 2% damage reduction against melee auto attacks
+| 2,500 [[XP]]
+|-
+| 3
+| Respect
+| 30
+| <center>{{Minimap|x=126.155|y=122.42|z=3|zoom=2|width=0.3|height=0.3|centermark=yes}}<br>[[Tyrsung]]</center>
+| {{Ilink|Mystic Repulse}} [[Mystic Repulse]]<br>+ 5% base autoattack bonus (10% when [[Serene]])<br>+ 2% damage reduction against melee auto attacks
+| 5,000 [[XP]]
+|-
+| 4
+| Legacy
+| 40
+| <center>{{Minimap|x=127.98|y=123.147|z=7|zoom=2|width=0.3|height=0.3|centermark=yes}}<br>[[Elvenbane]]</center>
+| {{Ilink|Legs of Enlightenment}} [[Legs of Enlightenment]]<br>+ 5% base autoattack bonus (10% when [[Serene]])<br>+ 2% damage reduction against melee auto attacks
+| 10,000 [[XP]]
+|-
+| 5
+| Empathy
+| 50
+| <center>{{Minimap|x=127.20|y=123.83|z=13|zoom=2|width=0.3|height=0.3|centermark=yes}}<br>[[Maze of the Lost Souls]], [[:File:EMPATHY path.png|through this path]]</center>
+| {{Ilink|Nunchaku of Enlightenment}} [[Nunchaku of Enlightenment]]<br>+ 5% base autoattack bonus (10% when [[Serene]])<br>+ 2% damage reduction against melee auto attacks
+| 15,000 [[XP]]
+|-
+| 6
+| Harmony
+| 70
+| <center>{{Minimap|x=128.200|y=127.119|z=5|zoom=2|width=0.3|height=0.3|centermark=yes}}<br>[[Waterfall Quest]], [[Tiquanda]]</center>
+| {{Ilink|Coned Hat of Enlightenment}} [[Coned Hat of Enlightenment]]<br>+ 5% base autoattack bonus (10% when [[Serene]])<br>+ 2% damage reduction against melee auto attacks
+| 30,000 [[XP]]
+|-
+| 7
+| Power
+| 100
+| <center>{{Minimap|x=128.122|y=126.96|z=15|zoom=2|width=0.3|height=0.3|centermark=yes}}<br>[[Pits of Inferno]]</center>
+| {{Ilink|Sai of Enlightenment}} [[Sai of Enlightenment]]<br>+ 5% base autoattack bonus (10% when [[Serene]])<br>+ 2% damage reduction against melee auto attacks
+| 60,000 [[XP]]
+|-
+| 8
+| Knowledge
+| 110
+| <center>{{Minimap|x=130.89|y=121.180|z=8|zoom=2|width=0.3|height=0.3|centermark=yes}}<br>[[Black Serpent Dungeon]]</center>
+| {{Ilink|Forceful Uppercut}} [[Forceful Uppercut]]<br>+ 2% damage reduction against melee auto attacks
+| 75,000 [[XP]]
+|-
+| 9
+| Serenity
+| 150
+| <center>{{Minimap|x=128.10|y=123.38|z=9|zoom=2|width=0.3|height=0.3|centermark=yes}}<br>[[Barkless Cult Trial Zone]]</center>
+| {{Ilink|Robe of Enlightenment}} [[Robe of Enlightenment]]<br>+ 2% damage reduction against melee auto attacks
+| 150,000 [[XP]]
+|-
+| 10
+| Eternity
+| 275
+| <center>{{Minimap|x=132.51|y=123.136|z=4|zoom=2|width=0.3|height=0.3|centermark=yes}}<br>[[Kilmaresh Mountains]]</center>
+| {{Ilink|Focus Harmony}} [[Focus Harmony]]<br>+ 2% damage reduction against melee auto attacks
+| 500,000 [[XP]]<br>+ [[File:Achievement_Grade_Symbol.gif]] [[Hope of the Merudri]] achievement<br>+ ''Pensive Wanderer'' character title
+|}
+
+Once all shrines have been visited, return to [[Blue Valley]] and report your progress to [[Enpa-Deia Pema]] by saying {{KW|pilgrimage}}. You will then be granted 10 promotion points to spend in the [[Wheel of Destiny]] as the final reward.

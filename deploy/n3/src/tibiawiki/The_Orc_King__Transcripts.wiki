@@ -1,0 +1,57 @@
+{{Infobox Transcript|
+Player: hi<br />
+The Orc King: Harrrrk! You think you are strong now? You shall never escape my wrath! I am {immortal}!<br />
+Player: immortal<br />
+The Orc King: I am Charkahn the Slayer! The immortal father of the {orcs} and master of this {hive}.<br />
+Player: orcs<br />
+The Orc King: The orcs are the bearers of [[Blog]]s rage. This makes us the ultimate fighters and the most powerful of all races.<br />
+Player: hive<br />
+The Orc King: I can sense the presence and the feelings of my underlings and {minions}. I embrace the rage of the horde.<br />
+Player: minions<br />
+The Orc King: The orcish horde of this hive is under my control. I sense their emotions and their needs and provide them with the leadership they need to focus their {hate} and rage.<br />
+Player: hate<br />
+The Orc King: Hate and rage are the true blessings of {Blog}, since they are powerful weapons. They give the hive strength. I provide them with {direction} and focus.<br />
+Player: Blog<br />
+The Orc King: The Raging One blessed us with his burning hate. We are truly his children and therefore {divine}.<br />
+Player: direction<br />
+21:52 The Orc King: To conquer, to destroy and to dominate. Orcs are born to rule the {world}.<br />
+Player: divine<br />
+The Orc King: The orcs are the bearers of Blogs rage. This makes us the ultimate fighters and the most powerful of all races.<br />
+Player: world<br />
+The Orc King: One day I will rule the world, even when turned into a {slime}.<br />
+Player: slime<br />
+The Orc King: Pah! Don't mock me, mortal! This shape is a curse which the evil {djinn} bestowed upon me!<br />
+Player: djinn<br />
+The Orc King: This cursed djinn king! I set him free from an enchanted {lamp}, and he {cheated} me!<br />
+Player: lamp<br />
+The Orc King: For Eons he was trapped in an enchanted lamp by some ancient race. Now he's free to roam the world again. Although he cheated me I appreciate what he and his brethren will do to this world, now it's the time of the Djinn again!<br />
+Player: cheated<br />
+The Orc King: Because I freed him he granted me three wishes. He was true to his word in the first two {wishes}.<br />
+Player: wishes<br />
+The Orc King: He built this fortress over Uldrek's grave within a single night. Also, he granted me my second wish and gave me immortality. Test it and try to kill me if you want. Har Har!<br />
+Player: third<br />
+The Orc King: I wished to father more healthy and fertile children as any orc has ever done. But the djinn cheated me and made me a slime! Then he laughed at me and left for his abandoned fortress in the {Deathwish} Mountains.<br />
+Player: deathwish<br />
+The Orc King: His ancient fortress on Darama was deserted as the evil Djinn fled this world after his imprisonment. Now the time has come for the evil Djinns to return to their master although this will certainly awaken the {good Djinn} too.<br />
+Player: good djinn<br />
+The Orc King: I will not share anything more about that topic with you {paleskins}.<br />
+Player: paleskins<br />
+The Orc King: You are as ugly as maggots, although not quite as as tasty.<br />
+Player: bye<br />
+The Orc King: We will meet again.
+}}
+
+;First time only
+{{Infobox Transcript|
+Player: hi<br />
+The Orc King: Arrrrgh! A dirty paleskin! To me my children! Kill them my guards!<br />
+}}
+
+;During the [[Djinn Quest]]s
+{{Infobox Transcript|
+Player: lamp<br />
+The Orc King: I can sense your evil intentions to imprison a djinn! You are longing for the lamp, which I still possess. ...<br />
+The Orc King: Who do you want to trap in this cursed lamp?<br />
+Player: Malor<br />
+The Orc King: I was waiting for this day! Take the lamp and let Malor feel my wrath!<br />
+}}

@@ -1,0 +1,74 @@
+{{Infobox Transcript|''Player'': '''Hi'''<br>
+Adrenius: Hello, ''Player''! What can I '''do for you'''?<br/>
+''Player'': Job / do for you<br>
+Adrenius: I'm a priest of '''Fafnar'''.<br/>
+''Player'': '''Fafnar'''<br>
+Adrenius: [[Fafnar]] is the stronger one of the two suns above our world.<br/>
+''Player'': '''Suon'''<br>
+Adrenius: [[Suon]] is the misguided sibling of the great Fafnar. Suon's light turns pale compared to the brightness of Fafnar.<br/>
+''Player'': '''Name'''<br>
+Adrenius: My name is Adrenius.<br/>
+''Player'': '''Time'''<br>
+Adrenius: Time? What is time? A word? A thing? An object?<br/>
+''Player'': '''King'''<br>
+Adrenius: Who needs a king? I don't.<br/>
+''Player'': '''Thais'''<br>
+Adrenius: Yyyyess. Yes, it's the capital city of Tibia I think.<br/>
+''Player'': '''Carlin'''<br>
+Adrenius: Carlin? Don't you mean Thais?<br/>
+''Player'': '''Darashia'''<br>
+Adrenius: Even after the death of this swindler [[Daraman]], the descendants of his followers cling to his ignorant teachings.<br/>
+''Player'': ''' Ankrahmun'''<br>
+Adrenius: Fafnar may burn this city of evil. Its heretical inhabitants and their blasphemous leader are an insult to the gods. Beware! The day of reckoning is at hand!<br/>
+''Player'': '''Darama'''<br>
+Adrenius: The Daramian deserts are much more impressive than this one. Sadly the continent is run over by heretics of all sorts ...<br/>
+Adrenius: Darashia is inhabited by the misguided followers of the so-called prophet [[Daraman]], and Ankrahmun is a melting pot of mad and undeath worshippers.<br/>
+''Player'': '''God'''<br>
+Adrenius: [[Fafnar]] is the greatest among the gods.<br/>
+''Player'': '''[[Jakundaf Desert|Desert]]'''<br>
+Adrenius: Sand, sand and again sand. Sand all over. Yes, I'd say: it's truly a desert!<br/>
+''Player'': '''Door'''<br>
+Adrenius: Who needs doors? Free your mind!<br/>
+''Player'': '''[[Desert Dungeon Library|Library]]'''<br>
+Adrenius: I heard of the library, but I never was very interested in it.<br/>
+''Player'': '''Book'''<br>
+Adrenius: Read books, it increases your intelligence and, furthermore, it's a great source of inspiration!<br/>
+''Player'': '''Offer'''<br>
+Adrenius: I can offer you religion and mysticism.<br/>
+''Player'': '''Secret'''<br>
+Adrenius: Secrets ... What do you mean?<br/>
+''Player'': '''Weapon'''<br>
+Adrenius: Who needs weapons? I never had and i never will have weapons - what for?<br/>
+''Player'': '''Sword'''<br>
+Adrenius: Swords? Don't you have something else to do?<br/>
+''Player'': '''Help'''<br>
+Adrenius: Help? Help? Nothing more? Don't we all demand some help?<br/>
+''Player'': '''Fight'''<br>
+Adrenius: Leave me alone. I don't want to fight.<br/>
+''Player'': '''Tower'''<br>
+Adrenius: The tower was built and inhabited by the great sage Jakundaf himself. It's a shame that it can be rented nowadays. People have no respect for the past!<br/>
+''Player'': '''Treasure'''<br>
+Adrenius: Treasures? What is a treasure for you?<br/>
+''Player'': '''Gharonk'''<br>
+Adrenius: Hmmmm... I don't know much about it.<br/>
+''Player'': '''[[Excalibug]]'''<br>
+Adrenius: What's that? You start annoying me.<br/>
+''Player'': '''[[Netlios]]'''<br>
+Adrenius: This fool! His book is nothing than a hoax! At least I believe that. Or did you find an answer for my questions?<br/>
+''Player'': '''No'''<br>
+Adrenius: Oh. So once again I am proved right.<br/>
+''Player'': '''[[Netlios]]'''<br>
+Adrenius: This fool! His book is nothing than a hoax! At least I believe that. Or did you find an answer for my questions?<br/>
+''Player'': ''anything''<br>
+Adrenius: You can't even say 'yes' or 'no'. You are not worth talking to me!<br/>
+''Player'': '''Jakundaf''' <br/>
+Adrenius: The sage Jakundaf has studied the nature of this desert about a generation ago. For this reason, people started to call it Jakundaf desert after a while ... <br/>
+Adrenius: Before Jakundaf, the desert was just known as the wasteland. This desert isn't a natural one, rather it was created by a magical accident in a long forgotten battle ... <br/>
+Adrenius: Here in the desert, Fafnar's burning eye is strong and powerful! <br/>
+''Player'': '''Priest''' <br/>
+Adrenius: I live a solitary life here to meditate and contemplate.<br/>
+Player: way<br>
+Adrenius: Way? Which way? I forgot where most ways go to... excuse me.<br>
+''Player'': bye<br/>
+Adrenius: Good bye.}}
+[[Category:Transcripts]]

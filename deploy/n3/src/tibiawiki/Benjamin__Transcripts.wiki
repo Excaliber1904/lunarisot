@@ -1,0 +1,69 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br>
+Benjamin: Hello. How may I help you ''Player''? Ask me for a {trade} if you want to buy something. I can also explain the {mail} system.<br>
+''Player'': '''name'''<br>
+Benjamin: My name is Benjamin.<br>
+''Player'': '''job'''<br>
+Benjamin: I'm working here at the post office. If you have questions about the Royal Tibia Mail System or the depots, ask me.<br>
+''Player'': '''office'''<br>
+Benjamin: I'm always in my office. You are welcome to visit me here at any time.<br>
+''Player'': '''time'''<br>
+Benjamin: Now it's 10:41 am. Maybe you want to buy a watch?<br>
+''Player'': '''join'''<br>
+Benjamin: Uh... oh... Uhm... Join what?<br>
+''Player'': '''thais'''<br>
+Benjamin: This is the town you are currently in.<br>
+''Player'': '''carlin'''<br>
+Benjamin: You can send letters and parcels to Carlin.<br>
+''Player'': '''army''' or '''general''' or '''Ferumbras'''<br>
+Benjamin: TO THE ARMS! MAN THE WALLS! FERUMBRAS IS NEAR!<br>
+''Player'': '''help''' or '''info''' or '''mail'''<br>
+Benjamin: With our mail system you can send {letters} and {parcels} to other Tibians. I can either explain how {letters} and {parcels} work or sell them to you if you ask me for a {trade}.<br>
+''Player'': '''news'''<br>
+Benjamin: Sorry, I don't read the letters we deliver.<br>
+}}
+
+
+==== Thaian NPCs ====
+{{Infobox Transcript|
+''Player'': '''[[Baxter]]'''<br/>
+Benjamin: This naughty child, always stealing apples!<br/>
+''Player'': '''[[Bozo]]'''<br/>
+Benjamin: He hangs around here quite often. He says that I inspire him.<br/>
+''Player'': '''[[Eclesius]]'''<br/>
+Benjamin: I know him because he always forgets to write the name of the recipient on his parcels and letters. The hardest part is to find out who he actually wanted to send it to.<br/>
+''Player'': '''[[Elane]]'''<br/>
+Benjamin: Oh, she lives next door.<br/>
+''Player'': '''[[Frodo]]'''<br/>
+Benjamin: Frodo... Frodo... ? Uhm... isn't that the guy that brings me food at lunchtime?<br/>
+''Player'': '''[[Gorn]]'''<br/>
+Benjamin: He sells equipment.<br/>
+''Player'': '''[[Gregor]]'''<br/>
+Benjamin: Never heard of him.<br/>
+''Player'': '''[[Harkath Bloodblade]]'''<br/>
+Benjamin: Oh, young Harkath will be a fine warrior some day.<br/>
+''Player'': '''[[Kevin]]'''<br/>
+Benjamin: That name sounds familiar... who might that be...<br/>
+''Player'': '''king'''<br/>
+Benjamin: The king? Oops, I... can't remember his name...<br/>
+''Player'': '''Tibianus'''<br/>
+Benjamin: Ah, King Tibianus, our wise ruler. He has been sick for some time, hasn't he?<br/>
+''Player'': '''[[Lugri]]'''<br/>
+Benjamin: NO! NO! NO! GO AWAY!.<br/>
+''Player'': '''[[Lynda]]'''<br/>
+Benjamin: She's SO pretty!<br/>
+''Player'': '''[[Marvik]]'''<br/>
+Benjamin: He's always talking about healing me even though I'm fine... I believe he is a bit nuts, poor man.<br/>
+''Player'': '''[[Muriel]]'''<br/>
+Benjamin: This Muriel has a lot of correspondence.<br/>
+''Player'': '''[[Quentin]]'''<br/>
+Benjamin: Ooooh, nice man, visits me often... I think.<br/>
+''Player'': '''[[Quero]]'''<br/>
+Benjamin: I love his music! He's my best friend and I visit him as often as I can.<br/>
+''Player'': '''[[Sam]]'''<br/>
+Benjamin: Ham? No thanks, I already ate fish.<br/>
+''Player'': '''[[Sherry McRonald]]'''<br/>
+Benjamin: I don't drink alcohol while I'm on duty.<br/>
+''Player'': '''[[Xodet]]'''<br/>
+Benjamin: The young sorcerer is a good businessman.<br/>
+}}

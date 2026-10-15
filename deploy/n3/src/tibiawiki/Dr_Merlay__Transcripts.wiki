@@ -1,0 +1,38 @@
+{{Infobox Transcript|
+''Player'': hi<br>
+Dr Merlay: Don't look at me! I'm {hideous}!<br>
+''Player'': hideous<br>
+Dr Merlay: What do you think? Look at me! Do you think I was born this way? I was a respected glooth {scientist} and tradesman!<br>
+''Player'': scientist<br>
+Dr Merlay: The {glooth} has been my nemesis! It caused this strange transformation and now I dare not even walk the street at nights anymore.<br>
+''Player'': glooth<br>
+Dr Merlay: Ah, that strange enticing stuff! It is incredibly versatile, so fascinatingly useful! And yet, and yet... <looks down at himself><br>
+''Player'': name<br>
+Dr Merlay: I used to be Dr Henry Merlay, but now.... <howls><br>
+''Player'': Merlay<br>
+Dr Merlay: Yes, yes, the one who disappeared years ago in that tragic glooth {factory} incident.<br>
+''Player'': factory<br>
+Dr Merlay: Ah, it was the pride of my days! An experimental glooth and working units production factory - nobody could construct metal golems like I did! <sadly> All in the past, now... all in the past.<br>
+''Player'': time<br>
+Dr Merlay: <anxiously> The time? Which year is it? How long have I been here underground?<br>
+''Player'': wife<br>
+Dr Merlay: My beautiful, lovely Emily. Is she still alive? Did she forget me? ... I can't bear to think of it!<br>
+''Player'': Emily<br>
+Dr Merlay: Oh, my beloved wife. I don't know what became of her. So many years ... The horror of not knowing!<br>
+''Player'': Graham<br>
+Dr Merlay: Who? And he looks like me? Are you sure?<br>
+''Player'': Maro<br>
+Dr Merlay: He was my only friend, the only one who did not turn away in horror when he chanced to see me one night, when I went above ground. ...<br>
+Dr Merlay: No one else listened! They all screamed and ran in horror! And I can hardly blame them. Who would believe me to be Henry Merlay? <sigh> ...<br>
+Dr Merlay: But now Maro runs that tool shop he cannot come any longer. I understand. But I need someone to fetch and deliver my {letters}.<br>
+''Player'': letters<br>
+Dr Merlay: Yes, I hope my mode of expressing myself is still recognisable, as my writing has changed so much since the accident.... At least my sigil hasn't changed. But will that suffice to let everyone see it's really me? <sighs><br>
+''Player'': Alaistar<br>
+Dr Merlay: My best friend in younger days. I charged him to look after Emily. But I don't know what happened since then. Is he alive and still my friend?<br>
+''Player'': Mordecai<br>
+Dr Merlay: We appreciated each other, though we never became quite as good friends as Alaistar and I.<br>
+''Player'': Carefew<br>
+Dr Merlay: The nemesis of my family. He has always been against all modern concepts, and has looked upon my revolutionary findings with an unfriendly eye. I fear he has influenced everyone in this town against me.<br>
+''Player'': bye<br>
+Dr Merlay: <sadly> Good bye. I envy you.
+}}

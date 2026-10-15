@@ -1,0 +1,150 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br/>
+[[Sirik]]: LONG LIVE [[Sven|JARL SVEN, THE YOUNGER]]!<br/>
+''Player'': '''jarl''' or '''leader'''<br/>
+Sirik: Our leader is Jarl Sven the Younger! You find him in the tavern west of the city.<br/>
+''Player'': '''name'''<br/>
+Sirik: I AM A BARBARIAN! Names are of no concern during work!! If somebody is calling for help, I will come.<br/>
+''Player'': '''job'''<br/>
+Sirik: It's my duty to protect [[Svargrond]] and its citizens.<br/>
+''Player'': '''how are you'''<br/>
+Sirik: I am healthy and vigilant. Always ready to make some raiders one head smaller.<br/>
+''Player'': '''mission''' or '''quest'''<br/>
+Sirik: The shamans still have something to do for you. You should go to Nibelor and talk to them if you haven't been there for a while.<br/>
+(After doing all missions: Sirik: Thank you very much for helping us. I hope you enjoy exploring our Islands.)<br/>
+''Player'': '''busty'''<br/>
+Sirik: NOT ME! With that thick fur clothes we are wearing, it is not easy to see... er... female characteristics.<br/>
+''Player'': '''captain'''<br/>
+Sirik: Let me think......where could a captain be??? Think twice before you ask me silly questions!!!<br/>
+''Player'': '''[[Iskan]]'''<br/>
+Sirik: He is the leader of the dog sled. Last time I saw him he was with his dogs on the shelf ice north of the harbour.<br/>
+''Player'': '''[[Baltim]]''' or '''[[Zora]]'''<br/>
+Sirik: Never heard that name.<br/>
+''Player'': '''[[Barbara]]'''<br/>
+Sirik: Is that a name?? Maybe it originates from 'barbarian'. I have to think about that... bye!<br/>
+''Player'': '''[[Bertha]]'''<br/>
+Sirik: She trades with general goods. You can find her in her shop near the harbour.<br/>
+''Player'': '''[[Dankwart]]'''<br/>
+Sirik: He is the keeper of our Tavern. No need to explain where you find him.<br/>
+''Player'': '''[[Jessica]]'''<br/>
+Sirik: She is the leader of the Carlin traders. She spends most of her time in the jewellery store which is also the bank of Svargrond. You find it south of the road between the harbour and the depot.<br/>
+''Player'': '''[[Kjesse]]'''<br/>
+ Sirik: You can find him at the temple to the west. He is the shaman of Svargrond.<br/>
+''Player'': '''[[Lurik]]'''<br/>
+ Sirik: He is the representative of the explorer's society here in Svargrond. You find him south of the road between the harbour and the depot.<br/>
+''Player'': '''[[Nelly]]'''<br/>
+ Sirik: She is the post office clerk. Follow the moaning and you will find her.<br/>
+''Player'': '''[[Nilsor]]'''<br/>
+ Sirik: He is one of our shamans that live on Nibelor.<br/>
+''Player'': '''[[Nor]]'''<br/>
+Sirik: Mhmmm, Nor? Nobody with that name lives here in Svargrond. Maybe he is one of the southerners that came here.<br/>
+''Player'': '''[[Robert]]'''<br/>
+ Sirik: HAA, he thinks his weapons are the best!! Too weak to hold a real barbarian axe! You find him near the arena.<br/>
+''Player'': '''[[Siflind]]'''<br/>
+ Sirik: Ohh, old mother Siflind! She is a lovely shaman. You find her on Nibelor.<br/>
+''Player'': '''[[Sven]]'''<br/>
+ Sirik: Sven the Younger is our jarl. At this time he should be at the tavern. Follow the main road to the west and at the furrier quarter turn south.<br/>
+''Player'': '''shelf'''<br/>
+Sirik: West of Svargrond is the Fimbul Ice Shelf, Nibelor and Grimlund are embedded in shelf ice, and in the north of Hrodmir are several small shelf ice fields.<br/>
+''Player'': '''Fimbul'''<br/>
+Sirik: Fimbul Shelf is the name of the big shelf ice west of Svargrond. A good spot to go ice fishing.<br/>
+''Player'': '''weapon'''<br/>
+ Sirik: You can find the weapon and armor shops at the arena to the north. Talk to Robert.<br/>
+ ''Player'': '''camps'''<br/>
+ Sirik: The raider camps are south of Hrodmir. The tribe to the east lives in a glacier cave. They call their settlement Ragnir. ...<br/>
+ Sirik: The most southern camp is called Krimhorn and the raider caves to the west are called Bittermor.<br/>
+''Player'': '''[[Grimlund]]'''<br/>
+Sirik: Stay away from there! It's the home of the chakoyas.<br/>
+''Player'': '''[[Helheim]]'''<br/>
+Sirik: A small island north east of Tyrsung. Nothing important there. Maybe one of the fishermen can bring you there if you like to go.<br/>
+''Player'': '''[[Hrodmir]]'''<br/>
+Sirik: This big, icy rock you're standing at right now. The raiders live in the middle and south of the big Formorgar glacier.<br/>
+''Player'': '''[[Nibelor]]'''<br/>
+Sirik: It's a sacred place for us! Our shamans live there. Ask Iskan if you want to go there.<br/>
+''Player'': '''[[Okolnir]]'''<br/>
+ Sirik: The third biggest island of all Ice Islands. Home of the frost dragons. Give me your money if you want to go there, you won't need it afterwards.<br/>
+''Player'': '''[[Tyrsung]]'''<br/>
+ Sirik: That is the big island east of Hrodmir. Venorian hunters settled there ..... or maybe they got eaten up by the frost giants.<br/>
+''Player'': '''sled'''<br/>
+Sirik: You can ask [[Iskan]] to bring you with his [[dog sled]] to [[Nibelor]].<br/>
+''Player'': '''magic''' or '''fruids'''<br/>
+Sirik: I heard [[Nelly]] talking about runes and fluids. Ask her.<br/>
+''Player'': '''Nelly'''<br/>
+Sirik: She is the post office clerk. Follow the moaning and you will find her.<br/>
+''Player'': '''spells'''<br/>
+Sirik: That is a little too general. For what kind of profession do you need spells?<br/>
+''Player'': '''paladin'''<br/>
+Sirik: You have to look for Hawkyr.<br/>
+''Player'': '''[[Hawkyr]]'''<br/>
+Sirik: He is the paladin trainer. You find him near the arena.<br/>
+''Player'': '''knight'''<br/>
+Sirik: You have to look for Thorwulf.<br/>
+''Player'': '''Dog'''<br/>
+Sirik: The huskies here at Svargrond are allowed to roam as they like. ...<br/>
+ Sirik: If they irritate you, hit them and they will run away. But be careful not to kill them if you don't want to get in trouble.<br/>
+''Player'': '''Elfs'''<br/>
+Sirik: Too weak to hold a real weapon and too soft for the climate here. I've never seen one.<br/>
+''Player'': '''Dwarfs'''<br/>
+ Sirik: How can somebody of that size drink that much?? I met a dwarf once but my memory of this evening is a little bit clouded.<br/>
+''Player'': '''Demons'''<br/>
+Sirik: We have tales about dark, evil creatures that can kill dozens of brave warriors in a blink of an eye. I'm glad that these are only tales.<br/>
+''Player'': '''tales'''<br/>
+ Sirik: Once upon a time there was ..... WHO DO YOU THINK I AM! GO TO YOUR GRANDMOTHER FOR SUCH THINGS!!<br/>
+''Player'': '''Chakoya'''<br/>
+ Sirik: These chakoyas are nasty little creatures. Not very dangerous for an ambitious fighter but still nasty.<br/>
+''Player'': '''Dragons'''<br/>
+ Sirik: A special kind of them lives on Okolnir, the frost dragons. They adapted well to the cold conditions here.<br/>
+''Player'': '''Ghost'''<br/>
+ Sirik: Some people say that Helheim is a haunted place because there is a rock that looks like a skull. Just a tale to scare kids if you ask me.<br/>
+''Player'': '''Guard'''<br/>
+ Sirik: I am a guard and proud to be a barbarian.<br/>
+''Player'': '''cult'''<br/>
+ Sirik: Let me think .......... Yes there have been a bunch of strange looking guys passing Svargrond and heading for the old mines. It somehow reminded me of a cult.<br/>
+''Player'': '''Formorgar''' or '''mines'''<br/>
+ Sirik: There are valuable ores in the mines under the Formorgar glacier. But nobody who has ever tried to gather some has ever come back. I have no clue what's going on down there.<br/>
+''Player'': '''queen'''<br/>
+ Sirik: Who?<br/>
+''Player'': '''serpents'''<br/>
+ Sirik: All of a sudden the years of the serpents ended. I am glad that we regained the contact with the rest of Tibia. ...<br/>
+ Sirik: Still, if you are very attentive, you may see a sea serpent. Not all of them have disappeared.<br/>
+''Player'': '''barbarians''' or '''test''' or '''join'''<br/>
+Sirik: Go find Sven our jarl if you want to join our community. At this time he should be at the tavern. Follow the main road to the west and at the furrier quarter turn south.<br/>
+''Player'': '''[[Thorwulf]]'''<br/>
+Sirik: He is the trainer for knights. You find him near the arena.<br/>
+''Player'': '''sorcerers'''<br/>
+Sirik: You have to look for Romir.<br/>
+''Player'': '''[[Romir]]'''<br/>
+Sirik: He is an old hermit who lives in a hut on the elevated plain north of Svargrond . He is some kind of male witch, you know what I mean? ...<br/>
+Sirik: He knows magic and all that. Maybe he teaches his knowledge to others.<br/>
+''Player'': '''druids'''<br/>
+Sirik: You have to look for Hjaern.<br/>
+''Player'': '''[[Hjaern]]'''<br/>
+Sirik: He is one of our shamans and trainer for druids. He lives on [[Nibelor]].<br/>
+''Player'': '''trainer'''<br/>
+Sirik: The guild masters for paladins and knights are at the arena, the shamans on Nibelor surely can teach druids new things ...<br/>
+Sirik: and Romir the old hermit who lives in a cave north of Svargrond may have some knowledge concerning magic.<br/>
+''Player'': '''city''' or '''[[Svargrond]]'''<br/>
+Sirik: [[Svargrond]] is the only city here. Do you want to know where to find a shop, a trainer for a profession or a guildhall?<br/>
+''Player'': '''guildhall'''<br/>
+Sirik: In the city you will find three guildhalls. [[Frost Manor]] is on top of the cliff ...<br/>
+Sirik: [[Crystal Glance]] is north of the depot at the street which leads to the arena and [[Mammoth Belly]] is to the south, near the furrier quarter.<br/>
+''Player'': '''shop'''<br/>
+Sirik: Near the harbour you find the equipment shop, the branch of the explorer's society as well as the post office and the bank. ...<br/>
+Sirik: Right-hand of the depot, which is in the centre of Svargrond, you find the furniture store ...<br/>
+Sirik:  All weapon and armor traders linger at the arena in the North and the tavern is to the west.<br/>
+''Player'': '''arena'''<br/>
+Sirik: If you think you are strong enough, then try to fight there. You have to challenge waves of monsters that get stronger and stronger. ...<br/>
+Sirik: The entrance to the arena is a stairway north of the town, left of the town gate.<br/>
+''Player'': '''[[Ferumbras]]'''<br/>
+Sirik: Wait, wait! Don't say a word, it's, it's ...<br/>
+Sirik: that very small guy with the hairy feet? No?<br/>
+''Player'': '''[[Excalibug]]'''<br/>
+Sirik: I would love to have that legendary weapon. If you find it, bring it to me!<br/>
+''Player'': '''[[Uman]]''' or '''[[Banor]]'''<br/>
+Sirik: I only know Chyll, the cold north wind, the father of frost.<br/>
+''Player'': '''news'''<br/>
+Sirik: I am busy. Please ask the citizens for news.<br/>
+''Player'': '''rumours'''<br/>
+Sirik: I have no time to natter. Ask the citizens for rumours.<br/>
+''Player'': '''bye'''<br/>
+Sirik: MAY YOUR WEAPON ALWAYS BE SHARP!}}

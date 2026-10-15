@@ -1,0 +1,21 @@
+{{Infobox Transcript|
+''Player'': '''Hi'''<br>
+[[Dermot]]: Hello, traveller ''Player''. How can I help you?<br />
+''Player'': '''Job'''<br>
+Dermot: I am the magistrate of this [[Fibula|isle]].<br />
+''Player'': '''Magistrate'''<br>
+Dermot: Thats me.<br />
+''Player'': '''Name'''<br>
+Dermot: I am Dermot, the magistrate of this [[Fibula|isle]].<br />
+''Player'': '''Time'''<br>
+Dermot: Time is not important on [[Fibula]].<br />
+''Player'': '''Fibula'''<br>
+Dermot: You are at Fibula. This isle is not very dangerous. Just the [[Wolf|wolves]] bother outside the village.<br />
+''Player'': '''Dungeon''' or '''Monsters'''<br>
+Dermot: Oh, my god. In the [[Fibula Dungeon|dungeon of Fibula]] are a lot of monsters. That's why we have sealed it with a solid door.<br />
+''Player'': '''Door''' or '''Key'''<br>
+Dermot: Do you want to buy [[Key 3940|the dungeon key]] for 2000 gold?<br />
+''Player'': '''Bye'''<br>
+Dermot: See you again.
+}}
+[[Category:Transcripts]]

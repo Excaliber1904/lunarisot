@@ -110,16 +110,16 @@ return function(t)
 			talk("Raymond Striker", "eleonore", "Eleonore ... Yes, I remember her... vaguely."),
 			talk("Raymond Striker", "mermaid", "The mermaid is the most beautiful creature I have ever met."),
 			talk("Raymond Striker", "mission", "Don't ask about silly missions. All I can think about is this lovely {mermaid}."),
-			talk("Marina", "hi", "Oh, hello Bot Tester 1. A visitor, how nice!"),
+			talk("Marina", "hi", "Oh, hello Bot Tester 1. A {visitor}, how nice!"),
 			talk("Marina", "raymond striker", "<giggles> I think he has a crush on me."),
-			talk("Ocelus", "hi", "Greetings, dear visitor Bot Tester 1."),
+			talk("Ocelus", "hi", "Greetings, dear {visitor} Bot Tester 1."),
 			talk("Ocelus", "eleonore", "I heard the birds sing about her beauty."),
 			talk("Ocelus", "mermaid", "Oh yes, I noticed that lovely mermaid."),
 			talk("Ocelus", "date", "Will you ask the mermaid Marina if she would date me?"),
 			talk("Ocelus", "yes", "Thank you. How ironic, a human granting a djinn a wish."),
 			talk("Marina", "hi", "Oh, hello Bot Tester 1."),
 			talk("Marina", "date", "Is that the best you can do? A true Djinn would have done something more poetic."),
-			talk("Ocelus", "hi", "Greetings, dear visitor Bot Tester 1."),
+			talk("Ocelus", "hi", "Greetings, dear {visitor} Bot Tester 1."),
 			talk("Ocelus", "mermaid", "Oh my. Its not easy to impress a mermaid I guess. Please get me a {love poem}."),
 			act("a love poem from Elvith", function(t, bot)
 				bot:addItem(6119, 1)
@@ -136,7 +136,7 @@ return function(t)
 				logIs(t, bot, 1, "A Djinn in Love (completed)", nil, "djinn")
 				logIs(t, bot, 2, "A Poem for the Mermaid (completed)", nil, "poem")
 			end),
-			talk("Ocelus", "hi", "Greetings, dear visitor Bot Tester 1."),
+			talk("Ocelus", "hi", "Greetings, dear {visitor} Bot Tester 1."),
 			talk("Ocelus", "date", "Marina and I have arranged a date already, I am so excited."),
 			-- Sabrehaven's trust, the town missions in any order
 			talk("Raymond Striker", "hi", "Be greeted."),
@@ -162,7 +162,7 @@ return function(t)
 				is(t, bot, S.ReputationInSabrehaven, 6, "reputation")
 				logIs(t, bot, 11, "Reputation in Sabrehaven: Suspicious", "You have finished two missions.", "rep 6")
 			end),
-			talk("Ariella", "hi", "Hi there Bot Tester 1, and welcome to my tavern."),
+			talk("Ariella", "hi", "Hi there Bot Tester 1, and welcome to my {tavern}."),
 			talk("Ariella", "mission", "You know, we have plenty of rum here but we lack some basic food."),
 			talk("Ariella", "mission", "Are you here to bring me the 100 pieces of bread that I requested?"),
 			talk("Ariella", "yes", "What a joy. At least for a few days adequate supply is ensured."),
@@ -170,7 +170,7 @@ return function(t)
 			talk("Karl", "hi", "Pshhhht! Not that loud ... but welcome."),
 			talk("Karl", "whisper beer", "Do you want to buy a bottle of our finest whisper beer for 80 gold?"),
 			talk("Karl", "yes", "Here. Don't take it into the city though."),
-			talk("Ariella", "hi", "Hi there Bot Tester 1, and welcome to my tavern."),
+			talk("Ariella", "hi", "Hi there Bot Tester 1, and welcome to my {tavern}."),
 			talk("Ariella", "mission", "Did you get a sample of the whisper beer from Carlin?"),
 			talk("Ariella", "yes", "Thank you very much. I will test this beauty in privacy."),
 			talk("Chondur", "hi", "Be greeted, child. What do you want in an old shaman's hut?"),

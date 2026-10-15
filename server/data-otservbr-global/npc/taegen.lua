@@ -154,7 +154,7 @@ local function creatureSayCallback(npc, creature, type, message)
 		if npcHandler:getTopic(playerId) == 1 then
 			npcHandler:say({
 				"That's very kind of you, my friend! Listen: I know there is a spell to transform her fishtail into legs. It is a temporary effect, so she could return to the ocean as soon as the spell ends. Unfortunately I don't know how to cast this spell. ...",
-				"But there is a fairy who once told me about it. Perhaps she will share her knowledge. You can find her in a small fairy village in the southwest of Feyrist.",
+				"But there is a fairy who once told me about it. Perhaps she will share her knowledge. You can find her in a small fairy village in the southwest of {Feyrist}.",
 			}, npc, creature)
 			player:setStorageValue(ThreatenedDreams.Mission03[1], 1)
 			player:setStorageValue(ThreatenedDreams.Mission03.UnlikelyCouple, 1)

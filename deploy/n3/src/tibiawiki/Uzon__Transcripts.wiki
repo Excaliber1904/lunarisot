@@ -1,0 +1,27 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br/>
+[[Uzon]]: [[Daraman]]'s blessings, traveller ''Player''.<br />
+''Player'': '''job'''<br/>
+Uzon: I am a licensed Darashian carpetpilot. I can bring you to [[Darashia]] or [[Edron]].<br />
+''Player'': '''name'''<br/>
+Uzon: I am known as Uzon Ibn Kalith.<br />
+''Player'': '''Tibia'''<br/>
+Uzon: I have seen almost every place on the continent.<br />
+''Player'': '''time'''<br/>
+Uzon: It's 3:42 pm right now. The next flight is scheduled soon.<br />
+''Player'': '''[[Excalibug]]'''<br/>
+Uzon: Some people claim it is hidden somewhere under the endless sands of the devourer desert in Darama.<br />
+''Player'': '''[[Ferumbras]]'''<br/>
+Uzon: I would never transport this one.<br />
+''Player'': '''[[Carlin]]'''<br/>
+Uzon: Just another Thais but with women to lead them.<br />
+''Player'': '''[[Thais]]'''<br/>
+Uzon: Thais is noisy and overcroweded. That's why I like Darashia more.<br />
+''Player'': '''[[Darama]]''' or [[Darashia]]'''<br/>
+Uzon: Do you want to get a ride to Darashia on Darama for 50 gold?<br />
+''Player'': '''no'''<br/>
+Uzon: You shouldn't miss the experience.<br />
+''Player'': '''bye'''<br/>
+Uzon: Daraman's blessings
+}}
+[[Category:Transcripts]]

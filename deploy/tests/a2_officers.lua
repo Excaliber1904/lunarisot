@@ -63,7 +63,7 @@ return dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 		{ "sell", "Are you suggesting I am corruptible?" },
 		{ "no", "Be more careful with your words!" },
 		{ "IDIOT", took(true) },
-		{ "job", saidAndCured("I am the governor of this isle, Edron, and grandmaster of the Knights of Banor's Blood.") },
+		{ "job", saidAndCured("I am the {governor} of this isle, {Edron}, and grandmaster of the Knights of {Banor's Blood}.") },
 		{ "sell", "Are you suggesting I am corruptible?" },
 		{ "yes", took(true) },
 		{ "bye", saidAndCured("PRAISE TO BANOR!") },

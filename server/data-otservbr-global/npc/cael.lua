@@ -296,7 +296,7 @@ local function creatureSayCallback(npc, creature, type, message)
 				"I think in the past, the lizardmen of this country might have worshipped a snake god or goddess just like their brethren in Tiquanda if we can believe the reports from this area. The dragons replaced the snake worship at some point of history. ...",
 				"The reference to heretics and their extermination suggests that there might have been a rebellion against the dragons, which in turn hints at some close link between lizards and dragons, maybe a forced one. ...",
 				"While reading this tome, I discovered a drawing of this beautiful statue. I was a skilled sculptor in the past, so I can't resist. ...",
-				"I'm probably not that good anymore, but if you're interested and find me a red lantern, I could make one of those for you.",
+				"I'm probably not that good anymore, but if you're interested and find me a red {lantern}, I could make one of those for you.",
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 0)
 		end
@@ -308,7 +308,7 @@ local function creatureSayCallback(npc, creature, type, message)
 				"From what I can tell, the lizards are bound to those dragon kings by some kind of magic. I'm not sure what this magic does, but I guess it ensures their loyalty to some extent. ...",
 				"On an interesting side note - there were some hints in the tome that the dragon kings themselves are somehow bound to the dragon emperor through the same kind of magic. ...",
 				"It seems this kind of liege system was formed sometime after the arrival of the dragons in this land. It's definitely an interesting field of research and shows us how much we still have to learn and to discover. ...",
-				"Well, I've certainly learnt how the great old thrones look like. If you bring me some red cloth, I could probably try and reconstruct one for you.",
+				"Well, I've certainly learnt how the great old thrones look like. If you bring me some red {cloth}, I could probably try and reconstruct one for you.",
 			}, npc, creature)
 			npcHandler:setTopic(playerId, 0)
 		end

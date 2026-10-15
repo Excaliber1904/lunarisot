@@ -1,0 +1,32 @@
+{{Infobox Transcript|
+Player: hi / hello<br />
+Ashari: Hello, stranger! These caves must seem strange to you. I wonder what brings you here... maybe you are interested in some work? There are several tasks I could need a hand with.<br />
+Player: name<br />
+Ashari: My name is Ashari. Mh... everything all right? You look as if it has some meaning to you? Oh sorry, I hope I did not offend you.<br />
+Player: job<br />
+Ashari: I am the '''first voice''' amongst this '''community'''.<br />
+	Player: first voice<br />
+	Ashari: I am the leader of our people in worldly matters. I am the one who gives everyone its responsibilities and sees over our '''resources'''.<br />
+		Player: resources<br />
+		Ashari: This world is unforgiving and barren. Little can be done about that, but those of the '''second generation''' left us with more than the sins of the ancestors. They also gave us a home, hope, and at least some meagre resources.<br />
+		Player: second generation<br />
+		Ashari: We do not know for how long sinners have lived and died here in the afterworld before some of the second generation saw the damnation that the deeds of the first brought upon them.<br />
+		Ashari: '''Second generation''' might have only been true for some of them. Some might have been third of fourth generation already, who knows.<br />
+		Ashari: They were free of some of the '''taint''' of their mothers and fathers, and saw through their lies. Saw them as the sinners that they were.<br />
+		Ashari: It became clear to them and their leader Feridil that only by distancing themselves from the sinful outcasts, they could begin the long walk on the road to salvation.<br />
+		Ashari: They drove off the sinners and claimed a small part of this afterworld for themselves. They chose a home near the entrance to the afterworld to make it easier for the wise of Abar Dendri to watch and ultimately judge them.<br />
+		Ashari: They also made note of each new sinner, that arrived in the afterworld. And they marked them, so they could later tell if a petitioner who came to join them, was of second generation at least.<br />
+		Ashari: They secured the resources that they needed and organised their harvest. That was how our community came to be.<br />
+			Player: taint<br />
+			Ashari: Larfion, our shaman, knows more about such matters. He is the guardian of our souls.<br />
+	Player: community<br />
+	Ashari: We are bound together in our need to '''purify''' ourselves in this harsh '''afterworld'''. Our '''resources''' are limited and our enemies numerous. But it will help us to '''atone'''.<br />
+		Player: purify / atone<br />
+		Ashari: Meditation and hard work purify body and soul. But the '''taint''' runs deep.<br />
+		Player: afterworld<br />
+		Ashari: This is but a mockery of the world of light. Here we do not live, but are not truly dead either. We are similar to the undead that roam these caves. But unlike them we have the hope to '''atone'''.<br />
+		Player: resources<br />
+		Ashari: This world is unforgiving and barren. Little can be done about that, but those of the '''second generation''' left us with more than the sins of the ancestors. They also gave us a home, hope, and at least some meagre resources.<br />
+Player: bye<br />
+Ashari: Bye!
+}}

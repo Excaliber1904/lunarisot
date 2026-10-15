@@ -4,19 +4,27 @@
     "npcs": [
         {
             "name": "Enpa-Deia Pema",
+            "ours": [
+                "blue valley",
+                "enpa",
+                "enpa-deia",
+                "equipment",
+                "pilgrimage",
+                "valley"
+            ],
             "source": "TibiaWiki BR \"Enpa-Deia Pema\" (revid 435644; copy in deploy/n3/src/blue_valley); \"pilgrimage\", \"healing\" and \"equipment\" are the quest code above (P0-B)",
             "keywords": [
                 {
                     "words": [
                         "blue valley"
                     ],
-                    "text": "The valley is our home and a central hub to all Merudri. Most of us are undertaking their pilgrimage. Others are training, teaching and tending to the valley. Keeping our legacy and culture alive."
+                    "text": "The valley is our home and a central hub to all Merudri. Most of us are undertaking their {pilgrimage}. Others are training, teaching and tending to the valley. Keeping our legacy and culture alive."
                 },
                 {
                     "words": [
                         "valley"
                     ],
-                    "text": "The valley is our home and a central hub to all Merudri. Most of us are undertaking their pilgrimage. Others are training, teaching and tending to the valley. Keeping our legacy and culture alive."
+                    "text": "The valley is our home and a central hub to all Merudri. Most of us are undertaking their {pilgrimage}. Others are training, teaching and tending to the valley. Keeping our legacy and culture alive."
                 },
                 {
                     "words": [
@@ -28,19 +36,19 @@
                     "words": [
                         "job"
                     ],
-                    "text": "I am the Enpa-Deia, successor to the Enpa and custodian of our temple. I will support your pilgrimage and can provide equipment."
+                    "text": "I am the {Enpa-Deia}, successor to the {Enpa} and custodian of our temple. I will support your {pilgrimage} and can provide {equipment}."
                 },
                 {
                     "words": [
                         "enpa-deia"
                     ],
-                    "text": "The Enpa-Deia eventually succeeds the Enpa. Chosen at a very young age, a devoted life of dedicated training and sacrifice follows. ...\nIt is not only an honour, but heed to a call far greater than ourselves."
+                    "text": "The {Enpa}-Deia eventually succeeds the Enpa. Chosen at a very young age, a devoted life of dedicated training and sacrifice follows. ...\nIt is not only an honour, but heed to a call far greater than ourselves."
                 },
                 {
                     "words": [
                         "enpa"
                     ],
-                    "text": "Our spiritual guide and guardian. Wise and just he has opened the valley and our hearts and minds. For our legacy will live on even beyond our beloved home."
+                    "text": "Our spiritual guide and guardian. Wise and just he has opened the {valley} and our hearts and minds. For our legacy will live on even beyond our beloved home."
                 },
                 {
                     "words": [
@@ -52,7 +60,7 @@
                     "words": [
                         "three-fold path"
                     ],
-                    "text": "Pilgrims of the Merudri have placed eleven shrines all across this realm as part of the Three-Fold Path, our pilgrimage."
+                    "text": "Pilgrims of the Merudri have placed eleven shrines all across this realm as part of the Three-Fold Path, our {pilgrimage}."
                 },
                 {
                     "words": [
@@ -64,72 +72,89 @@
                     "words": [
                         "queen"
                     ],
-                    "text": "No kings, nor queens amidst the monks of the Blue Valley."
+                    "text": "No kings, nor queens amidst the monks of the {Blue Valley}."
                 }
             ]
         },
         {
             "name": "Enpa Rudra",
+            "ours": [
+                "dhar-enpa",
+                "enpa-deia",
+                "hierarchies",
+                "legacy",
+                "level",
+                "sempi-enpa",
+                "spells",
+                "three-fold path",
+                "yng"
+            ],
             "source": "TibiaWiki BR \"Enpa Rudra\" (revid 424117, 2025-04-20; copy in deploy/n3/src/blue_valley); his spells, promotion, name and job stay as written in the file (P0-B)",
             "keywords": [
                 {
                     "words": [
                         "seek"
                     ],
-                    "text": "Since Manop brought you here, you must be strong at heart, firm of will and eager to learn. ...\nHe did not choose you, he merely decided not to stand in the path of the choice you already made and helped it manifest in the form of your arrival upon us in our valley. ...\nYou will learn, you will fight, you will follow the Three-Fold Path."
+                    "text": "Since Manop brought you here, you must be strong at heart, firm of will and eager to learn. ...\nHe did not choose you, he merely decided not to stand in the path of the choice you already made and helped it manifest in the form of your arrival upon us in our valley. ...\nYou will learn, you will fight, you will follow the {Three-Fold Path}."
                 },
                 {
                     "words": [
                         "three-fold path"
                     ],
-                    "text": "All initiates have to undergo the Three-Fold path to understand the way of the Merudri and become true warrior monks. ...\nMany generations of monks have been chosen to travel the world of Tibia incognito to study and learn the ways of the outside world. The pilgrims are not to take part in skirmishes or settle down outside of the valley. ...\nLearning, documenting and training, they eventually find their way back to the valley after years of wandering. Embracing the three elements of harmony, enlightenment and power. ...\nThese three elements of totality are to be found among the Merudri shrines which dot Tibian landscapes all over our world. ...\nEnpa-Deia Pema will answer all your questions concerning our sacred pilgrimage."
+                    "text": "All initiates have to undergo the Three-Fold path to understand the way of the Merudri and become true warrior monks. ...\nMany generations of monks have been chosen to travel the world of Tibia incognito to study and learn the ways of the outside world. The pilgrims are not to take part in skirmishes or settle down outside of the valley. ...\nLearning, documenting and training, they eventually find their way back to the valley after years of wandering. Embracing the three elements of harmony, enlightenment and power. ...\nThese three elements of totality are to be found among the Merudri shrines which dot Tibian landscapes all over our world. ...\n{Enpa-Deia} Pema will answer all your questions concerning our sacred pilgrimage."
                 },
                 {
                     "words": [
                         "king"
                     ],
-                    "text": "Monks are no subjects and there is no king without subjects. Our community is bound by tradition and harmony. Our hierarchies are shaped by our legacy."
+                    "text": "Monks are no subjects and there is no king without subjects. Our community is bound by tradition and harmony. Our {hierarchies} are shaped by our {legacy}."
                 },
                 {
                     "words": [
                         "hierarchies"
                     ],
-                    "text": "Our hierarchies are based around the concept of the Enpa, spiritual leader and guide to all Merudri, equal, however in rights and power. The Enpa is selected among Merudri and destined to become a warrior monk. ...\nEnpa-Jiva, confidants of the Enpa, are trusted to take on specific tasks, the Enpa needs help with. There is always a successor to the Enpa, which we call Enpa-Deia, there will be only one. ...\nAn Enpa can reach a higher state and leave the physical form that binds us to our worldly existence to become Dhar-Enpa. ...\nAttaining the highest state of consciousness, Sempi-Enpa, requires absolute control and perfect balance. For generations, due to our legacy, no Dhar-Enpa has attempted to reach this state. ...\nWhen a successor has been found and is prepared to take on its designated role, the current Enpa will decide if it is time to leave the physical shell."
+                    "text": "Our hierarchies are based around the concept of the Enpa, spiritual leader and guide to all Merudri, equal, however in rights and power. The Enpa is selected among Merudri and destined to become a warrior monk. ...\nEnpa-Jiva, confidants of the Enpa, are trusted to take on specific tasks, the Enpa needs help with. There is always a successor to the Enpa, which we call {Enpa-Deia}, there will be only one. ...\nAn Enpa can reach a higher state and leave the physical form that binds us to our worldly existence to become {Dhar-Enpa}. ...\nAttaining the highest state of consciousness, {Sempi-Enpa}, requires absolute control and perfect balance. For generations, due to our {legacy}, no Dhar-Enpa has attempted to reach this state. ...\nWhen a successor has been found and is prepared to take on its designated role, the current Enpa will decide if it is time to leave the physical shell."
                 },
                 {
                     "words": [
                         "legacy"
                     ],
-                    "text": "The Merudri, our ancestors, were once separated from their homeland and cut-off from the rest of their civilisation by the creation of a reality rift. ...\nBroken away from their home continent and floating through time and space, the Merudri found ways to manipulate the rift, which connected worlds to travel there, looking for a way home. ...\nDuring these times, our ancestors had to fight the Yng, a relentless foe, emerging through the rift and bound on consuming the rest of civilisation. ...\nWhen Sempi-Enpa Gaan closed the rift, the Yng threat was gone, but the cost was immeasurably high. The Sempi-Enpa lost control and got stuck in a dimensional pocket. ...\nLosing every last ounce of humanity he once possessed, this metaphysical being now roams another dimension either insane or, even more likely, absolutely determined and with ill intent. ...\nYou can learn more of our legacy by tapping into our vast collected knowledge in the form of various books, written by monks here in our sanctuary."
+                    "text": "The Merudri, our ancestors, were once separated from their homeland and cut-off from the rest of their civilisation by the creation of a reality rift. ...\nBroken away from their home continent and floating through time and space, the Merudri found ways to manipulate the rift, which connected worlds to travel there, looking for a way home. ...\nDuring these times, our ancestors had to fight the {Yng}, a relentless foe, emerging through the rift and bound on consuming the rest of civilisation. ...\nWhen {Sempi-Enpa} Gaan closed the rift, the Yng threat was gone, but the cost was immeasurably high. The Sempi-Enpa lost control and got stuck in a dimensional pocket. ...\nLosing every last ounce of humanity he once possessed, this metaphysical being now roams another dimension either insane or, even more likely, absolutely determined and with ill intent. ...\nYou can learn more of our legacy by tapping into our vast collected knowledge in the form of various books, written by monks here in our sanctuary."
                 },
                 {
                     "words": [
                         "enpa-deia"
                     ],
-                    "text": "The successor to the Enpa is selected at a young age. Once chosen, an Enpa-Deia will follow a strict regiment of learning and training to adjust to the future role of the Enpa. ...\nOur Enpa-Deia is Pema. She can help you on your path with equipment and spells."
+                    "text": "The successor to the Enpa is selected at a young age. Once chosen, an Enpa-Deia will follow a strict regiment of learning and training to adjust to the future role of the Enpa. ...\nOur Enpa-Deia is Pema. She can help you on your path with equipment and {spells}."
                 },
                 {
                     "words": [
                         "sempi-enpa"
                     ],
-                    "text": "There comes a time when an Enpa reaches the utmost level of harmony, enlightenment and control. In this completely serene state, he can focus all his energy and wield tremendous power over himself - and others. ...\nIt is possible for an Enpa to move on to a higher state and leave the physical body to become Dhar-Enpa. After this, most of the mind of an Enpa is focused on control and containment. ...\nOnce a Dhar-Enpa decides to essentially become one with our world itself, he becomes Sempi-Enpa, eternal and powerful beyond imagination. ...\nDhar-Enpa Gaan decided to leave his metaphysical state and become Sempi-Enpa to close the reality rift and seal the Yng from ever trespassing the valley again. He closed the rift but was not able to contain and control his power. ...\nLost in a dimensional pocket that formed during the closing of the rift, he is lost to the Merudri and a potential threat to everything in this realm. It is for this reason, that only one other Enpa has decided to become Dhar-Enpa ever since."
+                    "text": "There comes a time when an Enpa reaches the utmost {level} of harmony, enlightenment and control. In this completely serene state, he can focus all his energy and wield tremendous power over himself - and others. ...\nIt is possible for an Enpa to move on to a higher state and leave the physical body to become {Dhar-Enpa}. After this, most of the mind of an Enpa is focused on control and containment. ...\nOnce a Dhar-Enpa decides to essentially become one with our world itself, he becomes Sempi-Enpa, eternal and powerful beyond imagination. ...\nDhar-Enpa Gaan decided to leave his metaphysical state and become Sempi-Enpa to close the reality rift and seal the {Yng} from ever trespassing the valley again. He closed the rift but was not able to contain and control his power. ...\nLost in a dimensional pocket that formed during the closing of the rift, he is lost to the Merudri and a potential threat to everything in this realm. It is for this reason, that only one other Enpa has decided to become Dhar-Enpa ever since."
                 },
                 {
                     "words": [
                         "yng"
                     ],
-                    "text": "The Yng, our nemesis, scourge of our ancestors and defining our legacy. Entering our realm through the depths of the reality rift, they terrorised the Merudri for centuries."
+                    "text": "The Yng, our nemesis, scourge of our ancestors and defining our {legacy}. Entering our realm through the depths of the reality rift, they terrorised the Merudri for centuries."
                 },
                 {
                     "words": [
                         "dhar-enpa"
                     ],
-                    "text": "There comes a time when an Enpa reaches the utmost level of harmony, enlightenment and control. In this completely serene state, he can focus all his energy and wield tremendous power over himself - and others. ...\nIt is possible for an Enpa to move on to a higher state and leave the physical body to become Dhar-Enpa. After this, most of the mind of an Enpa is focused on control and containment. ...\nOnce a Dhar-Enpa decides to essentially become one with our world itself, he becomes Sempi-Enpa, eternal and powerful beyond imagination. ...\nDhar-Enpa Gaan decided to leave his metaphysical state and become Sempi-Enpa to close the reality rift and seal the Yng from ever trespassing the valley again. He closed the rift but was not able to contain and control his power. ...\nLost in a dimensional pocket that formed during the closing of the rift, he is lost to the Merudri and a potential threat to everything in this realm. It is for this reason, that only one other Enpa has decided to become Dhar-Enpa ever since."
+                    "text": "There comes a time when an Enpa reaches the utmost {level} of harmony, enlightenment and control. In this completely serene state, he can focus all his energy and wield tremendous power over himself - and others. ...\nIt is possible for an Enpa to move on to a higher state and leave the physical body to become Dhar-Enpa. After this, most of the mind of an Enpa is focused on control and containment. ...\nOnce a Dhar-Enpa decides to essentially become one with our world itself, he becomes {Sempi-Enpa}, eternal and powerful beyond imagination. ...\nDhar-Enpa Gaan decided to leave his metaphysical state and become Sempi-Enpa to close the reality rift and seal the {Yng} from ever trespassing the valley again. He closed the rift but was not able to contain and control his power. ...\nLost in a dimensional pocket that formed during the closing of the rift, he is lost to the Merudri and a potential threat to everything in this realm. It is for this reason, that only one other Enpa has decided to become Dhar-Enpa ever since."
                 }
             ]
         },
         {
             "name": "Bodh The Kan",
+            "ours": [
+                "blue valley",
+                "gardens",
+                "kan",
+                "rice"
+            ],
             "source": "TibiaWiki BR \"Bodh the Kan\" (revid 433462; copy in deploy/n3/src/blue_valley) (P0-B)",
             "keywords": [
                 {
@@ -150,7 +175,7 @@
                         "enpa-deia",
                         "enpa"
                     ],
-                    "text": "The Enpa is not only our spiritual guide but also one with nature and an admirer of our sacred gardens. He would often come here and enjoy the peace and quiet around the blooming flowers. He seems to be quite busy recently, however."
+                    "text": "The Enpa is not only our spiritual guide but also one with nature and an admirer of our sacred {gardens}. He would often come here and enjoy the peace and quiet around the blooming flowers. He seems to be quite busy recently, however."
                 },
                 {
                     "words": [
@@ -169,7 +194,7 @@
                     "words": [
                         "king"
                     ],
-                    "text": "No kings in the Blue Valley, friend."
+                    "text": "No kings in the {Blue Valley}, friend."
                 },
                 {
                     "words": [
@@ -182,7 +207,7 @@
                             "words": [
                                 "yes"
                             ],
-                            "text": "The gardens are what keeps our soul grounded and in good health. Kan kept the harmony of these fertile soils for centuries. We also collect and cultivate foreign plants and rice."
+                            "text": "The gardens are what keeps our soul grounded and in good health. {Kan} kept the harmony of these fertile soils for centuries. We also collect and cultivate foreign plants and {rice}."
                         }
                     ]
                 }
@@ -190,13 +215,19 @@
         },
         {
             "name": "Dajcho The Monk",
+            "ours": [
+                "enpa-deia",
+                "experiences",
+                "pilgrimage",
+                "three-fold path"
+            ],
             "source": "TibiaWiki BR \"Dajcho the Monk\" (revid 433458; copy in deploy/n3/src/blue_valley); his greeting (monks and others) is the file's (P0-B)",
             "keywords": [
                 {
                     "words": [
                         "name"
                     ],
-                    "text": "My name is Dajcho, humble Monk from the valley, currently on the Three-Fold Path."
+                    "text": "My name is Dajcho, humble Monk from the valley, currently on the {Three-Fold Path}."
                 },
                 {
                     "words": [
@@ -208,20 +239,20 @@
                     "words": [
                         "job"
                     ],
-                    "text": "I am a monk on the Three-Fold Path. I am resting in the valley to gather strength but I plan to continue as soon as I can."
+                    "text": "I am a monk on the {Three-Fold Path}. I am resting in the valley to gather strength but I plan to continue as soon as I can."
                 },
                 {
                     "words": [
                         "pilgrimage",
                         "three-fold path"
                     ],
-                    "text": "I am currently on the path, my pilgrimage has led to severe difficulties, however and I have returned, prematurely, to the valley. ...\nMy journey along the path is not yet complete. I am here to gather strength and focus to continue. My experiences have been straining and dire. ...\nSince you are a pilgrim as well, talk to our Enpa-Deia, she will help you on your path."
+                    "text": "I am currently on the path, my pilgrimage has led to severe difficulties, however and I have returned, prematurely, to the valley. ...\nMy journey along the path is not yet complete. I am here to gather strength and focus to continue. My {experiences} have been straining and dire. ...\nSince you are a pilgrim as well, talk to our {Enpa-Deia}, she will help you on your path."
                 },
                 {
                     "words": [
                         "experiences"
                     ],
-                    "text": "The experiences I made on my pilgrimage are mine and mine alone. It is of my own free will to share them with fellow Merudri only as of now."
+                    "text": "The experiences I made on my {pilgrimage} are mine and mine alone. It is of my own free will to share them with fellow Merudri only as of now."
                 },
                 {
                     "words": [
@@ -241,7 +272,7 @@
                         "shrines",
                         "shrine"
                     ],
-                    "text": "Eleven shrines are dotting the landscape of this realm. The Three-Fold Path will lead a monk to do every single one of them."
+                    "text": "Eleven shrines are dotting the landscape of this realm. The {Three-Fold Path} will lead a monk to do every single one of them."
                 }
             ]
         }

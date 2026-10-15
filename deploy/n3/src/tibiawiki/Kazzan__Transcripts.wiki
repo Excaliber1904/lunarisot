@@ -1,0 +1,36 @@
+<noinclude>{{Stub|}}</noinclude>
+{{Infobox Transcript|
+
+''Player'': '''hi'''<br />
+Kazzan: Feel welcome in the lands of the children of the enlightened Daraman, ''Player''.<br />
+
+''Player'': '''name'''<br />
+Kazzan: I am Kazzan Ibn Gadral, caliph of Darama.<br />
+
+''Player'': '''lands'''<br />
+Kazzan: I am the caliph of the children of Daraman. It is my privilege and mission to ensure their safety.<br />
+
+''Player'': '''caliph'''<br />
+Kazzan: A caliph is a leader of his people, just like a king.<br />
+
+''Player'': '''[[Daraman]]'''<br />
+Kazzan: Daraman led our ancestors to the continent Darashia to live a life of simplicity and meditation.<br />
+
+''Player'': '''mission'''<br />
+Kazzan: There is nothing you can do for me right now but thank you for offering your help.<br />
+
+''Player'': '''[[Drefia]]'''<br />
+Kazzan: When the djinns destroyed the better part of the unholy town in their wrath, the brotherhood hid like worms in the sand.<br />
+
+''Player'': '''[[Brotherhood of Bones]]'''<br />
+Kazzan: The Brotherhood of Bones came here fleeing some war on the continent. They corrupted the settlers of the Thaian colony with ease.<br />
+
+''Player'': '''[[king]]''' or '''[[Thais]]'''<br />
+Kazzan: Tibianus is the shepherd of the lost souls of the so called Thaian empire.<br />
+
+''Player'': '''[[gods]]'''<br />
+Kazzan: The gods are powerful but it's ultimately up to us to work on our souls' ascension.<br />
+
+''Player'': '''[[Excalibug]]'''<br />
+Kazzan: Once a djinn claimed to have seen it in a dream. I guess it's just that, some dream of a supernatural creature.}}
+[[Category:Transcripts]]

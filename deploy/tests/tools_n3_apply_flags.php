@@ -24,9 +24,12 @@ function removeTree(string $dir): void {
 }
 
 $repo = sys_get_temp_dir() . '/n3-flags-' . getmypid();
-foreach (['server/data-otservbr-global/npc', 'deploy/server-overrides/data-otservbr-global/npc', 'deploy/tests'] as $d) {
+foreach (['server/data-otservbr-global/npc', 'deploy/server-overrides/data-otservbr-global/npc', 'deploy/tests', 'deploy/n3/src/tibiawiki'] as $d) {
 	@mkdir("$repo/$d", 0777, true);
 }
+// (n3-apply checks the highlights first, playtest chat A's A2: both NPCs' TibiaWiki pages looked up, none there)
+file_put_contents("$repo/deploy/n3/src/tibiawiki/SOURCES.tsv", "title\tpage\trevision\ttimestamp\tsha256\n"
+	. "Tradeoff/Transcripts\t\tmissing\t2026-10-14T00:00:00Z\t\nTradeon/Transcripts\t\tmissing\t2026-10-14T00:00:00Z\t\n");
 $npc = fn(string $name, string $trade) => <<<LUA
 local npcConfig = { name = "$name" }
 local keywordHandler = KeywordHandler:new()
@@ -48,7 +51,8 @@ foreach (['tradeoff' => 'false', 'tradeon' => 'true'] as $file => $trade) {
 }
 $spec = ['city' => 'Flag test', 'npcs' => [
 	['name' => 'Tradeoff', 'file' => 'tradeoff.lua', 'greet' => 'Hello.', 'keywords' => [['words' => ['job'], 'text' => 'A test.']]],
-	['name' => 'Tradeon', 'file' => 'tradeon.lua', 'greet' => 'Hello.', 'keywords' => [['words' => ['job'], 'text' => 'A test.']]],
+	// (testAt: where the generated test's bot stands instead of beside the NPC; playtest chat A, the Lizard Tunnel Guards)
+	['name' => 'Tradeon', 'file' => 'tradeon.lua', 'greet' => 'Hello.', 'keywords' => [['words' => ['job'], 'text' => 'A test.']], 'testAt' => [32000, 31000, 7]],
 ]];
 file_put_contents("$repo/spec.json", json_encode($spec));
 
@@ -60,6 +64,8 @@ check(str_contains($off, 'npcHandler:addModule(FocusModule:new(), npcConfig.name
 check(str_contains($on, 'npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)'), 'an NPC with the trade flag on keeps it on');
 check(str_contains($off, '-- N3 BEGIN') && str_contains($off, '"job"') && str_contains($off, 'MESSAGE_GREET, "Hello."'), 'the N3 block is written (its keyword, its greeting)');
 check($off === (string)@file_get_contents("$repo/deploy/server-overrides/data-otservbr-global/npc/tradeoff.lua"), 'both copies the same');
+$test = (string)@file_get_contents((glob("$repo/deploy/tests/n3_*.lua") ?: [''])[0]);
+check(preg_match('/npc = "Tradeon".*?\}, at = Position\(32000, 31000, 7\) \},/s', $test) === 1 && preg_match('/npc = "Tradeoff", lines = \{.*?\n\t\} \},/s', $test) === 1, 'the generated test stands the bot at testAt for that NPC only');
 removeTree($repo);
 echo $failed ? "tools_n3_apply_flags: $failed failed\n" : "tools_n3_apply_flags: all passed\n";
 exit($failed ? 1 : 0);

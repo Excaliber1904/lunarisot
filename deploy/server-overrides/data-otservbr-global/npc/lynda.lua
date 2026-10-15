@@ -305,7 +305,7 @@ keywordHandler:addKeyword({ "remove" }, confirmRemoveEngage, {})
 
 keywordHandler:addKeyword({ "divorce" }, confirmDivorce, {})
 
-npcHandler:setMessage(MESSAGE_GREET, "Welcome in the name of the gods, pilgrim |PLAYERNAME|!")
+npcHandler:setMessage(MESSAGE_GREET, "Welcome in the name of the {gods}, {pilgrim} |PLAYERNAME|!")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Be careful on your journeys.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Be careful on your journeys.")
 

@@ -1,0 +1,30 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+[[Ray]]: Hello. How may I help you ''Player''? Ask me for a trade if you want to buy something. I can also explain the mail system.<br />
+''Player'': '''job'''<br />
+Ray: I am responsible for this post office. If you have questions about the mail system or the depots, just ask me.<br />
+''Player'': '''name'''<br />
+Ray: My name is Ray.<br />
+''Player'': '''time'''<br />
+Ray: Now it's 10:50 am.<br />
+''Player'': '''dworcs'''<br />
+Ray: Those bloodthirsty headhunters live in the south. I heard only horrible stories about them and I believe they are not exaggerated.<br />
+''Player'': '''jungle'''<br />
+Ray: The jungle is a dangerous place. Many got lost there and never returned.<br />
+''Player'': '''apes'''<br />
+Ray: They are a pest. A quite dangerous pest as far as I can tell.<br />
+''Player'': '''lizards'''<br />
+Ray: The lizards give me shivers. They are so alien, even more than the minotaurs or orcs we know from the surroundings of Thais.<br />
+''Player'': '''thais'''/'''carlin'''<br />
+Ray: All cities are covered by our mailing system.<br />
+''Player'': '''ferumbras'''<br />
+Ray: I hope this colony is too remote and meaningless to him to care for a visit.<br />
+''Player'': '''excalibug'''<br />
+Ray: There are rumours about some hidden stone tablets mentioning that weapon. Adventurers claim to have seen those tablets in the ancient lizard city.<br />
+''Player'': '''post'''/'''mail'''<br />
+Ray: With our mail system you can send letters and parcels to other Tibians. I can either explain how letters and parcels work or sell them to you if you ask me for a trade.<br />
+''Player'': '''king tibianus'''<br />
+Ray: The king lives far away in the lovely city of Thais, but even he can be reached by our mailing system.<br />
+''Player'': '''bye'''<br />
+Ray: I hope to see you back soon, ''Player''.<br />
+}}

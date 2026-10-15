@@ -1,0 +1,33 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+Fillias: Yes, yes. Hello, hello. <br />
+''Player'': '''job'''<br />
+Fillias: Hmph. Not much of one left. Too old, see. Used to be the waterworks keeper.<br />
+''Player'': '''waterworks'''<br />
+Fillias: Ah, those were the days! You see, there are two springs coming down the mountain. That's where the city gets its fresh water supplies. ...<br />
+Fillias: So we built subterranean waterways. And we used the rain water, too. Now that was clever. And everybody, rich or poor, could afford fresh water. Glorious days. <br />
+''Player'': '''waterways'''<br />
+Fillias: They're sewers now. <spits out> Were used by the factory workers for their waste. Just two water reservoirs are still operative today. ...<br />
+Fillias: In the south, that's where the muddy water from the highlands is processed. But it's only used to wash all the filthy glooth into the river here! What a shame.<br />
+''Player'': '''glooth'''<br />
+Fillias: Huh. They say it's very useful, but I still don't see it replacing water. Can't live without water. This city poisons itself with that glooth stuff! Remember when the old factory blew up?  ...<br />
+Fillias: There's even food made out of glooth nowadays. Food! Out of something that came out of a worm? I won't have it. Fish and water's good enough for me!<br />
+''Player'': '''factory'''<br />
+Fillias: Big building just across the street here. Completely ruined, now. Some strange accident years and years ago there, but it was all hushed up. I heard they built a new factory in the workshops quarter. Hah.<br />
+''Player'': '''tibia'''<br />
+Fillias: You're not from here, I could tell. I wish I were younger, I would have liked to see foreign lands. Too late now, too old. <sighs><br />
+''Player'': '''rathleton'''<br />
+Fillias: This city is so full of itself. True, we have an interesting past - at least the little that is known of it -  but look at what happened to this part of town.  ...<br />
+Fillias: There used to be families here, children, a market! Now, it's just me and some others hanging on.<br />
+''Player'': '''others'''<br />
+Fillias: Well, haven't you noticed the beggars? More and more of them these days. ...<br />
+Fillias: Chavis over there in the poor house, he tries to keep them and me alive. Mrs Brandon next door tries to run her bed and breakfast though there's barely guests that can pay. Hard times, hard times.<br />
+''Player'': '''time'''<br />
+Fillias: Do I look like I got a use for a clock? Hah. <mutters><br />
+''Player'': '''name'''<br />
+Fillias: Hmm? Fillias Wayward Stokeston, that's what I was called. Nowadays, it's just ol' Fillias, hah.<br />
+''Player'': '''Magistrate'''<br />
+Fillias: They say they run things, but have you seen what state this town's in? Just look around here and you see what I mean!<br />
+''Player'': '''king'''<br />
+Fillias: Hmm, I heard of that. Not much chance of a return of that old regime on Oramond, though. The magistrate's in charge here.
+}}

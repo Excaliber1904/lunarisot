@@ -4,6 +4,7 @@
     "npcs": [
         {
             "name": "Emily",
+            "ours": ["accident","balfour","family","glooth","graham","mother"],
             "source": "CipSoft transcript (github.com/s2ward/tibia, data/npcs/text/Rathleton/Emily.txt)",
             "greet": "Oh how nice, a visitor! Do sit down.",
             "farewell": "Good bye. Please come back to visit!",
@@ -12,7 +13,7 @@
                     "words": [
                         "name"
                     ],
-                    "text": "I am Lady Emily Balfour."
+                    "text": "I am Lady Emily {Balfour}."
                 },
                 {
                     "words": [
@@ -36,19 +37,19 @@
                     "words": [
                         "balfour"
                     ],
-                    "text": "It is my maiden name. I use it because mother insisted after Henry vanished and people talked."
+                    "text": "It is my maiden name. I use it because {mother} insisted after Henry vanished and people talked."
                 },
                 {
                     "words": [
                         "mother"
                     ],
-                    "text": "She meant well, I am sure. However, she is so sensible of our family name and honour! She blames Henry for what happened. I cannot. It was an accident!"
+                    "text": "She meant well, I am sure. However, she is so sensible of our {family} name and honour! She blames Henry for what happened. I cannot. It was an {accident}!"
                 },
                 {
                     "words": [
                         "accident"
                     ],
-                    "text": "I shall never forget it. The factory lighted up, in a ghastly colour, and a loud bang and a cloud of acid glooth steam evaded! I heard a most terrible scream Henry's voice! And I have heard it ever since, at night..."
+                    "text": "I shall never forget it. The factory lighted up, in a ghastly colour, and a loud bang and a cloud of acid {glooth} steam evaded! I heard a most terrible scream Henry's voice! And I have heard it ever since, at night..."
                 },
                 {
                     "words": [
@@ -60,13 +61,13 @@
                     "words": [
                         "family"
                     ],
-                    "text": "We are not on the best of terms with the rest of the Balfours. Graham is my family."
+                    "text": "We are not on the best of terms with the rest of the Balfours. {Graham} is my family."
                 },
                 {
                     "words": [
                         "friend"
                     ],
-                    "text": "Well, Alaistar Stanton has been very supportive, but he is such a busy man. I really don't want to bother him. ...\nBut since Henry is not officially dead, his family fortune has been inaccessible to us. Graham and I had a hard time, but we get by."
+                    "text": "Well, Alaistar Stanton has been very supportive, but he is such a busy man. I really don't want to bother him. ...\nBut since Henry is not officially dead, his {family} fortune has been inaccessible to us. {Graham} and I had a hard time, but we get by."
                 },
                 {
                     "words": [
@@ -102,7 +103,7 @@
                     "words": [
                         "christine"
                     ],
-                    "text": "Never met the girl, though I used to know her mother. Miss D'Albay has a sweet voice, though - I can hear her singing when the wind's right."
+                    "text": "Never met the girl, though I used to know her {mother}. Miss D'Albay has a sweet voice, though - I can hear her singing when the wind's right."
                 },
                 {
                     "words": [
@@ -132,7 +133,7 @@
                     "words": [
                         "fyodor"
                     ],
-                    "text": "I wish Graham would go out more and meet people of his own age. Fyodor Fairfax is a charming idealist, a breath of fresh air in this city! ...\nHe and Graham could change much to the better in this city, I am sure. But they always seem to have so much else to do, they have not even met yet. <sigh> Well, they should know best."
+                    "text": "I wish {Graham} would go out more and meet people of his own age. Fyodor Fairfax is a charming idealist, a breath of fresh air in this city! ...\nHe and Graham could change much to the better in this city, I am sure. But they always seem to have so much else to do, they have not even met yet. <sigh> Well, they should know best."
                 },
                 {
                     "words": [
@@ -161,6 +162,7 @@
         },
         {
             "name": "Fillias",
+            "ours": ["factory","glooth","magistrate","waterways","waterworks"],
             "source": "TibiaWiki (Fillias/Transcripts)",
             "greet": "Yes, yes. Hello, hello.",
             "keywords": [
@@ -168,25 +170,25 @@
                     "words": [
                         "job"
                     ],
-                    "text": "Hmph. Not much of one left. Too old, see. Used to be the waterworks keeper."
+                    "text": "Hmph. Not much of one left. Too old, see. Used to be the {waterworks} keeper."
                 },
                 {
                     "words": [
                         "waterworks"
                     ],
-                    "text": "Ah, those were the days! You see, there are two springs coming down the mountain. That's where the city gets its fresh water supplies. ...\nSo we built subterranean waterways. And we used the rain water, too. Now that was clever. And everybody, rich or poor, could afford fresh water. Glorious days."
+                    "text": "Ah, those were the days! You see, there are two springs coming down the mountain. That's where the city gets its fresh water supplies. ...\nSo we built subterranean {waterways}. And we used the rain water, too. Now that was clever. And everybody, rich or poor, could afford fresh water. Glorious days."
                 },
                 {
                     "words": [
                         "waterways"
                     ],
-                    "text": "They're sewers now. <spits out> Were used by the factory workers for their waste. Just two water reservoirs are still operative today. ...\nIn the south, that's where the muddy water from the highlands is processed. But it's only used to wash all the filthy glooth into the river here! What a shame."
+                    "text": "They're sewers now. <spits out> Were used by the {factory} workers for their waste. Just two water reservoirs are still operative today. ...\nIn the south, that's where the muddy water from the highlands is processed. But it's only used to wash all the filthy {glooth} into the river here! What a shame."
                 },
                 {
                     "words": [
                         "glooth"
                     ],
-                    "text": "Huh. They say it's very useful, but I still don't see it replacing water. Can't live without water. This city poisons itself with that glooth stuff! Remember when the old factory blew up? ...\nThere's even food made out of glooth nowadays. Food! Out of something that came out of a worm? I won't have it. Fish and water's good enough for me!"
+                    "text": "Huh. They say it's very useful, but I still don't see it replacing water. Can't live without water. This city poisons itself with that glooth stuff! Remember when the old {factory} blew up? ...\nThere's even food made out of glooth nowadays. Food! Out of something that came out of a worm? I won't have it. Fish and water's good enough for me!"
                 },
                 {
                     "words": [
@@ -234,7 +236,7 @@
                     "words": [
                         "king"
                     ],
-                    "text": "Hmm, I heard of that. Not much chance of a return of that old regime on Oramond, though. The magistrate's in charge here."
+                    "text": "Hmm, I heard of that. Not much chance of a return of that old regime on Oramond, though. The {magistrate}'s in charge here."
                 }
             ],
             "voices": [
@@ -245,20 +247,21 @@
         },
         {
             "name": "Kromrek",
+            "ours": ["bomb","danger","foreign"],
             "source": "TibiaWiki (Kromrek/Transcripts)",
-            "greet": "Greetings, I advise you to stay inside the plant unless you feel prepared to face the danger outside!",
+            "greet": "Greetings, I advise you to stay inside the plant unless you feel prepared to face the {danger} outside!",
             "keywords": [
                 {
                     "words": [
                         "danger"
                     ],
-                    "text": "We are under constant attacks by strange metal creatures from the south. Some are familiar like the glooth golems and the dreaded walkers but others are foreign to us but just as murderous of course.."
+                    "text": "We are under constant attacks by strange metal creatures from the south. Some are familiar like the glooth golems and the dreaded walkers but others are {foreign} to us but just as murderous of course.."
                 },
                 {
                     "words": [
                         "foreign"
                     ],
-                    "text": "Some were identified as golems of yalaharian design. But others are of designs like nothing we have ever seen. ...\nThere are control towers that boost the strength of the golems at a disturbing degree and there are batteries that recharge and so to say heal the attackers. ...\nThis should be your first targets in any fights. But the worst thing in the enemies arsenal is the glooth bomb for sure."
+                    "text": "Some were identified as golems of yalaharian design. But others are of designs like nothing we have ever seen. ...\nThere are control towers that boost the strength of the golems at a disturbing degree and there are batteries that recharge and so to say heal the attackers. ...\nThis should be your first targets in any fights. But the worst thing in the enemies arsenal is the glooth {bomb} for sure."
                 },
                 {
                     "words": [
@@ -270,6 +273,7 @@
         },
         {
             "name": "Roughington",
+            "ours": ["stakes"],
             "source": "TibiaWiki (Roughington/Transcripts)",
             "greet": "We both know it's the thrill of combat you're here for, so let's get to it. Just tell me if you're ready to {fight} or if you need me to {explain} everything to you.",
             "farewell": "Good fight, good night.",
@@ -290,7 +294,7 @@
                     "words": [
                         "initiate"
                     ],
-                    "text": "Every premium player can participate in the arena. To initiate the arena, just talk to me and tell me if you want to play last man standing or a team deathmatch. ...\nIf the arena is not currently occupied you will then be able to tell me how many players will take part. You can also create one-on-one matches in both modes by adding only 2 players. ...\nIf you opted for a team deathmatch, you will have to select the members for each team by telling me the correct names. ...\nAfter that you will have to specify the stakes for the fight."
+                    "text": "Every premium player can participate in the arena. To initiate the arena, just talk to me and tell me if you want to play last man standing or a team deathmatch. ...\nIf the arena is not currently occupied you will then be able to tell me how many players will take part. You can also create one-on-one matches in both modes by adding only 2 players. ...\nIf you opted for a team deathmatch, you will have to select the members for each team by telling me the correct names. ...\nAfter that you will have to specify the {stakes} for the fight."
                 },
                 {
                     "words": [
@@ -308,7 +312,7 @@
                     "words": [
                         "split"
                     ],
-                    "text": "In a last man standing fight, the prize money which consists of all stakes of each player together, will go to the last player standing. ...\nIn a team deathmatch this money is split evenly among each player of the winning team (please note that the final share will be rounded down in case of uneven splits). ...\nIf a winning team consists of 5 players and only 2 members are still standing at the end of a fight, the money will still be split among all 5 members of the team."
+                    "text": "In a last man standing fight, the prize money which consists of all {stakes} of each player together, will go to the last player standing. ...\nIn a team deathmatch this money is split evenly among each player of the winning team (please note that the final share will be rounded down in case of uneven splits). ...\nIf a winning team consists of 5 players and only 2 members are still standing at the end of a fight, the money will still be split among all 5 members of the team."
                 },
                 {
                     "words": [

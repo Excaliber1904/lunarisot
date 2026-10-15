@@ -1,0 +1,129 @@
+{{Infobox Transcript|
+Player: hi<br>
+Siflind: Be greeted, ''Player''. If you are in need of potions or magical equipment, just ask me about my '''offers'''.<br>
+
+Player: name<br>
+Siflind: I am Siflind, my child.<br>
+
+Player: news<br>
+Siflind: News are usually bad news in these times. So be happy if there aren't any news.<br>
+
+Player: how are you<br>
+Siflind: The years have been gracious to me, thanks my child.<br>
+
+Player: job<br>
+Siflind: I am a shaman. That should tell you everything you want to know, my child. But I also sell some potions, wands and runes.<br>
+
+Player: shaman<br>
+Siflind: We are the spiritual shepherds of humanity.<br>
+
+Player: potions<br>
+Siflind: We offer health, spirit and mana potions in up to four sizes: normal, strong, great and ultimate. Ask me for a '''trade''' to see my offers.<br>
+
+Player: wands<br>
+Siflind: In case you'd like a free '''wand of vortex''', just ask me for one. Or would you like to hear about wands in general?<br>
+
+Player: yes<br>
+Siflind: The names of the wands are ' '''Wand of Vortex''' ', ' '''Wand of Dragonbreath''' ', ' '''Wand of Decay''' ', ' '''Wand of Draconia''' ', ' '''Wand of Cosmic Energy''' ', ' '''Wand of Inferno''' ', ' '''Wand of Starstorm''' ' and ' '''Wand of Voodoo''' '.<br>
+
+Player: runes or offers<br>
+Siflind: I'm selling spirit, health and mana potions, runes, wands, rods and spellbooks. If you'd like to see all of my offers, ask me for a '''trade'''.<br>
+
+Player: rumours<br>
+Siflind: I don't think much of rumours but in fact there is a story that always comes to my mind. It is more a tale than a rumour,  but anyway ...... it says the chakoyas have not always been that hostile. ...<br>
+Siflind: There must have been an incident that shook their trust in manhood so strongly that it would last forever. Imagine that we could be friends if only that incident never happened ......... whatever that was.<br>
+
+Player: thais<br>
+Siflind: Thais is far away.<br>
+
+Player: edron<br>
+Siflind: We hear stories about such distant places now and then.<br>
+
+Player: carlin<br>
+Siflind: Those women don't even know whom they are annoying. Else they'd run and hide.<br>
+
+Player: venore<br>
+Siflind: Venore is far away.<br>
+
+Player: port hope<br>
+Siflind: We hear stories about such distant places now and then.<br>
+
+Player: svargrond<br>
+Siflind: The city seems to have brought the needed stability and peace to my people.<br>
+
+Player: barbarian<br>
+Siflind: We barbarians are proud people.<br>
+
+Player: barbarian test or honourary or join<br>
+Siflind: Some people are granted the position of an honourary barbarian.<br>
+
+Player: Nibelor<br>
+Siflind: This is a place of spirituality. I assume that this seems boring for someone as young as you are, my child.<br>
+
+Player: Tyrsung<br>
+Siflind: Foreign hunters have set up their camp there. They are hunting the animals there with no mercy. Maybe someone in Svargrond can bring you there.<br>
+
+Player: gods or Uman or Zathroth or Banor<br>
+Siflind: The gods only care for those who take care of their own.<br>
+
+Player: leader<br>
+Siflind: Sven the Younger has been our '''jarl''' for quite a while and he is the best jarl I have ever seen.<br>
+
+Player: jarl<br>
+Siflind: The jarl Sven the Younger has learned a lot since his youth. I know him since he was a reckless young hunter. Since then, he has grown and learned much and became a true role model for all young men and women.<br>
+
+Player: king or queen<br>
+Siflind: We don't have any need for kings and queens in our lands, my child.<br>
+
+Player: ferumbras<br>
+Siflind: Isn't it sad to hear about such a fallen creature.<br>
+
+Player: excalibug<br>
+Siflind: It's not here I guess.<br>
+
+Player: cult<br>
+Siflind: I heard a secretive group of people passed '''Svargrond''' a while ago. Later others followed. We don't know why they came here and where they went.<br>
+
+Player: mines<br>
+Siflind: If these mines are really that vital, they will be recaptured one day.<br>
+
+Player: druids<br>
+Siflind: Druids are not that different from us shamans.<br>
+
+Player: raiders<br>
+Siflind: They are probably so lost and desperate that they cannot see what is best for them. Instead they listen to false promises.<br>
+
+Player: camps<br>
+Siflind: The raiders have finally built some steady camps on their own. Considering the whole disagreement which took place about the building of '''Svargrond''', it's obvious that things have changed drastically here.<br>
+
+Player: Chakoyas<br>
+Siflind: The chakoyas can be a terrible menace if they aren't kept away.<br>
+
+Player: Bonelords<br>
+Siflind: I have never seen such a creature.<br>
+
+Player: Yeti<br>
+Siflind: Even an old woman like me has not seen a yeti yet. However, this does not mean that they don't exist.<br>
+
+Player: years of serpents<br>
+Siflind: Nobody knows what really happened in the past. Perhaps one day, we will find out the cause for the appearance of the sea serpents and the reason that let them vanish again.<br>
+
+Player: Chyll<br>
+Siflind: The north wind hardly notices us humans with our fears and hopes. It's up to us to keep ourselves safe in this wind. We shamans try to help our fellow humans on this path to the best of our abilities.<br>
+
+Player: everspring<br>
+Siflind: The afterlife shouldn't concern you too much. Take care about your life and things will work out.<br>
+
+Player: enemies<br>
+Siflind: Be careful while exploring. Monsters and raiders are not the only dangers you might have to face. The environment can become an enemy itself.<br>
+
+Player: monsters<br>
+Siflind: Monster hunting is quite profitable. If you manage to survive that is.<br>
+
+Player: dwarf or elf<br>
+Siflind: They have no business here.<br>
+
+Player: bye<br>
+Siflind: Good bye and take care, ''Player''.<br>
+}}
+[[Category:Transcripts]]

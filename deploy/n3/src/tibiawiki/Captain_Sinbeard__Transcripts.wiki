@@ -1,0 +1,28 @@
+{{Infobox Transcript|
+''Player'': '''hi'''<br />
+[[Captain Sinbeard]]: Welcome on board, Sir ''player''. Where can I sail you today?<br />
+
+''Player'': '''sail or god'''<br />
+[[Captain Sinbeard]]: Where do you want to go? To Darashia, Venore, Liberty Bay, Port Hope, Yalahar or Edron? Or to Travora - the island between the worlds?<br />
+
+''Player'': '''ship or tibia'''<br />
+[[Captain Sinbeard]]: My ship is the fastest in the whole world.<br />
+
+''Player'': '''name'''<br />
+[[Captain Sinbeard]]: I'm known all over the world as Captain Sinbeard.<br />
+
+''Player'': '''job or captain'''<br />
+[[Captain Sinbeard]]:  I'm the captain of this sailing ship.<br />
+
+''Player'': '''ankrahmun'''<br />
+[[Captain Sinbeard]]: That's where we are.<br />
+
+''Player'': '''carlin or thais or ab'dendriel or svargrond'''<br />
+[[Captain Sinbeard]]: I'm sorry but I don't sail there.<br />
+
+''Player'': '''venore or darashia or port hope or edron or liberty bay or yalahar'''<br />
+[[Captain Sinbeard]]: Do you seek a passage to ''city'' for $$ gold?<br />
+
+''Player'': '''bye'''<br />
+[[Captain Sinbeard]]: Good bye. Recommend us if you were satisfied with our service.<br />
+}}

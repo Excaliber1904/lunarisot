@@ -4,6 +4,7 @@
     "npcs": [
         {
             "name": "Domizian",
+            "ours": ["leader","rhargu","therianthropes"],
             "source": "CipSoft transcript (github.com/s2ward/tibia Darashia/Domizian.txt)",
             "greet": "Greetings, traveller!",
             "farewell": "Farewell.",
@@ -30,19 +31,19 @@
                     "words": [
                         "leader"
                     ],
-                    "text": "In case you talk about the werehyaena alpha leader: Her name is Rhargu. She lives deep down in the werehyaena lairs together with her pack."
+                    "text": "In case you talk about the werehyaena alpha leader: Her name is {Rhargu}. She lives deep down in the werehyaena lairs together with her pack."
                 },
                 {
                     "words": [
                         "rhargu"
                     ],
-                    "text": "She's a werehyaena. The leader of the pack that causes so much trouble around Darashia."
+                    "text": "She's a werehyaena. The {leader} of the pack that causes so much trouble around Darashia."
                 },
                 {
                     "words": [
                         "special"
                     ],
-                    "text": "The werelions are special among the therianthropes. We are not weak-willed victims of the curse. We control it. That means we can change form at will and are not feral beasts as soon as the full moon rises."
+                    "text": "The werelions are special among the {therianthropes}. We are not weak-willed victims of the curse. We control it. That means we can change form at will and are not feral beasts as soon as the full moon rises."
                 },
                 {
                     "words": [
@@ -54,19 +55,20 @@
         },
         {
             "name": "Daniel Steelsoul",
+            "ours": ["agaltha","army","banor","banor's blood","benjamin","colony","edron","enemy","join","kaine","monsters","ruins","weapon","willard"],
             "source": "CipSoft transcript (github.com/s2ward/tibia Edron/Daniel_Steelsoul.txt); his greeting, job, king, the bribe, \"lion\" and the Killing in the Name of tasks are in npc/daniel_steelsoul.lua; \"curse\"/\"moon\"/\"were\" and \"potion\" are The Curse Spreads (lib/quests/curse_spreads.lua)",
             "keywords": [
                 {
                     "words": [
                         "name"
                     ],
-                    "text": "I am Sir Daniel Steelsoul of the Sacred Order of Banor's Blood."
+                    "text": "I am Sir Daniel Steelsoul of the Sacred Order of {Banor's Blood}."
                 },
                 {
                     "words": [
                         "within us"
                     ],
-                    "text": "I am the governor of this isle, Edron, and grandmaster of the Knights of Banor's Blood."
+                    "text": "I am the {governor} of this isle, {Edron}, and grandmaster of the Knights of {Banor's Blood}."
                 },
                 {
                     "words": [
@@ -78,25 +80,25 @@
                     "words": [
                         "enemy"
                     ],
-                    "text": "Evil challenges the forces of good in any shape. Be it the claws of vicious monsters or the seductive dark secrets of rotten power."
+                    "text": "Evil challenges the forces of good in any shape. Be it the claws of vicious {monsters} or the seductive dark secrets of rotten power."
                 },
                 {
                     "words": [
                         "excalibug"
                     ],
-                    "text": "With this weapon in my hand, I would teach the servants of darkness the true meaning of the word fear."
+                    "text": "With this {weapon} in my hand, I would teach the servants of darkness the true meaning of the word fear."
                 },
                 {
                     "words": [
                         "monsters"
                     ],
-                    "text": "We cleansed the south of any major enemy, but watch out while travelling the north."
+                    "text": "We cleansed the south of any major {enemy}, but watch out while travelling the north."
                 },
                 {
                     "words": [
                         "weapon"
                     ],
-                    "text": "Look for Willard, our local blacksmith."
+                    "text": "Look for {Willard}, our local blacksmith."
                 },
                 {
                     "words": [
@@ -108,19 +110,19 @@
                     "words": [
                         "colony"
                     ],
-                    "text": "With the Thaian army bound to other duties, our order was entrusted to secure the area. We defeated the evil minotaurs living right here and cleansed the isle of their unholy presence."
+                    "text": "With the Thaian {army} bound to other duties, our order was entrusted to secure the area. We defeated the evil minotaurs living right here and cleansed the isle of their unholy presence."
                 },
                 {
                     "words": [
                         "cormaya"
                     ],
-                    "text": "It is a peaceful isle next to Edron with a nice village. You should visit the wonderful garden there."
+                    "text": "It is a peaceful isle next to {Edron} with a nice village. You should visit the wonderful garden there."
                 },
                 {
                     "words": [
                         "edron"
                     ],
-                    "text": "This isle is rumored to have been the home of a powerful ancient race which became extinct before the corpsewars. It was up to King Tibianus III to reclaim it for humanity and to found this colony."
+                    "text": "This isle is rumored to have been the home of a powerful ancient race which became extinct before the corpsewars. It was up to King Tibianus III to reclaim it for humanity and to found this {colony}."
                 },
                 {
                     "words": [
@@ -132,43 +134,43 @@
                     "words": [
                         "kaine"
                     ],
-                    "text": "He was my second in command. After learning about the forbidden ruins, he, the priestess Agaltha, and their followers freed the criminals we brought here as workers and headed to the north."
+                    "text": "He was my second in command. After learning about the forbidden {ruins}, he, the priestess {Agaltha}, and their followers freed the criminals we brought here as workers and headed to the north."
                 },
                 {
                     "words": [
                         "agaltha"
                     ],
-                    "text": "She was beautiful but seemed cold hearted. She spoke little to me, preferred the company of Kaine."
+                    "text": "She was beautiful but seemed cold hearted. She spoke little to me, preferred the company of {Kaine}."
                 },
                 {
                     "words": [
                         "ruins"
                     ],
-                    "text": "An ancient taboo forbids to enter the northern ruins."
+                    "text": "An ancient {taboo} forbids to enter the northern ruins."
                 },
                 {
                     "words": [
                         "taboo"
                     ],
-                    "text": "We thought it was only superstition and no one bothered that Kaine and his friends went there to hunt servants of evil that might have hidden there. So we did not notice the dark cult they started."
+                    "text": "We thought it was only superstition and no one bothered that Kaine and his friends went there to hunt servants of evil that might have hidden there. So we did not notice the dark {cult} they started."
                 },
                 {
                     "words": [
                         "cult"
                     ],
-                    "text": "We know only little about them. Kaine and his fallen knights were joined by criminals and remaining forces of darkness that escaped us. They were joined by some ominous dark monks."
+                    "text": "We know only little about them. Kaine and his fallen knights were joined by criminals and remaining forces of darkness that escaped us. They were joined by some ominous dark {monks}."
                 },
                 {
                     "words": [
                         "monks"
                     ],
-                    "text": "We don't know if they came here or already hid in the ruins when we arrived. Maybe they seduced Kaine or Agaltha, maybe they were theirs for years."
+                    "text": "We don't know if they came here or already hid in the {ruins} when we arrived. Maybe they seduced {Kaine} or {Agaltha}, maybe they were theirs for years."
                 },
                 {
                     "words": [
                         "noodles academy"
                     ],
-                    "text": "After the treason of Kaine, we observe these mages closely. If even a knight falls prey to the seduction of the forbidden ruins, no one can tell how easy some of these mystics might betray his people."
+                    "text": "After the treason of {Kaine}, we observe these mages closely. If even a knight falls prey to the seduction of the forbidden {ruins}, no one can tell how easy some of these mystics might betray his people."
                 },
                 {
                     "words": [
@@ -186,13 +188,13 @@
                     "words": [
                         "army"
                     ],
-                    "text": "The army protects the Thaian realm. The order of the Knights of Banor's Blood supports them with all our skills."
+                    "text": "The army protects the Thaian realm. The order of the Knights of {Banor's Blood} supports them with all our skills."
                 },
                 {
                     "words": [
                         "banor's blood"
                     ],
-                    "text": "We believe that the blood of Banor runs through the veins of all humans. Therefore, we are responsible to live up to Banors standards and not to stain his legacy with sinful acts."
+                    "text": "We believe that the blood of {Banor} runs through the veins of all humans. Therefore, we are responsible to live up to Banors standards and not to stain his legacy with sinful acts."
                 },
                 {
                     "words": [
@@ -200,49 +202,49 @@
                         "honour",
                         "piety"
                     ],
-                    "text": "Only those who live a life of bravery, honour, and piety may join our sacred order."
+                    "text": "Only those who live a life of bravery, honour, and piety may {join} our sacred order."
                 },
                 {
                     "words": [
                         "join"
                     ],
-                    "text": "You may join the order of Banor's blood if you prove your honour."
+                    "text": "You may join the order of Banor's blood if you prove your {honour}."
                 },
                 {
                     "words": [
                         "falcon"
                     ],
-                    "text": "The Order of the Falcon inhabited an impressive stronghold here in Edron. It lies dormant ever since the disappearance of the order and is unlikely to ever be used again. ...\nNot many even go near the thing, especially during the night. They told stories about weird lights at the tower after midnight since I was a child. I never saw any myself, naturally."
+                    "text": "The Order of the Falcon inhabited an impressive stronghold here in {Edron}. It lies dormant ever since the disappearance of the order and is unlikely to ever be used again. ...\nNot many even go near the thing, especially during the night. They told stories about weird lights at the tower after midnight since I was a child. I never saw any myself, naturally."
                 },
                 {
                     "words": [
                         "amanda"
                     ],
-                    "text": "I think this nun might be a bit young for this position, but I won't question the decisions of the church of Banor's Blood."
+                    "text": "I think this nun might be a bit young for this position, but I won't question the decisions of the church of {Banor's Blood}."
                 },
                 {
                     "words": [
                         "banor"
                     ],
-                    "text": "His spirit and blood are within us. Honour this fact or be cast into hell."
+                    "text": "His spirit and blood are {within us}. Honour this fact or be cast into hell."
                 },
                 {
                     "words": [
                         "benjamin"
                     ],
-                    "text": "He and his men fought against Ferumbras somewhere in the north of this isle, long before there were even plans of a colony. Only old Ben returned alive from the battle, but his mind was broken."
+                    "text": "He and his men fought against {Ferumbras} somewhere in the north of this isle, long before there were even plans of a colony. Only old Ben returned alive from the battle, but his mind was broken."
                 },
                 {
                     "words": [
                         "eremo"
                     ],
-                    "text": "Eremo is a very wise man. I visit him sometimes on his little island near Edron. Just ask a fisherman for a passage."
+                    "text": "Eremo is a very wise man. I visit him sometimes on his little island near Edron. Just ask a {fisherman} for a passage."
                 },
                 {
                     "words": [
                         "fisherman"
                     ],
-                    "text": "Pemaret is a fisherman on Cormaya."
+                    "text": "Pemaret is a fisherman on {Cormaya}."
                 },
                 {
                     "words": [
@@ -254,7 +256,7 @@
                     "words": [
                         "ferumbras"
                     ],
-                    "text": "He searched something in the north of the isle years ago. Probably he needed something from the forbidden ruins. He was chased and fought by the troops of general Benjamin."
+                    "text": "He searched something in the north of the isle years ago. Probably he needed something from the forbidden {ruins}. He was chased and fought by the troops of general {Benjamin}."
                 },
                 {
                     "words": [
@@ -272,13 +274,13 @@
                     "words": [
                         "willard"
                     ],
-                    "text": "When he was young, Willard served in the royal army."
+                    "text": "When he was young, Willard served in the royal {army}."
                 },
                 {
                     "words": [
                         "minotaur"
                     ],
-                    "text": "The minotaurs, though evil, were worthy opponents. After the treason of the man who is now known as Kaine Kinslayer, we lack the manpower to crush their cyclopean allies, too."
+                    "text": "The minotaurs, though evil, were worthy opponents. After the treason of the man who is now known as {Kaine} Kinslayer, we lack the manpower to crush their cyclopean allies, too."
                 },
                 {
                     "words": [
@@ -291,26 +293,26 @@
                     "words": [
                         "maeryn"
                     ],
-                    "text": "You could call her the protector of Grimvale. When she was a girl she lived in Edron with her parents, thus I know her from my days of childhood. Later she moved to Grimvale but now and again she used to visit Edron. ...\nBut lately I haven't seen her all too often. I guess the unsettling occurrences on Grimvale demand all of her attention."
+                    "text": "You could call her the protector of {Grimvale}. When she was a girl she lived in Edron with her parents, thus I know her from my days of childhood. Later she moved to Grimvale but now and again she used to visit Edron. ...\nBut lately I haven't seen her all too often. I guess the {unsettling} occurrences on Grimvale demand all of her attention."
                 },
                 {
                     "words": [
                         "grimvale"
                     ],
-                    "text": "Grimvale is a small island in the north-east of Edron. Its few inhabitants live quite out of the world but for a long time it was a peaceful place. However, this might have changed lately."
+                    "text": "Grimvale is a small island in the north-east of Edron. Its few inhabitants live quite out of the world but for a long time it was a peaceful place. However, this might have {changed} lately."
                 },
                 {
                     "words": [
                         "unsettling",
                         "changed"
                     ],
-                    "text": "Rumour has it that some of the inhabitants are affected by were-sickness. And yes, I believe it. Not because I am of a facile nature, no. Rather because there are strange things happening right here on Edron that teach me better."
+                    "text": "Rumour has it that some of the inhabitants are affected by were-sickness. And yes, I believe it. Not because I am of a facile nature, no. Rather because there are {strange} things happening right here on Edron that teach me better."
                 },
                 {
                     "words": [
                         "strange"
                     ],
-                    "text": "With each full moon monsters are roaming the woods. They look like badgers and foxes who are transforming into humans. Unfortunately it's the other way round: Peaceful citizens transform into feral beasts as soon as the moon is full."
+                    "text": "With each full moon {monsters} are roaming the woods. They look like badgers and foxes who are transforming into humans. Unfortunately it's the other way round: Peaceful citizens transform into feral beasts as soon as the moon is full."
                 }
             ]
         }
