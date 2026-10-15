@@ -12,7 +12,8 @@
 // takes its sessions from its own login server: the caller sets TIBIAOT_LOGIN_URL (deploy/tests/run.ps1 does).
 // Ops: use (x, y, z, id, stack, index), move (from x/y/z/id/stack, to x/y/z, count), equip (id[, tier]: the equip
 // hotkey; deploy/tests/eq_moves.lua), npcbuy (id, count, amount[, ignorecap, bags]: a purchase from the NPC shop window
-// the test opened; deploy/tests/em02_change.lua), trade (x, y, z, id, stack,
+// the test opened; deploy/tests/em02_change.lua), lootlist (filter[, item]: the quick loot list;
+// deploy/tests/em04_inner_bags.lua), trade (x, y, z, id, stack,
 // partner), accept, closetrade, sell / buy (id, tier, amount, price), acceptoffer (timestamp, counter, amount),
 // canceloffer (timestamp, counter), leavemarket, stow (x, y, z, id, stack, count), withdraw (id, count, stack), fuse
 // (first, tier, second, core, reduce), attack (creature), modes (fight, chase, secure), close (cid), noop, say (text),
@@ -78,6 +79,9 @@ function packet(array $r): ?string
 		// (engine chat M, 2026-10-14) an NPC purchase from the open shop window: id, count (the item's count or subtype),
 		// amount, ignorecap, bags (protocolgame.cpp parsePlayerBuyOnShop; deploy/tests/em02_change.lua)
 		case 'npcbuy': return "\x7A" . u16((int)$r['id']) . u8((int)($r['count'] ?? 1)) . u16((int)$r['amount']) . u8((int)($r['ignorecap'] ?? 0)) . u8((int)($r['bags'] ?? 0));
+		// (engine chat M, 2026-10-14) the quick loot list a client sends at login and after each change: filter (0 skipped
+		// loot, 1 accepted loot) and one item, or none (protocolgame.cpp parseQuickLootBlackWhitelist; deploy/tests/em04_inner_bags.lua)
+		case 'lootlist': return "\x91" . u8((int)$r['filter']) . (empty($r['item']) ? u16(0) : u16(1) . u16((int)$r['item']));
 		case 'trade': return "\x7D" . place($r) . u16((int)$r['id']) . u8((int)$r['stack']) . u32((int)$r['partner']);
 		case 'accept': return "\x7F";
 		case 'closetrade': return "\x80";

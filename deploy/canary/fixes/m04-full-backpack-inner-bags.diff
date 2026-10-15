@@ -1,0 +1,40 @@
+diff --git a/src/creatures/players/player.cpp b/src/creatures/players/player.cpp
+index 77fc5bf..fd1f241 100644
+--- a/src/creatures/players/player.cpp
++++ b/src/creatures/players/player.cpp
+@@ -4895,21 +4895,23 @@ std::shared_ptr<Cylinder> Player::queryDestination(int32_t &index, const std::sh
+ 				const uint32_t containerCapacity = tmpContainer->capacity();
+ 				const uint32_t containerSize = tmpContainer->size();
+ 
+-				// Avoid underflow in the loop below
+-				if (containerSize >= containerCapacity) {
+-					continue;
+-				}
+-
+-				for (uint32_t pos = 0; pos < containerCapacity; ++pos) {
+-					auto rv = tmpContainer->queryAdd(pos, item, item->getItemCount(), flags);
+-					if (rv == RETURNVALUE_NOERROR) {
+-						index = pos;
+-						destItem = nullptr;
+-						return tmpContainer;
+-					}
++				// LunarisOT (m04, finding (120)): a full container's own slots are skipped, not the bags inside it (real Tibia
++				// fills the next bag inside a full backpack); Canary's `continue` here left them out, so an item "wherever"
++				// was refused or dropped while a bag inside the main backpack had room. Neither the item being traded away nor
++				// the item being placed is searched as a place. The place is the container's first free slot: the first index
++				// that answered (0) is an item's, and a move asks that index again (Game::internalMoveItem), so it went into
++				// the bag lying there, full or not (a move refused, a trade's second move lost: m04's review). The answer of
++				// queryAdd is the same at every index short of "wherever".
++				if (containerSize < containerCapacity && tmpContainer->queryAdd(containerSize, item, item->getItemCount(), flags) == RETURNVALUE_NOERROR) {
++					index = containerSize;
++					destItem = nullptr;
++					return tmpContainer;
+ 				}
+ 
+ 				for (const auto &tmpContainerItem : tmpContainer->getItemList()) {
++					if (tmpContainerItem == tradeItem || tmpContainerItem == item) {
++						continue;
++					}
+ 					if (const auto &subContainer = tmpContainerItem->getContainer()) {
+ 						containers.push_back(subContainer);
+ 					}
