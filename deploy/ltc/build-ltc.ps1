@@ -211,6 +211,10 @@ if ($wheelPngs.Count -eq 0 -or $wheelPngs[0].LastWriteTimeUtc -lt $wheelSource.L
 	& powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\wheelart\render.ps1"
 	if ($LASTEXITCODE -ne 0) { throw "the wheel's art could not be drawn (deploy/ltc/wheelart/render.ps1)" }
 }
+# (playtest chat B, 2026-10-15) no overlay file is named lunaris-*: the release check keeps that name for the boss install
+# tool's own files and refuses a client that ships one (a time bar's picture so named stopped the release build)
+$reservedNames = @(Get-ChildItem "$PSScriptRoot\client" -Recurse -File -Filter 'lunaris-*')
+if ($reservedNames.Count) { throw "the overlay names a file lunaris-*, the boss install tool's own name, which the release check refuses: $($reservedNames[0].FullName)" }
 Copy-Item "$PSScriptRoot\client\*" $stage -Recurse -Force
 # 3a. the Reward Wall's panel picture, made from the build's own copy of CipSoft's panel art, and our own day ribbon
 #     (deploy/ltc/rewardwall-art.ps1; playtest chat B, 2026-10-14; not in git)

@@ -107,7 +107,7 @@ index 12907e5..6eff133 100644
 +  color: #ffffff;
    --image-source: /images/ui/test/button-verydarkgrey-down;
 +  --image-border: 1;
-+  --icon-source: /game_rewardwall/images/lunaris-time-fill;
++  --icon-source: /game_rewardwall/images/time-fill;
 +}
 +
 +.resting-area-gold {
