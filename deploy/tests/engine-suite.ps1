@@ -113,6 +113,9 @@ $scripts = @(
 	# (engine chat M, 2026-10-15: the upstream fixes it ported, listed in the script's header; "Gold Tester" played by a
 	# scripted client; on a build without 00-upstream-4149 its first part crashes server 2, which it starts again)
 	@{ Name = 'upstream_ports'; Always = $true; Verdict = $true },
+	# (engine chat M, 2026-10-15: m16, a refused game login logs a warning, not an [error]; a PHP game client against
+	# server 2, one session row of its own; it fails on any [error] in the log meanwhile, so nothing else may run then)
+	@{ Name = 'em16_login_logs'; Always = $true; Verdict = $true },
 	# (engine chat M, 2026-10-14: its spawn fixes' tests, listed in the script's header; it restarts server 2 once per
 	# spawn rate and once at the end, on a copy of its data\json folder whose events.json holds one event of the rate,
 	# the folder's link put back and checked)

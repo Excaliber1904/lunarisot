@@ -1,0 +1,46 @@
+diff --git a/src/account/account.cpp b/src/account/account.cpp
+index 93aa924..2087940 100644
+--- a/src/account/account.cpp
++++ b/src/account/account.cpp
+@@ -278,7 +278,9 @@ bool Account::authenticate(const std::string &secret) {
+ 
+ bool Account::authenticateSession() {
+ 	if (m_account->sessionExpires < getTimeNow()) {
+-		g_logger().error("Session expired for account[{}] expired at [{}] current time [{}]!", m_account->id, m_account->sessionExpires, getTimeNow());
++		// LunarisOT (m16): a warning, not an error: a session expires after its time on the character list, a normal
++		// refusal (Astra 04 round 3's X-07, lesson L17)
++		g_logger().warn("Session expired for account[{}] expired at [{}] current time [{}]!", m_account->id, m_account->sessionExpires, getTimeNow());
+ 		return false;
+ 	}
+ 	return true;
+diff --git a/src/account/account_repository_db.cpp b/src/account/account_repository_db.cpp
+index ff39747..c1c28e6 100644
+--- a/src/account/account_repository_db.cpp
++++ b/src/account/account_repository_db.cpp
+@@ -76,7 +76,9 @@ bool AccountRepositoryDB::save(const std::unique_ptr<AccountInfo> &accInfo) {
+ bool AccountRepositoryDB::getCharacterByAccountIdAndName(const uint32_t &id, const std::string &name) {
+ 	auto result = g_database().storeQuery(fmt::format("SELECT `id` FROM `players` WHERE `account_id` = {} AND `name` = {}", id, g_database().escapeString(name)));
+ 	if (!result) {
+-		g_logger().error("Failed to get character: [{}] from account: [{}]!", name, id);
++		// LunarisOT (m16): a warning, not an error: a character the account no longer has (renamed in the Store or by a
++		// GM, deleted) while the client still lists it is a normal refusal; a failed query logs its own error (L17)
++		g_logger().warn("Failed to get character: [{}] from account: [{}]!", name, id);
+ 		return false;
+ 	}
+ 
+diff --git a/src/io/iologindata.cpp b/src/io/iologindata.cpp
+index 8497c2f..d9a5738 100644
+--- a/src/io/iologindata.cpp
++++ b/src/io/iologindata.cpp
+@@ -28,8 +28,10 @@ bool IOLoginData::gameWorldAuthentication(const std::string &accountDescriptor,
+ 
+ 	// LunarisOT (f03): never the descriptor itself in the log (an e-mail, a session key, or in a login mode mismatch
+ 	// "e-mail\npassword"): the address and the first 8 hex of its SHA-256, enough to match repeated tries
++	// LunarisOT (m16): a warning, not an error: a session that Log Out Everywhere or a password change ended is a normal
++	// refusal (Astra 04 round 3's X-07, lesson L17)
+ 	if (AccountErrors_t::Ok != account.load()) {
+-		g_logger().error("Couldn't load account (login from IP [{}], key {}).", convertIPToString(ip), transformToSHA256(accountDescriptor).substr(0, 8));
++		g_logger().warn("Couldn't load account (login from IP [{}], key {}).", convertIPToString(ip), transformToSHA256(accountDescriptor).substr(0, 8));
+ 		return false;
+ 	}
+ 
