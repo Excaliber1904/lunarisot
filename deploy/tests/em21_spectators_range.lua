@@ -26,8 +26,9 @@ local function has(list, creature)
 	return false
 end
 
--- a quiet square near the temple (EM.quietSpot's rules: no NPC within 8 squares) whose square 3 east is free for the
--- rat: EM.quietSpot's first square depends on where the temple's NPCs walk, and once it had a wall 3 east
+-- a quiet square near the temple (EM.quietSpot's rules: no NPC within 8 squares) whose squares 3 east (R1-R5, R7, R8)
+-- and 3 south (R6) are free for the rat: EM.quietSpot's first square depends on where the temple's NPCs walk, and once
+-- it had a wall 3 east
 local function freeFor(pos)
 	local tile = Tile(pos)
 	return tile ~= nil and tile:getGround() ~= nil and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:hasFlag(TILESTATE_FLOORCHANGE) and not tile:hasFlag(TILESTATE_TELEPORT) and not tile:getTopCreature()
@@ -50,7 +51,7 @@ local function findCenter()
 			for dy = -radius, radius do
 				if math.max(math.abs(dx), math.abs(dy)) == radius then
 					local pos = Position(EM.CENTER.x + dx, EM.CENTER.y + dy, EM.CENTER.z)
-					if freeFor(Position(pos.x + 3, pos.y, pos.z)) and quiet(pos) then
+					if freeFor(Position(pos.x + 3, pos.y, pos.z)) and freeFor(Position(pos.x, pos.y + 3, pos.z)) and quiet(pos) then
 						return pos
 					end
 				end
@@ -62,7 +63,7 @@ end
 
 return function(t)
 	local center = findCenter()
-	if not t.check(center ~= nil, "a quiet square near the temple with a free square 3 east of it") then
+	if not t.check(center ~= nil, "a quiet square near the temple with free squares 3 east and 3 south of it") then
 		return t.done()
 	end
 	local ratPos = Position(center.x + 3, center.y, center.z)
