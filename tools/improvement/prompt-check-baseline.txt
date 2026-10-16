@@ -84,10 +84,6 @@ deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: owner
 deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: kickoff
 deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: start
 deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: handover
-deploy/RECONCILIATION-CHAT-PROMPT.md :: model
-deploy/RECONCILIATION-CHAT-PROMPT.md :: order
-deploy/RECONCILIATION-CHAT-PROMPT.md :: owner
-deploy/RECONCILIATION-CHAT-PROMPT.md :: handover
 deploy/SOL-STABILITY-PROMPT.md :: model
 deploy/SOL-STABILITY-PROMPT.md :: owner
 deploy/SOL-STABILITY-PROMPT.md :: kickoff

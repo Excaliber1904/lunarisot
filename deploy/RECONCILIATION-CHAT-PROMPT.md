@@ -5,11 +5,30 @@ Written 2026-10-05 by the Astra 02 verify chat (the outside review of the paymen
 runs before live payments start. Everything the chat needs is below the line. About 3-4 hours: one PHP class, a CLI
 entry and a daily timer, a card in Admin > Payments, the mock's list endpoints, tests.
 
+*(Added 2026-10-16 by the records housekeeping chat, the prompt checklist of `deploy/QUALITY-STANDARDS.md` section 6;
+the lines above and the task below are as the Astra 02 verify chat wrote them.)*
+
+- **Model and effort:** Opus 5.5, **extra** effort, as the kickoff below says: the work is planned here, so it is
+  plan-driven, not research, and the report only reads money, it never changes a balance.
+- **Order:** before Fri 30 Oct (live payments, D79 (4)); it waits for no other chat's commit.
+  - **Side by side** with any chat that does not hold its files. Its own: `website/plugins/lunaris-payments/` (a new
+    `Reconcile.php`, a CLI entry, the admin page), `deploy/tests/payments-mock/router.php`, its tests.
+  - **Shared:** `deploy/linux/install.sh` (the daily timer) and `deploy/DEPLOY.md`. On 2026-10-16 the Sol steward
+    chat for T3 holds them (uncommitted fixes to the backups, the restore and the website step), and the VPS deploy
+    chat uses them from Sun 18 Oct: agree by message who commits first, and build on that commit. The timer reaches the
+    VPS only when `install.sh` runs again there: tell the VPS deploy chat the commit.
+  - **Uses:** the local website, MariaDB (a scratch database for the tests) and the payment mock; no game server, bot
+    or client.
+- **Owner:** a few minutes at the start (the to-dos); then only the choices the plan leaves open (AskUserQuestion);
+  PayPal's "Transaction search" permission if it is off (the owner's, in PayPal's developer dashboard); at the end, the
+  first run's result on the sandbox.
+- **Estimated work:** about 3-4 h (the estimate above, 2026-10-05; not split by part).
+
 **To start the chat, paste this** (Opus 5.5, extra effort: the work is planned here, so this is plan-driven, not
 research). It asks only what the plan leaves open:
 
 ```text
-You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/RECONCILIATION-CHAT-PROMPT.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, git status, the reading list), then build the reconciliation report in its order, following its rules. Money stays read-only: the report never changes a balance.
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/RECONCILIATION-CHAT-PROMPT.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, git status, the reading list), then build the reconciliation report in its order, following its rules. Money stays read-only: the report never changes a balance. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
 ```
 
 ---
@@ -38,6 +57,19 @@ verdicts file) and left this report for a chat of its own.
    (how it tests on a scratch database), `deploy/tests/payments-mock/router.php`, `deploy/linux/install.sh` (the
    systemd units and timers it already makes: backups, the health check), `deploy/DEPLOY.md` ("Payments",
    "Monitoring"), `deploy/reviews/astra/02-payments-verdicts.md`.
+
+*(Added 2026-10-16 by the records housekeeping chat, the prompt checklist; items 1-3 above are as written:)*
+
+4. **The tools of today:** read the to-dos with `tools\php\php.exe tools\improvement\records-view.php --owner-todo`
+   (one line each); title your session "LunarisOT payments reconciliation" and add your row to `deploy/TEAM-BOARD.md`
+   (owns and uses: the header's "Order"); message the chats that hold `install.sh` (CLAUDE.md section 2's format). The
+   "blob way" of item 2 is now `tools\php\php.exe tools\git-stage-rows.php <edits.json>` (CLAUDE.md section 2).
+5. **Also read:** `CLAUDE.md` (the rules for every chat; sections 3-5 for money); the index of `deploy/LESSONS.md` and
+   L01-L05; memory `payments-providers` and `tibiaot-project-basics`.
+6. **This prompt is a snapshot of 2026-10-05:** check every file, function and table it names against today's code
+   before you rely on it. Checked 2026-10-16: the files of item 3 exist; `Payments.php` has `config()`, `processEvent`,
+   `apply`, `record` and `recordProblem`; the plugin's own `Http` class is `lib/Http.php`; `Reconcile.php` and a
+   `bin/` folder do not exist yet.
 
 ## What to build
 
@@ -102,6 +134,20 @@ id, order, account, amounts, a plain sentence) for a period (default: the last 3
   player-facing words none (this is admin tooling: plain labelled English in the panel).
 - When done: the tracker's row "Astra 02 B-01" to done, a session-log row, and tell me what the first run on the
   sandbox showed.
+
+## At the end
+
+*(Added 2026-10-16 by the records housekeeping chat, the prompt checklist; "When done" above stays the task's list.)*
+
+- Before each commit: `scripts\quality-gate.ps1` on the staged files (`-Suggest` names the server-tier tests they
+  need); an adversarial review of the diff when it changes `Payments.php`, a provider class or anything that writes to
+  the payment tables (CLAUDE.md section 5, the Critical class).
+- The records: numbers taken right before staging, `tools\php\php.exe tools\records-check.php` before and after; a
+  lesson for anything that slipped (CLAUDE.md section 6); the four findings below marked where they stand, and their
+  chats told.
+- The board row to "Finished"; the VPS deploy chat told the commit that adds the timer.
+- The next chats (CLAUDE.md section 2, D103): each with its model, effort, a prompt file and a paste-ready kickoff, or
+  "none needed" with the reason.
 
 ## Added 2026-10-16 by the improvement loop chat (the owner's D116)
 
