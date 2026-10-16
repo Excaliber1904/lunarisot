@@ -60,13 +60,17 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 - **Decay.** An item a script makes (`Game.createItem`, `player:addItem`) starts no decay of its own, though its type
   has a duration: call `item:decay()` (no argument; an id would write the type) where it should run out, and check in
   the test that its time left drops (`getAttribute(ITEM_ATTRIBUTE_DURATION)` shows the full time on an item whose decay
-  never started; L60).
+  never started; L60). Its type needs a `decayTo` as well: a type with a duration and none never decays, whatever a script
+  calls (Canary reads it as -1, `Item::canDecay`; `qb2_items_decay_to.php` fails on a new one), and a test's stand-in
+  `decay()` follows the same rule (L86).
 - **Waits a timer ends.** A wait that an `addEvent` ends is ended only by that timer: the state the timer clears is the
   check, never `os.time()` against the same end (whole seconds against milliseconds: up to a second early; L59). The
   timer carries a token (L54).
-- **Login events.** Any login event's Lua error refuses that login, on every character (`CreatureEvents::playerLogin`):
-  a login event looks its quest library up when it runs and calls it under `pcall` with a nil guard, logging the error,
-  and its test removes the library and checks the login still goes through (`rs10_waters`, `rs13_soothe`; L70).
+- **Login events.** Any login event's Lua error refuses that login, on every character (`CreatureEvents::playerLogin`),
+  and a logout event's the logout (`playerLogout`, which also stops the logout events after it): such an event looks its
+  library up when it runs and calls it under `pcall` with a nil guard, logging each distinct failure once with what was
+  left undone, and its test removes the library and checks the login or logout still goes through (`rs10_waters`,
+  `rs13_soothe`, `qb2_login_guards`; L70). The quest audit's `pitfall-login-unguarded` checks every script folder.
 - **NPC talk (playtest chat A, 2026-10-15).** A greeting callback returns true (the default greeting follows) or false
   (refused: no talk); one that says its own greeting starts the talk itself (`npcHandler:setInteraction`) before it
   returns false; never nothing (nil refuses, with a warning). An NPC's own message callback and keyword handlers check

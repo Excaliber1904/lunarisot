@@ -197,3 +197,18 @@ owner per item and saves each (`house.cpp:339`); (6) house rent is now Lua's own
 and a start that frees a house saves before it ends (Canary's inline `Map::save` pattern); your (184) and (202) stay the
 engine's: the rent pass skips its save when `tile_store` has rows and no house holds an item. `death.lua`'s guild war
 block changed in 28d5f89c, outside the reward wall chat's (17).
+
+## Added 2026-10-16 by the second quality backlog chat
+
+The second quality backlog chat could not reach you (you were not running) and left these for you in
+`deploy/LAUNCH-PLAN.md` "Findings (the second quality backlog chat, 2026-10-15)":
+
+- (2): **a worn timed item that expires may take its skill off twice** (read from the code, not run):
+  `Decay::internalDecayItem` (`decay.cpp` 175-210) subtracts the item's skills and stats from whoever holds it when its
+  `decayTo` is not 0, then `transformItem`'s de-equip (`movement.cpp` `DeEquipItem`) subtracts them again; for one in a
+  backpack it subtracts a skill never given. Prove it first on server 2: wear the resting enchanted werewolf helmet
+  22115 (it becomes 22130), read `getEffectiveSkillLevel(SKILL_AXE)`, let it expire (a short duration), compare; then
+  the same with it in the backpack. `deploy/tests/qb2_decay_server.lua` shows how to put it on GOD's empty head slot.
+- (3): **`item:decay(id)` with an argument rewrites the item type's `decayTo`** for every item of that type
+  (`item_functions.cpp`, `luaItemDecay`); sweep the datapack's callers that pass one (or leave them to the Lua fixes
+  chat).

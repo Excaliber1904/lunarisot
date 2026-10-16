@@ -51,7 +51,7 @@ Template:
 | L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack; client chat 3: test problem reports left in the login server's folder, and session marks a forced stop left in test builds, now cleared by their runners, each with a check); seen again 2026-10-08 (quest lane 1: an older test leaked new counters; a test removed a bot's outfit entry it could not see; finding (109); quest lane 2: a test's teleport left Bot Tester 1 in a monster area, where it died; a reward gave it the other sex's outfit, which no check could see); seen again 2026-10-14 (quest lane 1: a test's second put-back took `Player.getLevel` off server 1 and every login failed for 19 minutes; now a check that blocks it: `/test`'s class guard); seen again 2026-10-14 (playtest chat C: a cleanup that missed GOD's slots, a scripted client's old request file, and throwaway characters' keys written back by the server's cache: finding (158)); 2026-10-15: the gate's orphans check, /test's result line, bot_snapshot's columns, run.ps1's lease (the quality gate chat) |
 | L07 | 2026-10-05 | Tests, tooling | `Select-Object -First` killed a test's cleanup: bot left Super Admin | Rule; cleanup in shutdown functions | Closed; seen again 2026-10-07 (a killed test is now put back at its next start) |
 | L08 | 2026-10-03 | Git | Commits swept in other chats' staged work and rows | `git-stage-rows.php`; index check before staging | Closed, seen 3 times |
-| L09 | 2026-10-01 | NPC lib | A shared-lib change broke every long NPC answer; only a wide test caught it | Shared hot paths run the area's regression | Closed |
+| L09 | 2026-10-01 | NPC lib | A shared-lib change broke every long NPC answer; only a wide test caught it | Shared hot paths run the area's regression | Closed; seen again 2026-10-15 (96774a4b changed `login.lua` without the login group: `first_login_order` failed unseen until e11f028f) |
 | L10 | 2026-10-05 | Diagnosis | A "bug" read from the code was wrong (config reload) | Prove a bug with a test before fixing it | Closed |
 | L11 | 2026-10-02 | Tooling | Editing flattened mixed line endings: whole-file diff | Check `git diff --stat` | Closed |
 | L12 | 2026-10-05 | Datapack | Datapack changes committed without their `server/` copies | Both copies in one commit; a gate check proposed | Closed; check proposed; a check since 2026-10-15 (the quality gate, 7c3e1f6b) |
@@ -102,7 +102,7 @@ Template:
 | L57 | 2026-10-08 | Release, packages | The release build guarded its own command; a runbook, the by-hand tools, files left from an earlier build and a list read from the working folder could still put held content in front of players | A guard in every tool that publishes (a stable build, its signing, a Setup: the release check's stamp); runbooks name the checked output; a build moves earlier files aside and reads its inputs from the commit; the review asks "by any path" | Closed (sweep: every upload, sign and pack step in `deploy/*.md`); seen again 2026-10-08 (a marketing fact read from this PC's Hall of Fame counted the held Antirra: the fact checks the release now) |
 | L58 | 2026-10-08 | Release, tests | A new first step in `build-bundle.ps1` moved the owner's `deploy\out` files when another chat's test ran the real script there | A test builds only into a scratch `-Out`; read-only checks before any move or write; after changing a shared script, run every test that calls it first | Closed (sweep: every test that calls a build script) |
 | L59 | 2026-10-08 | Lua, timing | A rest measured with os.time() ended up to a second before its own timer: a chamber in that second started a second raid | The state the timer clears is the wait (never os.time() against the same end); timers carry a token; a test stubs os.time to the end; QUALITY-STANDARDS 2.2; memory | Closed (f99c0fc4, before the commit; sweep: no other case) |
-| L60 | 2026-10-08 | Canary, items | Items a script makes start no decay: our horns and excretions never expired, and the map's 89 excretions came back at every start | `item:decay()` where a script makes a decaying item; its test checks the time left drops; QUALITY-STANDARDS 2.2; memory | Open (sweep: 15 calls in 11 files, finding (108)) |
+| L60 | 2026-10-08 | Canary, items | Items a script makes start no decay: our horns and excretions never expired, and the map's 89 excretions came back at every start | `item:decay()` where a script makes a decaying item; its test checks the time left drops; QUALITY-STANDARDS 2.2; memory | Closed for the sweep's 15 calls (28d5f89c, 0172bbb7, 02c850e2; the cup of molten gold left to chat N2; the captured merchant needs none); seen again 2026-10-16: a type with no `decayTo` never decays, L86 |
 | L61 | 2026-10-08 | Lua, engine API | Four Canary Lua functions in one design did not do what their names say | Read a function's binding (`src/lua/functions`: what it pushes, its metatable, nil cases) before a design relies on it; tests compare whole texts; memory `canary-engine-pitfalls` | Closed (seen again 2026-10-08: onDeath's mostDamageKiller, findings (114), (115)) |
 | L62 | 2026-10-08 | Tests | A shared test helper's safety timer was shorter than a test that used it: km2's statue check lost its message 120 s in; seen again 2026-10-14: GOD-client put-back timers fired after GOD's client had left | A helper's fallback is computed from the test or outlasts any test, and a test's own fallback fires within its run's `-Seconds`; `tools_test_fallbacks.php` in `tools-suite.ps1` | Closed |
 | L63 | 2026-10-08 | Canary, datapack | An Action registered by square on a square players can stand on: the items a player carries there find no Action (potions, runes, food do nothing) | Register by the item's unique or action id; the quest audit's `pitfall-position-action`; memory `canary-engine-pitfalls` | Closed for ours; 5 others recorded (Quests finding (113)) |
@@ -112,7 +112,7 @@ Template:
 | L67 | 2026-10-08 | Lua, items | An exchange took the old items first and gave them back when the new one did not fit; the give-back failed for the same reason (a full main backpack, a character over capacity), so parts were lost | An exchange gives the new item first and takes the old ones after; a failure test uses the engine's real refusal, not a stub for one item | Closed (sweep: no other take-then-give-back in data-otservbr-global; the engine's way: finding (120)); seen again 2026-10-14 (the engine's own equip exchange: L73; Canary's `/i`) |
 | L68 | 2026-10-14 | Engine, Lunaris Client | A stream viewer got the streamer's packets as they were: a creature only the streamer's client had met crashed the viewer's client; only bots that never read creatures had watched in tests | Test a feature that sends one client's view to another with the real receiving client and a state only the sender's client has; `livestream-run.ps1` in the engine suite; QUALITY-STANDARDS 2.6; memory | Closed (sweep: no other forwarding of one connection's packets; the client's other 24 creature lookups guarded) |
 | L69 | 2026-10-14 | Tests | A test helper's square search took a house's square: the engine refuses a forced teleport there to a player who is not invited, with no log line above debug, and the bot stayed where it was | A square picked for a player skips `tile:getHouse()`; a test checks `teleportTo`'s answer; `km_lib_squares.php` in `tools-suite.ps1`; memory | Open (sweep: 11 searches in other chats' helpers; `rsu_lib` fixed in 2d37ca16, ten listed for their owners) |
-| L70 | 2026-10-08 | Canary, login | A login event called its quest library directly: a Lua error there (a library that failed to load, a nil) would refuse every login on the server; caught by part C's review before the commit | A login event looks its library up when it runs and calls it under `pcall` with a nil guard; a test per login event without its library; QUALITY-STANDARDS 2.2 "Login events" | Quest folders closed (aee6d383; the quest audit's `pitfall-login-unguarded` blocks a new case; V2's in its baseline); 12 outside them open (the quality backlog chat's finding (7)) |
+| L70 | 2026-10-08 | Canary, login | A login event called its quest library directly: a Lua error there (a library that failed to load, a nil) would refuse every login on the server; caught by part C's review before the commit | A login event looks its library up when it runs and calls it under `pcall` with a nil guard; a test per login event without its library; QUALITY-STANDARDS 2.2 "Login events" | Quest folders closed (aee6d383; the quest audit's `pitfall-login-unguarded` blocks a new case; V2's in its baseline); outside them closed (779a8de1, the second quality backlog chat, 2026-10-15: fifteen login and logout events; the check covers every script folder and the logout events) |
 | L71 | 2026-10-14 | Engine, tests | A fix was judged by three clean runs of a symptom that came once in five: the livestream viewers' "invalid ping" had a second cause, upstream's viewer branch reading the ping bytes the wrong way round | A symptom that depends on a timer's phase is proven by a test that drives the mechanism (the exact bytes in, the exact answers out); read both ends of a protocol before naming a cause; QUALITY-STANDARDS 3.1; memory | Closed (645aa8d2; sweep: the three places in `protocolgame.cpp` that read the ping bytes; two tool traps found: a tracker finding, a memory note) |
 | L72 | 2026-10-14 | NPC Lua | An NPC callback's parameter named `type` hid Lua's `type()`: every token and renown trade of Gnomally failed with a Lua error | A check that blocks: `tools_lua_shadowed_type.php` in `tools-suite.ps1` (a function with a `type` parameter that calls `type(`); the trade's own test (`bb2_tasks`) | Closed (sweep: 8,024 Lua files of both datapacks and the overrides, no other case) |
 | L73 | 2026-10-14 | Engine, items, tests | An upstream move took the worn item off for an equip it then refused, and never put it back: gear above the character's level, dragged onto a worn slot, left the worn item on the floor; no test had moved gear a character may not wear, and the staff's tests ran as GOD, who wears anything | A move or exchange that takes something out first puts it back when a later step fails, in the engine too (L67's rule); a test of a refusal uses a normal character; the item-move cases run with every engine build (`eq_moves`, `engine-suite.ps1`) | Closed (6ac04447; sweep: the engine's other two-step moves, findings (146), (147), (149)) |
@@ -128,6 +128,7 @@ Template:
 | L83 | 2026-10-15 | Tooling, tests | A shared test tool changed in the working tree while other chats ran it: a mutation check broke the gate in place (another chat's gate run read it), `run.ps1` edited in place during a booked window | A shared tool is changed in a scratch copy and tested through its test's path override; mutations and old-code runs use copies; QUALITY-STANDARDS 3.1; memory | Closed (20ddb92b, 740e897d; sweep: three mutation checks) |
 | L84 | 2026-10-15 | Lua, houses, saves | The first fix of house rent saved the server a second after the start, but a lost house's items reach the owner's inbox at once: a crash in that second (or a later step of the start) still duplicated them | A crash window runs from the first durable write to the last: the closing save happens in the same step (inside the start), proven by a kill at the first moment after it | Closed (fixed before the commit, found by its adversarial review; `qb_rent_crash.ps1`'s "kill now") |
 | L85 | 2026-10-15 | Lua, performance, tests | The VIP sync's query-count fix and its test covered a cold start only: in the steady state every `isVip()` on a hot path still read its own account the moment its entry was 60 s old | A query-count test runs the steady state: logins at other seconds, the hot paths' calls between ticks, ticks at the engine's real spacing (59-61 s); QUALITY-STANDARDS 3.2 | Closed (fixed before the commit, found by its adversarial review; `qb_vip_sync.php`) |
+| L86 | 2026-10-16 | Canary, items, tests | An item type with a duration and no `decayTo` never decays, and a test stand-in said our `decay()` started it (the vial of liquid silver, the lion's mane flower) | A type with a duration has a `decayTo` (`qb2_items_decay_to.php` blocks a new one); a stand-in follows the engine's condition (`Item::canDecay`); memory | Fixed for the two (02c850e2); twenty more listed (the second quality backlog chat's finding (1)) |
 
 ## The lessons
 
@@ -389,6 +390,10 @@ Template:
   ("The Efreet and the Efreet" to "The Marid and the Efreet") without running `p0e2_quest_log`, which reads that text;
   P0-D found it failing and fixed the test (061e6196).
   A catalog change runs the quest regression's 'other' row, which holds `p0e2_quest_log`.
+- **Seen again (2026-10-15, found 2026-10-16 by the second quality backlog chat):** 96774a4b changed `login.lua` (the
+  recruiter by the account's id) without the quest regression's login group; `first_login_order`'s stand-in player
+  had no `getAccountId`, so its "no errors" checks failed (10 of 66) until e11f028f. `login.lua` is on CLAUDE.md
+  section 4's list of shared hot paths: its group is `quest-regression.ps1 -Only login`.
 
 ### L10: A bug read from the code turned out wrong (2026-10-05, diagnosis)
 
@@ -1655,6 +1660,11 @@ Template:
   fields first (two fire fields and a poison field, which on the floor may never go out). Calls with an id in a
   variable are not covered.
 
+- **Seen again (2026-10-16, the second quality backlog chat, part B):** the sweep's rest fixed (02c850e2), and its own
+  method had a hole: `item:decay()` starts nothing on a type with a duration and no `decayTo`, which Canary reads as -1
+  (the vial of liquid silver, the lion's mane flower): L86. The moonlight crystals' helmets needed no `decay()` at all
+  but CipSoft's resting ids, which turn into their timed form when worn (an equip event items.xml must register).
+
 ### L61: Four Canary Lua functions taken at their names in one design (2026-10-08, Lua, engine API)
 
 - **What happened:** the 7-day expiry of the daily rewards (35e4fe22) was designed on four assumptions about Canary's
@@ -1946,6 +1956,18 @@ Template:
   `almanac/almanac_places.lua:116` (`Almanac.onLoginPlace`), `the_way_of_the_monk/login.lua:7`
   (`TheWayOfTheMonk.onLogin`), `child_of_destiny/child_of_destiny_events.lua:18` (`ChildOfDestiny.TOWN`): finding (121)
   for the quality chat. `data/scripts` holds Canary's own login events (left: upstream).
+
+- **Seen again (2026-10-15/16, the second quality backlog chat): outside the quest folders, and in the logout events.**
+  Twelve login events of finding (7) used their library straight, and the check that blocked the class covered the
+  quest folders only, reported only a function's first use, and left the logout events out, though Canary refuses a
+  logout the same way (`CreatureEvents::playerLogout`; a failing one also stops the logout events after it, the Moon
+  Hunts' kill write among them). The adversarial review found more the first pass missed: `login.lua`'s other calls of
+  our systems (VIP, Founder packs, loyalty, the events calendar), the familiar's login (`FAMILIAR_ID[...]`: an index the
+  check could not see), and a log keyed on the error text alone (two parts failing alike logged one line). Fixed:
+  779a8de1 (fifteen events; each distinct failure logged once with what was left undone; test `qb2_login_guards.php`,
+  235 checks, mutations caught). Strengthened: `pitfall-login-unguarded` checks every script folder, the logout events,
+  indexes, global calls, the `x.onLogin = function` form and a call right after `Lib and`; QUALITY-STANDARDS 2.2.
+  Still not seen by the check: methods our libraries add to Canary's classes (recorded).
 
 ### L71: A fix was judged by three clean runs of a symptom that came once in five (2026-10-14, engine, tests)
 
@@ -2287,3 +2309,21 @@ Template:
 - **Fixed:** before the commit (75ef21a4), after its adversarial review: the sync reads every online account each tick, and between ticks nothing reads but a login, a VIP write, a missing entry or one older than three minutes; the test's steady-state scenario (a login at +17 s, `isVip()` between ticks, ticks 59 s apart) expects queries only from the sync and the login.
 - **Prevention:** `QUALITY-STANDARDS.md` 3.2: a query-count test runs the steady state as well as the start.
 - **Sweep:** this chat's other counts (the rent pass at a start, once a day; the economy snapshot, once a day) have no steady state; the other caches read on hot paths (`HOF.excluded`, `TibiaOTRestingBonuses`) read no database.
+
+### L86: An item type with no decayTo never decays, and a test's stand-in said our decay() started it (2026-10-16, Canary, items, tests)
+
+- **What happened:** part B of the second quality backlog chat (finding (108)'s rest, L60) added `item:decay()` where
+  scripts make the vial of liquid silver and the lion's mane flower. Both types have a duration and no `decayTo`, which
+  Canary reads as -1 (`items.hpp`), and `Item::canDecay` refuses such a type: the decay could never start, by the engine
+  or by a script. The LuaJIT test passed, because its stand-in `decay()` marked any call as running.
+- **Why it got through:** L60's rule said "call `item:decay()`", taking every type with a duration as able to decay;
+  the stand-in modelled our call, not the engine's condition (L31's class: a test that passes for the wrong reason).
+- **Fixed:** before the commit (02c850e2), after the adversarial review: `decayTo` 0 for both (TibiaWiki gives their
+  time and no next form); the stand-in decays only what `Item::canDecay` would (a duration and a `decayTo`); the
+  server test checks both items' time drops.
+- **Prevention:** `deploy/tests/qb2_items_decay_to.php` (`systems-suite.ps1`): every item type with a duration has a
+  `decayTo` or its line in a known list, so a new one fails (a check that blocks); QUALITY-STANDARDS 2.2 "Decay";
+  memory `canary-engine-pitfalls`.
+- **Sweep:** items.xml: 22 types with a duration and no `decayTo`; 2 fixed here, 20 listed for a sweep, each to check
+  against real Tibia first ("Findings (the second quality backlog chat, 2026-10-15)" (1)). The first chat's three
+  fields (28d5f89c) have a `decayTo` (their server test saw them decay).

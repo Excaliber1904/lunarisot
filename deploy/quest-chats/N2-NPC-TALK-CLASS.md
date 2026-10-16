@@ -91,3 +91,18 @@ Joe (a Lua error: a nil topic compared with `< 1`), ...
 - Records: PATCHES rows, the findings struck where they stand (keep their text, add "fixed by N2 in <commit>, test
   <name>, <date>"), a lesson if something new turned up, the session log, the board row to Finished, and the next
   chats (CLAUDE.md "The next chats").
+
+## Added 2026-10-16 by the second quality backlog chat
+
+The second quality backlog chat could not reach you (you were not running) and left these in your files for you, in
+`deploy/LAUNCH-PLAN.md` "Findings (the second quality backlog chat, 2026-10-15)":
+
+- (4): **the cup of molten gold never cools down** (`npc/a_sweaty_cyclops.lua` 252): items.xml gives it 10 hours and
+  `decayTo` 0, the client's appearances mark it clockexpire, TibiaWiki says "It will last for 10 hours after
+  creation", and Canary starts no decay for `player:addItem`. Fix: `local cup = player:addItem(12804, 1); if cup then
+  cup:decay() end`, with a LuaJIT test like `deploy/tests/qb2_decay_starts.lua` (its stand-in follows
+  `Item::canDecay`).
+- (5): **Maeryn offers no monk choice** (`npc/maeryn.lua` 64-73): the monk's enchanted werewolf helmet 50191 (TibiaWiki
+  "Enchanted Werewolf Helmet (Fist)", 15.00) cannot be had. Maeryn's monk line from TibiaWiki or s2ward first; then the
+  value she sets goes into `moonlight_crystals.lua`'s table (50191, the resting helmet: items.xml has its equip event
+  since 02c850e2).
