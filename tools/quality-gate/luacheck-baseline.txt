@@ -1,0 +1,831 @@
+# The quality gate's baseline for its check "luacheck" (tools/quality-gate/gate.php): today's warnings, one key a line
+# (the file, the code, the line's text). Written by: scripts\quality-gate.ps1 -All -WriteBaseline (2026-10-15 21:25).
+# A warning in here is known; a new one fails the gate. It only shrinks: a fixed warning is reported "gone";
+# write the baseline again in the fix's commit. Never add a line by hand to let a new warning through.
+deploy/server-overrides/data-otservbr-global/lib/quests/dangerous_depths.lua :: W211 :: local ending, why = DD.finishTask(player, task)
+deploy/server-overrides/data-otservbr-global/lib/quests/grimvale.lua :: W311 :: local specs, spec = Game.getSpectators(Position(33430, 31537, 11), false, false, 18, 18, 18, 18)
+deploy/server-overrides/data-otservbr-global/lib/quests/kilmaresh.lua :: W211 :: local kind, tileItem = kindAt(Position(x, y, 9), O.BOARD_KINDS)
+deploy/server-overrides/data-otservbr-global/lib/quests/soul_war.lua :: W113 :: if destinationTile and not (destinationTile:hasProperty(CONST_PROP_BLOCKPROJECTILE) or destinationTile:hasProperty(CONST_PROP_MOVEABLE)) then
+deploy/server-overrides/data-otservbr-global/lib/quests/soul_war.lua :: W113 :: local goshnarsHatred = Creature(bossName or "Goshnar's Megalomania")
+deploy/server-overrides/data-otservbr-global/lib/quests/soul_war.lua :: W211 :: local creatures = tile:getCreatures() or {}
+deploy/server-overrides/data-otservbr-global/lib/quests/soul_war.lua :: W314 :: timeToFightAgain = 0, -- TODO: Remove later
+deploy/server-overrides/data-otservbr-global/lib/quests/soul_war.lua :: W412 :: local interval = os.time() * 1000
+deploy/server-overrides/data-otservbr-global/lib/quests/soul_war.lua :: W431 :: function Monster:onThinkGoshnarTormentCounter(interval, maxLimit, intervalBetweenExecutions, bossPosition)
+deploy/server-overrides/data-otservbr-global/lib/quests/their_masters_voice.lua :: W113 :: local current_mage = current_mage or 0
+deploy/server-overrides/data-otservbr-global/lib/quests/their_masters_voice.lua :: W113 :: local current_servants = current_servants or {}
+deploy/server-overrides/data-otservbr-global/lib/quests/their_masters_voice.lua :: W113 :: local current_wave = current_wave or 0
+deploy/server-overrides/data-otservbr-global/lib/quests/their_masters_voice.lua :: W113 :: local slime_exhaust = slime_exhaust or {}
+deploy/server-overrides/data-otservbr-global/lib/quests/their_masters_voice.lua :: W113 :: local slimes_removed = slimes_removed or {}
+deploy/server-overrides/data-otservbr-global/lib/quests/their_masters_voice.lua :: W113 :: local valid_participants = valid_participants or {}
+deploy/server-overrides/data-otservbr-global/monster/bosses/bakragore.lua :: W431 :: mType.onAppear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/bosses/bakragore.lua :: W431 :: mType.onDisappear = function(monster, creature) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/bakragore.lua :: W431 :: mType.onMove = function(monster, creature, fromPosition, toPosition) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/bakragore.lua :: W431 :: mType.onSay = function(monster, creature, type, message) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/bakragore.lua :: W431 :: mType.onThink = function(monster, interval) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/chagorz.lua :: W431 :: mType.onAppear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/bosses/chagorz.lua :: W431 :: mType.onDisappear = function(monster, creature) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/chagorz.lua :: W431 :: mType.onMove = function(monster, creature, fromPosition, toPosition) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/chagorz.lua :: W431 :: mType.onSay = function(monster, creature, type, message) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/chagorz.lua :: W431 :: mType.onThink = function(monster, interval) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/ichgahal.lua :: W431 :: mType.onAppear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/bosses/ichgahal.lua :: W431 :: mType.onDisappear = function(monster, creature) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/ichgahal.lua :: W431 :: mType.onMove = function(monster, creature, fromPosition, toPosition) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/ichgahal.lua :: W431 :: mType.onSay = function(monster, creature, type, message) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/ichgahal.lua :: W431 :: mType.onThink = function(monster, interval) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/mitmah_vanguard.lua :: W431 :: mType.onAppear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/bosses/mitmah_vanguard.lua :: W431 :: mType.onDisappear = function(monster, creature) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/mitmah_vanguard.lua :: W431 :: mType.onMove = function(monster, creature, fromPosition, toPosition) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/mitmah_vanguard.lua :: W431 :: mType.onSay = function(monster, creature, type, message) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/mitmah_vanguard.lua :: W431 :: mType.onThink = function(monster, interval) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/murcion.lua :: W431 :: mType.onAppear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/bosses/murcion.lua :: W431 :: mType.onDisappear = function(monster, creature) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/murcion.lua :: W431 :: mType.onMove = function(monster, creature, fromPosition, toPosition) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/murcion.lua :: W431 :: mType.onSay = function(monster, creature, type, message) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/murcion.lua :: W431 :: mType.onThink = function(monster, interval) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/the_flaming_orchid.lua :: W314 :: { name = "combat", interval = 6000, chance = 20, type = COMBAT_FIREDAMAGE, range = 5, radius = 7, target = true, minDamage = -100, maxDamage = -250, shootEffect = CONST_ANI_FIRE, effect = CONST_ME_FIREAREA, target = false },
+deploy/server-overrides/data-otservbr-global/monster/bosses/vemiath.lua :: W431 :: mType.onAppear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/bosses/vemiath.lua :: W431 :: mType.onDisappear = function(monster, creature) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/vemiath.lua :: W431 :: mType.onMove = function(monster, creature, fromPosition, toPosition) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/vemiath.lua :: W431 :: mType.onSay = function(monster, creature, type, message) end
+deploy/server-overrides/data-otservbr-global/monster/bosses/vemiath.lua :: W431 :: mType.onThink = function(monster, interval) end
+deploy/server-overrides/data-otservbr-global/monster/constructs/iron_servant_replica.lua :: W431 :: mType.onSpawn = function(monster)
+deploy/server-overrides/data-otservbr-global/monster/humans/cobra_assassin.lua :: W431 :: mType.onSpawn = function(monster)
+deploy/server-overrides/data-otservbr-global/monster/humans/cobra_vizier.lua :: W431 :: mType.onSpawn = function(monster)
+deploy/server-overrides/data-otservbr-global/monster/quests/dark_trails/the_ravager.lua :: F141 :: monster.events = {
+deploy/server-overrides/data-otservbr-global/monster/quests/grave_danger/bosses/sir_nictros.lua :: F141 :: monster.events = {
+deploy/server-overrides/data-otservbr-global/monster/quests/grave_danger/bosses/sir_nictros.lua :: F141 :: monster.voices = {
+deploy/server-overrides/data-otservbr-global/monster/quests/marapur/timira_the_many-headed.lua :: W431 :: mType.onAppear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/quests/no_rest_for_the_wicked/bosses/arbaziloth.lua :: W431 :: mType.onAppear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: local function getHazardPoints(monster)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: local function getSpawnPosition(monster)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: local function handleMonsterSpawn(monster, hazardPoints)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: local function handlePodSpawn(monster, hazardPoints)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: local function handlePrimalBeasts(monster)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: local function initialize(monster)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: local function setNextTimeToSpawn(monster, spawnStorageValue, spawnConfig, hazardPoints)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: local function spawnMonsters(monster, hazardPoints)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: local function spawnPods(monster, hazardPoints)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: local monster = Monster(monsterId)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: mType.onSpawn = function(monster, spawnPosition)
+deploy/server-overrides/data-otservbr-global/monster/quests/primal_ordeal_quest/the_primal_menace.lua :: W431 :: mType.onThink = function(monster, interval)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/dreadful_disruptor.lua :: W431 :: mType.onAppear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/dreadful_disruptor.lua :: W431 :: mType.onDisappear = function(monster, creature) end
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/dreadful_disruptor.lua :: W431 :: mType.onMove = function(monster, creature, fromPosition, toPosition) end
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/dreadful_disruptor.lua :: W431 :: mType.onSay = function(monster, creature, type, message) end
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/dreadful_disruptor.lua :: W431 :: mType.onThink = function(monster, interval) end
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/goshnar's_megalomania_blue.lua :: W431 :: mType.onDisappear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/goshnar's_megalomania_green.lua :: W431 :: mType.onDisappear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/goshnar's_megalomania_purple.lua :: W431 :: mType.onSpawn = function(monster)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/goshnars_cruelty.lua :: W431 :: mType.onDisappear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/goshnars_cruelty.lua :: W431 :: mType.onThink = function(monster, interval)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/goshnars_greed.lua :: W431 :: mType.onDisappear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/goshnars_greed.lua :: W431 :: mType.onSpawn = function(monster)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/goshnars_hatred.lua :: W431 :: mType.onDisappear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/goshnars_hatred.lua :: W431 :: mType.onSpawn = function(monster)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/goshnars_malice.lua :: W431 :: mType.onThink = function(monster, interval)
+deploy/server-overrides/data-otservbr-global/monster/quests/soul_war/normal_monsters/bony_sea_devil.lua :: W431 :: mType.onThink = function(monster, interval)
+deploy/server-overrides/data-otservbr-global/monster/quests/the_dream_courts/bosses/faceless_bane.lua :: W431 :: mType.onSpawn = function(monster, spawnPosition)
+deploy/server-overrides/data-otservbr-global/monster/quests/the_order_of_lion/usurper_commander.lua :: W431 :: mType.onSpawn = function(monster, spawnPosition)
+deploy/server-overrides/data-otservbr-global/monster/quests/the_secret_library/bosses/grand_master_oberon.lua :: W431 :: mType.onSay = function(monster, creature, type, message)
+deploy/server-overrides/data-otservbr-global/monster/quests/the_secret_library/bosses/grand_master_oberon.lua :: W431 :: mType.onSpawn = function(monster, spawnPosition)
+deploy/server-overrides/data-otservbr-global/monster/quests/the_secret_library/bosses/grand_master_oberon.lua :: W431 :: mType.onThink = function(monster, interval)
+deploy/server-overrides/data-otservbr-global/monster/quests/twenty_years_a_cook/bosses/dragon_hoard.lua :: W431 :: mType.onAppear = function(monster, creature)
+deploy/server-overrides/data-otservbr-global/monster/quests/twenty_years_a_cook/bosses/dragon_hoard.lua :: W431 :: mType.onDisappear = function(monster, creature) end
+deploy/server-overrides/data-otservbr-global/monster/quests/twenty_years_a_cook/bosses/dragon_hoard.lua :: W431 :: mType.onMove = function(monster, creature, fromPosition, toPosition) end
+deploy/server-overrides/data-otservbr-global/monster/quests/twenty_years_a_cook/bosses/dragon_hoard.lua :: W431 :: mType.onSay = function(monster, creature, type, message) end
+deploy/server-overrides/data-otservbr-global/monster/quests/twenty_years_a_cook/bosses/dragon_hoard.lua :: W431 :: mType.onThink = function(monster, interval) end
+deploy/server-overrides/data-otservbr-global/npc/a_dead_bureaucrat1.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/a_dead_bureaucrat2.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/a_dead_bureaucrat2.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/a_dead_bureaucrat2.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/a_dead_bureaucrat3.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/a_dead_bureaucrat4.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/a_ghostly_sage.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/a_majestic_warwolf.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/a_restless_soul.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/a_restless_soul.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/a_restless_soul.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/a_sleeping_dragon.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/a_sleeping_dragon.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/a_starving_dog.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/ajax.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/alaistar.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/albinius.lua :: W211 :: local function getTable()
+deploy/server-overrides/data-otservbr-global/npc/albinius.lua :: W211 :: local talkState = {}
+deploy/server-overrides/data-otservbr-global/npc/alesar.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/alesar.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/alia.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/alia.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/alkestios.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/amanda.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/amanda.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/ambassador_manop.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/ambassador_of_rathleton.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/ambassador_of_rathleton.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/amber.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/an_old_dragon_lord.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/anderson.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/andrew_lyze.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/andrew_lyze.lua :: W412 :: local player = Player(player)
+deploy/server-overrides/data-otservbr-global/npc/anerui.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/aneus.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/angelina.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/angelina.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/angelo.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/angelo.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/angelo.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/angus.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/appaloosa.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/appaloosa.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/armenius.lua :: W211 :: local BloodBrothers = Storage.Quest.U8_4.BloodBrothers
+deploy/server-overrides/data-otservbr-global/npc/armenius.lua :: W211 :: local rand = math.random(2)
+deploy/server-overrides/data-otservbr-global/npc/aruda.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/ashtamor.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/atur.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/awarness_of_the_emperor.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/awarness_of_the_emperor.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/azalea.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/azalea.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/baa_leal.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/baa_leal.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/barbara.lua :: W113 :: npcHandler:setCallback(CALLBACK_GREET, greetCallback)
+deploy/server-overrides/data-otservbr-global/npc/barry.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/beatrice.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/beatrice.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/benjamin.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/bertha.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/bertha.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/bertram.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/billy.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/blind_orc.lua :: W113 :: npcHandler:setCallback(CALLBACK_GREET, greetCallback)
+deploy/server-overrides/data-otservbr-global/npc/bloodshade_sacrifice.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/bo_ques.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/bodh_the_kan.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/brewster.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/brewster.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/brewster.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/briasol.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/brodrosch.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/brodrosch.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/bron.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/bruce.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/buddel.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/buddel_helheim.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/buddel_okolnir.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/buddel_raider_camp.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/buddel_tyrsung.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/cael.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/captain_bluebear.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_breezelda.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_chelop.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_cookie.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_dreadnought.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_dreadnought.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/captain_dreadnought.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/captain_dreadnought.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/captain_dreadnought.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/captain_fearless.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_greyhound.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_gulliver.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_haba.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_haba.lua :: W211 :: local FishForASerpent = Storage.Quest.U8_2.TheHuntForTheSeaSerpent.FishForASerpent
+deploy/server-overrides/data-otservbr-global/npc/captain_haba.lua :: W211 :: local TheHuntForTheSeaSerpent = Storage.Quest.U8_2.TheHuntForTheSeaSerpent
+deploy/server-overrides/data-otservbr-global/npc/captain_haba_open_sea.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_haba_open_sea.lua :: W211 :: local TheHuntForTheSeaSerpent = Storage.Quest.U8_2.TheHuntForTheSeaSerpent
+deploy/server-overrides/data-otservbr-global/npc/captain_harava.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_jack.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_jack_rat.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_kurt.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_max.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_max_calassa.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_pelagia.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_pelagia.lua :: W211 :: local npcHandler = NpcHandler:new(keywordHandler)
+deploy/server-overrides/data-otservbr-global/npc/captain_pelagia.lua :: W411 :: local keywordHandler = KeywordHandler:new()
+deploy/server-overrides/data-otservbr-global/npc/captain_pelagia.lua :: W411 :: local npcHandler = NpcHandler:new(keywordHandler)
+deploy/server-overrides/data-otservbr-global/npc/captain_seagull.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_seahorse.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_sinbeard.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_tiberius.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_waverider.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/captain_waverider_island.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/caramellia.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/carina.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/carlos.lua :: W211 :: local function onTradeRequest(npc, creature)
+deploy/server-overrides/data-otservbr-global/npc/carlos.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/carlson.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/cedrik.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/cedrik.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/ceiron.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/cerdras.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/chantalle.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/charles.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/charles.lua :: W431 :: addTravelKeyword("yalahar", 260, Position(32816, 31272, 6), function(player)
+deploy/server-overrides/data-otservbr-global/npc/charlotta.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/charos.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/charos.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/charos.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/chemar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/chesa_the_guardian.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/chester_kahs.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/chondur.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/chondur.lua :: W431 :: local function handleAddonMessages(npcHandler, npc, creature, message, playerId)
+deploy/server-overrides/data-otservbr-global/npc/chondur.lua :: W431 :: local function handleOtherMessages(npcHandler, npc, creature, message, playerId)
+deploy/server-overrides/data-otservbr-global/npc/chuckles.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/cillia.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/cillia.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/cillia.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/cipfried.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/cobra.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/cobra.lua :: W511 :: return true
+deploy/server-overrides/data-otservbr-global/npc/cornelia.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/cornell.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/dahr-enpa_rahng.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/dahr-enpa_rahng.lua :: W411 :: local isMonk = player and player:getVocation():getBaseId() == VOCATION.BASE_ID.MONK
+deploy/server-overrides/data-otservbr-global/npc/dahr-enpa_rahng.lua :: W411 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/dajcho_the_monk.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/dajcho_the_monk.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/dalbrect.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/dallheim.lua :: W211 :: local keyword = keywordHandler:addKeyword({ "monster" }, StdModule.say, { npcHandler = npcHandler, text = text }, function(player)
+deploy/server-overrides/data-otservbr-global/npc/daniel_steelsoul.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/dedoras.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/dedoras.lua :: W113 :: npcHandler:setCallback(CALLBACK_GREET, greetCallback)
+deploy/server-overrides/data-otservbr-global/npc/denominator.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/denominator.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/denominator.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/denominator.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/denominator.lua :: W411 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/dermot.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/dorian.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/dukosch.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/duncan.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/ebenizer.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/edala.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/edron_guardsman.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/eighty.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/elathriel.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/elathriel.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/eleonore.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/elgar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/eliyas.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/elvith.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/elvith.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/emma.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/emperor_kruzak.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/emperor_kruzak.lua :: W113 :: npcHandler:setCallback(CALLBACK_GREET, greetCallback)
+deploy/server-overrides/data-otservbr-global/npc/emperor_rehal.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/enpa-deia_pema.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/enpa-deia_pema.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/enpa-deia_pema.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/enpa_rudra.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/eremo.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/eremo.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/eshaya.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/eshaya.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/eva.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/fa_hradin.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/faloriel.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/faloriel.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/faloriel.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/fenbala.lua :: W113 :: npcHandler:setCallback(CALLBACK_GREET, greetCallback)
+deploy/server-overrides/data-otservbr-global/npc/ferks.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/ferryman_kamil.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/ferryman_kamil_meluna.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/ferus.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/ferus.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/finarfin.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/flickering_soul.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/flickering_soul.lua :: W421 :: local soulWarQuest = player:soulWarQuestKV()
+deploy/server-overrides/data-otservbr-global/npc/flickering_soul.lua :: W422 :: local message
+deploy/server-overrides/data-otservbr-global/npc/frans.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/frederik.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/frosty.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/gabel.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/gail.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/gail.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/gamon.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/gareth.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/gareth.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/gareth.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/gareth.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/gelidrazahs_thirst.lua :: W211 :: local keywordHandler = KeywordHandler:new()
+deploy/server-overrides/data-otservbr-global/npc/gelidrazahs_thirst.lua :: W411 :: local keywordHandler = KeywordHandler:new()
+deploy/server-overrides/data-otservbr-global/npc/gerimor.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/gerimor.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/gerimor.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/gerimor.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/gewen.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/ghorza.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/ghost_of_a_priest.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/gnome_trooper.lua :: W211 :: local playerGuid = player:getGuid()
+deploy/server-overrides/data-otservbr-global/npc/gnome_trooper.lua :: W211 :: local playerGuid = player:getGuid()
+deploy/server-overrides/data-otservbr-global/npc/gnomegica.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/gnomelvis.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/gnomercy.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/gnomewart.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/gnomillion.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/gnominer.lua :: W113 :: npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+deploy/server-overrides/data-otservbr-global/npc/gnominus.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/gnomish_operative_cathing.lua :: W113 :: npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+deploy/server-overrides/data-otservbr-global/npc/gnomish_operative_gt-m-01.lua :: W113 :: npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+deploy/server-overrides/data-otservbr-global/npc/gnomish_operative_raiders.lua :: W113 :: npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+deploy/server-overrides/data-otservbr-global/npc/gnomish_operative_resonating.lua :: W113 :: npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+deploy/server-overrides/data-otservbr-global/npc/gnomish_operative_volcano.lua :: W113 :: npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+deploy/server-overrides/data-otservbr-global/npc/gnomus.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/gnomux.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/gorn.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/gorn.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/graubart.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/grizzly_adams.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/grizzly_adams.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/guard_saros.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/guide_alexena.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/guide_behil.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/guide_davina.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/guide_edna.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/guide_elena.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/guide_jonathan.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/guide_kunibert.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/guide_luke.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/guide_rahlkora.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/guide_thelandil.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/guide_tiko.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/gurbasch.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/hairycles.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/halvar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/harlow.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/harlow.lua :: W211 :: local BloodBrothers = Storage.Quest.U8_4.BloodBrothers
+deploy/server-overrides/data-otservbr-global/npc/harlow.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/harlow_vengoth.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/harog.lua :: W113 :: npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+deploy/server-overrides/data-otservbr-global/npc/haroun.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/harsky.lua :: W113 :: npcHandler:setCallback(CALLBACK_GREET, greetCallback)
+deploy/server-overrides/data-otservbr-global/npc/hawkhurst.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/hawkhurst_ingol.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/henricus.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/herbert.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/hireling.lua :: W211 :: local function cookFood(npc, creature, specificRequest)
+deploy/server-overrides/data-otservbr-global/npc/hireling.lua :: W241 :: local count = {} -- for banking
+deploy/server-overrides/data-otservbr-global/npc/hireling.lua :: W241 :: local transfer = {} -- for banking
+deploy/server-overrides/data-otservbr-global/npc/hjaern.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/huntsman.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/hyacinth.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/hyacinth.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/imbul.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/inigo.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/iptar-sin.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/iptar-sin.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/isimov.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/isimov.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/iskan.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/ivalisse.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/iwar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/iwar.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/iwar.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/iyad.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/jack.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/jack_fate.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/jack_fate_goroma.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/jack_springer.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/jamesfrancis.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/jamesfrancis.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/jean_pierre.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/jean_pierre.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/jean_pierre.lua :: W311 :: itemCount = table[i][2] - itemCount
+deploy/server-overrides/data-otservbr-global/npc/jefrey.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/jerom.lua :: W211 :: local mission = Storage.Quest.U8_2.TrollSabotageQuest
+deploy/server-overrides/data-otservbr-global/npc/jessica.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/jorge.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/jorge.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/julius.lua :: W211 :: local BloodBrothers = Storage.Quest.U8_4.BloodBrothers
+deploy/server-overrides/data-otservbr-global/npc/junkar_mines.lua :: W113 :: local travelKeyword = keywordHandler:addKeyword({ keyword }, StdModule.say, { npcHandler = npcHandler, text = (text or "So you wish for a trip to ") .. keyword:titleCase() .. "? |TRAVELCOST|?", cost = cost, discount = "postman" })
+deploy/server-overrides/data-otservbr-global/npc/junkar_mines.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/junkar_robsons.lua :: W113 :: local travelKeyword = keywordHandler:addKeyword({ keyword }, StdModule.say, { npcHandler = npcHandler, text = (text or "So you wish for a trip to ") .. keyword:titleCase() .. "? |TRAVELCOST|?", cost = cost, discount = "postman" })
+deploy/server-overrides/data-otservbr-global/npc/junkar_robsons.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/junkar_thais.lua :: W113 :: local travelKeyword = keywordHandler:addKeyword({ keyword }, StdModule.say, { npcHandler = npcHandler, text = (text or "So you wish for a trip to ") .. keyword:titleCase() .. "? |TRAVELCOST|?", cost = cost, discount = "postman" })
+deploy/server-overrides/data-otservbr-global/npc/junkar_thais.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/kallimae.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/kallimae.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/karith.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/karith.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/karl.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/kasmir.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/kasmir.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/kaya.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/kazzan.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/kazzan.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/kazzan.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/kendra.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/kendra_thais.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/kepar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/kevin.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/king_tibianus.lua :: W113 :: npcHandler:setCallback(CALLBACK_GREET, greetCallback)
+deploy/server-overrides/data-otservbr-global/npc/kjesse.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/kjesse.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/lee_delle.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/lily.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/lily.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/lisander.lua :: W211 :: local BloodBrothers = Storage.Quest.U8_4.BloodBrothers
+deploy/server-overrides/data-otservbr-global/npc/lizard_tunnel_guard.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/lokur.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/lokur.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/lorek.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/lorietta.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/lorietta.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/lothar.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/lukosch.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/lurik.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W211 :: local playerSpouse = getPlayerSpouse(player:getGuid())
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W421 :: local player = Player(getPlayerNameById(candidate))
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W431 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W432 :: local function divorce(creature, message, keywords, parameters, node)
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W432 :: local function divorce(creature, message, keywords, parameters, node)
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W432 :: local function divorce(creature, message, keywords, parameters, node)
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W432 :: local function divorce(creature, message, keywords, parameters, node)
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W432 :: local function divorce(creature, message, keywords, parameters, node)
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W432 :: local function removeEngage(creature, message, keywords, parameters, node)
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W432 :: local function removeEngage(creature, message, keywords, parameters, node)
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W432 :: local function removeEngage(creature, message, keywords, parameters, node)
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W432 :: local function removeEngage(creature, message, keywords, parameters, node)
+deploy/server-overrides/data-otservbr-global/npc/lynda.lua :: W432 :: local function removeEngage(creature, message, keywords, parameters, node)
+deploy/server-overrides/data-otservbr-global/npc/maealil.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/maealil.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/maelyrra.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/malor.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/maris.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/maris.lua :: W211 :: local BloodBrothers = Storage.Quest.U8_4.BloodBrothers
+deploy/server-overrides/data-otservbr-global/npc/maris_fenrock.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/maris_mistrock.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/markwin.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/marlene.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/marlene.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/maryza.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/maryza.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/mazarius.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/melchior.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/melchior.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/melfar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/melian.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/menesto.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/mirabell.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/miraia.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/moe.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/moe.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/mordecai.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/mortimer.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/muhad.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/murim.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/muzir.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/nah_bob.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/nah_bob.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/naji.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/narsai.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/narsai.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/nelly.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/nielson.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/nilsor.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/ninev.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/ninev.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/ninos.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/nipuna.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/noozer.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/noozer.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/nurik.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/nurik.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/obi.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/old_adall.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/oldrak.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/olrik.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/one_eyed_joe.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/ongulf.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/orockle.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/ortheus.lua :: W211 :: local BloodBrothers = Storage.Quest.U8_4.BloodBrothers
+deploy/server-overrides/data-otservbr-global/npc/oswald.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/padreia.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/palimuth.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/palomino.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/palomino.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/partos.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/paulie.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/paulie.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/pemaret.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/penny.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/perod.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/perod.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/peter.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/petros.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/pino.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/plunderpurse.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/prezil.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/prezil.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/pukosch.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/pythius_the_rotten.lua :: W113 :: npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
+deploy/server-overrides/data-otservbr-global/npc/quandons_ghost.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/queen_eloise.lua :: W113 :: npcHandler:setCallback(CALLBACK_GREET, greetCallback)
+deploy/server-overrides/data-otservbr-global/npc/quentin.lua :: W411 :: local stakeKeyword = keywordHandler:addKeyword({ "stake" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, I see you brought a stake with you. Are you ready to receive my line of the prayer then?" }, function(player)
+deploy/server-overrides/data-otservbr-global/npc/quentin.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/raffael.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/rahkem.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/rahkem.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/rapanaio_boat.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/rapanaio_isle_of_evil.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/rashid.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/raymond_striker.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/rehon.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/richard.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/robson.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/robson.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/rock_in_a_hard_place.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/rock_in_a_hard_place.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/rock_with_a_soft_spot.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/rock_with_a_soft_spot.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/rokyn.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/romir.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/rose.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/saideh.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/saideh.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/saih_the_guardian.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/sane_mage.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/santa_claus.lua :: W113 :: local talkUser = NPCHANDLER_CONVBEHAVIOR == CONVERSATION_DEFAULT and 0 or creature
+deploy/server-overrides/data-otservbr-global/npc/santa_claus.lua :: W113 :: local talkUser = NPCHANDLER_CONVBEHAVIOR == CONVERSATION_DEFAULT and 0 or creature
+deploy/server-overrides/data-otservbr-global/npc/santa_claus.lua :: W211 :: local talkState = {}
+deploy/server-overrides/data-otservbr-global/npc/santa_claus.lua :: W211 :: local talkUser = NPCHANDLER_CONVBEHAVIOR == CONVERSATION_DEFAULT and 0 or creature
+deploy/server-overrides/data-otservbr-global/npc/sarina.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/sarina.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/scrutinon.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/sebastian.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/sebastian_nargor.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/serafin.lua :: W211 :: local BloodBrothers = Storage.Quest.U8_4.BloodBrothers
+deploy/server-overrides/data-otservbr-global/npc/servant_sentry.lua :: W211 :: local function greetCallback(npc, creature)
+deploy/server-overrides/data-otservbr-global/npc/servant_sentry.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/seymour.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/shiantis.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/shiantis.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/shimun.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/shimun.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/shiriel.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/shirith.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/shirith.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/shoddy_beggar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/siestaar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/siflind.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/sigurd.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/simon_the_beggar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/sissek.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/skjaar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/spectulus.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/strange_pipe.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/strange_pipe.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/strange_pipe1.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/strange_pipe1.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/strange_pipe2.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/strange_pipe2.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/strange_pipe3.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/strange_pipe3.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/stricken_soul.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/stutch.lua :: W113 :: npcHandler:setCallback(CALLBACK_GREET, greetCallback)
+deploy/server-overrides/data-otservbr-global/npc/sundara.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/suzy.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/sven.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/svenson.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/svenson.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/tamerin.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/tamoril.lua :: W211 :: local talkState = {}
+deploy/server-overrides/data-otservbr-global/npc/tandros.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/tanyt.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/tarak_inner.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/tarak_inner.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/tarak_sunken.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/tarun.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/tefrit.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/tefrit.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/telas.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/tesha.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/the_blind_prophet.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/the_blind_prophet.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/the_empress.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/the_empress.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/the_librarian.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/the_librarian.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/the_orc_king.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/the_queen_of_the_banshees.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/theodore_loveless.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/thorgrin.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/tigo.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/tigo.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/todd.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/tom.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/tom.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/tonar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/tonar_oskayaat.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/trisha.lua :: W411 :: local player, storage = Player(creature), Storage.Quest.U7_8.WarriorOutfits.WarriorShoulderAddon
+deploy/server-overrides/data-otservbr-global/npc/tyrias.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/tyrias.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/ubaid.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/ubaid.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/umar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/umar.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/uncle.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/urks_the_mute.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/urks_the_mute.lua :: W211 :: local TheNewFrontier = Storage.Quest.U8_54.TheNewFrontier
+deploy/server-overrides/data-otservbr-global/npc/uzgod.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/uzon.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/uzon_back.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/uzon_back.lua :: W211 :: local TheNewFrontier = Storage.Quest.U8_54.TheNewFrontier
+deploy/server-overrides/data-otservbr-global/npc/vascalir.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/vascalir.lua :: W113 :: npcHandler:say("You still need to kill " .. (5 - ratKills) .. " more rats. Come back once you've killed enough for some experience and equipment!", npc, player)
+deploy/server-overrides/data-otservbr-global/npc/vascalir.lua :: W211 :: local mission02Reject = KeywordNode:new({ "no" }, StdModule.say, { npcHandler = npcHandler, text = "OK, dude!" })
+deploy/server-overrides/data-otservbr-global/npc/vascalir.lua :: W211 :: local playerId = creature:getId()
+deploy/server-overrides/data-otservbr-global/npc/virgil.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/vulturenose.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/wentworth.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/wyrdin.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/xelvar.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/yalahari.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/yaman.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/yaman.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/yana.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/yana.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/yasir.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/yasir.lua :: W211 :: local playerId = player:getId()
+deploy/server-overrides/data-otservbr-global/npc/yberius.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/yberius.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/yonan.lua :: W113 :: npcHandler:setCallback(CALLBACK_REMOVE_INTERACTION, onReleaseFocus)
+deploy/server-overrides/data-otservbr-global/npc/yonan.lua :: W113 :: npcHandler:setCallback(CALLBACK_SET_INTERACTION, onAddFocus)
+deploy/server-overrides/data-otservbr-global/npc/zalamon.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/zebron.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/zedrulon_the_fallen.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/zedrulon_the_fallen.lua :: W411 :: local stoneKeyword = keywordHandler:addKeyword({ "adventurer stone" }, StdModule.say, { npcHandler = npcHandler, text = "Ah, you want to replace your adventurer's stone for 30 gold?" })
+deploy/server-overrides/data-otservbr-global/npc/zerbrus.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/ziyad.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/znozel.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/zora.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+deploy/server-overrides/data-otservbr-global/npc/zora.lua :: W421 :: local player = Player(creature)
+deploy/server-overrides/data-otservbr-global/npc/zumtah.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/zurak.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/npc/zurak_arena.lua :: W113 :: npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
+deploy/server-overrides/data-otservbr-global/scripts/actions/dawnport/lever.lua :: W432 :: local item = tile:getItemById(21290)
+deploy/server-overrides/data-otservbr-global/scripts/actions/mounts/mounts.lua :: W211 :: local ACTION_RUN, ACTION_BREAK, ACTION_NONE, ACTION_ALL = 1, 2, 3, 4
+deploy/server-overrides/data-otservbr-global/scripts/actions/other/fishing.lua :: W211 :: local lootCommon = { 3035, 3051, 3052, 3580, 236, 237 }
+deploy/server-overrides/data-otservbr-global/scripts/actions/other/fishing.lua :: W211 :: local lootRare = { 3026, 3029, 3032, 7158, 7159 }
+deploy/server-overrides/data-otservbr-global/scripts/actions/other/fishing.lua :: W211 :: local lootVeryRare = { 281, 282, 9303 }
+deploy/server-overrides/data-otservbr-global/scripts/actions/other/others/quest_system1.lua :: W311 :: local result = ""
+deploy/server-overrides/data-otservbr-global/scripts/actions/other/others/quest_system2.lua :: W311 :: local result = ""
+deploy/server-overrides/data-otservbr-global/scripts/actions/tools/skinning.lua :: W311 :: effect = CONST_ME_HITAREA
+deploy/server-overrides/data-otservbr-global/scripts/lib/register_actions.lua :: W581 :: if not (target.itemid == 21573) then
+deploy/server-overrides/data-otservbr-global/scripts/quests/bigfoot_burden/creaturescripts_bosses_warzone.lua :: W432 :: onDeathForDamagingPlayers(creature, function(creature, player)
+deploy/server-overrides/data-otservbr-global/scripts/quests/bigfoot_burden/movements_warzone_boss.lua :: W211 :: local function filter(list, f, i)
+deploy/server-overrides/data-otservbr-global/scripts/quests/bigfoot_burden/movements_warzone_boss.lua :: W211 :: local function spawnBoss(inf)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/actions_crude_lava_pump_achievements.lua :: W211 :: local transformid = {
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/actions_lever_barrel.lua :: W211 :: local creature = Tile(Position(x, y, z)):getTopCreature()
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/actions_lever_barrel.lua :: W211 :: local stgBarrel = Barrel:getCustomAttribute(Storage.Quest.U11_50.DangerousDepths.Scouts.Barrel) or -1
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/actions_using_crystals.lua :: W113 :: local position = Position(randomarea)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/actions_using_crystals.lua :: W211 :: local beast = Game.createMonster("Ember Beast", position)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/actions_using_crystals.lua :: W211 :: local lava = Game.createMonster("Aggressive Lava", position)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/actions_using_crystals.lua :: W211 :: local lava = Game.createMonster("Aggressive Lava", position)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/actions_using_crystals.lua :: W211 :: local position = Position(randomarea)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/actions_using_crystals.lua :: W421 :: for j, position in pairs(beastPositions) do
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/actions_using_crystals.lua :: W421 :: for j, position in pairs(beastPositions) do
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/actions_wooden_trash.lua :: W431 :: local prisoner = Monster(pid)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/creaturescripts_lost_exile_task.lua :: W432 :: local function isMakeshiftHomeNearby(creature)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/creaturescripts_lost_exile_task.lua :: W432 :: onDeathForParty(creature, mostDamageKiller, function(creature, player)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dangerous_depth/creaturescripts_lost_exile_task.lua :: W432 :: onDeathForParty(creature, mostDamageKiller, function(creature, player)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dawnport/actions_legion_helmet.lua :: W211 :: local tile = Tile(sacrificialPosition[i])
+deploy/server-overrides/data-otservbr-global/scripts/quests/dawnport/actions_legion_helmet.lua :: W423 :: for i = 1, #effectPosition do
+deploy/server-overrides/data-otservbr-global/scripts/quests/dawnport/creaturescripts_goblin_kill.lua :: W432 :: onDeathForParty(creature, mostDamageKiller, function(creature, player)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dawnport/creaturescripts_minotaur_kill.lua :: W432 :: onDeathForParty(creature, mostDamageKiller, function(creature, player)
+deploy/server-overrides/data-otservbr-global/scripts/quests/dawnport/creaturescripts_troll_kill.lua :: W432 :: onDeathForParty(creature, mostDamageKiller, function(creature, player)
+deploy/server-overrides/data-otservbr-global/scripts/quests/ferumbras_ascension/actions_sacrifice.lua :: W431 :: local fount = fount[i]
+deploy/server-overrides/data-otservbr-global/scripts/quests/ferumbras_ascension/actions_zamulosh.lua :: W211 :: local zamuloshSummons = {
+deploy/server-overrides/data-otservbr-global/scripts/quests/forgotten_knowledge/actions_frozen_horror.lua :: W311 :: local specs, spec = Game.getSpectators(config.centerRoom, false, false, 15, 15, 15, 15)
+deploy/server-overrides/data-otservbr-global/scripts/quests/forgotten_knowledge/actions_plant.lua :: W431 :: local items = tile:getItems()
+deploy/server-overrides/data-otservbr-global/scripts/quests/forgotten_knowledge/actions_plant.lua :: W431 :: local items = tile:getItems()
+deploy/server-overrides/data-otservbr-global/scripts/quests/grave_danger_quest/cobra_bastion/creaturescripts_scarlett.lua :: W211 :: local mirrorsCount = 0
+deploy/server-overrides/data-otservbr-global/scripts/quests/grave_danger_quest/creaturescripts_king_zelos.lua :: W211 :: local config = {
+deploy/server-overrides/data-otservbr-global/scripts/quests/grave_danger_quest/creaturescripts_king_zelos.lua :: W411 :: local area = createCombatArea(AREA_CIRCLE2X2)
+deploy/server-overrides/data-otservbr-global/scripts/quests/grave_danger_quest/creaturescripts_king_zelos.lua :: W431 :: local mass = Creature("Regenerating Mass")
+deploy/server-overrides/data-otservbr-global/scripts/quests/in_service_of_yalahar/quara_leader_kill.lua :: W432 :: onDeathForDamagingPlayers(creature, function(creature, player)
+deploy/server-overrides/data-otservbr-global/scripts/quests/kilmaresh_quest/creaturescripts_bragrumol.lua :: W432 :: onDeathForDamagingPlayers(creature, function(creature, player)
+deploy/server-overrides/data-otservbr-global/scripts/quests/kilmaresh_quest/creaturescripts_mozradek.lua :: W432 :: onDeathForDamagingPlayers(creature, function(creature, player)
+deploy/server-overrides/data-otservbr-global/scripts/quests/kilmaresh_quest/creaturescripts_xogixath.lua :: W432 :: onDeathForDamagingPlayers(creature, function(creature, player)
+deploy/server-overrides/data-otservbr-global/scripts/quests/others/actions_fire_bug.lua :: W422 :: local item = tile:getItemById(3134)
+deploy/server-overrides/data-otservbr-global/scripts/quests/others/actions_fire_bug.lua :: W511 :: return false
+deploy/server-overrides/data-otservbr-global/scripts/quests/rottin_wood_and_married_men/actions_trap.lua :: W113 :: setPlayerStorageValue(cid, Storage.Quest.U8_7.RottinWoodAndTheMarriedMen.Trap, -1)
+deploy/server-overrides/data-otservbr-global/scripts/quests/soul_war/globalevent-ebb_and_flow_change_maps.lua :: W431 :: local item = tile:getItemById(SoulWarQuest.ebbAndFlow.MediumPoolId)
+deploy/server-overrides/data-otservbr-global/scripts/quests/soul_war/globalevent-ebb_and_flow_change_maps.lua :: W431 :: local tile = Tile(pos)
+deploy/server-overrides/data-otservbr-global/scripts/quests/soul_war/soul_war_mechanics.lua :: W411 :: local setTaint = TalkAction("/removetaint")
+deploy/server-overrides/data-otservbr-global/scripts/quests/soul_war/soul_war_mechanics.lua :: W431 :: addEvent(function(position)
+deploy/server-overrides/data-otservbr-global/scripts/quests/soul_war/soul_war_mechanics.lua :: W431 :: local cooldown = kv:get("cleansed-sanity-action") or 0
+deploy/server-overrides/data-otservbr-global/scripts/quests/soul_war/soul_war_mechanics.lua :: W431 :: local cooldown = kv:get("greedy-maw-action") or 0
+deploy/server-overrides/data-otservbr-global/scripts/quests/soulpit/soulpit_fight.lua :: W423 :: for i = 1, SoulPit.timeToSpawnMonsters / 1000 do
+deploy/server-overrides/data-otservbr-global/scripts/quests/soulpit/soulpit_fight.lua :: W431 :: encounter:addEvent(function(name, stack, position, bossAbilityName, bossAbility)
+deploy/server-overrides/data-otservbr-global/scripts/quests/soulpit/soulpit_fight.lua :: W431 :: encounter:addEvent(function(position)
+deploy/server-overrides/data-otservbr-global/scripts/quests/soulpit/soulpit_fight.lua :: W432 :: for _, player in pairs(SoulPit.zone:getPlayers()) do
+deploy/server-overrides/data-otservbr-global/scripts/quests/soulpit/soulpit_fight.lua :: W433 :: encounter:addEvent(function(name, stack, position, bossAbilityName, bossAbility)
+deploy/server-overrides/data-otservbr-global/scripts/quests/spike_tasks/actions_ghost_detector.lua :: W311 :: local direction = 0
+deploy/server-overrides/data-otservbr-global/scripts/quests/spike_tasks/actions_ghost_detector.lua :: W311 :: local distance = 0
+deploy/server-overrides/data-otservbr-global/scripts/quests/spike_tasks/actions_ghost_detector.lua :: W311 :: local level = 0
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_oldLock.lua :: W511 :: return true
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_dream_courts_quest/creaturescripts_Izcandar.lua :: W211 :: local changes = {
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_dream_courts_quest/creaturescripts_Izcandar.lua :: W581 :: elseif position:isInRange(sides[2].fromPosition, sides[2].toPosition) and not (cName == "izcandar champion of summer") then
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_dream_courts_quest/creaturescripts_Izcandar.lua :: W581 :: if position:isInRange(sides[1].fromPosition, sides[1].toPosition) and not (cName == "izcandar champion of winter") then
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_dream_courts_quest/movements_courtsEntrance.lua :: W211 :: local storage = Storage.Quest.U12_00.TheDreamCourts.Main.Questline
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_ice_islands_quest/creaturescripts_husky_kill.lua :: W432 :: onDeathForDamagingPlayers(creature, function(creature, player)
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua :: W411 :: local CHEST_ID = {
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua :: W411 :: local chests = {
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua :: W431 :: function bossDeath.onDeath(player, corpse, killer, mostDamage, unjustified, mostDamage_unjustified)
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua :: W431 :: local boss = Creature(boss.uid)
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua :: W431 :: local boss = Creature(bossUid)
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua :: W431 :: local reward = Game.createItem(chest.item.id, chest.item.amount)
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua :: W431 :: local reward = Game.createItem(chest.item.id, chest.item.amount)
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_secret_library_quest/creaturescripts_kill.lua :: W211 :: local defaultTime = 20
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_secret_library_quest/library_area/actions_parchment.lua :: W211 :: local function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+deploy/server-overrides/data-otservbr-global/scripts/quests/the_secret_library_quest/the_lament_asuras/movements_elemental_portals.lua :: W211 :: local monster = Game.createMonster(b_name, middle)
+deploy/server-overrides/data-otservbr-global/scripts/spells/monster/lisa_skill_reducer.lua :: W433 :: local n, i = Tile({ x = pos.x, y = pos.y, z = pos.z }).creatures, 1
+deploy/server-overrides/data-otservbr-global/scripts/spells/monster/plagirath_bog.lua :: W412 :: local target = Creature(target)
+deploy/server-overrides/data-otservbr-global/scripts/spells/monster/time_guardiann.lua :: W211 :: local spectator = nil
+deploy/server-overrides/data-otservbr-global/scripts/spells/monster/time_guardiann.lua :: W311 :: local spectator1 = nil
+deploy/server-overrides/data-otservbr-global/scripts/spells/monster/time_guardiann.lua :: W311 :: local spectators2, spectator2 = Game.getSpectators(Position(32978, 31665, 14), false, false, 15, 15, 15, 15)
+deploy/server-overrides/data-otservbr-global/scripts/spells/monster/walker_skill_reducer.lua :: W433 :: local n, i = Tile({ x = pos.x, y = pos.y, z = pos.z }).creatures, 1
+deploy/server-overrides/data-otservbr-global/startup/tables/chest.lua :: W113 :: storage = keyAction,
+deploy/server-overrides/data-otservbr-global/startup/tables/item.lua :: W314 :: [12107] = {
+deploy/server-overrides/data-otservbr-global/startup/tables/item.lua :: W314 :: [4649] = {
+deploy/server-overrides/data/events/scripts/party.lua :: W113 :: if member:getId() ~= playerId then
+deploy/server-overrides/data/events/scripts/player.lua :: W113 :: if player and _G.OnExerciseTraining[player:getId()] and not self:getGroup():hasFlag(PlayerFlag_CanPushAllCreatures) then
+deploy/server-overrides/data/events/scripts/player.lua :: W311 :: item = self:getSlotItem(CONST_SLOT_LEFT)
+deploy/server-overrides/data/libs/functions/functions.lua :: W113 :: for i = #titles, 1, -1 do
+deploy/server-overrides/data/libs/functions/functions.lua :: W113 :: if player:getStorageValue(titles[i].storageID) == 1 then
+deploy/server-overrides/data/libs/functions/functions.lua :: W113 :: return titles[i].title
+deploy/server-overrides/data/libs/functions/functions.lua :: W211 :: local tile = false
+deploy/server-overrides/data/libs/functions/functions.lua :: W311 :: local spectators, spectator = Game.getSpectators(centerPosition, false, false, rangeX, rangeX, rangeY, rangeY)
+deploy/server-overrides/data/libs/functions/functions.lua :: W311 :: local spectators, spectator = Game.getSpectators(centerPosition, false, onlyPlayers, rangeX, rangeX, rangeY, rangeY)
+deploy/server-overrides/data/libs/functions/functions.lua :: W311 :: local spectators, spectator = Game.getSpectators(position, false, true, radiusx, radiusx, radiusy, radiusy)
+deploy/server-overrides/data/libs/functions/functions.lua :: W412 :: local buffer = buffer or {}
+deploy/server-overrides/data/libs/functions/functions.lua :: W412 :: local i, v = next(tab, i)
+deploy/server-overrides/data/libs/functions/functions.lua :: W421 :: local player = Player(pid)
+deploy/server-overrides/data/libs/functions/functions.lua :: W432 :: local function SendMessage(mit, message)
+deploy/server-overrides/data/libs/functions/game.lua :: W311 :: local houses, house = Game.getHouses()
+deploy/server-overrides/data/libs/functions/game.lua :: W311 :: local players, player = Game.getPlayers()
+deploy/server-overrides/data/libs/functions/monster.lua :: W214 :: function updateMonstersSharedLife(hpid, amount, orign, _type, kill)
+deploy/server-overrides/data/libs/functions/player.lua :: W113 :: if self == thing then
+deploy/server-overrides/data/libs/functions/quests.lua :: W311 :: local currentMission = nil
+deploy/server-overrides/data/libs/functions/quests.lua :: W413 :: local quest = Game.getQuest(questId)
+deploy/server-overrides/data/libs/functions/quests.lua :: W413 :: local quest = Game.getQuest(questId)
+deploy/server-overrides/data/libs/functions/quests.lua :: W413 :: local quest = Game.getQuest(questId)
+deploy/server-overrides/data/libs/functions/quests.lua :: W413 :: local quest = Game.getQuest(questId)
+deploy/server-overrides/data/libs/functions/quests.lua :: W413 :: local quest = Game.getQuest(questId)
+deploy/server-overrides/data/libs/functions/quests.lua :: W413 :: local quest = Game.getQuest(questId)
+deploy/server-overrides/data/libs/functions/tables.lua :: W211 :: local newthing = {}
+deploy/server-overrides/data/libs/gamestore/parsers.lua :: W113 :: if category then
+deploy/server-overrides/data/libs/systems/daily_reward.lua :: W211 :: local a, b = ret:find(" and ")
+deploy/server-overrides/data/libs/systems/economy.lua :: W311 :: local text, n = tostring(amount), 0
+deploy/server-overrides/data/libs/systems/hireling.lua :: W211 :: local function printTable(t)
+deploy/server-overrides/data/libs/systems/hireling.lua :: W421 :: for _, outfit in ipairs(availableOutfits) do
+deploy/server-overrides/data/modules/scripts/daily_reward/daily_reward.lua :: W211 :: local DAILY_REWARD_DOUBLE_HP_REGENERATION = 5
+deploy/server-overrides/data/modules/scripts/daily_reward/daily_reward.lua :: W211 :: local DAILY_REWARD_DOUBLE_MP_REGENERATION = 6
+deploy/server-overrides/data/modules/scripts/daily_reward/daily_reward.lua :: W211 :: local DAILY_REWARD_HP_REGENERATION = 2
+deploy/server-overrides/data/modules/scripts/daily_reward/daily_reward.lua :: W211 :: local DAILY_REWARD_MP_REGENERATION = 3
+deploy/server-overrides/data/modules/scripts/daily_reward/daily_reward.lua :: W211 :: local DAILY_REWARD_NONE = 1
+deploy/server-overrides/data/modules/scripts/daily_reward/daily_reward.lua :: W211 :: local DAILY_REWARD_SOUL_REGENERATION = 7
+deploy/server-overrides/data/modules/scripts/daily_reward/daily_reward.lua :: W211 :: local DAILY_REWARD_STAMINA_REGENERATION = 4
+deploy/server-overrides/data/modules/scripts/daily_reward/daily_reward.lua :: W311 :: local months = 0
+deploy/server-overrides/data/modules/scripts/npc/npc_dialog.lua :: W311 :: local actions = {}
+deploy/server-overrides/data/npclib/npc_system/custom_modules.lua :: W311 :: local discount = 0
+deploy/server-overrides/data/npclib/npc_system/modules.lua :: W113 :: if Modules == nil then
+deploy/server-overrides/data/npclib/npc_system/modules.lua :: W241 :: local keywords = {}
+deploy/server-overrides/data/npclib/npc_system/npc_handler.lua :: W311 :: events = nil
+deploy/server-overrides/data/scripts/actions/items/potions.lua :: L16 :: player:getPosition():sendSingleSoundEffect(SOUND_EFFECT_TYPE_ITEM_USE_POTION, player:isInGhostMode() and nil or player)
+deploy/server-overrides/data/scripts/actions/items/potions.lua :: W113 :: berserk:setParameter(CONDITION_PARAM_SUBID, JeanPierreMelee)
+deploy/server-overrides/data/scripts/actions/items/potions.lua :: W113 :: bullseye:setParameter(CONDITION_PARAM_SUBID, JeanPierreDistance)
+deploy/server-overrides/data/scripts/actions/items/potions.lua :: W113 :: mastermind:setParameter(CONDITION_PARAM_SUBID, JeanPierreMagicLevel)
+deploy/server-overrides/data/scripts/creaturescripts/monster/boss_lever_death.lua :: W432 :: onDeathForDamagingPlayers(creature, function(creature, player)
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: checkAndUpdateGuildWarScore(warId, playerGuildId, killerGuildId, player:getName(), killerName, mostDamageName)
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: endGuildWarIfLimitReached(guild1Kills, guild2Kills, fragsLimit, warId, killerGuild, targetGuild)
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: local killerGuild = killer:getGuild()
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: local targetGuild = player:getGuild()
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: local warId = checkForGuildWar(playerGuildId, killerGuildId)
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: recordGuildWarKill(killer, player, killerGuildId, playerGuildId, warId)
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: updateGuildWarScore(killerGuild, targetGuild, playerName, killerName, guild1Kills, guild2Kills, fragsLimit)
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W211 :: local function checkAndUpdateGuildWarScore(warId, targetGuildId, killerGuildId, playerName, killerName, mostDamageName)
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W211 :: local function checkForGuildWar(targetGuildId, killerGuildId)
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W211 :: local function endGuildWarIfLimitReached(guild1Kills, guild2Kills, fragsLimit, warId, killerGuild, targetGuild)
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W211 :: local function recordGuildWarKill(killer, player, killerGuildId, targetGuildId, warId)
+deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W211 :: local function updateGuildWarScore(killerGuild, targetGuild, playerName, killerName, guild1Kills, guild2Kills, fragsLimit)
+deploy/server-overrides/data/scripts/creaturescripts/player/login.lua :: W431 :: addEvent(function(playerId)
+deploy/server-overrides/data/scripts/creaturescripts/player/login.lua :: W431 :: addEvent(function(playerId)
+deploy/server-overrides/data/scripts/globalevents/global_server_save.lua :: W113 :: Webhook.sendMessage("Server save", message, WEBHOOK_COLOR_WARNING)
+deploy/server-overrides/data/scripts/globalevents/global_server_save.lua :: W113 :: Webhook.sendMessage("Server save", message, WEBHOOK_COLOR_WARNING)
+deploy/server-overrides/data/scripts/globalevents/save_interval.lua :: W113 :: Webhook.sendMessage("Server save", message, WEBHOOK_COLOR_WARNING)
+deploy/server-overrides/data/scripts/lib/register_achievements.lua :: W113 :: return Spdlog.error(string.format("[isAchievementSecret] - Invalid achievement '%s'", ach)) and false
+deploy/server-overrides/data/scripts/lib/register_monster_type.lua :: W311 :: local castSound, impactSound = SOUND_EFFECT_TYPE_SILENCE, SOUND_EFFECT_TYPE_MONSTER_CLOSE_ATK_FIST
+deploy/server-overrides/data/scripts/lib/register_monster_type.lua :: W311 :: local meleeSoundTable = {}
+deploy/server-overrides/data/scripts/lib/register_npc_type.lua :: W113 :: npcType:light(color, mask.light.level)
+deploy/server-overrides/data/scripts/lib/register_npc_type.lua :: W211 :: local color = mask.light.color
+deploy/server-overrides/data/scripts/movements/trap.lua :: W431 :: local trap = traps[item.itemid]
+deploy/server-overrides/data/scripts/spells/support/sap_strength.lua :: W211 :: local player = creature:getPlayer()
+deploy/server-overrides/data/scripts/talkactions/god/manage_monster.lua :: W421 :: local monsterType = monster:getType()
+deploy/server-overrides/data/scripts/talkactions/god/raids.lua :: L16 :: initialChance = initialChance == 0 and nil or initialChance,
+deploy/server-overrides/data/scripts/talkactions/god/tibiaot_test.lua :: W431 :: t.after(gap * (i - 1), function(t)
+deploy/server-overrides/data/scripts/talkactions/god/tibiaot_test.lua :: W432 :: Game.createNpcType = function(name)
+deploy/server-overrides/data/scripts/talkactions/god/zones.lua :: W432 :: for _, player in ipairs(players) do
+deploy/server-overrides/data/scripts/talkactions/player/bank.lua :: W431 :: local balance = Bank.balance(player)
+deploy/server-overrides/data/scripts/talkactions/player/livestream_system.lua :: W211 :: local word, rest = command:match("^(%S+)%s+(.+)$")

@@ -247,6 +247,73 @@ function qgStripHash(string $s, bool $ps): string
 	return $out;
 }
 
+// ------------------------------------------------------------------------------------------------ the lessons' Lua rules
+// Three rules luacheck has no warning for, each from a lesson; returns [line, code, the line's text]:
+//   L16    "x and false or y" / "x and nil or y": always y (lesson L16);
+//   L41    an NPC keyword (addKeyword({ ... }) in a file under npc/) whose first table has no "callback =": a plain
+//          keyword matches inside other words ("rat" in "rata'mari", lesson L41); the gate asks it of ADDED lines only;
+//   F141   a field of a file-level table assigned twice at the file's top level: the second wins (finding (141) of
+//          P0-F: O.ENUSAT; luacheck's W314 covers a key twice inside one table constructor).
+function qgLuaRules(string $text, string $rel): array
+{
+	$out = [];
+	$code = qgStripLua($text);
+	$lines = preg_split('/\r?\n/', $text);
+	$codeLines = preg_split('/\r?\n/', $code);
+	foreach ($codeLines as $i => $l) {
+		if (preg_match('/\band\s+(false|nil)\s+or\b/', $l)) $out[] = [$i + 1, 'L16', $lines[$i] ?? ''];
+	}
+	if (preg_match('#(^|/)npc/#i', str_replace('\\', '/', $rel))) {
+		$off = 0;
+		while (preg_match('/addKeyword\(\s*\{/', $code, $m, PREG_OFFSET_CAPTURE, $off)) {
+			$start = $m[0][1] + strlen($m[0][0]) - 1;
+			$depth = 0;
+			$end = strlen($code) - 1;
+			for ($j = $start, $n = strlen($code); $j < $n; $j++) {
+				if ($code[$j] === '{') $depth++;
+				elseif ($code[$j] === '}' && --$depth === 0) { $end = $j; break; }
+			}
+			if (!preg_match('/\bcallback\s*=/', substr($code, $start, $end - $start + 1))) {
+				$ln = substr_count($code, "\n", 0, $m[0][1]);
+				$out[] = [$ln + 1, 'L41', $lines[$ln] ?? ''];
+			}
+			$off = $end + 1;
+		}
+	}
+	$seen = [];
+	foreach ($codeLines as $i => $l) {
+		if (!preg_match('/^([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)\s*=[^=]/', $l, $m)) continue;
+		if (isset($seen[$m[1]])) $out[] = [$i + 1, 'F141', $lines[$i] ?? ''];
+		$seen[$m[1]] = true;
+	}
+	return $out;
+}
+
+// the line numbers a unified diff (-U0) adds to its file
+function qgAddedLines(string $diff): array
+{
+	$added = [];
+	foreach (preg_split('/\r?\n/', $diff) as $l) {
+		if (!preg_match('/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/', $l, $m)) continue;
+		$n = isset($m[2]) && $m[2] !== '' ? (int)$m[2] : 1;
+		for ($i = 0; $i < $n; $i++) $added[(int)$m[1] + $i] = true;
+	}
+	return $added;
+}
+
+// a baseline file: one key a line, "#" lines and blank lines skipped (each line covers one occurrence)
+function qgReadBaseline(string $file): array
+{
+	$out = [];
+	if (!is_file($file)) return $out;
+	foreach (file($file, FILE_IGNORE_NEW_LINES) as $l) {
+		$l = rtrim($l, "\r");
+		if (trim($l) === '' || $l[0] === '#') continue;
+		$out[qgNormKey($l)][] = ['ref' => 'baseline', 'line' => 0];
+	}
+	return $out;
+}
+
 // ------------------------------------------------------------------------------------------------ the orphan scan
 // Which files in the tests folder (its top level: .lua, .ps1, .php, .sh) the runners reach (lesson L06, CLAUDE.md
 // section 4: a test no runner calls stops protecting us). A runner reaches a file its code names (the name, with or

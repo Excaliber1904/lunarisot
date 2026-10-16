@@ -1,0 +1,15 @@
+# The quality gate's baseline for its check "shellcheck" (tools/quality-gate/gate.php): today's warnings, one key a line
+# (the file, the code, the line's text). Written by: scripts\quality-gate.ps1 -All -WriteBaseline (2026-10-15 21:25).
+# A warning in here is known; a new one fails the gate. It only shrinks: a fixed warning is reported "gone";
+# write the baseline again in the fix's commit. Never add a line by hand to let a new warning through.
+deploy/tests/install-gamekey-check.sh :: SC2034 :: SERVER="$T/server" BUNDLE="$T/bundle" BASE="$T"
+deploy/tests/install-gamekey-check.sh :: SC2034 :: SERVER="$T/server" BUNDLE="$T/bundle" BASE="$T"
+deploy/tests/install-gamekey-check.sh :: SC2034 :: SERVER="$T/server" BUNDLE="$T/bundle" BASE="$T"
+deploy/tests/install-gamekey-check.sh :: SC2329 :: die() { echo "ERROR: $*"; exit 1; }
+deploy/tests/install-gamekey-check.sh :: SC2329 :: python3() { "$PY" "$@"; }
+deploy/tests/install-gamekey-check.sh :: SC2329 :: step() { :; }
+deploy/tests/install-gamekey-check.sh :: SC2329 :: warn() { echo "WARNING: $*"; }
+deploy/tests/install-hardening-check.sh :: SC2016 :: check "$(ok grep -qF 'ignoreip = 127.0.0.1/8 ::1 $(cloudflare_ranges' <<<"$jail")" "... never this computer or Cloudflare's ranges"
+deploy/tests/install-hardening-check.sh :: SC2016 :: check "$(ok grep -qF 'logpath = $BASE/login-server/logs/failed-logins.log' <<<"$jail")" "fail2ban: it reads the login server's own failed-login file (FAILED_LOGINS_LOG)"
+deploy/tests/install-hardening-check.sh :: SC2016 :: check "$(ok has '$BASE/login-server/logs/login-server.txt $BASE/login-server/logs/failed-logins.log {')" 'the login server'"'"'s logs are rotated (4 weeks)'
+deploy/tests/install-hardening-check.sh :: SC2016 :: check "$(ok has '|| install -o tibiaot -g tibiaot -m 640 /dev/null "$BASE/login-server/logs/failed-logins.log"')" "fail2ban: the file exists before fail2ban starts (a missing one stops the jail)"

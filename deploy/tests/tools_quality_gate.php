@@ -11,9 +11,11 @@
 declare(strict_types=1);
 $ROOT = str_replace('\\', '/', dirname(__DIR__, 2));
 $PHP = PHP_BINARY;
-$GATE = "$ROOT/tools/quality-gate/gate.php";
+// (QUALITY_GATE_DIR: a copy of tools/quality-gate to test instead, the mutation check's; the shared files stay as they are)
+$GATEDIR = str_replace('\\', '/', getenv('QUALITY_GATE_DIR') ?: "$ROOT/tools/quality-gate");
+$GATE = "$GATEDIR/gate.php";
 $GIT = "$ROOT/tools/git/cmd/git.exe";
-require "$ROOT/tools/quality-gate/lib.php";
+require "$GATEDIR/lib.php";
 
 $TMP = rtrim(str_replace('\\', '/', sys_get_temp_dir()), '/') . '/tools_quality_gate_' . getmypid();
 @mkdir($TMP, 0777, true);
@@ -127,6 +129,30 @@ check($rc === 0 && str_contains(line($out, 'luacheck'), '1 known'), 'luacheck: a
 check(!str_contains($out, 'gone (no longer seen'), 'luacheck: a check of some files only reports nothing "gone" (it did not look at the rest)');
 put($lc, "local a, b = 1, 2\nif a ~= b then print(a) end\n");
 expectPass(gate(['--only=luacheck', "--known=$empty", '--luacheck-any', "--files=$lc"]), 'luacheck', 'luacheck');
+
+// ---- 6b. part B: our config (Canary's and the datapack's globals), the baseline, the lessons' three rules
+$cfgSeeds = [
+	'an undefined global (a typo of Game)' => ["local n = Gaem.getPlayerCount()\nreturn n\n", 'W113 :: local n = Gaem.getPlayerCount()'],
+	'a key twice in one table (W314)' => ["local t = { a = 1, a = 2 }\nreturn t\n", 'W314 :: local t = { a = 1, a = 2 }'],
+	'L16: "and nil or"' => ["local function f(c, x) return c and nil or x end\nreturn f\n", 'L16 :: local function f(c, x) return c and nil or x end'],
+	'finding (141): a field assigned twice at the top' => ["O = {}\nO.ENUSAT = 1\nO.ENUSAT = \"Enusat\"\nreturn O\n", 'F141 :: O.ENUSAT = "Enusat"'],
+];
+foreach ($cfgSeeds as $what => [$src, $seed]) {
+	$p = put("$TMP/lc2/" . substr(md5($what), 0, 8) . '.lua', $src);
+	expectFail(gate(['--only=luacheck', "--known=$empty", '--luacheck-any', "--files=$p"]), 'luacheck', $seed, "luacheck ($what)");
+}
+$fine = put("$TMP/lc2/fine.lua", "local n = Game.getPlayerCount()\nlocal p = Player(1)\nif p then p:addItem(ITEM_GOLD_COIN, 1) end\nif table.contains({ 1 }, n) then addEvent(function() end, 1) end\nreturn n\n");
+expectPass(gate(['--only=luacheck', "--known=$empty", '--luacheck-any', "--files=$fine"]), 'luacheck', "luacheck (Canary's classes, constants, global functions and the datapack's table.contains are known)");
+$bl = put("$TMP/lc2-baseline.txt", "# a baseline\n" . qgRel2("$TMP/lc2/" . substr(md5('an undefined global (a typo of Game)'), 0, 8) . '.lua') . " :: W113 :: local n = Gaem.getPlayerCount()\n");
+expectPass(gate(['--only=luacheck', "--known=$empty", '--luacheck-any', "--luacheck-baseline=$bl", '--files=' . "$TMP/lc2/" . substr(md5('an undefined global (a typo of Game)'), 0, 8) . '.lua']), 'luacheck', 'luacheck (a warning in the baseline is known)');
+// L41: a keyword without the whole-word matcher, in an NPC file, on an added line (a file git does not track: all added)
+$npc = put("$TMP/npc/seed_npc.lua", "keywordHandler:addKeyword({ \"job\", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = \"I am a seed.\" })\nkeywordHandler:addKeyword({ \"rat\" }, StdModule.say, { npcHandler = npcHandler, text = \"Squeak.\" })\n");
+$r = gate(['--only=luacheck', "--known=$empty", '--luacheck-any', "--files=$npc"]);
+expectFail($r, 'luacheck', 'L41 :: keywordHandler:addKeyword({ "rat" }', 'luacheck (L41: a plain keyword in an NPC file)');
+check(!str_contains($r[1], 'L41 :: keywordHandler:addKeyword({ "job"'), 'luacheck (L41): a keyword with the whole-word matcher passes');
+// which lines a diff adds (L41 asks only those)
+$added = qgAddedLines("diff --git a/x b/x\n@@ -3 +3,2 @@\n-old\n+new\n+new2\n@@ -10,2 +12 @@\n-a\n-b\n+c\n@@ -20 +20,0 @@\n-gone\n");
+check(array_keys($added) === [3, 4, 12], 'qgAddedLines: the lines a -U0 diff adds (3, 4, 12; a pure removal adds none)');
 
 function qgRel2(string $p): string
 {

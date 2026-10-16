@@ -1,15 +1,22 @@
 <?php
-// The quality gate's mutation check (lesson L31: break each check on purpose and see its test fail). Each mutation
-// below changes one line of tools/quality-gate/gate.php or lib.php, runs deploy/tests/tools_quality_gate.php, and puts
-// the file back (also when the run is stopped: a shutdown function). Every mutation must make the test fail.
-//   tools\php\php.exe tools\quality-gate\mutation-check.php      (about 25 s a mutation; run it after changing a check)
+// The quality gate's mutation check (lesson L31: break each check on purpose and see its test fail). It copies
+// tools/quality-gate/gate.php and lib.php into a temporary folder of its own, changes one line of the COPY per mutation
+// below and runs deploy/tests/tools_quality_gate.php against the copy (QUALITY_GATE_DIR, QUALITY_GATE_ROOT). Every
+// mutation must make the test fail. The repository's own files are never written: other chats run the gate from them
+// (2026-10-15: a first version broke the shared files in place, and a gate run of another chat read a broken gate).
+//   tools\php\php.exe tools\quality-gate\mutation-check.php [--only=3,12]   (about 30 s a mutation; after changing a check)
 // Exit 1 when a mutation survives (the test did not see the broken check) or a mutation no longer applies.
 
 declare(strict_types=1);
 $ROOT = str_replace('\\', '/', dirname(__DIR__, 2));
-$gate = "$ROOT/tools/quality-gate/gate.php";
-$lib = "$ROOT/tools/quality-gate/lib.php";
 $test = "$ROOT/deploy/tests/tools_quality_gate.php";
+$copy = rtrim(str_replace('\\', '/', sys_get_temp_dir()), '/') . '/qg-mutation-' . getmypid();
+@mkdir($copy, 0777, true);
+$gate = "$copy/gate.php";
+$lib = "$copy/lib.php";
+copy("$ROOT/tools/quality-gate/gate.php", $gate);
+copy("$ROOT/tools/quality-gate/lib.php", $lib);
+register_shutdown_function(function () use ($copy) { @unlink("$copy/gate.php"); @unlink("$copy/lib.php"); @rmdir($copy); });
 
 // [file, the text, its broken form, what breaks]
 $mutations = [
@@ -20,7 +27,7 @@ $mutations = [
 	[$gate, "if (preg_match('/^FAIL (.+?)\\t/', \$l, \$m)) \$items[] = qgRel(\$m[1]);", '', 'lua-syntax: its failures dropped'],
 	[$gate, "if (preg_match('/(?:Parse|Fatal) error: .* in (.+?) on line \\d+/', \$l, \$m)) \$items[] = qgRel(\$m[1]);", '', 'php-syntax: its errors dropped'],
 	[$gate, "\$items[] = \"\$file :: {\$m[3]} :: \$text\";", "\$items[] = \"\$file :: {\$m[3]} :: {\$m[2]}\";", 'luacheck: the key by line number, not the line\'s text'],
-	[$gate, "\$items[] = \"\$file :: {\$m[3]} :: \" . (\$src ? qgNormKey(\$src[(int)\$m[2] - 1] ?? '') : '');", '', 'shellcheck: its warnings dropped'],
+	[$gate, "\$src = @file(qgAbs(\$file), FILE_IGNORE_NEW_LINES);\n\t\t\$items[] = \"\$file :: {\$m[3]} :: \" . (\$src ? qgNormKey(\$src[(int)\$m[2] - 1] ?? '') : '');", '', 'shellcheck: its warnings dropped'],
 	[$gate, "if (\$srv[\$rel] !== \$m[1]) \$items[] = ", 'if (false) $items[] = ', "overrides: git's index not compared (L12's case)"],
 	[$gate, "elseif (filesize(\$s) !== \$f->getSize() || md5_file(\$s) !== md5_file(\$f->getPathname())) \$problem = ", 'elseif (false) $problem = ', 'overrides: the disk not compared'],
 	[$gate, "if (\$scoped) \$items[] = \$problem; else \$outside[] = \$problem;", '$items[] = $problem;', "overrides: a pair outside the file scope fails (another chat's edit in progress)"],
@@ -36,12 +43,18 @@ $mutations = [
 	[$gate, "if (\$rc !== 0) \$items[] = \$name;", '', 'client: a failing check not counted'],
 	[$gate, "foreach (qgLines(\$text) as \$l) if (preg_match('/^\\s*FAIL\\s+(.+)\$/', \$l, \$m)) \$items[] = \$m[1];", '', 'facts: its failures not named'],
 	[$gate, "return ['items' => \$rc !== 0 ? ['module'] : [],", "return ['items' => [],", 'go: a failing module not counted'],
+	[$lib, "if (preg_match('/\\band\\s+(false|nil)\\s+or\\b/', \$l)) \$out[] = [\$i + 1, 'L16', \$lines[\$i] ?? ''];", '', 'lua rules: L16 off'],
+	[$lib, "if (!preg_match('/\\bcallback\\s*=/', substr(\$code, \$start, \$end - \$start + 1))) {", 'if (false) {', 'lua rules: L41 off'],
+	[$lib, "if (isset(\$seen[\$m[1]])) \$out[] = [\$i + 1, 'F141', \$lines[\$i] ?? ''];", '', 'lua rules: F141 off'],
+	[$lib, "for (\$i = 0; \$i < \$n; \$i++) \$added[(int)\$m[1] + \$i] = true;", '', 'qgAddedLines: adds nothing'],
+	[$gate, "\$flags = ['--config', \$config, '--formatter=plain', '--codes', '--no-color', '--no-cache'];", "\$flags = ['--no-config', '--formatter=plain', '--codes', '--no-color', '--no-cache'];", "luacheck: our config not passed (Canary's globals unknown)"],
+	[$gate, "foreach (qgReadBaseline(\$r['baseline']) as \$k => \$ls) foreach (\$ls as \$x) \$knownFor[\$k][] = \$x;", '', 'luacheck: the baseline not read'],
+	[$gate, "if (\$added !== true && !isset(\$added[\$ln])) continue;", 'continue;', 'luacheck: L41 never reported'],
 	[$lib, "if ((\$left[\$key] ?? 0) > 0) {", 'if (false) {', 'known list: ignored'],
 	[$lib, "foreach (\$left as \$key => \$n) for (\$i = 0; \$i < \$n; \$i++) \$gone[] = \$key;", '', 'known list: "gone" never reported'],
 ];
 
 $saved = [$gate => file_get_contents($gate), $lib => file_get_contents($lib)];
-register_shutdown_function(function () use ($saved) { foreach ($saved as $f => $t) file_put_contents($f, $t); });
 
 // --only=3,12: just those mutations (by their number)
 $only = [];
@@ -56,7 +69,10 @@ foreach ($mutations as $i => [$file, $from, $to, $what]) {
 		continue;
 	}
 	file_put_contents($file, str_replace($from, $to, $orig));
-	$p = proc_open([PHP_BINARY, $test], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes);
+	$env = getenv();
+	$env['QUALITY_GATE_DIR'] = $copy;
+	$env['QUALITY_GATE_ROOT'] = $ROOT;
+	$p = proc_open([PHP_BINARY, $test], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes, null, $env);
 	fclose($pipes[0]);
 	$out = stream_get_contents($pipes[1]);
 	fclose($pipes[1]);
@@ -70,7 +86,7 @@ foreach ($mutations as $i => [$file, $from, $to, $what]) {
 		$survived++;
 	}
 }
-foreach ($saved as $f => $t) if (file_get_contents($f) !== $t) { echo "FAIL " . basename($f) . " was not put back\n"; $survived++; }
+foreach (['gate.php', 'lib.php'] as $f) if (file_get_contents("$ROOT/tools/quality-gate/$f") !== $saved["$copy/$f"]) { echo "FAIL tools/quality-gate/$f changed during the run\n"; $survived++; }
 $ran = $only ? count(array_intersect(range(1, count($mutations)), $only)) : count($mutations);
 echo 'mutation-check: ' . ($ran - $survived) . ' of ' . $ran . " caught\n";
 exit($survived ? 1 : 0);
