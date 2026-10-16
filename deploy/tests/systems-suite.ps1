@@ -6,6 +6,9 @@
 # started just before it and must end with exit 0. Bot Tester 3 (the daily reward tests' bot) is snapshotted before and
 # compared after, with a marker kept in its Store inbox (rw_inbox_guard): a test that removes items it never made fails.
 # Last, the scripts that stop, kill or restart server 2: only with -WithRestarts (announce them to the other chats first).
+# First, the tests that need no running server (the quality backlog chat, 2026-10-15): standalone checks with LuaJIT and
+# stubs, and scripts that run a throwaway copy of the server on a throwaway database (never server 1 or 2; about two
+# minutes each).
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\systems-suite.ps1 [-Only rw_claim,rw_claim_crash] [-WithRestarts]
 # Never pipe this script (Canary would inherit the pipe if run.ps1 had to start it).
 param([string]$Only = '', [switch]$SkipSnapshot, [switch]$WithRestarts)
@@ -52,15 +55,40 @@ $tests = @(
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line and this many DONE lines of its own run.ps1 tests
 $scripts = @(
 	@{ Name = 'rw_claim_crash'; Done = 3 },
-	@{ Name = 'rw_grace_crash'; Done = 1 }
+	@{ Name = 'rw_grace_crash'; Done = 1 },
+	# (house rent and inactivity at a start, on three throwaway characters)
+	@{ Name = 'p1_houses'; Done = 1; Args = @('-Server', '2') }
+)
+# Needing no running server: a .php check (exit 0 and VERDICT PASS) or a .ps1 script on a throwaway copy (the same)
+$standalone = @(
+	@{ Name = 'qb_house_rent'; File = 'qb_house_rent.php' },
+	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
 	$tests = @($tests | Where-Object { $wanted -contains $_.Name })
 	$scripts = @($scripts | Where-Object { $wanted -contains $_.Name })
+	$standalone = @($standalone | Where-Object { $wanted -contains $_.Name })
 }
 $scripts = @($scripts | Where-Object { $WithRestarts })
 
-if (-not (Get-Process canary -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$R\server2\canary.exe" })) {
+$failed = 0
+foreach ($check in $standalone) {
+	$out = "$outDir\$($check.Name).txt"
+	if ($check.File -like '*.php') {
+		$proc = Start-Process $php -ArgumentList "`"$PSScriptRoot\$($check.File)`"" -RedirectStandardOutput $out -RedirectStandardError "$out.err" -WindowStyle Hidden -PassThru
+	} else {
+		$proc = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\$($check.File)" -RedirectStandardOutput $out -RedirectStandardError "$out.err" -WindowStyle Hidden -PassThru
+	}
+	$null = $proc.Handle # (keeps its exit code readable)
+	$proc | Wait-Process
+	$lines = @(Get-Content $out)
+	$ok = $proc.ExitCode -eq 0 -and ($lines -contains 'VERDICT PASS')
+	if (-not $ok) { $failed++ }
+	Write-Host ("{0} {1}: exit {2}" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $check.Name, $proc.ExitCode)
+	$lines | Where-Object { $_ -cmatch '^FAIL ' } | Select-Object -First 10 | ForEach-Object { Write-Host "   $_" }
+}
+
+if (($tests -or $scripts) -and -not (Get-Process canary -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$R\server2\canary.exe" })) {
 	throw 'server 2 must be running (with /test): run.ps1 -Server 2 starts it'
 }
 
@@ -72,7 +100,6 @@ function Test-Errors([string[]]$lines, [hashtable]$entry) {
 	return $unexpected.Count -eq 0
 }
 
-$failed = 0
 if (-not $SkipSnapshot -and ($tests -or $scripts)) {
 	# the marker in the bot's Store inbox (rw_inbox_guard, kept there for good): the snapshot holds an item the tests never
 	# made, so a test that removes the inbox's other items fails the compare at the end
@@ -123,7 +150,8 @@ foreach ($test in $tests) {
 
 foreach ($script in $scripts) {
 	$out = "$outDir\$($script.Name).txt"
-	$proc = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\$($script.Name).ps1" -RedirectStandardOutput $out -RedirectStandardError "$out.err" -WindowStyle Hidden -PassThru
+	$scriptArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\$($script.Name).ps1") + @($script.Args | Where-Object { $_ })
+	$proc = Start-Process powershell.exe -ArgumentList $scriptArgs -RedirectStandardOutput $out -RedirectStandardError "$out.err" -WindowStyle Hidden -PassThru
 	$null = $proc.Handle # (keeps its exit code readable)
 	$proc | Wait-Process
 	$lines = @(Get-Content $out)

@@ -116,8 +116,6 @@ p0e2_titles_b.lua | test
 p1_blessings.lua | test
 p1_blessings.ps1 | test
 p1_commands.lua | test
-p1_houses.lua | test
-p1_houses.ps1 | test
 p1_party_bonus.lua | test
 p1_premium.lua | test
 p1_premium.ps1 | test
