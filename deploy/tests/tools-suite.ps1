@@ -94,6 +94,9 @@ $tests = @(
 	# gave the reward at every use: chest 6093's silver key), keyAction only with a container (the quality gate chat,
 	# 2026-10-15; LuaJIT, the real storages.lua and chest.lua of both copies)
 	'deploy\tests\qg_chest_rewards.php'
+	# tools/copy-to-overrides.ps1 in a scratch repository: a new file copied, changed and copied again is copied (finding
+	# (142) of P0-F); an override with a line the server copy lacks is still refused (the quality gate chat, 2026-10-15)
+	'deploy\tests\tools_copy_to_overrides.php'
 )
 $failed = 0
 foreach ($t in $tests) {
