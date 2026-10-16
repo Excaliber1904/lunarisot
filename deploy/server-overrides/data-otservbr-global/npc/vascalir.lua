@@ -336,7 +336,7 @@ mission3:addChildKeyword({ "no" }, StdModule.say, {
 -- Mission 3: Complain not finished
 keywordHandler:addKeyword({ "yes" }, nil, {}, function(player)
 	return player:getStorageValue(Storage.Quest.U9_1.TheRookieGuard.Mission03) == 1 and player:getStorageValue(Storage.Quest.U9_1.TheRookieGuard.RatKills) < 5
-end, function(player)
+end, function(player, _, _, npc) -- LunarisOT: the library passes the NPC 4th (keyword_handler.lua:39); it was a nil global
 	local ratKills = player:getStorageValue(Storage.Quest.U9_1.TheRookieGuard.RatKills)
 	npcHandler:say("You still need to kill " .. (5 - ratKills) .. " more rats. Come back once you've killed enough for some experience and equipment!", npc, player)
 end)

@@ -383,6 +383,19 @@ cases({ "VASC_REFUSED" }, function()
 	atOnce(npc, t, p, { "hi", "yes", "yes" })
 	out("VASC_REFUSED", p:getStorageValue(RG.Questline) .. "/" .. p:getStorageValue(RG.Mission02) .. "#" .. tostring(inTalk(npc, p)))
 end)
+-- (the quality gate chat, 2026-10-15; its luacheck found it, W113 'npc') mission 3's "yes" before the 5 rats: his line,
+-- no Lua error (the action named an npc it was never given, since 070a71b8; the library passes it as the 4th argument)
+cases({ "VASC_RATS" }, function()
+	local npc, t = loadNpc("vascalir.lua", "Vascalir")
+	local p = player(5)
+	-- (a player on mission 3: the quest line started, mission 2 done)
+	p:setStorageValue(RG.Questline, 1)
+	p:setStorageValue(RG.Mission02, 5)
+	p:setStorageValue(RG.Mission03, 1)
+	p:setStorageValue(RG.RatKills, 2)
+	local answers = chat(npc, t, p, { "hi", "yes" })
+	out("VASC_RATS", answers[2])
+end)
 cases({ "ATRAD" }, function()
 	local npc, t = loadNpc("atrad.lua", "Atrad")
 	local p = player()
@@ -618,6 +631,7 @@ $check($get('TOM_MISSION_NO') === '1#Well, then walk Rookgaard barefoot. It\'s u
 $check(str_starts_with($get('TOM_MISSION_YES'), '2#That\'s what I thought. I marked the wolf den'), 'Tom: "mission", "yes" takes the mission (it made the offer again: ' . $get('TOM_MISSION_YES') . ')');
 // refused greetings
 $check($get('VASC_REFUSED') === '-1/-1#false', 'Vascalir: a refused level 48 player\'s "yes", "yes" sent at once start no Rookie Guard, no talk (' . $get('VASC_REFUSED') . ')');
+$check(str_starts_with($get('VASC_RATS'), 'You still need to kill 3 more rats.'), 'Vascalir: mission 3\'s "yes" with 2 of 5 rats gets his line (it was a Lua error: ' . $get('VASC_RATS') . ')');
 $check(str_starts_with($get('ATRAD'), '-1#false#') && !str_contains($get('ATRAD'), 'task'), 'Atrad: refused (no fire, no outfit), "addon", "yes", "yes" at once: no task, no talk (' . $get('ATRAD') . ')');
 $check(str_starts_with($get('REHAL'), '-1#false#'), 'Emperor Rehal: "hi" instead of "hail emperor", the mission words at once: no Royal Rescue, no talk (' . $get('REHAL') . ')');
 $check(str_starts_with($get('REHAL_RACE'), 'true,true#') && !str_contains($get('REHAL_RACE'), 'Good bye'), 'Emperor Rehal: a refused "hi", then "hail emperor" half a second later: the talk stays (the old delayed goodbye ended it: ' . $get('REHAL_RACE') . ')');
