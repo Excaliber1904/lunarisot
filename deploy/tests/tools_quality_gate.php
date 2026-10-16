@@ -222,7 +222,14 @@ foreach (['seed_comment_only' => "a PowerShell # comment", 'seed_block_only' => 
 	check(preg_match('/^ +new: ' . $seed . '\.lua$/m', $out) === 1, "orphans: a test named only in $where is in no runner");
 }
 check(!preg_match('/new: seed_(named|setup|check|glob_1)/', $out), "orphans: a runner's name, a run line's second test, a glob reach their tests");
-expectPass(gate(['--only=orphans', "--known=$empty", "--tests-dir=$td", '--orphans-known=' . put("$TMP/orphans-known.txt", "# R1\nseed_comment_only.lua | test\nseed_block_only.lua | test\nseed_php_comment.lua | test\nseed_php_block.lua | test\n")]), 'orphans', 'orphans (listed as known)');
+// a runner outside the tests folder (the Lunaris Client's *-run.ps1, its deep-test scenes) reaches the tests it names
+put("$td/seed_client_side.lua", "-- a server half of a client test\n");
+put("$TMP/ext/seed-run.ps1", "& run.ps1 -Bots 1 seed_client_side\n");
+[$rc, $out] = gate(['--only=orphans', "--known=$empty", "--tests-dir=$td", "--orphans-known=$orph", "--extra-runners=$TMP/ext/*-run.ps1"]);
+check(!str_contains($out, 'new: seed_client_side.lua'), 'orphans: a test a client runner names (outside the tests folder) is in a runner');
+[$rc, $out] = gate(['--only=orphans', "--known=$empty", "--tests-dir=$td", "--orphans-known=$orph", "--extra-runners=$TMP/none/*-run.ps1"]);
+check(str_contains($out, 'new: seed_client_side.lua'), '... and without that runner it is not');
+expectPass(gate(['--only=orphans', "--known=$empty", "--tests-dir=$td", '--orphans-known=' . put("$TMP/orphans-known.txt", "# R1\nseed_comment_only.lua | test\nseed_block_only.lua | test\nseed_php_comment.lua | test\nseed_php_block.lua | test\nseed_client_side.lua | test\n")]), 'orphans', 'orphans (listed as known)');
 
 // ---- 10. tables: a missing cell and two rows on one line; pipes in code spans and escaped pipes do not split
 $md = "# t\n\n| A | B | C |\n|---|---|---|\n| ok | `a|b` | x \\| y |\n| short | one |\n| r1 | b | c | | r2 | b | c |\n";

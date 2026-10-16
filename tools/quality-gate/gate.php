@@ -20,7 +20,7 @@ $ROOT = str_replace('\\', '/', getenv('QUALITY_GATE_ROOT') ?: dirname(__DIR__, 2
 $opts = getopt('', ['out:', 'files:', 'since:', 'all', 'quick', 'go', 'only:', 'list-server-tier', 'known:', 'orphans-known:',
 	'tests-dir:', 'tables:', 'overrides:', 'server:', 'no-index', 'repo:', 'plan:', 'lessons:', 'luacheck-baseline:', 'storage-lib:',
 	'storage-dirs:', 'quest-audit-baseline:', 'mapaudit-dir:', 'luacheck-any', 'tools-suite:', 'offline-tests-dir:', 'client-dir:',
-	'client-copy:', 'facts:', 'go-module:', 'luacheck-config:', 'shellcheck-baseline:', 'write-baseline']);
+	'client-copy:', 'facts:', 'go-module:', 'luacheck-config:', 'shellcheck-baseline:', 'write-baseline', 'extra-runners:']);
 
 $PHP = "$ROOT/tools/php/php.exe";
 $GIT = "$ROOT/tools/git/cmd/git.exe";
@@ -457,8 +457,12 @@ $CHECKS['overrides'] = ['quick' => true, 'title' => 'overrides equal their serve
 $CHECKS['orphans'] = ['quick' => true, 'level' => 'warn', 'title' => 'tests named by a runner (L06; a warning until R1)', 'fn' => function (string $o) use ($ROOT, $opts) {
 	$dir = qgAbs($opts['tests-dir'] ?? 'deploy/tests');
 	$runners = array_map(fn($n) => "$dir/$n", ['run.ps1', 'tools-suite.ps1', 'website-suite.ps1', 'engine-suite.ps1', 'systems-suite.ps1', 'login-suite.ps1', 'release-suite.ps1', 'quest-regression.ps1', 'npc-regression.ps1']);
-	// the gate is a runner too (its offline tests)
+	// the gate is a runner too (its offline tests), and so are the Lunaris Client's runners, their deep-test scenes and the
+	// Hall of Phases tour (they call server-side tests by name: R1's draft, 2026-10-15)
 	$runners[] = "$ROOT/tools/quality-gate/gate.php";
+	$extra = isset($opts['extra-runners']) ? array_filter(explode(';', $opts['extra-runners']))
+		: ['deploy/ltc/feasibility/*-run.ps1', 'deploy/ltc/feasibility/run.ps1', 'deploy/ltc/feasibility/deep_test/*.lua', 'deploy/maps/*/tour/run-tour.ps1'];
+	foreach ($extra as $pattern) foreach (glob(qgAbs($pattern)) ?: [] as $f) $runners[] = str_replace('\\', '/', $f);
 	$scan = qgOrphanScan($dir, $runners);
 	$items = [];
 	$lines = [];

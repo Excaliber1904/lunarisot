@@ -52,6 +52,7 @@ $mutations = [
 	[$gate, "if (\$added !== true && !isset(\$added[\$ln])) continue;", 'continue;', 'luacheck: L41 never reported'],
 	[$lib, "if ((\$left[\$key] ?? 0) > 0) {", 'if (false) {', 'known list: ignored'],
 	[$lib, "foreach (\$left as \$key => \$n) for (\$i = 0; \$i < \$n; \$i++) \$gone[] = \$key;", '', 'known list: "gone" never reported'],
+	[$gate, "foreach (\$extra as \$pattern) foreach (glob(qgAbs(\$pattern)) ?: [] as \$f) \$runners[] = str_replace('\\\\', '/', \$f);", '', 'orphans: the runners outside the tests folder not read'],
 ];
 
 $saved = [$gate => file_get_contents($gate), $lib => file_get_contents($lib)];
