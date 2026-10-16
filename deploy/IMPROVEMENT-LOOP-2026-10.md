@@ -6,7 +6,24 @@ number is an estimate, it says so. This chat used no server, bot or client.
 
 ## What needs you (the owner)
 
-<!-- filled in at the decision rounds -->
+Everything you decided (D115-D118) is built and committed. What is left for you:
+
+1. **Start the weekly review** once a week (about 5 minutes, then a 10-minute round at its end): paste the kickoff at
+   the top of `deploy/QUALITY-REVIEW-CHAT-PROMPT.md` (Opus 5.5, high). Its queue today: 43 old findings whose row names
+   no living owner.
+2. **Start the records housekeeping chat before Sun 18 Oct** (`deploy/RECORDS-HOUSEKEEPING-CHAT-PROMPT.md`, Opus 5.5,
+   high): the VPS deploy prompt lacks the house parts and holds facts from 2026-10-04; then the two big memory files
+   split by topic. It asks your OK before it changes another chat's prompt.
+3. **Start the checks chat when you like** (`deploy/CHECKS-CHAT-PROMPT.md`, Opus 5.5, high): eight more rules from the
+   lessons become checks the gate runs.
+4. **The 36 findings only you can decide** (F.2 below): features, tuning after real play, wordings. Say "drop" or a chat
+   for any of them; the weekly review brings back the rest.
+5. **Your 14 quest playtests** wait from 2026-10-04 on (lesson L87's sweep): the weekly review will ask which still
+   matter.
+
+What changed for every chat (the commits are in F.3): the gate blocks two more things and shows the review queue;
+`CLAUDE.md` has four new lines; old tracker and board rows live in `deploy/records/`; `MEMORY.md` is half its size; a
+Grep rooted at `server` is refused.
 
 ## Part A: the lessons as data
 
@@ -38,8 +55,8 @@ Four causes, in order of how many lessons they explain:
    regression, the engine, systems, website or login suite, or a client runner. Those run by hand, often for hours,
    and a chat runs them when it remembers. Some need no server at all: 17 stand-alone PHP tests in
    `systems-suite.ps1`'s `$standalone` list (the quality backlog chats' tests for L01, L05, L14, L17, L60, L70, L84,
-   L85, L86) pass offline in 4.6 s together (run here, 2026-10-16, with no server), yet the gate never runs them: its
-   `offline-tests` check is a fixed list of six (`gate.php:512`).
+   L85, L86) pass offline in 4.6 s together (run here, 2026-10-16, with no server), yet the gate did not run them: its
+   `offline-tests` check was a fixed list of six (`gate.php:512`; the gate runs them since be869d55, D118).
 2. **The check is narrower than the class.** The returns came through exactly the gaps:
    - L06's all-bot snapshot is in `engine-suite.ps1` and `systems-suite.ps1` only; `quest-regression.ps1` compares Bot
      Tester 1 alone (lines 158, 202), `npc-regression.ps1` and `run.ps1` take none;
@@ -102,14 +119,14 @@ Ranked by the lessons a check covers and their returns, then by cost. "Gate" mea
 
 | # | The check | Lessons | Design: what it scans; how it is proven to fail; where it runs | Who |
 |---|---|---|---|---|
-| 1 | The gate runs the offline tests that sit in server suites | L01, L05, L14, L17, L60, L70, L84-L86 | The gate's `offline-tests` reads `systems-suite.ps1`'s `$standalone` list (its PHP entries) and runs each; a seeded failing PHP entry in a scratch copy fails the gate; +5 s measured | this chat (the gate is free: R1, 2026-10-16) |
-| 2 | The orphans check blocks a new test in no runner | L06, L55 | `orphans` fails on a name not in `known-orphans.txt` (the list only shrinks); a seeded new test in a scratch tests folder fails | this chat |
+| 1 | The gate runs the offline tests that sit in server suites | L01, L05, L14, L17, L60, L70, L84-L86 | The gate's `offline-tests` reads `systems-suite.ps1`'s `$standalone` list (its PHP entries) and runs each; a seeded failing PHP entry in a scratch copy fails the gate; +5 s measured | **built** (be869d55, D118) |
+| 2 | The orphans check blocks a new test in no runner | L06, L55 | `orphans` fails on a name not in `known-orphans.txt` (the list only shrinks); a seeded new test in a scratch tests folder fails | **built** (be869d55, D118) |
 | 3 | `run.ps1` snapshots every Bot Tester and compares at its end | L06 (15 returns) | save all Bot Testers (and GOD) under the lease, compare after, exit non-zero on a change; the regressions inherit it; `tools_run_ps1.php` with a stand-in snapshot that reports a change must see `run.ps1` fail | R2 (it holds `bot_snapshot.php`); `run.ps1` changed in a scratch copy (L83) |
-| 4 | Which tests for which change: `-Suggest`, later "runner due" | L02, L05, L09, L14, L29, L79 | part E: the gate prints the server-tier commands for the staged files; later each runner writes a pass stamp and the gate warns when a staged hot-path file has none | this chat (`-Suggest`); a runner chat (the stamps) |
-| 5 | Byte hygiene on staged text files | L11, L19 | line-ending churn (the staged diff much smaller with `--ignore-cr-at-eol`), a lost final newline, a control character in an added line; seeds in a scratch repository | this chat |
-| 6 | L16's rule over tests and the client | L16 | `qgLuaRules` on added lines of `deploy/tests/*.lua` and `deploy/ltc/client/**/*.lua` too; a seeded `x == nil and false or x` in a scratch test fails | this chat |
-| 7 | No log overwritten at a start | L13 | a tools-suite scan of tracked `.ps1` for a redirect to a fixed `*.log` with no `Save-OldLog`, against today's baseline; a seeded script fails | this chat (the scan); R2 (the `setup-server2.ps1` fix) |
-| 8 | Two session hooks | L19, L07 | a `PreToolUse` hook refuses a Grep rooted at the repo's `server` folder (search `server\data` and `server\data-otservbr-global` apart), and a PowerShell command that pipes a test or suite into `Select-Object -First/-Last`; the hook's script is tested on sample payloads | you decide (it changes every chat's settings); then this chat |
+| 4 | Which tests for which change: `-Suggest`, later "runner due" | L02, L05, L09, L14, L29, L79 | part E: the gate prints the server-tier commands for the staged files; later each runner writes a pass stamp and the gate warns when a staged hot-path file has none | `-Suggest` **built** (be869d55); the stamps: a runner chat |
+| 5 | Byte hygiene on staged text files | L11, L19 | line-ending churn (the staged diff much smaller with `--ignore-cr-at-eol`), a lost final newline, a control character in an added line; seeds in a scratch repository | the checks chat (`deploy/CHECKS-CHAT-PROMPT.md`) |
+| 6 | L16's rule over tests and the client | L16 | `qgLuaRules` on added lines of `deploy/tests/*.lua` and `deploy/ltc/client/**/*.lua` too; a seeded `x == nil and false or x` in a scratch test fails | the checks chat (`deploy/CHECKS-CHAT-PROMPT.md`) |
+| 7 | No log overwritten at a start | L13 | a tools-suite scan of tracked `.ps1` for a redirect to a fixed `*.log` with no `Save-OldLog`, against today's baseline; a seeded script fails | the checks chat (the scan); R2 (the `setup-server2.ps1` fix) |
+| 8 | Two session hooks | L19, L07 | a `PreToolUse` hook refuses a Grep rooted at the repo's `server` folder (search `server\data` and `server\data-otservbr-global` apart), and a PowerShell command that pipes a test or suite into `Select-Object -First/-Last`; the hook's script is tested on sample payloads | the Grep hook **built** (be869d55, D118); the pipe hook not chosen |
 | 9 | More quest-audit pitfalls | L32, L40, L45, L48, L54, L60, L67, L70 | `addMoney` without the bank credit (22 calls today), `target:` before a type check, an `addEvent` room clear without a token, an NPC's own topic left open, an item made with a duration and no `decay()`, take-then-give-back, L70's two gaps, every `onHealthChange` form; each with a seeded case in `pa6_audit_checks.php` | a checks chat (the next chats) |
 | 10 | The gate turns on the Go tests when a Go file is staged | L03, L33, L34, L36 | `-Go` on its own for staged files under `deploy/login-server-overrides/` or `tools/boss-sprites/` (+21 s measured by the gate chat) | the checks chat |
 | 11 | "No source" lines name what was searched | L82 | an added-lines rule: `no source (gives|says|records)` with no "searched" or `Updates/` nearby | the checks chat |
@@ -210,7 +227,7 @@ does not refuse a long row. It refuses a whole file over 256 KB, and any slice o
 (about 2.6 characters a token on the tracker): one 27,871-character row reads fine (tried here: line 776), eight long
 rows together do not (lines 770-777, "32389 tokens"). So the trap is a slice of several long rows, not one.
 
-### C.2 The proposal (recommended: views first, then small moves)
+### C.2 The structure (your decision, D117: views first, then small moves)
 
 1. **Views, no move** (`tools/improvement/records-view.php`, read only, about 60 ms):
    - `--owner-todo`: the open to-dos, one line each with its source: **69.5 KB to 10.3 KB**;
@@ -246,7 +263,18 @@ names it); prompts name rows by title, and the stub line names the file a row we
 
 ### C.3 The dry run
 
-<!-- after the decision -->
+`tools/improvement/records-split.php` wrote the new structure into a scratch folder and checked it: every table row of
+the two files found again as many times as before, every other line in order, `records-check.php` the same counts (118
+decisions, 86 lessons, 64 findings rows), and no new table problem (the one known problem in a moved row named for the
+gate's known list). Its test (`tools_improvement.php`) catches a copy of the tool that drops or changes a row.
+
+**The move, done after your D117** (47c18d12, in a window the busy chat confirmed free): `LAUNCH-PLAN.md` 1,040,300 to
+903,286 bytes (103 session-log rows to `deploy/records/SESSION-LOG-2026-10.md` and `-09.md`); `TEAM-BOARD.md` 39,804 to
+17,946 bytes (29 Finished rows to `deploy/records/BOARD-FINISHED-2026-10.md`); a stub line where each set was. Checked
+in git: each removed line is in an archive; the only added lines are the stubs and the board's dated line. The gate's
+table check reads `deploy/records/` since be869d55. **`MEMORY.md`:** 16,355 to 7,912 bytes (52 lines; 44 shortened,
+each long line moved word for word into the file it points to, checked: no link or text lost; the longest line now 182
+characters, most of it the title and file name).
 
 ## Part D: prompts and hand-overs
 
@@ -394,7 +422,41 @@ chat for any of them when you like; the weekly review brings back the ones still
 - `Findings (P0-F Kilmaresh + Grave Danger, quest lane 2, 2026-10-08 to 2026-10-14)` (144): Duke Krule's elemental transformation is not built *(Grave Danger's batch P0-F is done; no batch names it)*
 - `Findings (C: equipment, /i, respawn)` (151): the equip hotkey refuses a bow while a shield is worn *(then engine chat N)*
 
-<!-- F.3 onwards: filled at the end -->
+### F.3 What was committed (2026-10-16)
+
+| Commit | What |
+|---|---|
+| 26bf1dfd | the tools: `prompt-check.php`, `records-view.php`, `records-split.php`, `test-map.php`, their test (44 checks) |
+| 68aed281 | D115-D118; the 283 ownerless findings given owners (58 rows, 15 prompts); the Astra 03 row moved; this report |
+| 47c18d12 | the rows older than 7 days moved to `deploy/records/` (D117) |
+| be869d55 | the gate: offline tests of systems-suite, orphans that block, `prompts`, `review-queue`, `-Suggest`, the archives in `tables`; the Grep hook; tests 75 + 55 checks, mutations 42 of 42 |
+| 0c2f913b | `CLAUDE.md`, the four changes (D118) |
+| 3eb35642 | `QUALITY-STANDARDS.md`, the three changes; the weekly review's standing prompt (D115) |
+| 9434fefc | lesson L87; dated corrections on 29 lessons' records; L83 seen again |
+
+Outside git: `MEMORY.md` capped and three memory notes updated (`chat-prompt-kickoff`, `tibiaot-project-basics`,
+`rules-quality-lessons-team`).
+
+### F.4 The lessons
+
+- **L87 (new):** a review that needed someone to remember to start it never ran, while records counted on it. Its sweep:
+  your quest playtests and the Sol tracks start "when you like" too; the weekly review asks about both.
+- **L83 seen again (this chat):** after its tools went into `tools-suite.ps1`, I edited one in place once; every later
+  change went through scratch copies. `CLAUDE.md` section 4 now says it where the fail-first recipe is.
+- **29 corrections** (A.3), each a dated line with its evidence; the originals kept.
+
+### F.5 The next chats
+
+| Chat | Model, effort, why | Prompt | When, beside whom |
+|---|---|---|---|
+| The records housekeeping chat | Opus 5.5, high: careful text work on records every chat reads, each step checked by a tool | `deploy/RECORDS-HOUSEKEEPING-CHAT-PROMPT.md` | part A before Sun 18 Oct; beside any chat; part B in a quiet window; no server |
+| The checks chat | Opus 5.5, high: static checks with seeded cases in our own tools; no engine or money path | `deploy/CHECKS-CHAT-PROMPT.md` | when you like; beside any chat that does not hold `tools/quality-gate/` or the quest audit; no server |
+| The weekly review | Opus 5.5, high: reading records against the code, owners, the rows' move | `deploy/QUALITY-REVIEW-CHAT-PROMPT.md` | once a week, from its Owner to-do line; beside any chat; no server |
+| R2 (already queued) | as its prompt says | `deploy/R2-LEAKING-TESTS-CHAT-PROMPT.md`, now with 12 findings and the `run.ps1` snapshot proposal added | as planned; server 2 |
+
+The records housekeeping chat and the checks chat can run side by side: they touch different files (prompts and
+memory; the gate and the quest audit). The checks chat and R2 both add tests to runners: the checks chat to
+`tools-suite.ps1`, R2 to `systems-suite.ps1`; agree by message if either touches the other's.
 
 ## Appendix: the 86 lessons classified
 

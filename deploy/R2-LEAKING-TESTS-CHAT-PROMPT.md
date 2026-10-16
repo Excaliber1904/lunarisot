@@ -117,3 +117,15 @@ mark it where it stands (`CLAUDE.md` section 2):
 - `Findings (P0-G Roshamuul repair, quest lane 1, 2026-10-07/08)` (109): a test that replaces a global table or number keeps it (Low).
 - `Findings (P0-G2 Upper Roshamuul, quest lane 1, 2026-10-08 to 2026-10-14)` (123): `setup/bot.php` has no "@usewith" (Low).
 - `Findings (C: equipment, /i, respawn)` (158): tools delete test characters while a server runs; their keys come back (Low).
+
+## Added 2026-10-16 by the improvement loop chat: run.ps1 compares every Bot Tester (a proposal, L06)
+
+L06 came back 15 times, each a new way a test changed the shared server; only a snapshot of every character catches the
+kinds nobody foresaw, and it exists only in `engine-suite.ps1` and `systems-suite.ps1` (`quest-regression.ps1` compares
+Bot Tester 1, `npc-regression.ps1` and `run.ps1` none: `deploy/IMPROVEMENT-LOOP-2026-10.md` part A.4, item 3). Since you
+hold `bot_snapshot.php`, weigh this with the owner before you build it:
+
+- `run.ps1` saves every Bot Tester (and GOD) under its lease at its start, compares them at its end, and exits non-zero
+  on a change; the regressions inherit it;
+- proven by `tools_run_ps1.php` with a stand-in snapshot that reports a change (`QG_SNAPSHOT_SCRIPT`): `run.ps1` must
+  fail; changed in a scratch copy and written back at its commit (L83); the time it adds per run measured first.
