@@ -153,7 +153,9 @@ name its cause (L71).
 - `deploy/tests/p5_name_rules_game.php` runs a game file under LuaJIT from PHP and compares thousands of answers.
   `deploy/tests/p4_forge_dust_party.lua` uses stand-in tables for party rules.
 - **Query counts:** the stand-in `db.storeQuery` counts its calls (the VIP sync must make one call, not one per
-  player).
+  player). Count the steady state too, not only the start: logins at other seconds, the hot paths' calls between ticks,
+  ticks at the engine's real spacing (a global event's interval is a fixed rate: two ticks can be 59 s apart by
+  `os.time()`): `qb_vip_sync.php` (lesson L85).
 - **Async order:** the stand-in `db.asyncQuery` queues the queries, and the test runs the queue in reverse. Code that
   depends on order fails this; chained callbacks pass.
 

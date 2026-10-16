@@ -188,3 +188,12 @@ character). Record what you do not fix, with the reason, where the finding is.
 3. Records: the tracker's findings struck or recorded, the session log, lessons for anything that slipped, memory
    `canary-engine-pitfalls` for engine behaviour learned, the board row to "Finished".
 4. Name the next chats with model, effort and prompt (CLAUDE.md, D103).
+
+## Added 2026-10-15 by the quality backlog chat
+
+For you, in `deploy/LAUNCH-PLAN.md` "Findings (the quality backlog chat, 2026-10-15)": (2) the bank's full-backpack refund
+logs a warning on a normal action (`bank.cpp:181`); (8) `House::transferToDepot` makes a fresh offline copy of another
+owner per item and saves each (`house.cpp:339`); (6) house rent is now Lua's own table and one statement (04cdba1e),
+and a start that frees a house saves before it ends (Canary's inline `Map::save` pattern); your (184) and (202) stay the
+engine's: the rent pass skips its save when `tile_store` has rows and no house holds an item. `death.lua`'s guild war
+block changed in 28d5f89c, outside the reward wall chat's (17).

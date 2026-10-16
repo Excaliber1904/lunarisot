@@ -112,3 +112,15 @@ give: D1-D6, E1-E4).
    bounded); count the `db` calls with a stub before and after.
 3. Records: each finding struck where it is ("fixed by the Lua fixes chat in <commit>, test <name>, <date>"), a lesson
    for anything that slipped, the board row to "Finished", the next chats named (CLAUDE.md, D103).
+
+## Added 2026-10-15 by the quality backlog chat
+
+The quality backlog chat could not reach you (you were not running) and left these in your files for you, in
+`deploy/LAUNCH-PLAN.md` "Findings (the quality backlog chat, 2026-10-15)":
+
+- (5): its parts D1 and D5: the pronoun helpers (`pronouns.lua`, the wrappers in `data/libs/functions/player.lua`
+  480-494, the look's marriage line in `data/events/scripts/player.lua` 219-231, the Desert Dungeon lever's line) and
+  `onDeathForParty` / `clearBossRoom`'s timers (P0-C2's (90), (91)), each with a LuaJIT test that fails on the old file;
+- (1): the Store's name change logs an `[error]` for every free name (`data/libs/gamestore/purchases.lua:288`).
+
+Its LuaJIT stand-in helper `deploy/tests/qb_lib.php` runs a check on the files as they are and on the files before a fix.

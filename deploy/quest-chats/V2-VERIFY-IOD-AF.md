@@ -77,3 +77,10 @@ For each quest:
 - An adversarial review before each commit that moves progress, items or rewards.
 - Records: the truth sheets, the register rows, PATCHES rows, a findings row for what is left (owner and severity), the
   session log, the board row moved to Finished, and the next chats (CLAUDE.md "The next chats").
+
+## Added 2026-10-15 by the quality backlog chat
+
+`child_of_destiny_events.lua:18` (yours) reads `ChildOfDestiny.TOWN` straight in its login event: a Lua error there
+refuses every login (finding (121), lesson L70). Guard it as aee6d383 guarded the Almanac's and The Way of the Monk's
+(look the library up when the event runs, `if cod and cod.TOWN and ...`, or `pcall`), then take its row out of
+`tools/quest-audit/baseline.tsv` (`pitfall-login-unguarded`): the audit then blocks a new case.
