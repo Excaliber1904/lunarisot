@@ -134,6 +134,8 @@ local function newPlayer(world, name, lastLogin, access)
 		getName = function() return name end,
 		getId = function(self) return self.id end,
 		getGuid = function() return 0 end,
+		-- (the second quality backlog chat, 2026-10-15: login.lua reads the recruiter by the account's id since 96774a4b)
+		getAccountId = function() return 1 end,
 		getLevel = function() return 8 end,
 		getTown = function() return { getName = function() return "Thais" end } end,
 		getLastLoginSaved = function(self) return self.lastLogin end,
