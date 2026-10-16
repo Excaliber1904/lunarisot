@@ -1,0 +1,49 @@
+# The quality gate's known failures (scripts/quality-gate.ps1, tools/quality-gate/gate.php; the quality gate chat,
+# 2026-10-15). One line each: "<check> <key> | <tracker reference>". A failure listed here is reported as known; a new
+# one fails the gate. When a known failure is fixed the gate says "gone": take its line out in the fix's commit.
+# A key listed twice covers two identical lines. The tests in no runner keep their own list:
+# tools/quality-gate/known-orphans.txt.
+
+# ---- offline tests
+offline-tests p5_name_corpus | 0376b948 made test_server.lua a stub; the test's expectation is stale (QUALITY-GATE-CHAT-PROMPT.md part C3)
+
+# ---- luacheck with upstream's flags (server\.reviewdog.yml): today's six, upstream code in our overrides
+luacheck deploy/server-overrides/data-otservbr-global/npc/cobra.lua :: W511 :: return true | upstream's unreachable code, measured 2026-10-15 (part B's baseline replaces these lines)
+luacheck deploy/server-overrides/data-otservbr-global/scripts/lib/register_actions.lua :: W581 :: if not (target.itemid == 21573) then | upstream's style, measured 2026-10-15 (part B)
+luacheck deploy/server-overrides/data-otservbr-global/scripts/quests/others/actions_fire_bug.lua :: W511 :: return false | upstream's unreachable code, measured 2026-10-15 (part B)
+luacheck deploy/server-overrides/data-otservbr-global/scripts/quests/the_dream_courts_quest/actions_oldLock.lua :: W511 :: return true | upstream's unreachable code, measured 2026-10-15 (part B)
+luacheck deploy/server-overrides/data-otservbr-global/scripts/quests/the_dream_courts_quest/creaturescripts_Izcandar.lua :: W581 :: if position:isInRange(sides[1].fromPosition, sides[1].toPosition) and not (cName == "izcandar champion of winter") then | upstream's style, measured 2026-10-15 (part B)
+luacheck deploy/server-overrides/data-otservbr-global/scripts/quests/the_dream_courts_quest/creaturescripts_Izcandar.lua :: W581 :: elseif position:isInRange(sides[2].fromPosition, sides[2].toPosition) and not (cName == "izcandar champion of summer") then | upstream's style, measured 2026-10-15 (part B)
+
+# ---- shellcheck: today's eleven, both in test harnesses (deploy/linux/*.sh are clean)
+shellcheck deploy/tests/install-gamekey-check.sh :: SC2329 :: step() { :; } | stand-ins for install.sh's helpers, measured 2026-10-15 (part B's baseline replaces these lines)
+shellcheck deploy/tests/install-gamekey-check.sh :: SC2329 :: warn() { echo "WARNING: $*"; } | stand-ins, measured 2026-10-15
+shellcheck deploy/tests/install-gamekey-check.sh :: SC2329 :: die() { echo "ERROR: $*"; exit 1; } | stand-ins, measured 2026-10-15
+shellcheck deploy/tests/install-gamekey-check.sh :: SC2329 :: python3() { "$PY" "$@"; } | stand-ins, measured 2026-10-15
+shellcheck deploy/tests/install-gamekey-check.sh :: SC2034 :: SERVER="$T/server" BUNDLE="$T/bundle" BASE="$T" | variables the sourced part of install.sh reads, measured 2026-10-15
+shellcheck deploy/tests/install-gamekey-check.sh :: SC2034 :: SERVER="$T/server" BUNDLE="$T/bundle" BASE="$T" | the same line's second variable
+shellcheck deploy/tests/install-gamekey-check.sh :: SC2034 :: SERVER="$T/server" BUNDLE="$T/bundle" BASE="$T" | the same line's third variable
+shellcheck deploy/tests/install-hardening-check.sh :: SC2016 :: check "$(ok grep -qF 'logpath = $BASE/login-server/logs/failed-logins.log' <<<"$jail")" "fail2ban: it reads the login server's own failed-login file (FAILED_LOGINS_LOG)" | single quotes on purpose: the text the config holds, measured 2026-10-15
+shellcheck deploy/tests/install-hardening-check.sh :: SC2016 :: check "$(ok grep -qF 'ignoreip = 127.0.0.1/8 ::1 $(cloudflare_ranges' <<<"$jail")" "... never this computer or Cloudflare's ranges" | single quotes on purpose
+shellcheck deploy/tests/install-hardening-check.sh :: SC2016 :: check "$(ok has '|| install -o tibiaot -g tibiaot -m 640 /dev/null "$BASE/login-server/logs/failed-logins.log"')" "fail2ban: the file exists before fail2ban starts (a missing one stops the jail)" | single quotes on purpose
+shellcheck deploy/tests/install-hardening-check.sh :: SC2016 :: check "$(ok has '$BASE/login-server/logs/login-server.txt $BASE/login-server/logs/failed-logins.log {')" 'the login server'"'"'s logs are rotated (4 weeks)' | single quotes on purpose
+
+# ---- table rows with another cell count than their header (lesson L22's sweep, 2026-10-06: a missing or extra cell,
+# none a merged row; left to their chats and the review nights)
+tables deploy/LAUNCH-PLAN.md :: D56 :: 3 of 4 cells | L22 sweep: no date cell
+tables deploy/LAUNCH-PLAN.md :: D57 :: 3 of 4 cells | L22 sweep: no date cell
+tables deploy/LAUNCH-PLAN.md :: D87 :: 3 of 4 cells | no date cell (client chat 2, 2026-10-07)
+tables deploy/LAUNCH-PLAN.md :: D88 :: 3 of 4 cells | no date cell (client chat 2, 2026-10-07)
+tables deploy/LAUNCH-PLAN.md :: D89 :: 3 of 4 cells | no date cell (client chat 2, 2026-10-07)
+tables deploy/LAUNCH-PLAN.md :: D112 :: 3 of 4 cells | no date cell (chat D, 2026-10-15)
+tables deploy/LAUNCH-PLAN.md :: D-C2 :: 3 of 4 cells | no date cell (quest lane 2, P0-C2)
+tables deploy/LAUNCH-PLAN.md :: 🛑 Owner: events in the client and on the website :: 6 of 5 cells | L22 sweep: an extra cell (Phase 3)
+tables deploy/LAUNCH-PLAN.md :: `deploy/MULTIWORLD.md`, `deploy/GM-HANDBOOK.md` :: 6 of 5 cells | L22 sweep: an extra cell
+tables deploy/LAUNCH-PLAN.md :: 2026-10-08 :: 3 of 4 cells | a session-log row with three cells
+tables deploy/PATCHES.md :: `modules/game_wheel/` (`wheel.lua`, `wheel_protocol.lua`, `w :: 3 of 2 cells | L22 sweep: an extra cell
+
+# ---- the server tier (scripts\quality-gate.ps1 -ListServerTier prints these; the gate never runs them)
+server-tier qp1_guide_keys | fails 11 checks since 533442fd: finding (20) of "Findings (A: NPC talk, Quest Log, Curse Spreads)"
+server-tier af1_start | still checks Domizian's old look 95/94/0/40 (the NPC looks audit made him 95/94/3/3): the Quests row's finding (3) about An Ancient Feud's tests; playtest chat A's session-log row, 2026-10-15
+server-tier af3_rhargu | Bot Tester 1 on server 1 holds two empty casks: finding (19) of "Findings (A: NPC talk, Quest Log, Curse Spreads)"
+server-tier p0e2_pale_count | a flake (10/10 when run again): playtest chat A's session-log row, 2026-10-15

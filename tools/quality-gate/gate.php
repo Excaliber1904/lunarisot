@@ -1,0 +1,605 @@
+<?php
+// The quality gate's offline tier (CLAUDE.md section 5; deploy/QUALITY-GATE-CHAT-PROMPT.md part A). Started by
+// scripts/quality-gate.ps1, which makes the stamped folder; see that script's header for what it checks and never does.
+//   php tools\quality-gate\gate.php --out=<logs\quality-gate-stamp> [--files=a;b] [--since=<commit>] [--all] [--quick]
+//       [--go] [--only=<check,check>] [--list-server-tier]
+// Options for the gate's own test (deploy/tests/tools_quality_gate.php), which points a check at seeded inputs:
+//   --known=<file> --orphans-known=<file> --tests-dir=<dir> --tables=<a.md;b.md> --overrides=<dir> --server=<dir>
+//   --no-index (the overrides check skips git's index) --repo=<dir> (the overrides check reads that repository's index)
+//   --plan=<file> --lessons=<file> (records-check's own options) --storage-lib=<a;b> --storage-dirs=<a;b>
+//   --quest-audit-baseline=<file> --mapaudit-dir=<dir> --luacheck-any (every .lua in scope is datapack Lua)
+//   --tools-suite=<ps1> --offline-tests-dir=<dir> --client-dir=<dir> (holds check-lua.ps1, check-styles.ps1,
+//   feasibility\...) --client-copy=<dir> --facts=<php> --go-module=<dir> (one module's go test instead of ours)
+// It writes only into --out. Exit 0: no new failure; 1: a new failure (each named); 2: the gate itself could not run.
+
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+
+$ROOT = str_replace('\\', '/', dirname(__DIR__, 2));
+$opts = getopt('', ['out:', 'files:', 'since:', 'all', 'quick', 'go', 'only:', 'list-server-tier', 'known:', 'orphans-known:',
+	'tests-dir:', 'tables:', 'overrides:', 'server:', 'no-index', 'repo:', 'plan:', 'lessons:', 'luacheck-baseline:', 'storage-lib:',
+	'storage-dirs:', 'quest-audit-baseline:', 'mapaudit-dir:', 'luacheck-any', 'tools-suite:', 'offline-tests-dir:', 'client-dir:',
+	'client-copy:', 'facts:', 'go-module:']);
+
+$PHP = "$ROOT/tools/php/php.exe";
+$GIT = "$ROOT/tools/git/cmd/git.exe";
+$LUAJIT = "$ROOT/tools/vcpkg/packages/luajit_x64-windows-static-release/tools/luajit/luajit.exe";
+$LUACHECK = "$ROOT/tools/luacheck/luacheck.exe";
+$SHELLCHECK = "$ROOT/tools/shellcheck/shellcheck.exe";
+$GO = "$ROOT/tools/go/bin/go.exe";
+
+// ------------------------------------------------------------------------------------------------ the server tier
+// What needs a server, a bot, a client or the owner: listed by -ListServerTier, never run by the gate.
+$SERVER_TIER = [
+	['website-suite', 'powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1', 'the website on 8080 and the database; no bot', 'about 3 min', 'none (reads only)'],
+	['website-suite -WithBots', 'powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1 -WithBots', "the website, Bot Tester 3's account (rows put back), a trigger for seconds", 'about 5 min', 'tell the chats that use @bot3'],
+	['the crawl', 'powershell -ExecutionPolicy Bypass -File scripts\web-crawl-test.ps1', 'the website on 8080', 'a few min', 'none'],
+	['page-check', 'the browser pane at 1280 and 375 px (memory website-page-design)', 'the website on 8080', 'a few min', 'none'],
+	['login-suite', 'powershell -ExecutionPolicy Bypass -File deploy\tests\login-suite.ps1 [-LoginUrl <copy>]', 'the login server on 8088 (or a test copy); throwaway accounts; Bot Tester 9 enters server 1 at the end', 'about 3 min', 'tell the chats on server 1'],
+	['quest-regression', 'powershell -ExecutionPolicy Bypass -File deploy\tests\quest-regression.ps1 [-Only <keys>] [-Server 2]', 'server 1 (or 2), Bot Tester 1, GOD', 'hours for all; minutes a key', 'book the server and Bot Tester 1 (BATCH-RULES); -Restart restarts Canary'],
+	['npc-regression', 'powershell -ExecutionPolicy Bypass -File deploy\tests\npc-regression.ps1 [-Only <parts>] [-Server 2]', 'server 1 (or 2), Bot Tester 1, GOD', 'about 1.5 h for all', 'book the server and Bot Tester 1'],
+	['engine-suite', 'powershell -ExecutionPolicy Bypass -File deploy\tests\engine-suite.ps1 [-Only <names>]', 'server 2, Bot Testers 1-4, throwaway knights', 'about 40 min', 'book server 2'],
+	['engine-suite -WithRestarts', 'powershell -ExecutionPolicy Bypass -File deploy\tests\engine-suite.ps1 -WithRestarts', 'server 2 stopped, killed and restarted', 'about 1 h', 'announce every restart of server 2'],
+	['systems-suite', 'powershell -ExecutionPolicy Bypass -File deploy\tests\systems-suite.ps1 [-Only <names>]', 'server 2 running, Bot Tester 3', 'about 15 min', 'book server 2 and Bot Tester 3'],
+	['systems-suite -WithRestarts', 'powershell -ExecutionPolicy Bypass -File deploy\tests\systems-suite.ps1 -WithRestarts', 'server 2 killed and restarted', 'about 25 min', 'announce every restart of server 2'],
+	['release-suite -Quick', 'powershell -ExecutionPolicy Bypass -File deploy\tests\release-suite.ps1 -Quick', 'Git bash, the website (Downloads page probe files), Go offline', 'a few min', 'none'],
+	['release-suite', 'powershell -ExecutionPolicy Bypass -File deploy\tests\release-suite.ps1', 'as -Quick, plus the whole bundle from scratch copies', 'about 15 min', 'none'],
+	['release-suite -Live', 'powershell -ExecutionPolicy Bypass -File deploy\tests\release-suite.ps1 -Live', 'the scratch database lunaris_test_release, ports 7371/7372, 8388/9390', 'about 30 min', "the owner's OK first (a database), then tell the busy chats"],
+	['installer checks', 'deploy\tests\install-build-check.ps1, install-gamekey-check.ps1, install-hardening-check.ps1, install-nginx-check.ps1, install-settings-check.ps1, install-website-check.ps1 (install-release-check.ps1 is in release-suite)', 'Git bash, scratch folders', 'a minute each', 'none'],
+	['the soak test', 'powershell -ExecutionPolicy Bypass -File scripts\soak-test.ps1', "both servers, many bots, the owner's side-project canary.exe paused", 'about 1 h', "the owner pauses the side project; tell every chat"],
+	['the client runners', 'deploy\ltc\feasibility\keys-run.ps1, deep-run.ps1, helper-run.ps1, wheel-run.ps1, forge-run.ps1, rewardwall-run.ps1, update-run.ps1, reports-run.ps1, options-game-run.ps1, twowin-run.ps1, livestream-run.ps1', 'a client window, test builds in deploy\out, server 1 or 2 for some', 'minutes each', 'book the server they log into'],
+	['kv_store rows of deleted characters (S2 finding (5))', "tools\\php\\php.exe -r \"(read only) SELECT COUNT(*) FROM kv_store k WHERE k.key_name LIKE 'player.%' AND NOT EXISTS (SELECT 1 FROM players p WHERE k.key_name LIKE CONCAT('player.', p.id, '.%'))\"", 'the database, read only', 'seconds', "none; deleting them is the owner's call"],
+];
+
+if (isset($opts['list-server-tier'])) {
+	echo "The server tier: checks that need a server, a bot, a client window or the owner. The gate never runs them.\n\n";
+	foreach ($SERVER_TIER as [$name, $cmd, $uses, $time, $announce]) {
+		echo "* $name\n    command:  $cmd\n    uses:     $uses\n    time:     $time\n    announce: $announce\n";
+	}
+	$known = qgReadKnown($opts['known'] ?? "$ROOT/deploy/tests/quality-gate-known.txt");
+	if (!empty($known['server-tier'])) {
+		echo "\nKnown failures in the server tier (deploy/tests/quality-gate-known.txt):\n";
+		foreach ($known['server-tier'] as $key => $lines) echo "  $key | {$lines[0]['ref']}\n";
+	}
+	exit(0);
+}
+
+$OUT = isset($opts['out']) ? str_replace('\\', '/', $opts['out']) : null;
+if (!$OUT) { fwrite(STDERR, "gate.php: --out=<folder> is required (scripts/quality-gate.ps1 makes it)\n"); exit(2); }
+if (!is_dir("$OUT/tmp") && !mkdir("$OUT/tmp", 0777, true)) { fwrite(STDERR, "gate.php: cannot make $OUT/tmp\n"); exit(2); }
+
+// every child gets TMP and TEMP in the stamped folder (its temporary files stay there)
+$ENV = getenv();
+foreach (['TMP', 'TEMP', 'TMPDIR'] as $v) $ENV[$v] = str_replace('/', '\\', "$OUT/tmp");
+
+function qgRun(array $cmd, string $outFile, ?string $cwd = null, array $extraEnv = []): int
+{
+	global $ENV, $ROOT;
+	$p = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['file', $outFile, 'w'], 2 => ['redirect', 1]], $pipes, $cwd ?? $ROOT, array_merge($ENV, $extraEnv));
+	if (!is_resource($p)) return 255;
+	fclose($pipes[0]);
+	return proc_close($p);
+}
+
+function qgCapture(array $cmd, ?string $cwd = null): array
+{
+	global $OUT;
+	$f = "$OUT/tmp/capture-" . getmypid() . '.txt';
+	$rc = qgRun($cmd, $f, $cwd);
+	$text = (string)@file_get_contents($f);
+	@unlink($f);
+	return [$rc, $text];
+}
+
+function qgLines(string $text): array
+{
+	return array_values(array_filter(preg_split('/\r?\n/', $text), fn($l) => trim($l) !== ''));
+}
+
+function qgRel(string $path): string
+{
+	global $ROOT;
+	$p = str_replace('\\', '/', $path);
+	if (stripos($p, "$ROOT/") === 0) $p = substr($p, strlen($ROOT) + 1);
+	return $p;
+}
+
+function qgAbs(string $path): string
+{
+	global $ROOT;
+	$p = str_replace('\\', '/', $path);
+	return preg_match('#^([A-Za-z]:)?/#', $p) ? $p : "$ROOT/$p";
+}
+
+// ------------------------------------------------------------------------------------------------ the files in scope
+[$rcTop, $top] = qgCapture([$GIT, 'rev-parse', '--show-toplevel']);
+if ($rcTop !== 0) { fwrite(STDERR, "gate.php: git does not answer in $ROOT\n"); exit(2); }
+
+$ALL = isset($opts['all']);
+$QUICK = isset($opts['quick']);
+$scopeLabel = '';
+$FILES = null;
+if ($ALL) {
+	$scopeLabel = 'every file (-All)';
+} elseif (isset($opts['files'])) {
+	$FILES = array_values(array_filter(array_map('trim', preg_split('/[;,]/', (string)$opts['files']))));
+	$scopeLabel = 'the files given (-Files): ' . count($FILES);
+} elseif (isset($opts['since'])) {
+	[$rc, $t] = qgCapture([$GIT, 'diff', '--name-only', '--diff-filter=ACMR', (string)$opts['since'], '--']);
+	if ($rc !== 0) { fwrite(STDERR, "gate.php: git diff --name-only {$opts['since']} failed:\n$t"); exit(2); }
+	$FILES = qgLines($t);
+	$scopeLabel = "changed since {$opts['since']} (committed and uncommitted): " . count($FILES);
+} else {
+	[$rc, $t] = qgCapture([$GIT, 'diff', '--cached', '--name-only', '--diff-filter=ACMR']);
+	if ($rc !== 0) { fwrite(STDERR, "gate.php: git diff --cached failed:\n$t"); exit(2); }
+	$FILES = qgLines($t);
+	$scopeLabel = 'the staged files (git diff --cached): ' . count($FILES);
+}
+if ($FILES !== null) {
+	// deploy\out is never swept (client and bundle copies)
+	$FILES = array_values(array_filter(array_map('qgRel', $FILES), fn($f) => stripos($f, 'deploy/out/') !== 0));
+}
+
+// the listed files that also have uncommitted changes in the working tree: another chat's work may be in them
+$NOTES = [];
+if ($FILES) {
+	[$rc, $t] = qgCapture(array_merge([$GIT, 'status', '--porcelain', '--'], array_slice($FILES, 0, 400)));
+	$dirty = $untracked = [];
+	foreach (qgLines($t) as $l) {
+		// "XY path": Y is the working tree's change against the index; "??" a file git does not track yet
+		if (strlen($l) <= 3) continue;
+		if (substr($l, 0, 2) === '??') $untracked[] = substr($l, 3);
+		elseif ($l[1] !== ' ') $dirty[] = substr($l, 3);
+	}
+	if ($dirty) $NOTES[] = 'these listed files have changes in the working tree that are not staged (the checks read the working file; another chat\'s lines may be in them, CLAUDE.md section 2): ' . implode(', ', $dirty);
+	if ($untracked) $NOTES[] = 'these listed files are not in git yet (untracked): ' . implode(', ', $untracked);
+}
+
+function qgScoped(string $ext): ?array
+{
+	global $FILES;
+	if ($FILES === null) return null;
+	return array_values(array_filter($FILES, fn($f) => strtolower(pathinfo($f, PATHINFO_EXTENSION)) === $ext && is_file(qgAbs($f))));
+}
+
+function qgWalk(string $dir, string $ext): array
+{
+	$out = [];
+	if (!is_dir($dir)) return $out;
+	$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
+	foreach ($it as $f) {
+		if ($f->isFile() && strtolower($f->getExtension()) === $ext) $out[] = qgRel($f->getPathname());
+	}
+	sort($out);
+	return $out;
+}
+
+// ------------------------------------------------------------------------------------------------ the checks
+// Each returns ['items' => [keys of problems], 'summary' => text, 'error' => text|null, 'level' => fail|warn,
+// 'full' => true when it looked at everything it covers (only then are unseen known lines "gone")].
+
+$CHECKS = [];
+
+$CHECKS['records'] = ['quick' => true, 'title' => 'record numbers (records-check.php, L25)', 'fn' => function (string $o) use ($PHP, $ROOT, $opts) {
+	$cmd = [$PHP, "$ROOT/tools/records-check.php"];
+	if (isset($opts['plan'])) $cmd[] = '--plan=' . $opts['plan'];
+	if (isset($opts['lessons'])) $cmd[] = '--lessons=' . $opts['lessons'];
+	$rc = qgRun($cmd, $o);
+	$lines = qgLines((string)file_get_contents($o));
+	$items = array_map(fn($l) => trim(substr(trim($l), 2)), array_filter($lines, fn($l) => str_starts_with(ltrim($l), '- ')));
+	if ($rc > 1) return ['items' => [], 'summary' => '', 'error' => "records-check exit $rc: " . implode(' / ', $lines), 'full' => true];
+	if ($rc === 1 && !$items) $items = ['records-check failed without a listed problem'];
+	return ['items' => $items, 'summary' => $lines[0] ?? '', 'error' => null, 'full' => true];
+}];
+
+$CHECKS['storage'] = ['quick' => true, 'title' => 'storages (storage-check.php: 0 missing)', 'fn' => function (string $o) use ($PHP, $ROOT, $opts) {
+	$lib = $opts['storage-lib'] ?? 'server/data-otservbr-global/lib/core/storages.lua;server/data/libs/core/global_storage.lua';
+	$dirs = isset($opts['storage-dirs']) ? array_filter(explode(';', $opts['storage-dirs'])) : ['server/data-otservbr-global', 'server/data'];
+	$rc = qgRun(array_merge([$PHP, "$ROOT/tools/storage-check.php", $lib], $dirs), $o);
+	$text = (string)file_get_contents($o);
+	if (!preg_match('/missing references: (\d+)/', $text, $m)) return ['items' => [], 'summary' => '', 'error' => "storage-check exit $rc, no count", 'full' => true];
+	$items = [];
+	foreach (qgLines($text) as $l) {
+		if (preg_match('/^known storage paths|^missing references/', $l)) continue;
+		// "file:line  path (exists up to ...)": the key without the line number
+		$items[] = preg_replace('/^([^:]+):\d+/', '$1', $l);
+	}
+	return ['items' => $items, 'summary' => "missing references: {$m[1]}", 'error' => null, 'full' => true];
+}];
+
+$CHECKS['quest-audit'] = ['quick' => false, 'title' => 'quest audit (quest-audit.php: 0 new problems)', 'fn' => function (string $o) use ($PHP, $ROOT, $OUT, $opts) {
+	// quest-audit rebuilds tools\mapaudit\mapaudit.exe when its source is newer: a write outside the gate's folder
+	$ma = qgAbs($opts['mapaudit-dir'] ?? 'tools/mapaudit');
+	if (!is_file("$ma/mapaudit.exe") || filemtime("$ma/main.go") > filemtime("$ma/mapaudit.exe")) {
+		return ['items' => [], 'summary' => '', 'error' => 'tools\mapaudit\mapaudit.exe is older than its source: quest-audit would rebuild it (a write outside logs\quality-gate-*). Run tools\php\php.exe tools\quest-audit\quest-audit.php once by hand, then the gate', 'full' => true];
+	}
+	$cmd = [$PHP, "$ROOT/tools/quest-audit/quest-audit.php", "--out=$OUT/quest-audit"];
+	if (isset($opts['quest-audit-baseline'])) $cmd[] = '--baseline=' . $opts['quest-audit-baseline'];
+	$rc = qgRun($cmd, $o);
+	$text = (string)file_get_contents($o);
+	$items = [];
+	foreach (qgLines($text) as $l) if (preg_match('/^  (\[[^\]]+\] .+?): /', $l, $m)) $items[] = $m[1];
+	if ($rc === 2 || ($rc !== 0 && !$items)) return ['items' => [], 'summary' => '', 'error' => "quest-audit exit $rc: " . trim(substr($text, -400)), 'full' => true];
+	$sum = preg_match('/^checks: .*$/m', $text, $m) ? preg_replace('/ -> .*$/', '', $m[0]) : '';
+	return ['items' => $items, 'summary' => $sum, 'error' => null, 'full' => true];
+}];
+
+$CHECKS['lua-syntax'] = ['quick' => true, 'title' => 'Lua syntax (LuaJIT loadfile)', 'fn' => function (string $o) use ($LUAJIT, $ROOT, $OUT) {
+	$files = qgScoped('lua');
+	$full = $files === null;
+	if ($full) $files = array_merge(qgWalk("$ROOT/deploy/server-overrides", 'lua'), qgWalk("$ROOT/deploy/tests", 'lua'));
+	if (!$files) { file_put_contents($o, "no Lua files in scope\n"); return ['items' => [], 'summary' => 'no Lua files in scope', 'error' => null, 'full' => $full]; }
+	$list = "$OUT/lua-syntax-files.txt";
+	file_put_contents($list, implode("\n", array_map('qgAbs', $files)) . "\n");
+	$rc = qgRun([$LUAJIT, "$ROOT/tools/quality-gate/lua-syntax.lua", $list], $o);
+	$text = (string)file_get_contents($o);
+	$items = [];
+	foreach (qgLines($text) as $l) if (preg_match('/^FAIL (.+?)\t/', $l, $m)) $items[] = qgRel($m[1]);
+	if ($rc !== 0 && !$items) return ['items' => [], 'summary' => '', 'error' => "luajit exit $rc: " . trim($text), 'full' => $full];
+	return ['items' => $items, 'summary' => count($files) . ' files', 'error' => null, 'full' => $full];
+}];
+
+$CHECKS['php-syntax'] = ['quick' => true, 'title' => 'PHP syntax (php -l)', 'fn' => function (string $o) use ($PHP, $GIT, $ROOT) {
+	$files = qgScoped('php');
+	$full = $files === null;
+	if ($full) {
+		[$rc, $t] = qgCapture([$GIT, 'ls-files', '--', '*.php']);
+		$files = array_values(array_filter(qgLines($t), fn($f) => is_file("$ROOT/$f")));
+	}
+	if (!$files) { file_put_contents($o, "no PHP files in scope\n"); return ['items' => [], 'summary' => 'no PHP files in scope', 'error' => null, 'full' => $full]; }
+	$all = '';
+	$items = [];
+	foreach (array_chunk($files, 100) as $i => $batch) {
+		$part = "$o.$i";
+		qgRun(array_merge([$PHP, '-n', '-l'], array_map('qgAbs', $batch)), $part);
+		$t = (string)file_get_contents($part);
+		@unlink($part);
+		$all .= $t;
+		foreach (qgLines($t) as $l) {
+			if (preg_match('/(?:Parse|Fatal) error: .* in (.+?) on line \d+/', $l, $m)) $items[] = qgRel($m[1]);
+		}
+	}
+	file_put_contents($o, $all);
+	return ['items' => array_values(array_unique($items)), 'summary' => count($files) . ' files', 'error' => null, 'full' => $full];
+}];
+
+// upstream's own luacheck flags (server\.reviewdog.yml) over our overrides; part B replaces them with our config
+$CHECKS['luacheck'] = ['quick' => true, 'title' => 'luacheck (the datapack overrides)', 'fn' => function (string $o) use ($LUACHECK, $ROOT, $opts) {
+	$files = qgScoped('lua');
+	$full = $files === null;
+	$targets = [];
+	if ($full) {
+		$targets = ['deploy/server-overrides'];
+	} else {
+		foreach ($files as $f) {
+			if (stripos($f, 'deploy/server-overrides/') === 0 || isset($opts['luacheck-any'])) { $targets[] = $f; continue; }
+			// a server\ file is checked through its override (the same bytes when L12 holds); one without an override as it is
+			if (preg_match('#^server/(data|data-otservbr-global)/#i', $f)) {
+				$ov = 'deploy/server-overrides/' . substr($f, strlen('server/'));
+				$targets[] = is_file("$ROOT/$ov") ? $ov : $f;
+			}
+		}
+		$targets = array_values(array_unique($targets));
+	}
+	if (!$targets) { file_put_contents($o, "no datapack Lua in scope\n"); return ['items' => [], 'summary' => 'no datapack Lua in scope', 'error' => null, 'full' => $full]; }
+	$flags = ['--formatter=plain', '--codes', '--no-color', '--no-config', '--no-global', '--no-unused', '--no-unused-args', '--no-cache',
+		'--no-max-line-length', '--no-max-code-line-length', '--no-max-string-line-length', '--no-max-comment-line-length',
+		'--ignore', '4', '211', '212', '213', '311', '542'];
+	$all = '';
+	$items = [];
+	foreach (array_chunk($targets, 150) as $i => $batch) {
+		$part = "$o.$i";
+		$rc = qgRun(array_merge([$LUACHECK], $batch, $flags), $part);
+		$t = (string)file_get_contents($part);
+		@unlink($part);
+		$all .= $t;
+		if ($rc > 2) return ['items' => [], 'summary' => '', 'error' => "luacheck exit $rc: " . trim(substr($t, 0, 400)), 'full' => $full];
+		foreach (qgLines($t) as $l) {
+			if (!preg_match('/^(.+?):(\d+):\d+: \(([EW]\d+)\)/', $l, $m)) continue;
+			$file = str_replace('\\', '/', $m[1]);
+			$src = @file(qgAbs($file), FILE_IGNORE_NEW_LINES);
+			$text = $src ? qgNormKey($src[(int)$m[2] - 1] ?? '') : '';
+			$items[] = "$file :: {$m[3]} :: $text";
+		}
+	}
+	file_put_contents($o, $all);
+	return ['items' => $items, 'summary' => count($targets) . ' target(s)', 'error' => null, 'full' => $full];
+}];
+
+$CHECKS['shellcheck'] = ['quick' => true, 'title' => 'shellcheck (the tracked .sh files)', 'fn' => function (string $o) use ($SHELLCHECK, $GIT, $ROOT) {
+	[$rc, $t] = qgCapture([$GIT, 'ls-files', '--', '*.sh']);
+	$files = array_values(array_filter(qgLines($t), fn($f) => is_file("$ROOT/$f")));
+	foreach (qgScoped('sh') ?? [] as $f) if (!in_array($f, $files, true)) $files[] = $f;
+	if (!$files) { file_put_contents($o, "no shell scripts\n"); return ['items' => [], 'summary' => 'no shell scripts', 'error' => null, 'full' => true]; }
+	$rc = qgRun(array_merge([$SHELLCHECK, '-f', 'gcc'], $files), $o);
+	$text = (string)file_get_contents($o);
+	$items = [];
+	foreach (qgLines($text) as $l) {
+		if (!preg_match('/^(.+?):(\d+):\d+: \w+: .*\[(SC\d+)\]$/', $l, $m)) continue;
+		$file = str_replace('\\', '/', $m[1]);
+		$src = @file(qgAbs($file), FILE_IGNORE_NEW_LINES);
+		$items[] = "$file :: {$m[3]} :: " . ($src ? qgNormKey($src[(int)$m[2] - 1] ?? '') : '');
+	}
+	if ($rc > 1 && !$items) return ['items' => [], 'summary' => '', 'error' => "shellcheck exit $rc: " . trim(substr($text, 0, 400)), 'full' => true];
+	return ['items' => $items, 'summary' => count($files) . ' files', 'error' => null, 'full' => true];
+}];
+
+// lesson L12: every override equals its server\ copy, in git's index (what the commit takes) and on disk
+$CHECKS['overrides'] = ['quick' => true, 'title' => 'overrides equal their server\ copies (L12)', 'fn' => function (string $o) use ($GIT, $ROOT, $opts) {
+	$ovRoot = qgAbs($opts['overrides'] ?? 'deploy/server-overrides');
+	$srvRoot = qgAbs($opts['server'] ?? 'server');
+	$items = [];
+	$log = [];
+	$n = 0;
+	if (!isset($opts['no-index'])) {
+		$repo = isset($opts['repo']) ? qgAbs($opts['repo']) : null;
+		[$rc1, $a] = qgCapture([$GIT, 'ls-files', '-s', '--', 'deploy/server-overrides'], $repo);
+		[$rc2, $b] = qgCapture([$GIT, 'ls-files', '-s', '--', 'server'], $repo);
+		if ($rc1 !== 0 || $rc2 !== 0) return ['items' => [], 'summary' => '', 'error' => 'git ls-files -s failed', 'full' => true];
+		$srv = [];
+		foreach (qgLines($b) as $l) if (preg_match('/^\d+ ([0-9a-f]+) \d+\t(.+)$/', $l, $m)) $srv[substr($m[2], strlen('server/'))] = $m[1];
+		foreach (qgLines($a) as $l) {
+			if (!preg_match('/^\d+ ([0-9a-f]+) \d+\t(.+)$/', $l, $m)) continue;
+			$rel = substr($m[2], strlen('deploy/server-overrides/'));
+			if (!isset($srv[$rel])) { $items[] = "$rel :: not in git's index under server/"; continue; }
+			if ($srv[$rel] !== $m[1]) $items[] = "$rel :: differs in git's index (what a commit takes)";
+		}
+		$log[] = 'index: ' . count(qgLines($a)) . ' overrides compared';
+	}
+	// on disk: with a file scope (the staged files, -Files, -Since), a pair outside it that differs is noted, not failed:
+	// it is most likely another chat's edit in progress (one copy written, the other next); git's index above is what
+	// any commit takes, so it fails for every file
+	global $FILES;
+	$inScope = null;
+	if ($FILES !== null) {
+		$inScope = [];
+		foreach ($FILES as $f) {
+			if (stripos($f, 'deploy/server-overrides/') === 0) $inScope[strtolower(substr($f, strlen('deploy/server-overrides/')))] = true;
+			elseif (stripos($f, 'server/') === 0) $inScope[strtolower(substr($f, strlen('server/')))] = true;
+			else $inScope[strtolower(qgAbs($f))] = true;
+		}
+	}
+	$outside = [];
+	$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($ovRoot, FilesystemIterator::SKIP_DOTS));
+	foreach ($it as $f) {
+		if (!$f->isFile()) continue;
+		$n++;
+		$rel = str_replace('\\', '/', substr($f->getPathname(), strlen($ovRoot) + 1));
+		$s = "$srvRoot/$rel";
+		$problem = null;
+		if (!is_file($s)) $problem = "$rel :: missing on disk under server/";
+		elseif (filesize($s) !== $f->getSize() || md5_file($s) !== md5_file($f->getPathname())) $problem = "$rel :: differs on disk";
+		if ($problem === null) continue;
+		$scoped = $inScope === null || isset($inScope[strtolower($rel)]) || isset($inScope[strtolower(str_replace('\\', '/', $f->getPathname()))]) || isset($inScope[strtolower($s)]);
+		if ($scoped) $items[] = $problem; else $outside[] = $problem;
+	}
+	$log[] = "disk: $n overrides compared";
+	$notes = array_map(fn($p) => "outside the scope, not failed (another chat's edit in progress?): $p", $outside);
+	file_put_contents($o, implode("\n", array_merge($log, $items, $notes)) . "\n");
+	return ['items' => $items, 'summary' => implode(', ', $log) . ($outside ? ', ' . count($outside) . ' outside the scope differ (noted)' : ''), 'error' => null, 'full' => true, 'notes' => $notes];
+}];
+
+// lesson L06, CLAUDE.md section 4: a test that no runner calls stops protecting us (a warning until R1 groups them)
+$CHECKS['orphans'] = ['quick' => true, 'level' => 'warn', 'title' => 'tests named by a runner (L06; a warning until R1)', 'fn' => function (string $o) use ($ROOT, $opts) {
+	$dir = qgAbs($opts['tests-dir'] ?? 'deploy/tests');
+	$runners = array_map(fn($n) => "$dir/$n", ['run.ps1', 'tools-suite.ps1', 'website-suite.ps1', 'engine-suite.ps1', 'systems-suite.ps1', 'login-suite.ps1', 'release-suite.ps1', 'quest-regression.ps1', 'npc-regression.ps1']);
+	// the gate is a runner too (its offline tests)
+	$runners[] = "$ROOT/tools/quality-gate/gate.php";
+	$scan = qgOrphanScan($dir, $runners);
+	$items = [];
+	$lines = [];
+	foreach ($scan as $f => $x) {
+		if ($x['reached']) continue;
+		$items[] = $f;
+		$lines[] = "$f\t{$x['kind']}";
+	}
+	file_put_contents($o, implode("\n", $lines) . "\n");
+	return ['items' => $items, 'summary' => count($scan) . ' files, ' . count($items) . ' in no runner', 'error' => null, 'full' => true, 'known' => $opts['orphans-known'] ?? "$ROOT/tools/quality-gate/known-orphans.txt"];
+}];
+
+// lesson L22: a table row keeps its header's cell count
+$CHECKS['tables'] = ['quick' => true, 'title' => "the records' tables keep their shape (L22)", 'fn' => function (string $o) use ($opts) {
+	$files = isset($opts['tables']) ? array_filter(explode(';', $opts['tables'])) : ['deploy/LAUNCH-PLAN.md', 'deploy/PATCHES.md', 'deploy/LESSONS.md', 'deploy/TEAM-BOARD.md'];
+	$items = [];
+	$log = [];
+	foreach ($files as $f) {
+		$text = @file_get_contents(qgAbs($f));
+		if ($text === false) return ['items' => [], 'summary' => '', 'error' => "cannot read $f", 'full' => true];
+		foreach (qgTableProblems($text, qgRel(qgAbs($f))) as [$line, $key, $msg]) { $items[] = $key; $log[] = $msg; }
+	}
+	file_put_contents($o, implode("\n", $log) . "\n");
+	return ['items' => $items, 'summary' => count($files) . ' files', 'error' => null, 'full' => true];
+}];
+
+$CHECKS['tools-suite'] = ['quick' => false, 'title' => 'tools-suite.ps1 (our tools, no server)', 'fn' => function (string $o) use ($ROOT, $opts) {
+	$rc = qgRun(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', qgAbs($opts['tools-suite'] ?? 'deploy/tests/tools-suite.ps1')], $o);
+	$text = (string)file_get_contents($o);
+	$items = [];
+	foreach (qgLines($text) as $l) if (preg_match('/^FAIL (deploy\\\\tests\\\\\S+)$/', trim($l), $m)) $items[] = str_replace('\\', '/', $m[1]);
+	if ($rc !== 0 && !$items) $items[] = "tools-suite exit $rc";
+	$sum = preg_match('/^tools-suite: .*$/m', $text, $m) ? trim($m[0]) : '';
+	return ['items' => $items, 'summary' => $sum, 'error' => null, 'full' => true];
+}];
+
+// tests that need nothing but PHP and LuaJIT, in no other runner (and the release's datapack test)
+$CHECKS['offline-tests'] = ['quick' => false, 'title' => 'the offline tests in no other runner', 'fn' => function (string $o) use ($PHP, $opts) {
+	$tests = ['p5_name_corpus', 'p5_name_rules_game', 'p3_daily_boosts_rules', 'qs_scan_fixes', 'p5_password_mails', 'release_datapack_test'];
+	$dir = qgAbs($opts['offline-tests-dir'] ?? 'deploy/tests');
+	$items = [];
+	$log = [];
+	foreach ($tests as $t) {
+		$f = "$o.$t.txt";
+		$rc = qgRun([$PHP, "$dir/$t.php"], $f);
+		$last = qgLines((string)file_get_contents($f));
+		$log[] = sprintf('%-24s exit %d  %s', $t, $rc, end($last) ?: '');
+		if ($rc !== 0) $items[] = $t;
+	}
+	file_put_contents($o, implode("\n", $log) . "\n");
+	return ['items' => $items, 'summary' => count($tests) . ' tests', 'error' => null, 'full' => true];
+}];
+
+// the Lunaris Client's offline checks, read only, on the owner's copy when it exists
+$CHECKS['client'] = ['quick' => false, 'title' => "the Lunaris Client's offline checks", 'fn' => function (string $o) use ($LUAJIT, $opts) {
+	$copy = qgAbs($opts['client-copy'] ?? 'deploy/out/LunarisClient');
+	if (!is_dir($copy)) { file_put_contents($o, "no $copy\n"); return ['items' => [], 'summary' => 'skipped: no ' . str_replace('/', '\\', qgRel($copy)), 'error' => null, 'full' => true, 'skip' => true]; }
+	$ltc = qgAbs($opts['client-dir'] ?? 'deploy/ltc');
+	$ps = ['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File'];
+	$runs = [
+		'check-lua.ps1' => array_merge($ps, ["$ltc/check-lua.ps1"]),
+		'check-styles.ps1' => array_merge($ps, ["$ltc/check-styles.ps1"]),
+		'spells-test.ps1' => array_merge($ps, ["$ltc/feasibility/spells-test.ps1"]),
+		'preset_name_test.lua' => [$LUAJIT, "$ltc/feasibility/preset_name_test.lua"],
+	];
+	$items = [];
+	$log = [];
+	foreach ($runs as $name => $cmd) {
+		$f = "$o.$name.txt";
+		$rc = qgRun($cmd, $f);
+		$last = qgLines((string)file_get_contents($f));
+		$log[] = sprintf('%-22s exit %d  %s', $name, $rc, end($last) ?: '');
+		if ($rc !== 0) $items[] = $name;
+	}
+	file_put_contents($o, implode("\n", $log) . "\n");
+	return ['items' => $items, 'summary' => count($runs) . ' checks', 'error' => null, 'full' => true];
+}];
+
+$CHECKS['facts'] = ['quick' => true, 'title' => 'marketing facts (check-facts.php)', 'fn' => function (string $o) use ($PHP, $opts) {
+	$rc = qgRun([$PHP, qgAbs($opts['facts'] ?? 'deploy/marketing/check-facts.php')], $o);
+	$text = (string)file_get_contents($o);
+	$items = [];
+	foreach (qgLines($text) as $l) if (preg_match('/^\s*FAIL\s+(.+)$/', $l, $m)) $items[] = $m[1];
+	if ($rc !== 0 && !$items) $items[] = "check-facts exit $rc";
+	$warn = preg_match_all('/^\s*WARN\b/m', $text);
+	return ['items' => $items, 'summary' => ($rc === 0 ? 'PASS' : 'FAIL') . ", $warn WARN", 'error' => null, 'full' => true];
+}];
+
+$CHECKS['go'] = ['quick' => false, 'go' => true, 'title' => "Go tests (the login server, boss-sprites) in scratch copies", 'fn' => function (string $o) use ($ROOT, $OUT, $GO, $opts) {
+	// The one exception to "TMP in the stamped folder": boss-sprites' tests take a temporary folder to be outside any
+	// repository (TestCanonicalSources walks up from it), so Go's TMP is a folder of the gate's own under the system's
+	// temporary folder, removed after the run (Go's tests also remove their own temporary folders).
+	$goTmp = rtrim(str_replace('\\', '/', sys_get_temp_dir()), '/') . '/lunaris-quality-gate-' . basename($OUT);
+	@mkdir($goTmp, 0777, true);
+	$env = ['GOPROXY' => 'off', 'GOTOOLCHAIN' => 'local', 'GOFLAGS' => '-mod=readonly', 'CGO_ENABLED' => '0', 'GOCACHE' => str_replace('/', '\\', "$OUT/go/cache"),
+		'TMP' => str_replace('/', '\\', $goTmp), 'TEMP' => str_replace('/', '\\', $goTmp)];
+	$items = [];
+	$log = [];
+	$cleanup = function () use ($goTmp) { qgRemoveTree($goTmp); };
+	if (isset($opts['go-module'])) {
+		// (the gate's own test: one module's tests, in a copy)
+		$m = "$OUT/go/module";
+		qgCopyTree(qgAbs($opts['go-module']), $m);
+		$rc = qgRun([$GO, 'test', '-count=1', './...'], "$o.module.txt", $m, $env);
+		file_put_contents($o, "module go test ./...: exit $rc\n");
+		$cleanup();
+		return ['items' => $rc !== 0 ? ['module'] : [], 'summary' => "module: exit $rc", 'error' => null, 'full' => true];
+	}
+	// the login server: upstream's source with our overrides on top, as deploy\build-login-server.ps1 does, in a copy
+	$login = "$OUT/go/login-server";
+	if (!is_dir("$ROOT/login-server-src/src")) {
+		$log[] = 'login server: skipped (no login-server-src\)';
+	} else {
+		qgCopyTree("$ROOT/login-server-src", $login);
+		qgCopyTree("$ROOT/deploy/login-server-overrides", $login);
+		$rc = qgRun([$GO, 'test', './src/...'], "$o.login.txt", $login, $env);
+		$log[] = "login server go test ./src/...: exit $rc";
+		if ($rc !== 0) $items[] = 'login-server';
+	}
+	// boss-sprites: its own module, copied into a tree of the repository's shape (release_test.go reads
+	// ..\..\deploy\release\release-list.json), with a copy of that list
+	$bs = "$OUT/go/tree/tools/boss-sprites";
+	qgCopyTree("$ROOT/tools/boss-sprites", $bs, ['boss-sprites.exe']);
+	@mkdir("$OUT/go/tree/deploy/release", 0777, true);
+	copy("$ROOT/deploy/release/release-list.json", "$OUT/go/tree/deploy/release/release-list.json");
+	$rc = qgRun([$GO, 'test', '-count=1', './...'], "$o.boss-sprites.txt", $bs, $env + ['GOPATH' => str_replace('/', '\\', "$ROOT/tools/gopath")]);
+	$log[] = "boss-sprites go test ./...: exit $rc";
+	if ($rc !== 0) $items[] = 'boss-sprites';
+	$cleanup();
+	file_put_contents($o, implode("\n", $log) . "\n");
+	return ['items' => $items, 'summary' => implode('; ', $log), 'error' => null, 'full' => true];
+}];
+
+function qgRemoveTree(string $dir): void
+{
+	if (!is_dir($dir)) return;
+	$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+	foreach ($it as $f) $f->isDir() ? @rmdir($f->getPathname()) : @unlink($f->getPathname());
+	@rmdir($dir);
+}
+
+function qgCopyTree(string $from, string $to, array $skip = []): void
+{
+	$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($from, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
+	foreach ($it as $f) {
+		$rel = substr($f->getPathname(), strlen($from) + 1);
+		if (in_array(basename($rel), $skip, true)) continue;
+		$dst = "$to/$rel";
+		if ($f->isDir()) { if (!is_dir($dst)) mkdir($dst, 0777, true); continue; }
+		if (!is_dir(dirname($dst))) mkdir(dirname($dst), 0777, true);
+		copy($f->getPathname(), $dst);
+	}
+}
+
+// ------------------------------------------------------------------------------------------------ run them
+$only = isset($opts['only']) ? array_filter(array_map('trim', explode(',', (string)$opts['only']))) : [];
+foreach ($only as $id) if (!isset($CHECKS[$id])) { fwrite(STDERR, "gate.php: no check named $id (" . implode(', ', array_keys($CHECKS)) . ")\n"); exit(2); }
+$known = qgReadKnown($opts['known'] ?? "$ROOT/deploy/tests/quality-gate-known.txt");
+
+$report = [];
+$say = function (string $s) use (&$report) { echo $s, "\n"; $report[] = $s; };
+$say('quality gate ' . date('Y-m-d H:i:s') . ' (scripts/quality-gate.ps1; tools/quality-gate/gate.php)');
+$say("scope: $scopeLabel" . ($QUICK ? '; -Quick' : ''));
+$say("output: " . str_replace('/', '\\', $OUT));
+foreach ($NOTES as $n) $say("NOTE $n");
+$say('');
+
+$t0 = microtime(true);
+$newTotal = 0;
+$num = 0;
+foreach ($CHECKS as $id => $c) {
+	$num++;
+	if ($only && !in_array($id, $only, true)) continue;
+	if (!$only && $QUICK && !$c['quick']) continue;
+	if (!$only && !empty($c['go']) && !isset($opts['go'])) continue;
+	$o = sprintf('%s/%02d-%s.txt', $OUT, $num, $id);
+	$t = microtime(true);
+	try {
+		$r = ($c['fn'])($o);
+	} catch (Throwable $e) {
+		$r = ['items' => [], 'summary' => '', 'error' => get_class($e) . ': ' . $e->getMessage(), 'full' => true];
+	}
+	$secs = microtime(true) - $t;
+	$level = $c['level'] ?? 'fail';
+	$knownFor = $known[$id] ?? [];
+	if (!empty($r['known'])) {
+		// the orphans keep their own list (tools/quality-gate/known-orphans.txt: one file name a line, "#" comments)
+		$knownFor = [];
+		foreach (is_file($r['known']) ? file($r['known'], FILE_IGNORE_NEW_LINES) : [] as $l) {
+			$l = trim($l);
+			if ($l !== '' && $l[0] !== '#') $knownFor[qgNormKey(preg_split('/\s+\|\s+/', $l)[0])][] = ['ref' => '', 'line' => 0];
+		}
+	}
+	[$new, $old, $gone] = qgSplitKnown($r['items'], $knownFor);
+	if ($r['error'] !== null) {
+		$status = 'FAIL';
+	} elseif (!empty($r['skip'])) {
+		$status = 'SKIP';
+	} elseif ($new) {
+		$status = $level === 'warn' ? 'WARN' : 'FAIL';
+	} else {
+		$status = 'PASS';
+	}
+	if ($status === 'FAIL') $newTotal++;
+	$say(sprintf('%-4s %-12s %5.1fs  %s%s%s', $status, $id, $secs, $c['title'],
+		$r['summary'] !== '' ? " - {$r['summary']}" : '',
+		($old ? '; ' . count($old) . ' known' : '') . ($new ? '; ' . count($new) . ' new' : '')));
+	if ($r['error'] !== null) $say("       the check could not run: {$r['error']}");
+	foreach ($r['notes'] ?? [] as $n) $say("       note: $n");
+	foreach (array_slice($new, 0, $level === 'warn' ? 10 : 40) as $k) $say("       new: $k");
+	if (count($new) > ($level === 'warn' ? 10 : 40)) $say('       ... (all of them in ' . basename($o) . ')');
+	if ($r['full'] && $gone) foreach (array_slice($gone, 0, 10) as $k) $say("       gone (no longer seen; take it out of the known list): $k");
+}
+$total = microtime(true) - $t0;
+$say('');
+$say(sprintf('%s in %.1f s: %s', $newTotal ? 'FAIL' : 'PASS', $total, $newTotal ? "$newTotal check(s) with a new failure (above)" : 'no new failure'));
+file_put_contents("$OUT/report.txt", implode("\n", $report) . "\n");
+exit($newTotal ? 1 : 0);

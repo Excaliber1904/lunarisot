@@ -86,6 +86,10 @@ $tests = @(
 	# function when the file loads, a global called inside is whichever file loaded last: quest lane 1, P0-H1, 2026-10-14;
 	# lesson L74: the gnomes' rockfall hit like Soul War's waves)
 	'deploy\tests\tools_lua_global_helpers.php'
+	# the quality gate (scripts\quality-gate.ps1, tools\quality-gate\gate.php): every check fails on a failure seeded in a
+	# scratch file it is pointed at and passes once the seed is out; the known list, the server tier's list (the quality
+	# gate chat, 2026-10-15; lesson L31; tools\quality-gate\mutation-check.php breaks each check and sees this test fail)
+	'deploy\tests\tools_quality_gate.php'
 )
 $failed = 0
 foreach ($t in $tests) {

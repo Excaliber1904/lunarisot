@@ -91,3 +91,5 @@
 !/tools/item-gleam/
 # the respawn list's generator (playtest chat C, 2026-10-14; owner D106; deploy/content-research/spawn-blocking/)
 !/tools/spawn-blocking/
+# the quality gate's core, luacheck config and baselines (the quality gate chat, 2026-10-15; scripts/quality-gate.ps1)
+!/tools/quality-gate/
