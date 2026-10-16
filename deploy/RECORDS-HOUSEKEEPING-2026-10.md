@@ -156,5 +156,11 @@ and `MEMORY.md` were checked unchanged right before the write.
 The reconciliation and passwords chats can run side by side; they touch different code, and both agree with the VPS
 chat on `install.sh`. The memory split needs no follow-up chat.
 
+*(2026-10-16, later the same day: the Sol T3 steward's three fixes are on main, so the VPS deploy chat's wait for them
+is over: T3-01 c9215f76 (`restore.sh`), T3-03 abe74c3e (`backup.sh`, with `restore.sh`'s lock wording and
+`install.sh`'s cron comment), T3-02 b7757fcb (`install.sh`'s website sync). The prompt's `git log -- deploy/linux/...`
+lists exactly these three, checked. The steward writes its tracker row "Findings (Sol T3, 2026-10-16)" in its records
+commit.)*
+
 If another memory note grows past about 30 KB, the same tools split it in about an hour: `otclient-ltc` is 40 KB,
 `tibiaot-market-strategy` 30 KB. That is yours to ask for, not a finding.
