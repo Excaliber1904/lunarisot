@@ -9,8 +9,6 @@ a3_npc_fixes.lua | test
 a5_broken_commands.lua | test
 a5_staff_commands.lua | test
 a6_transfer_names.lua | test
-backup-restore-check.ps1 | test
-backup-restore-check.sh | test
 bb0_load_lines.lua | test
 bots_home.lua | test
 branding-check.ps1 | test
@@ -25,7 +23,6 @@ d3_livestream.ps1 | test
 dj_n3_efreet.lua | test
 dj_n3_marid.lua | test
 gamekey-check.php | test
-gamekey-startup-check.ps1 | test
 hor_wings.lua | test
 j01_transaction_lock.lua | test
 j03_bestiary_classes.lua | test
@@ -284,7 +281,6 @@ q3019_husky_kill.lua | test
 q3020_spike_levels.lua | test
 q3021_parchment_global.lua | test
 q3024_spike_quest_log.lua | test
-restore-drill.ps1 | test
 up1_item_ranges.lua | test
 up2_eat_sounds.lua | test
 wheel_lib.lua | helper
