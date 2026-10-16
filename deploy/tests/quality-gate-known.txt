@@ -15,7 +15,7 @@ tables deploy/LAUNCH-PLAN.md :: D112 :: 3 of 4 cells | no date cell (chat D, 202
 tables deploy/LAUNCH-PLAN.md :: D-C2 :: 3 of 4 cells | no date cell (quest lane 2, P0-C2)
 tables deploy/LAUNCH-PLAN.md :: 🛑 Owner: events in the client and on the website :: 6 of 5 cells | L22 sweep: an extra cell (Phase 3)
 tables deploy/LAUNCH-PLAN.md :: `deploy/MULTIWORLD.md`, `deploy/GM-HANDBOOK.md` :: 6 of 5 cells | L22 sweep: an extra cell
-tables deploy/LAUNCH-PLAN.md :: 2026-10-08 :: 3 of 4 cells | a session-log row with three cells
+tables deploy/records/SESSION-LOG-2026-10.md :: 2026-10-08 :: 3 of 4 cells | a session-log row with three cells
 tables deploy/PATCHES.md :: `modules/game_wheel/` (`wheel.lua`, `wheel_protocol.lua`, `w :: 3 of 2 cells | L22 sweep: an extra cell
 
 # ---- the server tier (scripts\quality-gate.ps1 -ListServerTier prints these; the gate never runs them)
