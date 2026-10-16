@@ -432,7 +432,9 @@ local function describeGroup(list)
 		local player = entry.player
 		if player then
 			local pos, party = player:getPosition(), player:getParty()
-			leaders[party and party:getLeader():getId() or ("alone" .. player:getId())] = true
+			-- (a party between leaders has none for a moment: the quality backlog chat, 2026-10-15, the review's (8))
+			local leader = party and party:getLeader()
+			leaders[leader and leader:getId() or ("alone" .. player:getId())] = true
 			parts[#parts + 1] = string.format("%s (level %d %s at %d,%d,%d)", player:getName(), player:getLevel(), player:getVocation():getName():lower(), pos.x, pos.y, pos.z)
 		else
 			leaders[entry.party or ("alone" .. entry.guid)] = true
@@ -484,13 +486,20 @@ function AntiBot.watchIps(groups, now)
 	end
 end
 
--- every minute: every character online except staff; states of characters offline for an hour are dropped
+-- every minute: every character online except staff; states of characters offline for an hour are dropped. Each
+-- character's part runs under pcall (the quality backlog chat, 2026-10-15; the quality review's (8)): one character's
+-- error no longer ends the minute's pass for everyone; each distinct error is logged once a start (at most 20).
+local tickErrors, tickErrorCount = {}, 0
+
 function AntiBot.tick(now)
 	now = now or os.time()
 	local cfg = AntiBot.settings
 	local groups = {}
 	for _, player in ipairs(Game.getPlayers()) do
-		if not player:getGroup():getAccess() then
+		local ok, err = pcall(function()
+			if player:getGroup():getAccess() then
+				return
+			end
 			local guid, ip = player:getGuid(), player:getIp()
 			AntiBot.observe({ guid = guid, exp = player:getExperience(), ip = ip, player = player }, now)
 			local s = states[guid]
@@ -502,6 +511,11 @@ function AntiBot.tick(now)
 				end
 				list[#list + 1] = { guid = guid, player = player }
 			end
+		end)
+		if not ok and not tickErrors[tostring(err)] and tickErrorCount < 20 then
+			tickErrors[tostring(err)] = true
+			tickErrorCount = tickErrorCount + 1
+			logger.error("[AntiBot] the minute's pass, {}: {} (the same error is not logged again until the next start)", player:getName(), tostring(err))
 		end
 	end
 	AntiBot.watchIps(groups, now)
