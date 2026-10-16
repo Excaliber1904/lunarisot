@@ -7,6 +7,14 @@ lines 457-472: a file in `deploy/tests` that no runner names; the runners it rea
 
 **Since this was written (the same evening):** the scan also reads the Lunaris Client's runners (`deploy\ltc\feasibility\*-run.ps1`, its `run.ps1` and `deep_test` scenes) and the Hall of Phases tour (`run-tour.ps1`), as section 13 proposed. Ten files left the list for that: `al0_tour.lua`, `al0_tour_web.lua`, `al_staged.lua`, `bots_logout.lua`, `ltc_deep_party.lua`, `ltc_minimap_moves.lua`, `p4_forge_suite.lua`, `p4_helper_suite.lua`, `p4_otc_helper.lua`, `p4_wheel_suite.lua`. Their rows below stay as they were read; `known-orphans.txt` holds 301 lines now.
 
+**Status (R1, the beta readiness chat, 2026-10-16; each section has its own line).** Of the 301 orphans, the
+offline, website, login, engine and systems groups are in runners (sections 2-10), the 23 of section 15 are fixed but
+p2_vip, which the second quality backlog chat took over (its part C2), the tools are marked (section 14) and the client
+runners were taught to the scan before (section 13). Left: the quest chats' 108 and the NPC regression's 8 (sections 11
+and 12: sent and recorded, not R1's runners), fourteen systems tests held out because they leave the bots changed (section
+10, finding (5) of "Findings (R1, the beta readiness chat, 2026-10-16)"), the obsolete eight (section 16: the owner; al_staged is called by the tour's runner),
+p2_vip and p2_vip_perks (the second quality backlog chat). `tools/quality-gate/known-orphans.txt` holds the rest.
+
 **Who decides.** R1 decides every line here. Each grouping is a proposal, not a decision. When R1 adds a test to a
 runner, it takes that test's line out of `tools/quality-gate/known-orphans.txt` in the same commit (the file's own
 header says so: the list only shrinks).
@@ -98,6 +106,8 @@ Things every server runner below must know:
 <a id="tools-suite"></a>
 ## 2. tools-suite (offline) (3)
 
+*Status 2026-10-16 (R1): done. server-info-check.ps1 (stale since D78, fixed) and store-catalog-check.ps1 in tools-suite.ps1, which runs .ps1 checks now (6c0cd82c); rw_streak_packet.lua was reached by the client runners already.*
+
 `tools-suite.ps1` runs PHP scripts that need no server (its lines 3 and 98-102). These three need no server either,
 but two are PowerShell and one is LuaJIT: tools-suite would need a line that runs a `.ps1` (or a small PHP wrapper).
 
@@ -109,6 +119,8 @@ but two are PowerShell and one is LuaJIT: tools-suite would need a line that run
 
 <a id="install-ops"></a>
 ## 3. New -ListServerTier line: install and ops checks (4)
+
+*Status 2026-10-16 (R1): done. backup-restore-check, gamekey-startup-check, healthcheck-check (its busy-port guard: dad5a7b7) and the restore drill (the owner's OK each run) in the server tier's list (68c371b7); the first three run once, all passing.*
 
 `tools/quality-gate/gate.php` already lists "installer checks" in the server tier (line 49: the six `install-*-check.ps1`).
 These four are of the same kind: the Linux scripts tried in the portable Git bash, or our exe in a throwaway folder.
@@ -126,6 +138,8 @@ Proposal: one more line in `$SERVER_TIER` (or widen line 49), so `-ListServerTie
 <a id="scratch-db"></a>
 ## 4. New group: scratch-database checks (4)
 
+*Status 2026-10-16 (R1): done, in website-suite.ps1 (0532cbb9): p5_bootstrap_indexes, p5_payments_logic with its holder, p5_discord_bridge; p5_payments_schema with -WithBots after its busy-port guard (dad5a7b7).*
+
 These make a scratch `test_` database, use it and drop it; they need no game server and no website (their headers).
 Proposal: `systems-suite.ps1`'s standalone lane (the $standalone list from line 65, run from line 88) or a line of their own in `-ListServerTier`.
 Unsure: the standalone lane wants a `VERDICT PASS` line; whether these print one was not checked.
@@ -140,6 +154,8 @@ Unsure: the standalone lane wants a `VERDICT PASS` line; whether these print one
 <a id="website-suite"></a>
 ## 5. website-suite (read only) (2)
 
+*Status 2026-10-16 (R1): done (0532cbb9). pp5_creature_pages fails 2 checks (ten creatures without a picture, six of them held by the owner): finding (1) of R1's findings, a known failure.*
+
 `website-suite.ps1` runs the suites that read only (its lines 1-8, 16-32). These two say so in their headers.
 
 | Test file | What it checks | Run line | Bots named | Why this runner |
@@ -149,6 +165,8 @@ Unsure: the standalone lane wants a `VERDICT PASS` line; whether these print one
 
 <a id="website-withbots"></a>
 ## 6. website-suite -WithBots (4)
+
+*Status 2026-10-16 (R1): done (0532cbb9); the -WithBots run: 28 suites, all passing but pp5_creature_pages.*
 
 `-WithBots` adds the suites that log in with a test account and put back what they set (`website-suite.ps1` lines 6-7,
 33-37). These log in with Bot Tester 3's account and change nothing, by their headers. `p5_vip_loyalty_page.php` uses
@@ -163,6 +181,8 @@ another account (@player1) and puts back 95 VIP days it gives: agree that accoun
 
 <a id="website-withwrites"></a>
 ## 7. New: website-suite -WithWrites (one at a time) (10)
+
+*Status 2026-10-16 (R1): done, website-suite.ps1 -WithWrites (60a4ddd0): all ten pass, the characters the same after (snapshots); p5_astra03's two stale source checks fixed.*
 
 `website-suite.ps1` keeps these out on purpose: "Others that log in, write test rows or start their own servers are not
 here ... run those by hand, one at a time" (its lines 7-8). Proposal: a `-WithWrites` switch (or a new runner) that runs
@@ -184,6 +204,8 @@ them one at a time, after a message to the chats that use the website and those 
 <a id="login-suite"></a>
 ## 8. login-suite (6)
 
+*Status 2026-10-16 (R1): done (fcd7895c): the six run against the live login server only, 6 s apart (Canary's connection guard); branding-check (stale since D104) and gamekey-check (a flake, and a missing log line once: finding (4)) fixed; 12 of 12 pass.*
+
 `login-suite.ps1` runs the login server's live checks (its lines 1-16); its `login-session-check.php` already lets Bot
 Tester 9 enter server 1's game at the end (line 11). These six talk to the login server. Three of them also log a test
 character into the game: `premium-display-check.ps1` on server 1 (it reads `server\config.lua`, line 12),
@@ -201,6 +223,8 @@ server). The announcement the suite already needs for server 1 covers them.
 
 <a id="engine-suite"></a>
 ## 9. engine-suite (server 2) (43)
+
+*Status 2026-10-16 (R1): done (f9741024): all 43, the wrappers with -Server 2, server 2's lease for the whole run, every Bot Tester snapshotted; p0e2_depot_client and a1_spell_stack fixed after the snapshots found their leaks; p2_vip_engine_queue in -WithRestarts. The fix-first ones of this section: 13e7cac8, c8713273.*
 
 `engine-suite.ps1` runs the tests of our engine fixes that need a server, and engine chat J's tests (its lines 1-2). These
 are engine chat J's (j01-j04), P0-E2's engine fixes (i01-i06), the VIP engine perks (g01-g06), the h01 coin fix, e06, i08,
@@ -256,6 +280,8 @@ suite already does for `rw_expiry_relog_a`/`_b` in systems-suite. The four wrapp
 
 <a id="systems-suite"></a>
 ## 10. systems-suite (server 2) (57)
+
+*Status 2026-10-16 (R1): in systems-suite.ps1 (24b59265) but fourteen held out (finding (5)): p1_qol, p3_antibot_botcheck, p3_antibot_multiclient, p3_hof_record, p3_moon_hunts, p3_moon_hunts_npc, p3_moon_hunts_shop, p2_store_pay_first, p2_store_r2, p2_vip_website_race and the scripts p2_store, p2_name_rules_store, p2_loyalty_v2 and pp2_spells (new, the three parts of pp2_spells in one run). The whole suite ran once: every other entry passes but the three client checks below (known failures). d3_livestream stays on server 1 (its viewers use the live login server and website): the server tier's list (9ae949b0). p2_vip and p2_vip_perks: the second quality backlog chat (its part C2).*
 
 `systems-suite.ps1` runs our game systems' tests on server 2 (its lines 1-13). These are the Phase 1-3 systems (blessings,
 premium, stages, stamina, bank, Store, VIP and loyalty, anti-bot, economy, events, Hall of Fame, Moon Hunts), the
@@ -330,6 +356,8 @@ command fixes and the level guard. D101 keeps these systems at launch. Before th
 
 <a id="quest-regression"></a>
 ## 11. quest-regression: rows proposed to the quest chats (108)
+
+*Status 2026-10-16 (R1): sent to quest lanes 1 and 2 (both agreed with the keys; both sessions finished their batches and add nothing) and recorded for the next quest chat in finding (6) of R1's findings. Not added: quest-regression.ps1 is not R1's (its prompt). q1027 and q3022 were fixed (25b7ae49).*
 
 **A proposal to the quest chats, not an edit for R1.** `quest-regression.ps1` belongs to them. Proposed new keys in its
 `$Quests` table (lines 24-55): `q1` (the Q1 audit tests), `q2`, `q3`, `map` (the MAP-0xx fixes), `mon` (the MON-0xx
@@ -461,6 +489,8 @@ What the quest chats need to know:
 <a id="npc-regression"></a>
 ## 12. npc-regression: parts proposed to its owner (8)
 
+*Status 2026-10-16 (R1): recorded for the next holder of npc-regression.ps1 (chat G or N2) in finding (6) of R1's findings; nobody holds the runner now.*
+
 **A proposal to playtest chat A (the owner of `npc-regression.ps1`), not an edit for R1.** Proposed: a `looks` part
 for the five NPC look tests (no bot, by their headers), and `a3_npc_fixes`, `n1_shop_fixes` and `d2_vasko` as parts of
 their own. `a3_npc_fixes` and `d2_vasko` use `n3_lib.lua`; unsure: L06 said `n3_lib` parks the bot among monsters, and
@@ -479,6 +509,8 @@ their own. `a3_npc_fixes` and `d2_vasko` use `n3_lib.lua`; unsure: L06 said `n3_
 
 <a id="client-runners"></a>
 ## 13. Lunaris Client runners: teach the scan (13)
+
+*Status 2026-10-16 (R1): done before R1 (the scan reads the client runners); the four GOD-only client checks and p4_helper_data / p4_wheel_data run in systems-suite.ps1 (24b59265); p4_npc_screen_text is stale (finding (10)) and the two data checks show the client's data behind the server (finding (11)): known failures.*
 
 These are run already, by runners the scan does not read: `deploy\ltc\feasibility\*-run.ps1`,
 `deploy\maps\hall-of-phases\tour\run-tour.ps1`, and the "scene" requests in `deploy\ltc\feasibility\deep_test\*.lua`. The
@@ -506,6 +538,8 @@ only (their headers); unsure whether the client chat wants them in a client runn
 <a id="tools-data"></a>
 ## 14. Not tests: tools and generated data (10)
 
+*Status 2026-10-16 (R1): done (e3f1ba2e): a "Tool:" line in the first six lines is a kind the scan skips; ten files of this list say so (bots_logout was reached already), and the two generators write it.*
+
 These check nothing, or only feed another file. A runner should not call them. Proposal: a "tool" kind in the scan
 (for example a header that starts with "Tool:", or a folder `deploy\tests\tools\`), so they leave the list without a
 runner.
@@ -525,6 +559,8 @@ runner.
 
 <a id="fix-first"></a>
 ## 15. Fix before any runner calls them (23)
+
+*Status 2026-10-16 (R1): done but p2_vip/p2_vip.lua (the second quality backlog chat's part C2): dad5a7b7 (two busy ports), 9f297572 (/test guards global names), 25b7ae49 (q1027, q3022), c8713273 (the depot fill), c5d0f652 and 13e7cac8 (the daily boosts, the events, the queue, the config reload and the blessings on server 2, each run there).*
 
 Each row says only what the file shows, with its line. The fix is a proposal; the owning chat (or R1, for code no active
 chat holds) makes it, with a test that fails first (CLAUDE.md section 4).
@@ -558,6 +594,8 @@ chat holds) makes it, with a test that fails first (CLAUDE.md section 4).
 <a id="obsolete"></a>
 ## 16. Obsolete: retire or keep as a record (9)
 
+*Status 2026-10-16 (R1): the owner's decision (asked at R1's end); until then they stay in `known-orphans.txt`.*
+
 Tests for content the owner paused or scratched. Nothing is deleted under D93 and D102 ("We don't have to delete things",
 D93; "Nothing is deleted", D102). So the proposal for each is **keep the file as a record**, out of every runner, until
 the owner revisits; "retire" (delete) only on the owner's word. A way to keep them out of the list: the "tool" kind
@@ -577,6 +615,8 @@ above, or a `paused` kind in the scan with the D number.
 
 <a id="helpers"></a>
 ## 17. Helpers (7)
+
+*Status 2026-10-16 (R1): j03_titles_lib with the j03 chain (engine-suite), lib_party_participants as a test (systems-suite), p4_helper_data and p4_wheel_data with wheel_lib (systems-suite); the two *_write files are tools (section 14).*
 
 The files the scan tagged "helper". A helper leaves the list when a test that loads it joins a runner (or the scan follows
 `dofile` from a test in a runner). Who loads each was found with a search of `deploy\tests` and `deploy\ltc\feasibility`.

@@ -1,0 +1,99 @@
+# Prompt: R2, the leaking tests chat (twelve system tests back into their runner, with their put-backs)
+
+Written 2026-10-16 by R1, the beta readiness chat, at the end of its task (owner D103: the next chats, each with its
+model, effort and prompt). Why this chat now:
+
+- **R1 put every test it could into a runner** (`deploy/tests/RUNNER-GROUPING.md`, its status block and the dated line
+  under each section). Running them on server 2 with all ten Bot Testers snapshotted found **twelve system tests that
+  leave the bots changed** (finding (5) of "Findings (R1, the beta readiness chat, 2026-10-16)" in
+  `deploy/LAUNCH-PLAN.md`): a real reward-boss kill, experience, skills, outfits, weapon proficiency, a Store cooldown,
+  Bot Tester 10's purchases. They are held out of `systems-suite.ps1` (its comment names them) and still in
+  `tools/quality-gate/known-orphans.txt`. A test held out protects nothing (L06, L55).
+- **The beta is Sat 14 Nov.** These tests cover systems D101 keeps at launch (Moon Hunts, the Hall of Fame, the Store,
+  anti-bot, quality of life).
+
+Everything below the line is the prompt.
+
+- **Model and effort:** Opus 5.5, **high**. Tests only: no game file, no money path, no engine. The risk is the one R1
+  met: a test that changes a shared bot. The snapshots of every bot and `deploy/tests/bot_restore.php` carry it.
+  Fable 5.1 is not needed. About 6-10 h.
+- **Order:** it can start now. Side by side with any chat that does not hold `systems-suite.ps1`; it uses server 2 and
+  Bot Testers 1-4 and 10 in booked windows only.
+- **Owner:** none at the start; a question only if a put-back needs a game change.
+
+**To start the chat, paste this** (Opus 5.5, high effort):
+
+```text
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT) as R2, THE LEAKING TESTS CHAT. Read deploy/R2-LEAKING-TESTS-CHAT-PROMPT.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, the messages, the reading list). Then do parts A to D in order. Book every server window by message first, snapshot every bot you touch, and run scripts\quality-gate.ps1 before every commit. At the end, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
+```
+
+---
+
+You are continuing LunarisOT (local repo `C:\Users\svega\TibiaOT`): Canary v3.6.1 with our engine diffs, the OTServBR
+datapack, our MyAAC website, our Go login server, MariaDB, the Lunaris Client (D104). The beta is Sat 14 Nov 2026.
+
+This chat, **R2, the leaking tests chat**, gives twelve system tests the put-backs they lack, proves each with every Bot
+Tester snapshotted, and puts them back into `systems-suite.ps1`. It adds no game feature and changes no game file.
+
+My words for this project: stability, accuracy, quality, player immersion and Tibia identity. The rules for every chat
+are in `CLAUDE.md` (D85): read it first and follow it. At every 🛑 ask me with AskUserQuestion: recommended option first,
+plain words.
+
+**The rules for this chat:**
+
+- **Before every commit:** `powershell -ExecutionPolicy Bypass -File scripts\quality-gate.ps1` (the staged files); before
+  your hand-over `-All`. A test that joins a runner leaves `tools/quality-gate/known-orphans.txt` in the same commit.
+- **Yours while you hold them:** `deploy/tests/systems-suite.ps1`, the twelve tests and their wrappers, `deploy/tests/
+  bot_restore.php`, `deploy/tests/bot_snapshot.php` (part C only, in a scratch copy first: lesson L83). Check `git
+  status`, the board and the 6-hour rule first: the second quality backlog chat added `p2_vip`/`p2_vip_perks` rows to
+  `systems-suite.ps1` (its part C2).
+- **Servers:** server 2 only, in windows booked by message; one run at a time (the lease); never across 06:00.
+- **Bots:** `bot_snapshot.php --server=2 save` for **every** Bot Tester (1-10) before your first run of a session; each
+  candidate test runs **alone** first, with snapshots before and after, and joins the suite only when the compare is the
+  same (R1's method: `run.ps1 -Server 2` for the one test, `bot_snapshot.php` save before and compare after for Bot
+  Testers 1-4 and 10). When a run leaves a bot changed, put it
+  back with `bot_restore.php` from the session's first snapshot, server 2 stopped (it refuses otherwise), dry run first.
+- **Only free sources**; no Firecrawl, PixelLab, Weave or other paid tool; every subagent's prompt says so.
+- **Tool traps:** memory `tibiaot-project-basics` and `quest-bot-testing`; lesson L19.
+
+## At the start
+
+1. Title your session "LunarisOT R2: the leaking tests". Read out the owner's open to-dos briefly
+   (`deploy/LAUNCH-PLAN.md` "Owner to-do", with their sources).
+2. `ListAgents`, read `deploy/TEAM-BOARD.md`, add your row (owns: the files above; uses: server 2, Bot Testers 1-4 and 10).
+3. Read: `CLAUDE.md` sections 2-6; `deploy/tests/RUNNER-GROUPING.md` (its status block and section 10); the tracker's
+   "Findings (R1, the beta readiness chat, 2026-10-16)" (5), (7), (8), (9); lessons L06 (its last "Seen again"), L31,
+   L55, L83; memory `quest-bot-testing` (kill credit without a hit, the af11 method for a boss, outfits of the other sex).
+
+## Part A: the kills and the experience
+
+`p1_qol`, `p3_hof_record` (a real reward-boss kill: boss points, bosstiary, rewards), `p3_moon_hunts`,
+`p3_moon_hunts_npc`, `p3_moon_hunts_shop`, `p3_antibot_botcheck`. For each: find what it changes (run it alone with
+snapshots), put that back on every path (a kill credited without the bot's hit, `rm_lib`'s and `af_lib`'s ways; a boss
+kill by the af11 method on a boss that crosses no bosstiary step, or the loot rule unit-tested; experience and level
+through `removeExperience` and the level guard; outfits by `removeOutfit`/`removeOutfitAddon`), and prove it: the
+compare differs on the old test file (a copy), is the same on the new one. `p3_moon_hunts`' performance check is the
+Lua fixes chat's (finding (7)): leave its limit as it is, and note in its line whether it passed.
+
+## Part B: the Store's leftovers
+
+`p2_store_pay_first`, `p2_store_r2`, `p2_vip_website_race` (Bot Tester 1's purchase cooldown: keep and put back its
+key-value row), `p3_antibot_multiclient` (Bot Tester 3's title), and the scripts `p2_store` and `p2_name_rules_store`
+(Bot Tester 10's blessings, its Store summaries, its capacity; and finding (8), the Temple Teleport refused once). The
+same proof each.
+
+## Part C: the snapshot's login effects
+
+Finding (9): `bot_snapshot.php` counts what a plain login changes (premium days kept at a year, a worn item's time,
+prey and task lists rerolled, a non-permanent title taken back). Make those "info" (a scratch copy first, its test
+`tools_bot_snapshot.php` extended: a change of each kind is info, a real change still CHANGED), so a compare fails only
+for a test's own change.
+
+## Part D: records and hand-over
+
+- Each test into `systems-suite.ps1` and out of `known-orphans.txt` in its commit; one full run of the suite on server 2
+  at the end (VERDICT PASS, every Bot Tester the same).
+- The tracker: R1's finding (5), (8), (9) struck where fixed ("fixed by R2 in <commit>, test <name>, <date>"); your own
+  findings with owners and severity; the session-log row; an Owner to-do only if something is the owner's.
+- Lessons: a "Seen again" on L06 for each case; RUNNER-GROUPING.md section 10's status line.
+- Board row to "Finished"; the next chats (CLAUDE.md, D103).
