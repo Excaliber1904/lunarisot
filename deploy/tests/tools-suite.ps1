@@ -116,6 +116,10 @@ $tests = @(
 	# server 2's start order (its login server stopped before the sync, a sync that refuses still starts server 2 again);
 	# finding (169), the reward wall chat's (15); the quality gate chat, 2026-10-15; about 26 s
 	'deploy\tests\tools_run_ps1.php'
+	# tests that start listeners on fixed ports refuse a port another program holds before they send anything: the
+	# payments schema test (8096), the health check's test (18083 and four more); R1, 2026-10-15, RUNNER-GROUPING.md
+	# section 15; a few seconds
+	'deploy\tests\tools_port_guards.php'
 )
 $failed = 0
 foreach ($t in $tests) {

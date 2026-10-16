@@ -58,8 +58,19 @@ serve() { # <port>: start a listener, remember its pid in $T/pid.<port>
 	PIDS+=($!)
 }
 unserve() { kill "$(<"$T/pid.$1")" 2>/dev/null; wait "$(<"$T/pid.$1")" 2>/dev/null; }
+# a port another program holds is refused before anything starts: the checks would post to whatever listens there, and
+# unserve stops only our own listeners (R1, the beta readiness chat, 2026-10-15; RUNNER-GROUPING.md section 15)
+for p in 18081 18082 18083 17171 17172; do
+	if "$PHP" -r "exit(@fsockopen('127.0.0.1', $p, \$e, \$s, 0.5) ? 0 : 1);"; then
+		echo "FAIL port $p is free (this check talks only to listeners it started: free the port and run it again)"
+		exit 1
+	fi
+done
 for p in 18081 18082 18083 17171 17172; do serve "$p"; done
 for _ in $(seq 1 50); do curl -s -o /dev/null http://127.0.0.1:18081/ && break; sleep 0.2; done
+for p in 18081 18082 18083 17171 17172; do # (a listener that could not take its port has ended)
+	if ! kill -0 "$(<"$T/pid.$p")" 2>/dev/null; then echo "FAIL our listener on port $p is running"; exit 1; fi
+done
 
 # --- stand-ins
 cat > "$BIN/mariadb-admin" <<'EOF'

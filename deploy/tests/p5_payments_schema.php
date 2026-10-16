@@ -57,6 +57,16 @@ function check(bool $ok, string $what): bool
 	return $ok;
 }
 
+// a port another program holds is refused before anything starts: part 2 logs Bot Tester 3's account in and posts a
+// webhook there (R1, the beta readiness chat, 2026-10-15; RUNNER-GROUPING.md section 15)
+$probe = @fsockopen('127.0.0.1', TEST_PORT, $errno, $errstr, 0.5);
+if ($probe) {
+	fclose($probe);
+	check(false, 'port ' . TEST_PORT . ' is free (this test talks only to a server it started: free the port and run it again)');
+	echo "$passed passed, $failed failed\n";
+	exit(1);
+}
+
 // --- 1. the version logic on a scratch database ------------------------------------------------------------------------
 echo "--- 1. the version logic (scratch database " . SCRATCH . ") ---\n";
 define('MYAAC', true);
@@ -246,7 +256,8 @@ for ($i = 0; $i < 50 && is_resource($web); $i++) {
 	$ch = curl_init('http://127.0.0.1:' . TEST_PORT . '/terms');
 	curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5]);
 	curl_exec($ch);
-	$up = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 200;
+	// (and the answer is our own server's: a php -S that could not take the port has ended)
+	$up = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 200 && proc_get_status($web)['running'];
 	curl_close($ch);
 	if ($up) {
 		break;

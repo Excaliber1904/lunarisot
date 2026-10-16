@@ -26,8 +26,6 @@ dj_n3_efreet.lua | test
 dj_n3_marid.lua | test
 gamekey-check.php | test
 gamekey-startup-check.ps1 | test
-healthcheck-check.ps1 | test
-healthcheck-check.sh | test
 hor_wings.lua | test
 j01_transaction_lock.lua | test
 j03_bestiary_classes.lua | test
@@ -206,7 +204,6 @@ p5_name_ideas.php | test
 p5_name_rules.php | test
 p5_payments_holder.php | test
 p5_payments_logic.php | test
-p5_payments_schema.php | test
 p5_security.php | test
 p5_vip_loyalty_page.php | test
 p6_config_reload.lua | test
@@ -296,8 +293,6 @@ q3021_parchment_global.lua | test
 q3022_masters_voice.lua | test
 q3024_spike_quest_log.lua | test
 restore-drill.ps1 | test
-rw_streak_packet.lua | test
-rw_wall_scene.lua | test
 server-info-check.ps1 | test
 store-catalog-check.ps1 | test
 up1_item_ranges.lua | test
