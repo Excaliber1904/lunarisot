@@ -479,26 +479,51 @@ local function finish(snap, houses)
 			items[#items + 1] = string.format("('%s', %d, %d)", snap.day, id, count)
 		end
 	end
-	local write = snap.sync and db.query or db.asyncQuery
+	-- The rows are written in this order, one after the other (the quality backlog chat, 2026-10-15; the quality review's
+	-- (1b), lesson L01: they were separate async writes, which Canary runs in no order, so a day's DELETE could land after
+	-- its INSERTs and take the day's holders and items away while its daily row counted them). On the database thread
+	-- (each statement starts when the one before is done, db.asyncQuery's callback), or at once when `sync` (tests); the
+	-- daily row comes last, so Admin > Economy never shows a day whose holders and items are not in yet.
+	local writes = {}
 	-- a snapshot taken again the same day (/economy) replaces the day's rows: no stale row stays behind
-	write(string.format("DELETE FROM `lunaris_economy_holders` WHERE `day` = '%s'", snap.day))
-	write(string.format("DELETE FROM `lunaris_economy_items` WHERE `day` = '%s'", snap.day))
+	writes[#writes + 1] = string.format("DELETE FROM `lunaris_economy_holders` WHERE `day` = '%s'", snap.day)
+	writes[#writes + 1] = string.format("DELETE FROM `lunaris_economy_items` WHERE `day` = '%s'", snap.day)
 	for first = 1, #holders, 500 do
-		write("INSERT INTO `lunaris_economy_holders` (`day`, `player_id`, `account_id`, `level`, `name`, `gold`, `bank`, `carried`, `depot`, `inbox`, `rewards`, `market`, `houses`) VALUES " .. table.concat(holders, ", ", first, math.min(first + 499, #holders)))
+		writes[#writes + 1] = "INSERT INTO `lunaris_economy_holders` (`day`, `player_id`, `account_id`, `level`, `name`, `gold`, `bank`, `carried`, `depot`, `inbox`, `rewards`, `market`, `houses`) VALUES " .. table.concat(holders, ", ", first, math.min(first + 499, #holders))
 	end
 	for first = 1, #items, 1000 do
-		write("REPLACE INTO `lunaris_economy_items` (`day`, `itemtype`, `total`) VALUES " .. table.concat(items, ", ", first, math.min(first + 999, #items)))
+		writes[#writes + 1] = "REPLACE INTO `lunaris_economy_items` (`day`, `itemtype`, `total`) VALUES " .. table.concat(items, ", ", first, math.min(first + 999, #items))
 	end
+	-- older rows go (counted from today, not from the snapshot's day: a test's made-up day must not delete real rows)
+	local today = AntiBot.dayOf(os.time())
+	writes[#writes + 1] = string.format("DELETE FROM `lunaris_economy_holders` WHERE `day` < '%s'", daysBefore(today, cfg.keepHolderDays))
+	writes[#writes + 1] = string.format("DELETE FROM `lunaris_economy_items` WHERE `day` < '%s'", daysBefore(today, cfg.keepItemDays))
+	writes[#writes + 1] = string.format("DELETE FROM `lunaris_gold_transfers` WHERE `created_at` < %d", os.time() - cfg.keepTransferDays * 86400)
 	local p = snap.places
 	snap.holders = #holders
 	snap.gameMs = math.floor(snap.gameMs + (os.clock() - finishStart) * 1000)
 	snap.seconds = (systemTime() - snap.clock) / 1000
-	db.query(string.format("REPLACE INTO `lunaris_economy_daily` (`day`, `created_at`, `total`, `bank`, `carried`, `depot`, `inbox`, `rewards`, `market`, `houses`, `guilds`, `coins`, `coins_transferable`, `characters`, `holders`, `alerts`, `seconds`) VALUES ('%s', %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %.2f)", snap.day, snap.now, total, p.bank, p.carried, p.depot, p.inbox, p.rewards, p.market, p.houses, p.guilds, snap.coins, snap.coinsTransferable, snap.characters, #holders, #snap.alerts, snap.seconds))
-	-- older rows go (counted from today, not from the snapshot's day: a test's made-up day must not delete real rows)
-	local today = AntiBot.dayOf(os.time())
-	write(string.format("DELETE FROM `lunaris_economy_holders` WHERE `day` < '%s'", daysBefore(today, cfg.keepHolderDays)))
-	write(string.format("DELETE FROM `lunaris_economy_items` WHERE `day` < '%s'", daysBefore(today, cfg.keepItemDays)))
-	write(string.format("DELETE FROM `lunaris_gold_transfers` WHERE `created_at` < %d", os.time() - cfg.keepTransferDays * 86400))
+	writes[#writes + 1] = string.format("REPLACE INTO `lunaris_economy_daily` (`day`, `created_at`, `total`, `bank`, `carried`, `depot`, `inbox`, `rewards`, `market`, `houses`, `guilds`, `coins`, `coins_transferable`, `characters`, `holders`, `alerts`, `seconds`) VALUES ('%s', %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %.2f)", snap.day, snap.now, total, p.bank, p.carried, p.depot, p.inbox, p.rewards, p.market, p.houses, p.guilds, snap.coins, snap.coinsTransferable, snap.characters, #holders, #snap.alerts, snap.seconds)
+	if snap.sync then
+		for _, query in ipairs(writes) do
+			db.query(query)
+		end
+	else
+		local function writeFrom(i)
+			if i > #writes then
+				return
+			end
+			db.asyncQuery(writes[i], function(success)
+				if not success then
+					-- (the rest is not written: no daily row for a day whose rows are not all in)
+					logger.error("[Economy] {}: the snapshot's write {} of {} failed, the rest not written", snap.day, i, #writes)
+					return
+				end
+				writeFrom(i + 1)
+			end)
+		end
+		writeFrom(1)
+	end
 
 	local change = before and before > 0 and string.format(" (%+.1f%% in a day)", (total - before) * 100 / before) or ""
 	logger.info("[Economy] {}: {} gold in the world{}, {} Lunari, {} of {} characters hold gold, {} new alert(s); {} s, {} ms of it in the game", snap.day, Economy.gold(total), change, snap.coins, #holders, snap.characters, #snap.alerts, string.format("%.1f", snap.seconds), snap.gameMs)
