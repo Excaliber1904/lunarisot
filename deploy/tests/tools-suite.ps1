@@ -137,6 +137,9 @@ $tests = @(
 	# tools/improvement/: the prompt lint, the records' views and dry-run split, the test map, each with a copy of the
 	# tool broken on purpose (the improvement loop chat, 2026-10-16)
 	'deploy\tests\tools_improvement.php'
+	# the VPS scripts' failure paths, in Git bash with stand-ins (no database, service or network): restore.sh replaces
+	# the database only when nothing else can write (Sol T3, the Sol steward chat for T3, 2026-10-16; about a minute)
+	'deploy\tests\sol-t3-ops-check.ps1'
 )
 $failed = 0
 foreach ($t in $tests) {

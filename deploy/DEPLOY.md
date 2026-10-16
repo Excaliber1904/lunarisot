@@ -278,16 +278,29 @@ not to undo one player's problem.
    (`rclone copy r2:lunarisot-backups/vps1/canary-2026-12-20-0620.sql.gz.enc /root/`).
 2. Check it without changing anything: `sudo /opt/tibiaot/setup/restore.sh --dry-run <file>` (or `latest`). It must say
    `Check: OK`.
-3. Tell players on Discord, then restore: `sudo /opt/tibiaot/setup/restore.sh --yes <file>`. It stops cron, the game
-   server (players are saved and kicked), the login server and the website's PHP, writes a safety dump of the database
+3. Tell players on Discord, then restore: `sudo /opt/tibiaot/setup/restore.sh --yes <file>`. It stops cron (and waits
+   for the jobs cron had already started, up to 3 minutes), the game server (players are saved and kicked), the login
+   server and the website's PHP, writes a safety dump of the database
    as they left it (`backups/pre-restore-<time>.sql.gz`), replaces the database, checks every table is there, ends the
    game login sessions and the Lunaris Client's remembered devices of the backup (so nothing a player ended since comes
    back: every remembered device logs in with its password once) and starts everything again. Players can log in as
    soon as Canary is up: to check a few characters first, turn on maintenance
    mode in `config.lua` before the restore and off after the check (`deploy/LAUNCH-DAY.md`: 0.1 closes, 0.2 opens, F3
-   is a rollback in that order).
-4. If the safety dump fails, nothing is changed and everything is started again. If a later step fails, everything
-   stays stopped and it prints the command that puts the safety dump back.
+   is a rollback in that order). Then check `sudo tibiaot status` (the game, the login server) and
+   `sudo tibiaot health` (the website too). One restore or drill runs at a time: a restore started beside another one
+   refuses to start; the Monday drill waits.
+4. Nothing is changed, and the restore ends before the database, when a service does not stop, a cron job still runs
+   after 3 minutes, or a stopped service runs again (another terminal, a package update): it prints what it had
+   stopped already (check the services before you try again). Stopped by Ctrl-C or a dropped session before that
+   point, it starts again what it had stopped. If the safety dump fails, nothing is changed and everything is started
+   again. If a later step fails (or the restore is stopped then), everything stays stopped and it prints the command
+   that puts the safety dump back. A service systemd refuses to start is named (`journalctl -u <name>`), the others
+   are still started, and the restore ends without "Done".
+   **A restore that did not finish** leaves `backups/restore-unfinished` (its safety dump). Until a restore finishes,
+   every message names that dump as the way back, and the restore never starts the game or the website on the
+   half-restored database (not even when a later safety dump fails). A restore started while that file exists and the
+   game server runs (started by hand, or by a reboot) refuses: the file may be stale, so you decide first. Delete the
+   file only if the database is whole.
 5. If the VPS itself is lost: on the new VPS (a) run `install.sh` as for a first install (it stops at "Game login
    key": the clients' key is in the backups, (c) brings it back); (b) put the key from your
    password manager into `/etc/tibiaot/offsite.key`, set up rclone (Backups, step 2) and download the newest
