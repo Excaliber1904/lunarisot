@@ -440,14 +440,22 @@ function Player:onMoveCreature(creature, fromPosition, toPosition)
 	return true
 end
 
-local function hasPendingReport(playerGuid, targetName, reportType)
-	local player = Player(playerGuid)
-	if not player then
-		return false
+-- LunarisOT (the Lua fixes chat, 2026-10-16; engine chat M's finding (213), Astra 03's (2)): the report's file, or nil
+-- for a target that is not a character name. The target name the client sends went into the path unchecked (on Windows
+-- "..\" left reports/players, everywhere a NUL byte ended the path early), and the "already reported" check asked
+-- Player(guid), which is nil (a guid is no creature id), and looked for the name with "_" while the file was written
+-- with spaces: it never matched. Now one path for both, from letters and spaces only (the name rules), 29 at most.
+-- (Canary 3.6.1 never reads the client's report packet, 0xF2, so this runs only once an engine change reads it.)
+local function reportPath(player, targetName, reportType)
+	if type(targetName) ~= "string" or #targetName > 29 or not targetName:match("^%a[%a ]*%a$") or type(reportType) ~= "number" then
+		return nil
 	end
 	local name = player:getName():gsub("%s+", "_")
-	FS.mkdir_p(string.format("%s/reports/players/%s", CORE_DIRECTORY, name))
-	local file = io.open(string.format("%s/reports/players/%s-%s-%d.txt", CORE_DIRECTORY, name, targetName, reportType), "r")
+	return string.format("%s/reports/players/%s-%s-%d.txt", CORE_DIRECTORY, name, (targetName:gsub("%s+", "_")), reportType)
+end
+
+local function hasPendingReport(path)
+	local file = io.open(path, "r")
 	if file then
 		io.close(file)
 		return true
@@ -457,29 +465,35 @@ end
 
 function Player:onReportRuleViolation(targetName, reportType, reportReason, comment, translation)
 	local name = self:getName()
-	if hasPendingReport(self:getGuid(), targetName, reportType) then
+	local path = reportPath(self, targetName, reportType)
+	if not path then
+		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "There was an error when processing your report, please contact a gamemaster.")
+		return
+	end
+	FS.mkdir_p(string.format("%s/reports/players", CORE_DIRECTORY))
+	if hasPendingReport(path) then
 		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your report is being processed.")
 		return
 	end
 
-	local file = io.open(string.format("%s/reports/players/%s-%s-%d.txt", CORE_DIRECTORY, name, targetName, reportType), "a")
+	local file = io.open(path, "a")
 	if not file then
 		self:sendTextMessage(MESSAGE_EVENT_ADVANCE, "There was an error when processing your report, please contact a gamemaster.")
 		return
 	end
 
-	io.output(file)
-	io.write("------------------------------\n")
-	io.write("Reported by: " .. name .. "\n")
-	io.write("Target: " .. targetName .. "\n")
-	io.write("Type: " .. reportType .. "\n")
-	io.write("Reason: " .. reportReason .. "\n")
-	io.write("Comment: " .. comment .. "\n")
+	-- (written to the file itself: io.output(file) left Lua's default output on a closed file)
+	file:write("------------------------------\n")
+	file:write("Reported by: " .. name .. "\n")
+	file:write("Target: " .. targetName .. "\n")
+	file:write("Type: " .. reportType .. "\n")
+	file:write("Reason: " .. tostring(reportReason) .. "\n")
+	file:write("Comment: " .. tostring(comment) .. "\n")
 	if reportType ~= REPORT_TYPE_BOT then
-		io.write("Translation: " .. translation .. "\n")
+		file:write("Translation: " .. tostring(translation) .. "\n")
 	end
-	io.write("------------------------------\n")
-	io.close(file)
+	file:write("------------------------------\n")
+	file:close()
 	self:sendTextMessage(
 		MESSAGE_EVENT_ADVANCE,
 		string.format(

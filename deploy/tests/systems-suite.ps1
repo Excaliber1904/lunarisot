@@ -185,6 +185,8 @@ $standalone = @(
 	@{ Name = 'lf_trade_log'; File = 'lf_trade_log.php' },
 	# (no creature drops a timed worn form; the hand-outs give the plain forms; (194))
 	@{ Name = 'lf_active_items'; File = 'lf_active_items.php' },
+	# (a report's target must be a character name before a file path is made; (213))
+	@{ Name = 'lf_report_path'; File = 'lf_report_path.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
