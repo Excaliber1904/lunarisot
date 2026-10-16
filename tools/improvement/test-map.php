@@ -182,7 +182,7 @@ if ($opts['files'] !== null) {
 		if ($a['kind'] === 'source' && !$a['areas'] && !$a['tests']) echo "  no test found: none was ever committed with it, and no area rule covers it\n";
 		if (!empty($a['more'])) echo "  (and {$a['more']} more tests committed with it: --top=N)\n";
 	}
-	if ($cmds) { echo "The server-tier runs to consider (this prints; it runs nothing):\n"; foreach (array_keys($cmds) as $c) echo "  $c\n"; }
+	if ($cmds) { echo "The runs to consider (this prints; it runs nothing):\n"; foreach (array_keys($cmds) as $c) echo "  $c\n"; }
 	exit(0);
 }
 // --coverage: files our commits changed (datapack overrides, website, our tools) with no test committed beside them

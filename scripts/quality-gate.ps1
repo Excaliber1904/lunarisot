@@ -8,6 +8,9 @@
 #   ... -Only luacheck,tables   only the checks named (records, storage, quest-audit, lua-syntax, php-syntax, luacheck,
 #                           shellcheck, overrides, orphans, tables, tools-suite, offline-tests, client, facts, go)
 #   ... -ListServerTier     print what needs a server, a bot, a client or the owner, with its command; runs nothing
+#   ... -Suggest            print the server-tier tests the files in scope need (staged, -Files or -Since), from the
+#                           area rules, the tests committed with each file and the runners (tools\improvement\test-map.php);
+#                           runs nothing (the improvement loop chat, 2026-10-16)
 #   ... -All -WriteBaseline  write luacheck's and shellcheck's baselines (tools\quality-gate\*-baseline.txt) from today's
 #                           warnings: in the commit that fixes some, or after make-globals.php changed the globals
 # The checks, in order: record numbers (L25), storages, the quest audit, Lua syntax (LuaJIT), PHP syntax, luacheck,
@@ -27,7 +30,7 @@
 # The gate's own test: deploy\tests\tools_quality_gate.php (in tools-suite.ps1); after changing a check, also
 # tools\php\php.exe tools\quality-gate\mutation-check.php (each check broken on purpose: the test must fail).
 [CmdletBinding(PositionalBinding = $false)]
-param([string[]]$Files = @(), [string]$Since = '', [switch]$All, [switch]$Quick, [switch]$Go, [string[]]$Only = @(), [switch]$ListServerTier, [switch]$WriteBaseline)
+param([string[]]$Files = @(), [string]$Since = '', [switch]$All, [switch]$Quick, [switch]$Go, [string[]]$Only = @(), [switch]$ListServerTier, [switch]$WriteBaseline, [switch]$Suggest)
 $R = Split-Path -Parent $PSScriptRoot
 $php = "$R\tools\php\php.exe"
 $gate = "$R\tools\quality-gate\gate.php"
@@ -44,6 +47,7 @@ $onlyList = @($Only | ForEach-Object { $_ -split '[,;]' } | ForEach-Object { $_.
 if ($All) { $gateArgs += '--all' }
 elseif ($fileList.Count) { $gateArgs += "--files=$($fileList -join ';')" }
 elseif ($Since) { $gateArgs += "--since=$Since" }
+if ($Suggest) { $gateArgs += '--suggest' }
 if ($Quick) { $gateArgs += '--quick' }
 if ($Go) { $gateArgs += '--go' }
 if ($WriteBaseline) { if (-not $All) { throw '-WriteBaseline needs -All (a baseline is of every file)' }; $gateArgs += '--write-baseline' }

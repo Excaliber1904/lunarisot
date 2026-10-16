@@ -9,12 +9,15 @@
 // Prints PASS and FAIL lines, exit 1 on a failure. About 20 s (the quest audit's seeded run is 7 s).
 
 declare(strict_types=1);
-$ROOT = str_replace('\\', '/', dirname(__DIR__, 2));
+// (QUALITY_GATE_ROOT: the repository, when a copy of this test runs from elsewhere, as the gate's own variable)
+$ROOT = str_replace('\\', '/', getenv('QUALITY_GATE_ROOT') ?: dirname(__DIR__, 2));
 $PHP = PHP_BINARY;
 // (QUALITY_GATE_DIR: a copy of tools/quality-gate to test instead, the mutation check's; the shared files stay as they are)
 $GATEDIR = str_replace('\\', '/', getenv('QUALITY_GATE_DIR') ?: "$ROOT/tools/quality-gate");
 $GATE = "$GATEDIR/gate.php";
 $GIT = "$ROOT/tools/git/cmd/git.exe";
+// (IMPROVEMENT_TOOLS_DIR: a copy of tools/improvement to test the gate's checks of it with, before its commit)
+$IMPROVE = str_replace('\\', '/', getenv('IMPROVEMENT_TOOLS_DIR') ?: "$ROOT/tools/improvement");
 require "$GATEDIR/lib.php";
 
 $TMP = rtrim(str_replace('\\', '/', sys_get_temp_dir()), '/') . '/tools_quality_gate_' . getmypid();
@@ -217,7 +220,7 @@ put("$td/seed_check.lua", "-- the check half\n");
 put("$td/seed_glob_1.lua", "-- by the glob\n");
 $orph = put("$TMP/orphans-empty.txt", "# none\n");
 [$rc, $out] = gate(['--only=orphans', "--known=$empty", "--tests-dir=$td", "--orphans-known=$orph"]);
-check($rc === 0 && str_starts_with(line($out, 'orphans'), 'WARN orphans'), 'orphans: a test in no runner is a warning (exit 0 until R1 groups them), "WARN orphans"');
+check($rc === 1 && str_starts_with(line($out, 'orphans'), 'FAIL orphans'), 'orphans: a new test in no runner fails (the owner\'s D118), "FAIL orphans"');
 foreach (['seed_comment_only' => "a PowerShell # comment", 'seed_block_only' => 'a PowerShell <# #> block', 'seed_php_comment' => 'a PHP // comment', 'seed_php_block' => 'a PHP /* */ block'] as $seed => $where) {
 	check(preg_match('/^ +new: ' . $seed . '\.lua$/m', $out) === 1, "orphans: a test named only in $where is in no runner");
 }
@@ -238,6 +241,18 @@ check(!str_contains($out, 'new: seed_client_side.lua'), 'orphans: a test a clien
 check(str_contains($out, 'new: seed_client_side.lua'), '... and without that runner it is not');
 expectPass(gate(['--only=orphans', "--known=$empty", "--tests-dir=$td", '--orphans-known=' . put("$TMP/orphans-known.txt", "# R1\nseed_comment_only.lua | test\nseed_block_only.lua | test\nseed_php_comment.lua | test\nseed_php_block.lua | test\nseed_client_side.lua | test\nseed_tool_late.lua | test\n")]), 'orphans', 'orphans (listed as known)');
 
+// a test file git does not know yet (another chat's, not staged) is only noted; a tracked one fails (D118)
+$repoO = "$TMP/orepo";
+put("$repoO/deploy/tests/tools-suite.ps1", "\$tests = @(\n)\n");
+put("$repoO/deploy/tests/seed_tracked_orphan.lua", "-- a test\n");
+put("$repoO/deploy/tests/seed_untracked_orphan.lua", "-- a test\n");
+$gitO = fn(array $a) => proc_close(proc_open(array_merge([$GIT, '-C', $repoO, '-c', 'user.name=t', '-c', 'user.email=t@t'], $a), [0 => ['pipe', 'r'], 1 => ['file', "$TMP/git.txt", 'a'], 2 => ['file', "$TMP/git.txt", 'a']], $pp));
+$gitO(['init', '-q']);
+$gitO(['add', 'deploy/tests/tools-suite.ps1', 'deploy/tests/seed_tracked_orphan.lua']);
+$gitO(['commit', '-q', '-m', 'seed']);
+[$rc, $out] = gate(['--only=orphans', "--known=$empty", "--tests-dir=$repoO/deploy/tests", "--orphans-known=$orph", "--extra-runners=$TMP/none/*-run.ps1"]);
+check($rc === 1 && preg_match('/^ +new: seed_tracked_orphan\.lua$/m', $out) === 1, 'orphans: a tracked test in no runner fails');
+check(!preg_match('/new: seed_untracked_orphan/', $out) && preg_match('/note: not in git yet.*seed_untracked_orphan\.lua/', $out) === 1, '... and one git does not know yet is only noted');
 // ---- 10. tables: a missing cell and two rows on one line; pipes in code spans and escaped pipes do not split
 $md = "# t\n\n| A | B | C |\n|---|---|---|\n| ok | `a|b` | x \\| y |\n| short | one |\n| r1 | b | c | | r2 | b | c |\n";
 $r = gate(['--only=tables', "--known=$empty", '--tables=' . put("$TMP/t.md", $md)]);
@@ -254,11 +269,21 @@ expectPass(gate(['--only=tools-suite', "--known=$empty", '--tools-suite=' . put(
 // ---- 12. the offline tests (stand-ins with the real names, one failing)
 $names = ['p5_name_corpus', 'p5_name_rules_game', 'p3_daily_boosts_rules', 'qs_scan_fixes', 'p5_password_mails', 'release_datapack_test'];
 foreach ($names as $n) put("$TMP/off/$n.php", "<?php echo \"ok\\n\";\n");
+$ssNone = put("$TMP/ss-none.ps1", "\$standalone = @(
+)
+");
 put("$TMP/off/p5_name_rules_game.php", "<?php echo \"FAIL seeded\\n\"; exit(1);\n");
-expectFail(gate(['--only=offline-tests', "--known=$empty", "--offline-tests-dir=$TMP/off"]), 'offline-tests', 'p5_name_rules_game', 'offline-tests');
+expectFail(gate(['--only=offline-tests', "--known=$empty", "--offline-tests-dir=$TMP/off", "--systems-suite=$ssNone"]), 'offline-tests', 'p5_name_rules_game', 'offline-tests');
 put("$TMP/off/p5_name_rules_game.php", "<?php echo \"ok\\n\";\n");
-expectPass(gate(['--only=offline-tests', "--known=$empty", "--offline-tests-dir=$TMP/off"]), 'offline-tests', 'offline-tests');
+expectPass(gate(['--only=offline-tests', "--known=$empty", "--offline-tests-dir=$TMP/off", "--systems-suite=$ssNone"]), 'offline-tests', 'offline-tests');
 
+// systems-suite.ps1's stand-alone PHP tests run too (the owner's D118); a commented entry does not
+put("$TMP/off/seed_standalone.php", "<?php echo \"FAIL seeded\\n\"; exit(1);\n");
+$ssSeed = put("$TMP/ss-seed.ps1", "\$standalone = @(\n\t@{ Name = 'seed_standalone'; File = 'seed_standalone.php' },\n\t# @{ Name = 'seed_commented'; File = 'seed_commented.php' },\n\t@{ Name = 'seed_ps1'; File = 'seed_ps1.ps1' }\n)\n");
+expectFail(gate(['--only=offline-tests', "--known=$empty", "--offline-tests-dir=$TMP/off", "--systems-suite=$ssSeed"]), 'offline-tests', 'seed_standalone', "offline-tests (systems-suite's stand-alone PHP tests)");
+put("$TMP/off/seed_standalone.php", "<?php echo \"ok\\n\";\n");
+[$rc, $out] = gate(['--only=offline-tests', "--known=$empty", "--offline-tests-dir=$TMP/off", "--systems-suite=$ssSeed"]);
+check($rc === 0 && str_contains($out, '7 tests'), "offline-tests: the six and the suite's one PHP entry, not its commented or .ps1 ones (7 tests)");
 // ---- 13. the client's checks: skipped without a client copy; a stand-in check that fails
 [$rc, $out] = gate(['--only=client', "--known=$empty", "--client-copy=$TMP/no-client"]);
 check($rc === 0 && str_starts_with(line($out, 'client'), 'SKIP client'), 'client: no client copy, "SKIP client"');
@@ -281,6 +306,36 @@ put("$TMP/gomod/seed_test.go", "package seed\n\nimport \"testing\"\n\nfunc TestS
 expectFail(gate(['--only=go', "--known=$empty", "--go-module=$TMP/gomod"]), 'go', 'module', 'go');
 put("$TMP/gomod/seed_test.go", "package seed\n\nimport \"testing\"\n\nfunc TestSeed(t *testing.T) {}\n");
 expectPass(gate(['--only=go', "--known=$empty", "--go-module=$TMP/gomod"]), 'go', 'go');
+
+// ---- 16. prompts: a prompt file without its "**Owner:**" line (the improvement loop chat, 2026-10-16)
+$pr = "$TMP/prompts";
+$prompt = "# Prompt: a seed\n\n- **Model and effort:** Opus 5.5, **high** effort. A small tool change with a clear map.\n- **Order:** now.\n"
+	. "- **Owner:** nothing.\n\n**To start the chat, paste this** (Opus 5.5, high):\n\n```text\nYou are continuing LunarisOT (local repo C:\\Users\\svega\\TibiaOT). Read deploy/SEED-CHAT-PROMPT.md: everything below the \"---\" line is your prompt.\n```\n\n---\n\n## At the start\n\nRead.\n\n## At the end\n\nThe next chats.\n";
+put("$pr/deploy/SEED-CHAT-PROMPT.md", str_replace("- **Owner:** nothing.\n", '', $prompt));
+$pbase = put("$TMP/prompt-baseline.txt", "# none\n");
+$pargs = ['--only=prompts', "--known=$empty", "--prompt-check=$IMPROVE/prompt-check.php", "--prompt-root=$pr", "--prompt-baseline=$pbase", '--files=deploy/SEED-CHAT-PROMPT.md'];
+expectFail(gate($pargs), 'prompts', 'deploy/SEED-CHAT-PROMPT.md :: owner', 'prompts');
+put($pbase, "deploy/SEED-CHAT-PROMPT.md :: owner\n");
+expectPass(gate($pargs), 'prompts', 'prompts (a miss its baseline lists is known)');
+put($pbase, "# none\n");
+put("$pr/deploy/SEED-CHAT-PROMPT.md", $prompt);
+expectPass(gate($pargs), 'prompts', 'prompts');
+
+// ---- 17. the review queue: a count in the summary, never a failure; a broken view is an error
+$rq = put("$TMP/rq-plan.md", "## Phase 6\n\n| Task | Status | Commit | Test | Notes |\n|---|---|---|---|---|\n| Findings (a seed, 2026-09-01) | todo: (1) a review night | | | (1) **An old seeded finding** Low; a review night. |\n");
+[$rc, $out] = gate(['--only=review-queue', "--known=$empty", "--records-view=$IMPROVE/records-view.php", "--plan=$rq"]);
+check($rc === 0 && str_starts_with(line($out, 'review-queue'), 'PASS review-queue') && str_contains($out, '1 findings older than 7 days whose row names no living owner'), 'review-queue: the seeded old finding is counted, and the gate passes');
+[$rc, $out] = gate(['--only=review-queue', "--known=$empty", "--records-view=$IMPROVE/records-view.php", '--plan=' . put("$TMP/rq-none.md", "## Phase 6\n")]);
+check($rc === 0 && str_contains($out, '0 findings older than 7 days'), 'review-queue: none counted in a tracker without them');
+[$rc, $out] = gate(['--only=review-queue', "--known=$empty", '--records-view=' . put("$TMP/rv-broken.php", "<?php exit(2);\n")]);
+check($rc === 1 && str_contains($out, 'the check could not run'), 'review-queue: a view that cannot run fails the check');
+
+// ---- 18. -Suggest: the files in scope go to the test map, whose answer is printed; -All is refused; no check runs
+$tmStub = put("$TMP/tm-stub.php", "<?php echo 'STUB ', implode(' ', array_slice(\$argv, 1)), \"\\n\";\n");
+[$rc, $out] = gate(['--suggest', '--files=a.lua;b.php', "--test-map=$tmStub"]);
+check($rc === 0 && str_contains($out, 'STUB --files=a.lua;b.php') && !preg_match('/^(PASS|FAIL) /m', $out), '-Suggest: the files go to the test map, its answer is printed, and no check runs');
+[$rc, $out] = gate(['--suggest', '--all', "--test-map=$tmStub"]);
+check($rc === 2 && !str_contains($out, 'STUB'), '-Suggest: -All is refused (exit 2)');
 
 // ---- the known list over a whole check: an unseen line is reported "gone"
 [$rc, $out] = gate(['--only=tables', '--known=' . put("$TMP/known-gone.txt", "tables nowhere.md :: x :: 1 of 2 cells | fixed long ago\n"), '--tables=' . put("$TMP/t3.md", "| A |\n|---|\n| a |\n")]);

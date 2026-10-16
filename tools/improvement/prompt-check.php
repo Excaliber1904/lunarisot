@@ -5,7 +5,8 @@
 //   tools\php\php.exe tools\improvement\prompt-check.php --files=a.md;b.md  these files: exit 1 if one misses a required part
 //   ... --baseline=<file>   with --files: a part a file misses that the baseline lists for it is known (exit 0)
 //   ... --write-baseline=<file>   write today's misses of every prompt file (a baseline only shrinks)
-// A prompt file: deploy/*PROMPT*.md, deploy/playtest-fixes/*.md and deploy/quest-chats/*.md, but their README, LANES and
+//   ... --keys          also one line "KEY <file> :: <part>" per required part missed (the quality gate's check "prompts")
+// A baseline line is "<file> :: <part>", the gate's baseline form (a tab also separates them). A prompt file: deploy/*PROMPT*.md, deploy/playtest-fixes/*.md and deploy/quest-chats/*.md, but their README, LANES and
 // BATCH-RULES (rules, not prompts). The parts (required unless marked "warn"):
 //   title     the first line is "# Prompt..."
 //   model     a "**Model and effort:**" line naming the model (Opus 5.5 or Fable 5.1) and the effort (low, medium, high,
@@ -25,11 +26,13 @@ $root = getenv('PROMPT_CHECK_ROOT') ?: dirname(__DIR__, 2);
 $files = null;
 $baselineFile = null;
 $writeBaseline = null;
+$keys = false;
 foreach (array_slice($argv, 1) as $a) {
 	if (preg_match('/^--files=(.*)$/', $a, $m)) $files = array_values(array_filter(array_map('trim', preg_split('/[;,]/', $m[1]))));
 	elseif (preg_match('/^--baseline=(.+)$/', $a, $m)) $baselineFile = $m[1];
 	elseif (preg_match('/^--write-baseline=(.+)$/', $a, $m)) $writeBaseline = $m[1];
-	else { fwrite(STDERR, "usage: prompt-check.php [--files=a;b] [--baseline=f] [--write-baseline=f]\n"); exit(2); }
+	elseif ($a === '--keys') $keys = true;
+	else { fwrite(STDERR, "usage: prompt-check.php [--files=a;b] [--baseline=f] [--write-baseline=f] [--keys]\n"); exit(2); }
 }
 
 function pcIsPrompt(string $rel): bool
@@ -115,7 +118,7 @@ if ($baselineFile && is_file($baselineFile)) {
 	foreach (file($baselineFile, FILE_IGNORE_NEW_LINES) as $l) {
 		$l = trim($l);
 		if ($l === '' || $l[0] === '#') continue;
-		[$f, $p] = array_pad(explode("\t", $l), 2, '');
+		[$f, $p] = array_pad(preg_split('/\s+::\s+|\t/', $l, 2), 2, '');
 		$base[str_replace('\\', '/', $f)][$p] = true;
 	}
 }
@@ -133,14 +136,15 @@ foreach ($list as $rel) {
 	$new = array_diff_key($req, $base[$rel] ?? []);
 	if (!$req) $passed++;
 	if ($files !== null && $new) $bad++;
+	if ($keys) foreach (array_keys($req) as $p) $out[] = "KEY $rel :: $p";
 	if ($miss) {
 		$out[] = ($new && $files !== null ? 'FAIL ' : ($req ? 'miss ' : 'warn ')) . $rel;
 		foreach ($miss as $p => $msg) $out[] = "    $p: $msg" . (isset($base[$rel][$p]) ? ' (known)' : '');
 	}
 }
 if ($writeBaseline) {
-	$w = ["# The prompt lint's baseline: the parts each prompt file missed when it was written (tools/improvement/prompt-check.php).", '# It only shrinks: a prompt that gains a part loses its line. New prompt files are not listed.'];
-	foreach ($list as $rel) foreach (array_keys(array_diff_key(pcCheck((string)file_get_contents("$root/$rel"), $rel), array_flip($warnOnly))) as $p) $w[] = "$rel\t$p";
+	$w = ["# The prompt lint's baseline: the parts each prompt file missed when it was written (tools/improvement/prompt-check.php).", '# It only shrinks: a prompt that gains a part loses its line. New prompt files are not listed. "<file> :: <part>".'];
+	foreach ($list as $rel) foreach (array_keys(array_diff_key(pcCheck((string)file_get_contents("$root/$rel"), $rel), array_flip($warnOnly))) as $p) $w[] = "$rel :: $p";
 	file_put_contents($writeBaseline, implode("\n", $w) . "\n");
 }
 echo implode("\n", $out) . ($out ? "\n" : '');

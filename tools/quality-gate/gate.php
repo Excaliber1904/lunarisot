@@ -2,7 +2,8 @@
 // The quality gate's offline tier (CLAUDE.md section 5; deploy/QUALITY-GATE-CHAT-PROMPT.md part A). Started by
 // scripts/quality-gate.ps1, which makes the stamped folder; see that script's header for what it checks and never does.
 //   php tools\quality-gate\gate.php --out=<logs\quality-gate-stamp> [--files=a;b] [--since=<commit>] [--all] [--quick]
-//       [--go] [--only=<check,check>] [--list-server-tier]
+//       [--go] [--only=<check,check>] [--list-server-tier] [--suggest]
+//   --suggest: print the server-tier tests the files in scope need (tools/improvement/test-map.php), run nothing
 // Options for the gate's own test (deploy/tests/tools_quality_gate.php), which points a check at seeded inputs:
 //   --known=<file> --orphans-known=<file> --tests-dir=<dir> --tables=<a.md;b.md> --overrides=<dir> --server=<dir>
 //   --no-index (the overrides check skips git's index) --repo=<dir> (the overrides check reads that repository's index)
@@ -10,6 +11,8 @@
 //   --quest-audit-baseline=<file> --mapaudit-dir=<dir> --luacheck-any (every .lua in scope is datapack Lua)
 //   --tools-suite=<ps1> --offline-tests-dir=<dir> --client-dir=<dir> (holds check-lua.ps1, check-styles.ps1,
 //   feasibility\...) --client-copy=<dir> --facts=<php> --go-module=<dir> (one module's go test instead of ours)
+//   --prompt-check=<php> --prompt-root=<dir> --prompt-baseline=<file> --records-view=<php> --test-map=<php>
+//   (the improvement loop's tools, tools/improvement/: a copy, or a fixture's folder)
 // It writes only into --out. Exit 0: no new failure; 1: a new failure (each named); 2: the gate itself could not run.
 
 declare(strict_types=1);
@@ -20,7 +23,8 @@ $ROOT = str_replace('\\', '/', getenv('QUALITY_GATE_ROOT') ?: dirname(__DIR__, 2
 $opts = getopt('', ['out:', 'files:', 'since:', 'all', 'quick', 'go', 'only:', 'list-server-tier', 'known:', 'orphans-known:',
 	'tests-dir:', 'tables:', 'overrides:', 'server:', 'no-index', 'repo:', 'plan:', 'lessons:', 'luacheck-baseline:', 'storage-lib:',
 	'storage-dirs:', 'quest-audit-baseline:', 'mapaudit-dir:', 'luacheck-any', 'tools-suite:', 'offline-tests-dir:', 'client-dir:',
-	'client-copy:', 'facts:', 'go-module:', 'luacheck-config:', 'shellcheck-baseline:', 'write-baseline', 'extra-runners:']);
+	'client-copy:', 'facts:', 'go-module:', 'luacheck-config:', 'shellcheck-baseline:', 'write-baseline', 'extra-runners:',
+	'suggest', 'test-map:', 'prompt-check:', 'prompt-root:', 'prompt-baseline:', 'records-view:', 'systems-suite:']);
 
 $PHP = "$ROOT/tools/php/php.exe";
 $GIT = "$ROOT/tools/git/cmd/git.exe";
@@ -182,6 +186,21 @@ function qgWalk(string $dir, string $ext): array
 	}
 	sort($out);
 	return $out;
+}
+
+// ------------------------------------------------------------------------------------------------ -Suggest
+// Which server-tier tests the files in scope need (the improvement loop chat, 2026-10-16; lesson L09: a shared hot path
+// runs its area's regression): tools/improvement/test-map.php prints them, from the area rules, the tests committed
+// with each file and the runners as they are now. It prints only; it runs no test and no check.
+if (isset($opts['suggest'])) {
+	if ($FILES === null) { fwrite(STDERR, "gate.php: -Suggest takes the staged files, -Files or -Since, not -All\n"); exit(2); }
+	if (!$FILES) { echo "-Suggest: no file in scope\n"; exit(0); }
+	$f = "$OUT/suggest.txt";
+	$rc = qgRun([$PHP, qgAbs($opts['test-map'] ?? 'tools/improvement/test-map.php'), '--files=' . implode(';', $FILES)], $f);
+	$text = (string)file_get_contents($f);
+	echo "Server-tier tests for $scopeLabel (scripts/quality-gate.ps1 -Suggest; it runs none):\n\n$text";
+	foreach ($NOTES as $n) echo "NOTE $n\n";
+	exit($rc === 0 ? 0 : 2);
 }
 
 // ------------------------------------------------------------------------------------------------ the checks
@@ -458,8 +477,11 @@ $CHECKS['overrides'] = ['quick' => true, 'title' => 'overrides equal their serve
 	return ['items' => $items, 'summary' => implode(', ', $log) . ($outside ? ', ' . count($outside) . ' outside the scope differ (noted)' : ''), 'error' => null, 'full' => true, 'notes' => $notes];
 }];
 
-// lesson L06, CLAUDE.md section 4: a test that no runner calls stops protecting us (a warning until R1 groups them)
-$CHECKS['orphans'] = ['quick' => true, 'level' => 'warn', 'title' => 'tests named by a runner (L06; a warning until R1)', 'fn' => function (string $o) use ($ROOT, $opts) {
+// lesson L06, CLAUDE.md section 4: a test that no runner calls stops protecting us. Since the owner's D118 (2026-10-16)
+// a new one fails (it was a warning until R1 grouped them); known-orphans.txt holds the old ones and only shrinks. A
+// test file git does not know yet (another chat's work in progress, not staged) is only noted, so it cannot block the
+// other chats' commits; it fails the commit that stages it.
+$CHECKS['orphans'] = ['quick' => true, 'title' => 'tests named by a runner (L06, L55; a new test needs one: D118)', 'fn' => function (string $o) use ($ROOT, $GIT, $opts) {
 	$dir = qgAbs($opts['tests-dir'] ?? 'deploy/tests');
 	$runners = array_map(fn($n) => "$dir/$n", ['run.ps1', 'tools-suite.ps1', 'website-suite.ps1', 'engine-suite.ps1', 'systems-suite.ps1', 'login-suite.ps1', 'release-suite.ps1', 'quest-regression.ps1', 'npc-regression.ps1']);
 	// the gate is a runner too (its offline tests), and so are the Lunaris Client's runners, their deep-test scenes and the
@@ -469,20 +491,31 @@ $CHECKS['orphans'] = ['quick' => true, 'level' => 'warn', 'title' => 'tests name
 		: ['deploy/ltc/feasibility/*-run.ps1', 'deploy/ltc/feasibility/run.ps1', 'deploy/ltc/feasibility/deep_test/*.lua', 'deploy/maps/*/tour/run-tour.ps1'];
 	foreach ($extra as $pattern) foreach (glob(qgAbs($pattern)) ?: [] as $f) $runners[] = str_replace('\\', '/', $f);
 	$scan = qgOrphanScan($dir, $runners);
+	// the files git knows (tracked or staged); in a folder git tracks nothing of (the gate's own test: outside any
+	// repository, or under the ignored logs\ when the gate runs the test) every file counts
+	[$rcLs, $ls] = qgCapture([$GIT, '-C', $dir, 'ls-files', '--', '.']);
+	$lsList = $rcLs === 0 ? qgLines($ls) : [];
+	$known = $lsList ? array_flip(array_map('strtolower', $lsList)) : null;
 	$items = [];
 	$lines = [];
+	$untracked = [];
 	foreach ($scan as $f => $x) {
 		if ($x['reached'] || $x['kind'] === 'tool') continue; // (a tool says so in its header: R1, 2026-10-16)
+		if ($known !== null && !isset($known[strtolower($f)])) { $untracked[] = $f; $lines[] = "$f\t{$x['kind']}\tnot in git yet"; continue; }
 		$items[] = $f;
 		$lines[] = "$f\t{$x['kind']}";
 	}
 	file_put_contents($o, implode("\n", $lines) . "\n");
-	return ['items' => $items, 'summary' => count($scan) . ' files, ' . count($items) . ' in no runner', 'error' => null, 'full' => true, 'known' => $opts['orphans-known'] ?? "$ROOT/tools/quality-gate/known-orphans.txt"];
+	$notes = $untracked ? ['not in git yet, so not counted until a commit stages them (another chat\'s work in progress?): ' . implode(', ', $untracked)] : [];
+	return ['items' => $items, 'summary' => count($scan) . ' files, ' . count($items) . ' in no runner', 'error' => null, 'full' => true, 'notes' => $notes,
+		'known' => $opts['orphans-known'] ?? "$ROOT/tools/quality-gate/known-orphans.txt"];
 }];
 
 // lesson L22: a table row keeps its header's cell count
 $CHECKS['tables'] = ['quick' => true, 'title' => "the records' tables keep their shape (L22)", 'fn' => function (string $o) use ($opts) {
 	$files = isset($opts['tables']) ? array_filter(explode(';', $opts['tables'])) : ['deploy/LAUNCH-PLAN.md', 'deploy/PATCHES.md', 'deploy/LESSONS.md', 'deploy/TEAM-BOARD.md'];
+	// and the monthly files old rows move to (the owner's D117, 2026-10-16: deploy/records/)
+	if (!isset($opts['tables'])) foreach (glob(qgAbs('deploy/records') . '/*.md') ?: [] as $f) $files[] = qgRel($f);
 	$items = [];
 	$log = [];
 	foreach ($files as $f) {
@@ -511,6 +544,13 @@ $CHECKS['tools-suite'] = ['quick' => false, 'early' => true, 'title' => 'tools-s
 $CHECKS['offline-tests'] = ['quick' => false, 'title' => 'the offline tests in no other runner', 'fn' => function (string $o) use ($PHP, $opts) {
 	$tests = ['p5_name_corpus', 'p5_name_rules_game', 'p3_daily_boosts_rules', 'qs_scan_fixes', 'p5_password_mails', 'release_datapack_test'];
 	$dir = qgAbs($opts['offline-tests-dir'] ?? 'deploy/tests');
+	// and systems-suite.ps1's stand-alone PHP tests, which need no server either (the owner's D118, 2026-10-16: the
+	// quality backlog chats' tests for L01, L05, L14, L17, L60, L70, L84-L86 ran only when someone ran the server suite;
+	// about 5 s together), read from its $standalone list as it is now
+	$ssSrc = (string)@file_get_contents(qgAbs($opts['systems-suite'] ?? 'deploy/tests/systems-suite.ps1'));
+	if (preg_match('/^\$standalone\s*=\s*@\((.*?)^\)/ms', $ssSrc, $blk) && preg_match_all("/File\s*=\s*'([A-Za-z0-9_.\-]+)\.php'/", qgStripComments($blk[1], 'ps1'), $mm)) {
+		foreach ($mm[1] as $n) if (!in_array($n, $tests, true)) $tests[] = $n;
+	}
 	$items = [];
 	$log = [];
 	foreach ($tests as $t) {
@@ -557,6 +597,40 @@ $CHECKS['facts'] = ['quick' => true, 'title' => 'marketing facts (check-facts.ph
 	if ($rc !== 0 && !$items) $items[] = "check-facts exit $rc";
 	$warn = preg_match_all('/^\s*WARN\b/m', $text);
 	return ['items' => $items, 'summary' => ($rc === 0 ? 'PASS' : 'FAIL') . ", $warn WARN", 'error' => null, 'full' => true];
+}];
+
+// a chat's prompt file has what a new chat needs (the improvement loop chat, 2026-10-16; memory chat-prompt-kickoff):
+// tools/improvement/prompt-check.php on the prompt files in scope; the 79 prompts of 2026-10-16 keep their misses in
+// its baseline (they only shrink), so a new prompt, or a part an old one loses, fails
+$CHECKS['prompts'] = ['quick' => true, 'title' => "chat prompts' parts (prompt-check.php)", 'fn' => function (string $o) use ($PHP, $opts) {
+	global $FILES;
+	$cmd = [$PHP, qgAbs($opts['prompt-check'] ?? 'tools/improvement/prompt-check.php'), '--keys'];
+	if ($FILES !== null) {
+		$base = isset($opts['prompt-root']) ? qgAbs($opts['prompt-root']) : null;
+		$md = array_values(array_filter($FILES, fn($f) => preg_match('/\.md$/i', $f) && is_file($base !== null ? "$base/$f" : qgAbs($f))));
+		if (!$md) { file_put_contents($o, "no prompt file in scope\n"); return ['items' => [], 'summary' => 'no prompt file in scope', 'error' => null, 'full' => false]; }
+		$cmd[] = '--files=' . implode(';', $md);
+	}
+	$rc = qgRun($cmd, $o, null, isset($opts['prompt-root']) ? ['PROMPT_CHECK_ROOT' => qgAbs($opts['prompt-root'])] : []);
+	$text = (string)file_get_contents($o);
+	if ($rc > 1) return ['items' => [], 'summary' => '', 'error' => "prompt-check exit $rc: " . implode(' / ', array_slice(qgLines($text), -3)), 'full' => true];
+	$items = [];
+	foreach (qgLines($text) as $l) if (preg_match('/^KEY (.+)$/', $l, $m)) $items[] = $m[1];
+	$sum = preg_match('/^prompt-check: (\d+ prompt files?, \d+ with every required part)/m', $text, $m) ? $m[1] : '';
+	return ['items' => $items, 'summary' => $sum, 'error' => null, 'full' => $FILES === null,
+		'baseline' => qgAbs($opts['prompt-baseline'] ?? 'tools/improvement/prompt-check-baseline.txt')];
+}];
+
+// the review queue (the owner's D115, 2026-10-16): open findings older than 7 days with no living owner, for the weekly
+// review chat (deploy/QUALITY-REVIEW-CHAT-PROMPT.md). A note in the summary, never a failure.
+$CHECKS['review-queue'] = ['quick' => true, 'title' => 'the review queue (records-view.php --stale; the weekly review takes it)', 'fn' => function (string $o) use ($PHP, $opts) {
+	$cmd = [$PHP, qgAbs($opts['records-view'] ?? 'tools/improvement/records-view.php'), '--stale', '--count'];
+	if (isset($opts['plan'])) $cmd[] = '--plan=' . $opts['plan'];
+	$rc = qgRun($cmd, $o);
+	$text = (string)file_get_contents($o);
+	if ($rc !== 0) return ['items' => [], 'summary' => '', 'error' => "records-view exit $rc: " . implode(' / ', array_slice(qgLines($text), -2)), 'full' => true];
+	$sum = preg_match('/^review queue: (\d+) open findings older than (\d+) days/m', $text, $m) ? "$m[1] findings older than $m[2] days whose row names no living owner" : 'no count';
+	return ['items' => [], 'summary' => $sum, 'error' => null, 'full' => true];
 }];
 
 $CHECKS['go'] = ['quick' => false, 'go' => true, 'title' => "Go tests (the login server, boss-sprites) in scratch copies", 'fn' => function (string $o) use ($ROOT, $OUT, $GO, $opts) {

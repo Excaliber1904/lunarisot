@@ -191,6 +191,26 @@ $m = mutant($rv, "\$done = \$x[1][0] !== '' || \$x[3][0] !== '' || \$x[4][0] !==
 [$c, $o] = run([$php, $m, '--findings', "--plan=$tmp/plan/LAUNCH-PLAN.md"]);
 check(strpos($o, 'A struck finding') !== false, 'records-view: the struck-finding check is what hides it (a copy without it shows it)');
 
+// the review queue (--stale): an old item with a vague owner or none is listed; a named chat, a later dated line that
+// settles it, a young row and a struck item are not
+$q = "## Phase 6\n\n| Task | Status | Commit | Test | Notes |\n|---|---|---|---|---|\n"
+	. "| Findings (an old chat, 2026-09-20) | todo: (1) a review night; (2) the Lua fixes chat; (3), (4) a later chat *2026-10-16, a dated line: (4) won't fix: a note.* | | | (1) **Vague one**. (2) **Named one**. (3) **Later one**. (4) **Settled one**. (5) **No owner at all** Low; a Lua chat. ~~(6) **Struck one**~~ done. (7) **Its own owner** Medium; the passwords chat. |\n"
+	. "| Findings (a young chat, 2026-10-15) | todo: (1) a review night | | | (1) **Young one**. |\n";
+put("$tmp/stale/LAUNCH-PLAN.md", $q);
+[$c, $o] = run([$php, $rv, '--stale', "--plan=$tmp/stale/LAUNCH-PLAN.md", '--today=2026-10-16']);
+check($c === 0 && strpos($o, '(1) Vague one') !== false && strpos($o, '(3) Later one') !== false && strpos($o, '(5) No owner at all') !== false, 'records-view --stale: old items with a vague owner are listed');
+check(strpos($o, 'Named one') === false && strpos($o, 'Settled one') === false && strpos($o, 'Struck one') === false && strpos($o, 'Its own owner') === false, 'records-view --stale: a named chat, a later "won\'t fix", a struck item and an item\'s own owner are not');
+check(strpos($o, 'Young one') === false && strpos($o, 'review queue: 3 open findings older than 7 days') !== false, 'records-view --stale: a row younger than 7 days waits, and the count is 3');
+[$c, $o] = run([$php, $rv, '--stale', '--count', "--plan=$tmp/stale/LAUNCH-PLAN.md", '--today=2026-10-16']);
+check(trim($o) === 'review queue: 3 open findings older than 7 days whose tracker row names no living owner (tools\php\php.exe tools\improvement\records-view.php --stale)', 'records-view --stale --count: the count line only');
+// L31: with the vague-owner test gone (a copy), nothing is listed
+$m = mutant($rv, "return \$owner === '' || (bool)preg_match(", "return \$owner === '' && (bool)preg_match(");
+[$c, $o] = run([$php, $m, '--stale', "--plan=$tmp/stale/LAUNCH-PLAN.md", '--today=2026-10-16']);
+check(strpos($o, 'Vague one') === false, 'records-view --stale: the vague-owner test is what lists them (a copy without it misses them)');
+$m = mutant($rv, '$owner = $own[$num];', "\$owner = 'the owner';");
+[$c, $o] = run([$php, $m, '--stale', "--plan=$tmp/stale/LAUNCH-PLAN.md", '--today=2026-10-16']);
+check(strpos($o, 'Vague one') === false, "records-view --stale: the status cell's owner is what is read (a copy that ignores it misses the vague one)");
+
 // ------------------------------------------------------------------------------------- the records' dry-run split
 $rs = "$dir/records-split.php";
 $rows = '';
@@ -280,6 +300,27 @@ check(strpos($o2, 'zz1_walk.lua') !== false && strpos($o, 'zz1_walk.lua (2') ===
 $m = mutant($tm, "if (!\$commit || count(\$commit) > \$opts['max-commit'])", 'if (!$commit)');
 [$c, $o] = run([$php, $m, '--files=website/pages/x.php', '--top=50'], $env);
 check($c === 0, 'test-map: a copy without the commit-size limit still runs (the limit only drops sweeps)');
+
+// --------------------------------------------------------------------- the Grep hook (the owner's D118, lesson L19)
+$gg = "$dir/grep-server-guard.php";
+$hook = function (array $payload, ?string $file = null) use ($php, $gg, $R): string {
+	$p = proc_open([$php, $file ?? $gg], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, array_merge(getenv(), ['GREP_GUARD_REPO' => $R]));
+	fwrite($pipes[0], json_encode($payload));
+	fclose($pipes[0]);
+	$o = stream_get_contents($pipes[1]);
+	fclose($pipes[1]);
+	fclose($pipes[2]);
+	proc_close($p);
+	return $o;
+};
+$deny = fn(string $o) => strpos($o, '"permissionDecision":"deny"') !== false;
+$at = fn(string $path) => ['tool_name' => 'Grep', 'cwd' => $R, 'tool_input' => ['pattern' => 'x', 'path' => $path]];
+check($deny($hook($at("$R/server"))) && $deny($hook($at('server'))) && $deny($hook($at('server\\'))) && $deny($hook($at("$R/deploy/../server"))), 'grep-server-guard: a Grep rooted at server (absolute, relative, a trailing slash, through ..) is refused');
+check(!$deny($hook($at("$R/server/data"))) && !$deny($hook($at("$R/server2"))) && !$deny($hook(['tool_name' => 'Grep', 'cwd' => $R, 'tool_input' => ['pattern' => 'x']])), 'grep-server-guard: server\\data, server2 and the repository root pass');
+check(!$deny($hook(['tool_name' => 'Read', 'tool_input' => ['file_path' => "$R/server"]])), 'grep-server-guard: another tool passes');
+check(strpos($hook($at('server')), 'server\\\\data and server\\\\data-otservbr-global') !== false, 'grep-server-guard: the refusal says what to search instead');
+$m = mutant($gg, 'if ($p !== "$repo/server") exit(0);', 'exit(0);');
+check(!$deny($hook($at('server'), $m)), 'grep-server-guard: the path test is what refuses (a copy without it passes everything)');
 
 printf("tools_improvement: %d passed, %d failed\n", $pass, $fail);
 echo $fail ? "VERDICT FAIL\n" : "VERDICT PASS\n";

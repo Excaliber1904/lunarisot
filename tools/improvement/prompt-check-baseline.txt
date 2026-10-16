@@ -1,145 +1,145 @@
 # The prompt lint's baseline: the parts each prompt file missed when it was written (tools/improvement/prompt-check.php).
-# It only shrinks: a prompt that gains a part loses its line. New prompt files are not listed.
-deploy/ARENA-CHAT-PROMPT.md	model
-deploy/ARENA-CHAT-PROMPT.md	order
-deploy/ARENA-CHAT-PROMPT.md	owner
-deploy/ARENA-CHAT-PROMPT.md	kickoff
-deploy/ARENA-CHAT-PROMPT.md	start
-deploy/ARENA-CHAT-PROMPT.md	handover
-deploy/CLIENT-CHAT-PROMPT.md	model
-deploy/CLIENT-CHAT-PROMPT.md	order
-deploy/CLIENT-CHAT-PROMPT.md	owner
-deploy/CLIENT-CHAT-PROMPT.md	kickoff
-deploy/CLIENT-CHAT-PROMPT.md	start
-deploy/CLIENT-CHAT-PROMPT.md	handover
-deploy/CLIENT-LAUNCH-CHAT-PROMPT.md	model
-deploy/CLIENT-LAUNCH-CHAT-PROMPT.md	order
-deploy/CLIENT-LAUNCH-CHAT-PROMPT.md	owner
-deploy/CLIENT-LAUNCH-CHAT-PROMPT.md	kickoff
-deploy/CLIENT-LAUNCH-CHAT-PROMPT.md	start
-deploy/FORGE-CHAT-PROMPT.md	model
-deploy/FORGE-CHAT-PROMPT.md	order
-deploy/FORGE-CHAT-PROMPT.md	owner
-deploy/FORGE-CHAT-PROMPT.md	kickoff
-deploy/FORGE-CHAT-PROMPT.md	start
-deploy/GAME-CONTENT-CHAT-PROMPT.md	model
-deploy/GAME-CONTENT-CHAT-PROMPT.md	order
-deploy/GAME-CONTENT-CHAT-PROMPT.md	owner
-deploy/HELPER2-CHAT-PROMPT.md	model
-deploy/HELPER2-CHAT-PROMPT.md	order
-deploy/HELPER2-CHAT-PROMPT.md	owner
-deploy/HELPER2-CHAT-PROMPT.md	kickoff
-deploy/HELPER2-CHAT-PROMPT.md	start
-deploy/LAUNCH-KIT-PROMPT.md	model
-deploy/LAUNCH-KIT-PROMPT.md	order
-deploy/LAUNCH-KIT-PROMPT.md	owner
-deploy/LAUNCH-KIT-PROMPT.md	kickoff
-deploy/LAUNCH-KIT-PROMPT.md	start
-deploy/LAUNCH-PROMPT.md	title
-deploy/LAUNCH-PROMPT.md	model
-deploy/LAUNCH-PROMPT.md	order
-deploy/LAUNCH-PROMPT.md	owner
-deploy/LAUNCH-PROMPT.md	kickoff
-deploy/LAUNCH-PROMPT.md	start
-deploy/LAUNCH-PROMPT.md	handover
-deploy/LION-SANCTUM-CHAT-PROMPT.md	model
-deploy/LION-SANCTUM-CHAT-PROMPT.md	order
-deploy/LION-SANCTUM-CHAT-PROMPT.md	owner
-deploy/LION-SANCTUM-CHAT-PROMPT.md	kickoff
-deploy/LION-SANCTUM-CHAT-PROMPT.md	start
-deploy/LION-SANCTUM-CHAT-PROMPT.md	handover
-deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md	model
-deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md	order
-deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md	owner
-deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md	kickoff
-deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md	start
-deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md	handover
-deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md	title
-deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md	model
-deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md	order
-deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md	owner
-deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md	kickoff
-deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md	start
-deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md	handover
-deploy/NAME-RULES-GAME-CHAT-PROMPT.md	model
-deploy/NAME-RULES-GAME-CHAT-PROMPT.md	order
-deploy/NAME-RULES-GAME-CHAT-PROMPT.md	owner
-deploy/NARAI-CHAT-PROMPT.md	model
-deploy/NARAI-CHAT-PROMPT.md	order
-deploy/NARAI-CHAT-PROMPT.md	owner
-deploy/NARAI-CHAT-PROMPT.md	kickoff
-deploy/NARAI-CHAT-PROMPT.md	start
-deploy/NARAI-CHAT-PROMPT.md	handover
-deploy/NPC-LOOKS-MANUAL-CHAT-PROMPT.md	order
-deploy/NPC-LOOKS-MANUAL-CHAT-PROMPT.md	owner
-deploy/OVERNIGHT-CHAT-PROMPT.md	model
-deploy/OVERNIGHT-CHAT-PROMPT.md	order
-deploy/OVERNIGHT-CHAT-PROMPT.md	owner
-deploy/OVERNIGHT-CHAT-PROMPT.md	kickoff
-deploy/OVERNIGHT-CHAT-PROMPT.md	start
-deploy/OVERNIGHT-CHAT-PROMPT.md	handover
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md	model
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md	order
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md	owner
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md	kickoff
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md	start
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md	handover
-deploy/RECONCILIATION-CHAT-PROMPT.md	model
-deploy/RECONCILIATION-CHAT-PROMPT.md	order
-deploy/RECONCILIATION-CHAT-PROMPT.md	owner
-deploy/RECONCILIATION-CHAT-PROMPT.md	handover
-deploy/SOL-STABILITY-PROMPT.md	model
-deploy/SOL-STABILITY-PROMPT.md	owner
-deploy/SOL-STABILITY-PROMPT.md	kickoff
-deploy/SOL-STABILITY-PROMPT.md	start
-deploy/SOL-STEWARD-CHAT-PROMPT.md	order
-deploy/VIP-ENGINE-CHAT-PROMPT.md	model
-deploy/VIP-ENGINE-CHAT-PROMPT.md	order
-deploy/VIP-ENGINE-CHAT-PROMPT.md	owner
-deploy/VIP-ENGINE-CHAT-PROMPT.md	handover
-deploy/VIP-ENGINE-FINDINGS-CHAT-PROMPT.md	model
-deploy/VIP-ENGINE-FINDINGS-CHAT-PROMPT.md	order
-deploy/VIP-ENGINE-FINDINGS-CHAT-PROMPT.md	owner
-deploy/VPS-DEPLOY-CHAT-PROMPT.md	title
-deploy/VPS-DEPLOY-CHAT-PROMPT.md	model
-deploy/VPS-DEPLOY-CHAT-PROMPT.md	order
-deploy/VPS-DEPLOY-CHAT-PROMPT.md	owner
-deploy/VPS-DEPLOY-CHAT-PROMPT.md	kickoff
-deploy/VPS-DEPLOY-CHAT-PROMPT.md	start
-deploy/VPS-DEPLOY-CHAT-PROMPT.md	handover
-deploy/WEBSITE-BACKGROUND-AI-PROMPT.md	model
-deploy/WEBSITE-BACKGROUND-AI-PROMPT.md	order
-deploy/WEBSITE-BACKGROUND-AI-PROMPT.md	owner
-deploy/WEBSITE-BACKGROUND-AI-PROMPT.md	kickoff
-deploy/WEBSITE-BACKGROUND-AI-PROMPT.md	start
-deploy/WEBSITE-CHAT-PROMPT.md	model
-deploy/WEBSITE-CHAT-PROMPT.md	order
-deploy/WEBSITE-CHAT-PROMPT.md	owner
-deploy/WEBSITE-CHAT-PROMPT.md	kickoff
-deploy/WEBSITE-CHAT-PROMPT.md	start
-deploy/WEBSITE-CHAT-PROMPT.md	handover
-deploy/WEBSITE-CHAT2-PROMPT.md	model
-deploy/WEBSITE-CHAT2-PROMPT.md	order
-deploy/WEBSITE-CHAT2-PROMPT.md	owner
-deploy/WEBSITE-CHAT2-PROMPT.md	kickoff
-deploy/WEBSITE-CHAT2-PROMPT.md	start
-deploy/WEBSITE-POLISH-PROMPT.md	model
-deploy/WEBSITE-POLISH-PROMPT.md	order
-deploy/WEBSITE-POLISH-PROMPT.md	owner
-deploy/WEBSITE-POLISH-PROMPT.md	kickoff
-deploy/WEBSITE-POLISH-PROMPT.md	start
-deploy/WEBSITE-POLISH-PROMPT.md	handover
-deploy/WHEEL-AND-LOGIN-ART-PROMPT.md	model
-deploy/WHEEL-AND-LOGIN-ART-PROMPT.md	order
-deploy/WHEEL-AND-LOGIN-ART-PROMPT.md	owner
-deploy/WHEEL-AND-LOGIN-ART-PROMPT.md	kickoff
-deploy/WHEEL-AND-LOGIN-ART-PROMPT.md	start
-deploy/quest-chats/C5-ALMANAC-REAL-CREATURES.md	title
-deploy/quest-chats/S1B-STEP3.md	title
-deploy/quest-chats/S1B-STEP3.md	model
-deploy/quest-chats/S1B-STEP3.md	owner
-deploy/quest-chats/S1B-STEP3.md	kickoff
-deploy/quest-chats/S1B-STEP3.md	line
-deploy/quest-chats/S1C-ANTIRRA-INTO-GAME.md	order
-deploy/quest-chats/S1E-STANDARD-CLIENT-CHECK.md	order
-deploy/quest-chats/T1-BETA-TRIAGE.md	model
+# It only shrinks: a prompt that gains a part loses its line. New prompt files are not listed. "<file> :: <part>".
+deploy/ARENA-CHAT-PROMPT.md :: model
+deploy/ARENA-CHAT-PROMPT.md :: order
+deploy/ARENA-CHAT-PROMPT.md :: owner
+deploy/ARENA-CHAT-PROMPT.md :: kickoff
+deploy/ARENA-CHAT-PROMPT.md :: start
+deploy/ARENA-CHAT-PROMPT.md :: handover
+deploy/CLIENT-CHAT-PROMPT.md :: model
+deploy/CLIENT-CHAT-PROMPT.md :: order
+deploy/CLIENT-CHAT-PROMPT.md :: owner
+deploy/CLIENT-CHAT-PROMPT.md :: kickoff
+deploy/CLIENT-CHAT-PROMPT.md :: start
+deploy/CLIENT-CHAT-PROMPT.md :: handover
+deploy/CLIENT-LAUNCH-CHAT-PROMPT.md :: model
+deploy/CLIENT-LAUNCH-CHAT-PROMPT.md :: order
+deploy/CLIENT-LAUNCH-CHAT-PROMPT.md :: owner
+deploy/CLIENT-LAUNCH-CHAT-PROMPT.md :: kickoff
+deploy/CLIENT-LAUNCH-CHAT-PROMPT.md :: start
+deploy/FORGE-CHAT-PROMPT.md :: model
+deploy/FORGE-CHAT-PROMPT.md :: order
+deploy/FORGE-CHAT-PROMPT.md :: owner
+deploy/FORGE-CHAT-PROMPT.md :: kickoff
+deploy/FORGE-CHAT-PROMPT.md :: start
+deploy/GAME-CONTENT-CHAT-PROMPT.md :: model
+deploy/GAME-CONTENT-CHAT-PROMPT.md :: order
+deploy/GAME-CONTENT-CHAT-PROMPT.md :: owner
+deploy/HELPER2-CHAT-PROMPT.md :: model
+deploy/HELPER2-CHAT-PROMPT.md :: order
+deploy/HELPER2-CHAT-PROMPT.md :: owner
+deploy/HELPER2-CHAT-PROMPT.md :: kickoff
+deploy/HELPER2-CHAT-PROMPT.md :: start
+deploy/LAUNCH-KIT-PROMPT.md :: model
+deploy/LAUNCH-KIT-PROMPT.md :: order
+deploy/LAUNCH-KIT-PROMPT.md :: owner
+deploy/LAUNCH-KIT-PROMPT.md :: kickoff
+deploy/LAUNCH-KIT-PROMPT.md :: start
+deploy/LAUNCH-PROMPT.md :: title
+deploy/LAUNCH-PROMPT.md :: model
+deploy/LAUNCH-PROMPT.md :: order
+deploy/LAUNCH-PROMPT.md :: owner
+deploy/LAUNCH-PROMPT.md :: kickoff
+deploy/LAUNCH-PROMPT.md :: start
+deploy/LAUNCH-PROMPT.md :: handover
+deploy/LION-SANCTUM-CHAT-PROMPT.md :: model
+deploy/LION-SANCTUM-CHAT-PROMPT.md :: order
+deploy/LION-SANCTUM-CHAT-PROMPT.md :: owner
+deploy/LION-SANCTUM-CHAT-PROMPT.md :: kickoff
+deploy/LION-SANCTUM-CHAT-PROMPT.md :: start
+deploy/LION-SANCTUM-CHAT-PROMPT.md :: handover
+deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md :: model
+deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md :: order
+deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md :: owner
+deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md :: kickoff
+deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md :: start
+deploy/LION-SANCTUM-FOLLOWUP-PROMPT.md :: handover
+deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md :: title
+deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md :: model
+deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md :: order
+deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md :: owner
+deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md :: kickoff
+deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md :: start
+deploy/LION-SANCTUM-OVERNIGHT-PROMPT.md :: handover
+deploy/NAME-RULES-GAME-CHAT-PROMPT.md :: model
+deploy/NAME-RULES-GAME-CHAT-PROMPT.md :: order
+deploy/NAME-RULES-GAME-CHAT-PROMPT.md :: owner
+deploy/NARAI-CHAT-PROMPT.md :: model
+deploy/NARAI-CHAT-PROMPT.md :: order
+deploy/NARAI-CHAT-PROMPT.md :: owner
+deploy/NARAI-CHAT-PROMPT.md :: kickoff
+deploy/NARAI-CHAT-PROMPT.md :: start
+deploy/NARAI-CHAT-PROMPT.md :: handover
+deploy/NPC-LOOKS-MANUAL-CHAT-PROMPT.md :: order
+deploy/NPC-LOOKS-MANUAL-CHAT-PROMPT.md :: owner
+deploy/OVERNIGHT-CHAT-PROMPT.md :: model
+deploy/OVERNIGHT-CHAT-PROMPT.md :: order
+deploy/OVERNIGHT-CHAT-PROMPT.md :: owner
+deploy/OVERNIGHT-CHAT-PROMPT.md :: kickoff
+deploy/OVERNIGHT-CHAT-PROMPT.md :: start
+deploy/OVERNIGHT-CHAT-PROMPT.md :: handover
+deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: model
+deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: order
+deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: owner
+deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: kickoff
+deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: start
+deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: handover
+deploy/RECONCILIATION-CHAT-PROMPT.md :: model
+deploy/RECONCILIATION-CHAT-PROMPT.md :: order
+deploy/RECONCILIATION-CHAT-PROMPT.md :: owner
+deploy/RECONCILIATION-CHAT-PROMPT.md :: handover
+deploy/SOL-STABILITY-PROMPT.md :: model
+deploy/SOL-STABILITY-PROMPT.md :: owner
+deploy/SOL-STABILITY-PROMPT.md :: kickoff
+deploy/SOL-STABILITY-PROMPT.md :: start
+deploy/SOL-STEWARD-CHAT-PROMPT.md :: order
+deploy/VIP-ENGINE-CHAT-PROMPT.md :: model
+deploy/VIP-ENGINE-CHAT-PROMPT.md :: order
+deploy/VIP-ENGINE-CHAT-PROMPT.md :: owner
+deploy/VIP-ENGINE-CHAT-PROMPT.md :: handover
+deploy/VIP-ENGINE-FINDINGS-CHAT-PROMPT.md :: model
+deploy/VIP-ENGINE-FINDINGS-CHAT-PROMPT.md :: order
+deploy/VIP-ENGINE-FINDINGS-CHAT-PROMPT.md :: owner
+deploy/VPS-DEPLOY-CHAT-PROMPT.md :: title
+deploy/VPS-DEPLOY-CHAT-PROMPT.md :: model
+deploy/VPS-DEPLOY-CHAT-PROMPT.md :: order
+deploy/VPS-DEPLOY-CHAT-PROMPT.md :: owner
+deploy/VPS-DEPLOY-CHAT-PROMPT.md :: kickoff
+deploy/VPS-DEPLOY-CHAT-PROMPT.md :: start
+deploy/VPS-DEPLOY-CHAT-PROMPT.md :: handover
+deploy/WEBSITE-BACKGROUND-AI-PROMPT.md :: model
+deploy/WEBSITE-BACKGROUND-AI-PROMPT.md :: order
+deploy/WEBSITE-BACKGROUND-AI-PROMPT.md :: owner
+deploy/WEBSITE-BACKGROUND-AI-PROMPT.md :: kickoff
+deploy/WEBSITE-BACKGROUND-AI-PROMPT.md :: start
+deploy/WEBSITE-CHAT-PROMPT.md :: model
+deploy/WEBSITE-CHAT-PROMPT.md :: order
+deploy/WEBSITE-CHAT-PROMPT.md :: owner
+deploy/WEBSITE-CHAT-PROMPT.md :: kickoff
+deploy/WEBSITE-CHAT-PROMPT.md :: start
+deploy/WEBSITE-CHAT-PROMPT.md :: handover
+deploy/WEBSITE-CHAT2-PROMPT.md :: model
+deploy/WEBSITE-CHAT2-PROMPT.md :: order
+deploy/WEBSITE-CHAT2-PROMPT.md :: owner
+deploy/WEBSITE-CHAT2-PROMPT.md :: kickoff
+deploy/WEBSITE-CHAT2-PROMPT.md :: start
+deploy/WEBSITE-POLISH-PROMPT.md :: model
+deploy/WEBSITE-POLISH-PROMPT.md :: order
+deploy/WEBSITE-POLISH-PROMPT.md :: owner
+deploy/WEBSITE-POLISH-PROMPT.md :: kickoff
+deploy/WEBSITE-POLISH-PROMPT.md :: start
+deploy/WEBSITE-POLISH-PROMPT.md :: handover
+deploy/WHEEL-AND-LOGIN-ART-PROMPT.md :: model
+deploy/WHEEL-AND-LOGIN-ART-PROMPT.md :: order
+deploy/WHEEL-AND-LOGIN-ART-PROMPT.md :: owner
+deploy/WHEEL-AND-LOGIN-ART-PROMPT.md :: kickoff
+deploy/WHEEL-AND-LOGIN-ART-PROMPT.md :: start
+deploy/quest-chats/C5-ALMANAC-REAL-CREATURES.md :: title
+deploy/quest-chats/S1B-STEP3.md :: title
+deploy/quest-chats/S1B-STEP3.md :: model
+deploy/quest-chats/S1B-STEP3.md :: owner
+deploy/quest-chats/S1B-STEP3.md :: kickoff
+deploy/quest-chats/S1B-STEP3.md :: line
+deploy/quest-chats/S1C-ANTIRRA-INTO-GAME.md :: order
+deploy/quest-chats/S1E-STANDARD-CLIENT-CHECK.md :: order
+deploy/quest-chats/T1-BETA-TRIAGE.md :: model

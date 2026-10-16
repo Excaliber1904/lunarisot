@@ -8,14 +8,17 @@
 // Exit 1 when a mutation survives (the test did not see the broken check) or a mutation no longer applies.
 
 declare(strict_types=1);
-$ROOT = str_replace('\\', '/', dirname(__DIR__, 2));
-$test = "$ROOT/deploy/tests/tools_quality_gate.php";
+$ROOT = str_replace('\\', '/', getenv('QUALITY_GATE_ROOT') ?: dirname(__DIR__, 2)); // (the repository, for a copy run from elsewhere)
+// (QG_MUTATION_SOURCE, QG_MUTATION_TEST: a copy of the gate and of its test to check before their commit; the
+// improvement loop chat, 2026-10-16: lesson L83, a shared tool is changed in a scratch copy first)
+$src = str_replace('\\', '/', getenv('QG_MUTATION_SOURCE') ?: "$ROOT/tools/quality-gate");
+$test = getenv('QG_MUTATION_TEST') ?: "$ROOT/deploy/tests/tools_quality_gate.php";
 $copy = rtrim(str_replace('\\', '/', sys_get_temp_dir()), '/') . '/qg-mutation-' . getmypid();
 @mkdir($copy, 0777, true);
 $gate = "$copy/gate.php";
 $lib = "$copy/lib.php";
-copy("$ROOT/tools/quality-gate/gate.php", $gate);
-copy("$ROOT/tools/quality-gate/lib.php", $lib);
+copy("$src/gate.php", $gate);
+copy("$src/lib.php", $lib);
 register_shutdown_function(function () use ($copy) { @unlink("$copy/gate.php"); @unlink("$copy/lib.php"); @rmdir($copy); });
 
 // [file, the text, its broken form, what breaks]
@@ -55,6 +58,13 @@ $mutations = [
 	[$lib, "if (preg_match('/^\\s*(--|\\/\\/|#)\\s*Tool:/m', ", "if (false && preg_match('/x/', ", 'orphans: a file marked Tool: listed as an orphan'],
 	[$gate, "if (\$x['reached'] || \$x['kind'] === 'tool') continue;", "if (\$x['reached']) continue;", 'orphans: the gate lists a tool'],
 	[$gate, "foreach (\$extra as \$pattern) foreach (glob(qgAbs(\$pattern)) ?: [] as \$f) \$runners[] = str_replace('\\\\', '/', \$f);", '', 'orphans: the runners outside the tests folder not read'],
+	// the improvement loop chat's checks (2026-10-16)
+	[$gate, "foreach (qgLines(\$text) as \$l) if (preg_match('/^KEY (.+)\$/', \$l, \$m)) \$items[] = \$m[1];", '', 'prompts: its misses dropped'],
+	[$gate, "\$items, 'summary' => \$sum, 'error' => null, 'full' => \$FILES === null,\n\t\t'baseline' => qgAbs(\$opts['prompt-baseline'] ?? 'tools/improvement/prompt-check-baseline.txt')];", "\$items, 'summary' => \$sum, 'error' => null, 'full' => \$FILES === null];", 'prompts: its baseline not read'],
+	[$gate, "if (\$rc !== 0) return ['items' => [], 'summary' => '', 'error' => \"records-view exit", "if (false) return ['items' => [], 'summary' => '', 'error' => \"records-view exit", 'review-queue: a broken view passes'],
+	[$gate, "if (\$FILES === null) { fwrite(STDERR, \"gate.php: -Suggest takes", "if (false) { fwrite(STDERR, \"gate.php: -Suggest takes", '-Suggest: -All not refused'],	[$gate, "\$CHECKS['orphans'] = ['quick' => true, 'title' =>", "\$CHECKS['orphans'] = ['quick' => true, 'level' => 'warn', 'title' =>", 'orphans: a new test only warns again'],
+	[$gate, "if (\$known !== null && !isset(\$known[strtolower(\$f)])) {", 'if (false) {', 'orphans: a test git does not know counted (blocks other chats)'],
+	[$gate, "foreach (\$mm[1] as \$n) if (!in_array(\$n, \$tests, true)) \$tests[] = \$n;", '', "offline-tests: systems-suite's stand-alone tests not run"],
 ];
 
 $saved = [$gate => file_get_contents($gate), $lib => file_get_contents($lib)];
@@ -89,7 +99,7 @@ foreach ($mutations as $i => [$file, $from, $to, $what]) {
 		$survived++;
 	}
 }
-foreach (['gate.php', 'lib.php'] as $f) if (file_get_contents("$ROOT/tools/quality-gate/$f") !== $saved["$copy/$f"]) { echo "FAIL tools/quality-gate/$f changed during the run\n"; $survived++; }
+foreach (['gate.php', 'lib.php'] as $f) if (file_get_contents("$src/$f") !== $saved["$copy/$f"]) { echo "FAIL tools/quality-gate/$f changed during the run\n"; $survived++; }
 $ran = $only ? count(array_intersect(range(1, count($mutations)), $only)) : count($mutations);
 echo 'mutation-check: ' . ($ran - $survived) . ' of ' . $ran . " caught\n";
 exit($survived ? 1 : 0);

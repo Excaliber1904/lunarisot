@@ -95,3 +95,7 @@
 !/tools/quality-gate/
 # the improvement loop's tools: the prompt lint, the records' views and split, the test map (2026-10-16)
 !/tools/improvement/
+# the project's Claude Code settings (a hook the owner approved, D118); settings.local.json stays this PC's own
+!/.claude/
+/.claude/*
+!/.claude/settings.json

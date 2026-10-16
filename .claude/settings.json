@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Users/svega/TibiaOT/tools/php/php.exe",
+            "args": ["C:/Users/svega/TibiaOT/tools/improvement/grep-server-guard.php"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
