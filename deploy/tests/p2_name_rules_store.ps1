@@ -3,14 +3,18 @@
 # p2_name_rules_namelock (a namelocked bot's free rename). Each rename logs the bot out, so it logs in again between.
 # Before and after: the bot's name back, no hirelings, no coins, no namelock, and the reserved names these tests made
 # removed (lunaris_old_names: the bot's rows and the test name "Zelquorin Vastrel").
-#   powershell -ExecutionPolicy Bypass -File deploy\tests\p2_name_rules_store.ps1 [-Restart]
-param([switch]$Restart)
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\p2_name_rules_store.ps1 [-Restart] [-Server 2]
+# (-Server 2: R1, the beta readiness chat, 2026-10-16; systems-suite.ps1 runs it there: its database lunaris_test2,
+# its bots through server 2's login server on 8188 and game port 7272)
+param([switch]$Restart, [ValidateSet(1, 2)][int]$Server = 1)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$config = [IO.File]::ReadAllText($(if ($Server -eq 2) { "$R\server2\config.lua" } else { "$R\server\config.lua" }))
+$database = [regex]::Match($config, '(?m)^mysqlDatabase\s*=\s*"([^"]*)"').Groups[1].Value
 function Invoke-Sql([string]$query) {
-	$pw = [regex]::Match([IO.File]::ReadAllText("$R\server\config.lua"), '(?m)^mysqlPass\s*=\s*"([^"]*)"').Groups[1].Value
+	$pw = [regex]::Match($config, '(?m)^mysqlPass\s*=\s*"([^"]*)"').Groups[1].Value
 	$env:MYSQL_PWD = $pw
-	try { $out = & "$R\mariadb\bin\mariadb.exe" -h 127.0.0.1 -u canary canary --batch --skip-column-names -e $query } finally { $env:MYSQL_PWD = $null }
+	try { $out = & "$R\mariadb\bin\mariadb.exe" -h 127.0.0.1 -u canary $database --batch --skip-column-names -e $query } finally { $env:MYSQL_PWD = $null }
 	if ($LASTEXITCODE -ne 0) { throw "SQL failed: $query" }
 	$out
 }
@@ -31,10 +35,12 @@ UPDATE accounts a JOIN players p ON p.account_id = a.id SET a.coins = 0, a.coins
 function Invoke-WithBot([string]$test, [int]$seconds) {
 	$password = [regex]::Match((Get-Content "$R\setup\bot-accounts.local.sql" -Raw), 'password: (\S+)').Groups[1].Value
 	$env:TIBIAOT_BOT_STILL = '1'
-	$bot = Start-Process -FilePath "$R\tools\php\php.exe" -ArgumentList "`"$R\setup\bot.php`"", '@bot10', $password, '"Bot Tester 10"', ($seconds + 10) -WindowStyle Hidden -PassThru
+	$botArgs = @("`"$R\setup\bot.php`"", '@bot10', $password, '"Bot Tester 10"', ($seconds + 10))
+	if ($Server -eq 2) { $botArgs += ';', '127.0.0.1', '7272'; $env:TIBIAOT_LOGIN_URL = 'http://127.0.0.1:8188/login' }
+	$bot = Start-Process -FilePath "$R\tools\php\php.exe" -ArgumentList $botArgs -WindowStyle Hidden -PassThru
 	Start-Sleep 4
 	try {
-		& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\run.ps1" -Seconds $seconds $test
+		& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\run.ps1" -Server $Server -Seconds $seconds $test
 	} finally {
 		$bot | Wait-Process -Timeout 30 -ErrorAction SilentlyContinue
 		if (-not $bot.HasExited) { $bot | Stop-Process -Force }
@@ -44,7 +50,7 @@ function Invoke-WithBot([string]$test, [int]$seconds) {
 }
 if ($Restart) {
 	# restart first (without a test), so the store code on disk is loaded
-	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\run.ps1" -Restart -Seconds 5
+	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\run.ps1" -Server $Server -Restart -Seconds 5
 }
 Reset-Bot
 Invoke-WithBot 'p2_name_rules_store' 40

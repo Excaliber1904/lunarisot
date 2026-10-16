@@ -24,3 +24,6 @@ server-tier af1_start | still checks Domizian's old look 95/94/0/40 (the NPC loo
 server-tier af3_rhargu | Bot Tester 1 on server 1 holds two empty casks: finding (19) of "Findings (A: NPC talk, Quest Log, Curse Spreads)"
 server-tier p0e2_pale_count | a flake (10/10 when run again): playtest chat A's session-log row, 2026-10-15
 server-tier pp5_creature_pages | ten creatures without a picture of their own, six of them held by the owner: finding (1) of "Findings (R1, the beta readiness chat, 2026-10-16)"
+server-tier p4_npc_screen_text | its stand-in client lacks StaticText since the client's onTalk uses it: finding (10) of "Findings (R1, the beta readiness chat, 2026-10-16)"
+server-tier p4_helper_data | the client's helper_data.lua no longer matches the server's datapack: finding (11) of "Findings (R1, the beta readiness chat, 2026-10-16)"
+server-tier p4_wheel_data | the client's wheel_data.lua no longer matches the server: finding (11) of "Findings (R1, the beta readiness chat, 2026-10-16)"

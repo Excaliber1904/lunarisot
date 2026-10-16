@@ -3,9 +3,11 @@
 # Built like deploy\tests\engine-suite.ps1: each test runs through run.ps1 (Start-Process, output to a file, never
 # piped); a test passes when its log lines have no FAIL, its DONE is there, and every [error] line Canary logged meanwhile
 # is one the test causes on purpose (none so far). A test's Helper (a PHP script: a second database connection) is
-# started just before it and must end with exit 0. Bot Tester 3 (the daily reward tests' bot) is snapshotted before and
-# compared after, with a marker kept in its Store inbox (rw_inbox_guard): a test that removes items it never made fails.
-# Last, the scripts that stop, kill or restart server 2: only with -WithRestarts (announce them to the other chats first).
+# started just before it and must end with exit 0. Every Bot Tester (1-10; R1, 2026-10-16: Bot Tester 3 only before) is
+# snapshotted before and compared after, with a marker kept in Bot Tester 3's Store inbox (rw_inbox_guard): a test that
+# removes items it never made fails; the suite holds server 2's lease from its start to its end.
+# Last, the scripts: those marked Always restart nothing; the ones that stop, kill or restart server 2 run only with
+# -WithRestarts (announce them to the other chats first).
 # First, the tests that need no running server (the quality backlog chat, 2026-10-15): standalone checks with LuaJIT and
 # stubs, and scripts that run a throwaway copy of the server on a throwaway database (never server 1 or 2; about two
 # minutes each).
@@ -19,6 +21,12 @@ $outDir = "$R\logs\server2\systems-suite-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
 New-Item -ItemType Directory -Force $outDir | Out-Null
 $wanted = @($Only -split ',' | Where-Object { $_ })
 $bot = 'Bot Tester 3'
+# server 2's lease for the whole suite (finding (12) of the quality gate chat: no other run between two of its tests;
+# its run.ps1 calls run inside it; it frees itself when this process ends), and every Bot Tester snapshotted (the tests
+# below use Bot Testers 1-5 and 10): R1, the beta readiness chat, 2026-10-16
+. "$PSScriptRoot\run-lease.ps1"
+$lease = Enter-RunLease -Server 2 -Root $R
+$snapBots = 1..10 | ForEach-Object { "Bot Tester $_" }
 
 # Allowed: the [error] lines a test causes on purpose (none yet)
 $tests = @(
@@ -52,14 +60,84 @@ $tests = @(
 	@{ Name = 'sz_familiar_room_death_b'; Bots = 3; Seconds = 20 },
 	@{ Name = 'rw_claim_race'; Bots = 3; Seconds = 40; Helper = 'rw_claim_race_locker.php' },
 	# (the quality backlog chat, 2026-10-15: the fields quest scripts make decay once started; no bot)
-	@{ Name = 'qb_field_decay_server'; Bots = 0; Seconds = 15 }
+	@{ Name = 'qb_field_decay_server'; Bots = 0; Seconds = 15 },
+	# (R1, the beta readiness chat, 2026-10-16: RUNNER-GROUPING.md section 10, our systems' tests no runner called; D101
+	# keeps these systems at launch. Phase 1: commands, the party bonus, quality of life, stages, the world type)
+	@{ Name = 'p1_commands'; Bots = 1; Seconds = 30 },
+	@{ Name = 'p1_party_bonus'; Bots = 0; Seconds = 20 },
+	@{ Name = 'p1_stages'; Bots = 2; Seconds = 30 },
+	@{ Name = 'p1_world_type'; Bots = 2; Seconds = 35; Env = @{ TIBIAOT_BOT_SECURE = '0' } },
+	@{ Name = 'lib_party_participants'; Bots = 1; Seconds = 20 },
+	# (Phase 2: the bank, Founder packs, skills, the Store, VIP bought on the website and in the game)
+	@{ Name = 'p2_bank'; Bots = 1; Seconds = 30 },
+	@{ Name = 'p2_founder_one_step'; Bots = 1; Seconds = 20 },
+	@{ Name = 'p2_skills'; Bots = 1; Seconds = 30 },
+	@{ Name = 'p2_store_balance_window'; Bots = 1; Seconds = 20 },
+	# (r3 tests the Store's failure paths, which log on purpose: a give-back the database refused, a hireling's lamp that
+	# can't be delivered; its header says so, and it checks the lines' words)
+	@{ Name = 'p2_store_r3'; Bots = 1; Seconds = 30; Allowed = @(
+			'\[GameStore\] could not give back \d+ coins and \d+ transferable coins to account \d+ \(Bot Tester 1\): add them by hand',
+			'\[GameStore\] a purchase of Bot Tester 1 \(account \d+\) took \d+ coins and could not give them back: add them by hand',
+			"\[Player:addNewHireling\] error to add hireling lamp 'Mirabel' for player Bot Tester 1",
+			'\[checkHouseAccess\] - the lamp of hireling Houselost could not reach the Store inbox of Bot Tester 1') },
+	# (Phase 3: anti-bot, events, the economy, the full moon, the GM digest, the Hall of Fame, Moon Hunts)
+	@{ Name = 'p3_antibot_hunting'; Bots = 1; Seconds = 30 },
+	@{ Name = 'p3_antibot_report'; Bots = 2; Seconds = 30 },
+	@{ Name = 'p3_double_xp'; Bots = 2; Seconds = 30 },
+	@{ Name = 'p3_economy_command'; Bots = 0; Seconds = 20 },
+	@{ Name = 'p3_economy_snapshot'; Bots = 0; Seconds = 30 },
+	@{ Name = 'p3_economy_transfers'; Bots = 2; Seconds = 30 },
+	@{ Name = 'p3_events_cmd'; Bots = 1; Seconds = 20 },
+	@{ Name = 'p3_full_moon'; Bots = 0; Seconds = 20 },
+	@{ Name = 'p3_gm_digest'; Bots = 1; Seconds = 20 },
+	@{ Name = 'p3_moon_hunts_gm'; Bots = 1; Seconds = 20 },
+	# (the command fixes, the level 8/9 guard (its death in two parts), the staff commands, a boss's own cooldown)
+	@{ Name = 'cmd1_bless'; Bots = 1; Seconds = 20 },
+	@{ Name = 'cmd2_bank_answers'; Bots = 2; Seconds = 30 },
+	@{ Name = 'cmd3_command_texts'; Bots = 1; Seconds = 20 },
+	@{ Name = 'lv1_level_stats'; Bots = 2; Seconds = 30 },
+	@{ Name = 'lv2_death_setup'; Bots = 2; Seconds = 15 },
+	@{ Name = 'lv2_death_check'; Bots = 2; Seconds = 20 },
+	@{ Name = 'a5_broken_commands'; Bots = 1; Seconds = 50 },
+	@{ Name = 'a5_staff_commands'; Bots = 1; Seconds = 40 },
+	@{ Name = 'a6_transfer_names'; Bots = 1; Seconds = 30 },
+	@{ Name = 'bs1_raceless_cooldown'; Bots = 0; Seconds = 20 },
+	# (the forge's dust in a party, the wheel's datapack fixes: stand-ins, no bot)
+	@{ Name = 'p4_forge_dust_party'; Bots = 0; Seconds = 20 },
+	@{ Name = 'p4_wheel_datapack'; Bots = 0; Seconds = 20 },
+	# (the Lunaris Client's own Lua run in the server's LuaJIT, GOD only: the Event Schedule's days, an NPC's words without
+	# their braces, the wheel's build codes, the Helper module compiling, the Helper's and the wheel's data as the
+	# server makes them: RUNNER-GROUPING.md sections 13 and 17)
+	@{ Name = 'p4_client_calendar'; Bots = 0; Seconds = 20 },
+	@{ Name = 'p4_npc_screen_text'; Bots = 0; Seconds = 20 },
+	@{ Name = 'p4_wheel_codec'; Bots = 0; Seconds = 20 },
+	@{ Name = 'p4_helper_syntax'; Bots = 0; Seconds = 20 },
+	@{ Name = 'p4_helper_data'; Bots = 0; Seconds = 20 },
+	@{ Name = 'p4_wheel_data'; Bots = 0; Seconds = 20 }
+	# Held out until they put the bots back (found with the bots' snapshots on server 2, 2026-10-16: finding (5)
+	# of "Findings (R1, the beta readiness chat, 2026-10-16)"): p1_qol, p3_antibot_botcheck, p3_hof_record (a real boss
+	# kill), p3_moon_hunts, p3_moon_hunts_npc and p3_moon_hunts_shop change Bot Tester 1's experience, level, skills,
+	# boss points, outfits or weapon proficiency (and Bot Tester 2's); p3_antibot_multiclient gives Bot Tester 3 a title;
+	# p2_store_pay_first, p2_store_r2 and p2_vip_website_race leave Bot Tester 1's Store cooldown; the scripts p2_store and
+	# p2_name_rules_store leave Bot Tester 10's purchases (blessings, summaries); the scripts p2_loyalty_v2 (Bot Tester 1's
+	# Store cooldown set to 0) and pp2_spells (its put-back leaves Bot Tester 1's magic level, mana and capacity)
 )
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line and this many DONE lines of its own run.ps1 tests
 $scripts = @(
 	@{ Name = 'rw_claim_crash'; Done = 3 },
 	@{ Name = 'rw_grace_crash'; Done = 1 },
 	# (house rent and inactivity at a start, on three throwaway characters)
-	@{ Name = 'p1_houses'; Done = 1; Args = @('-Server', '2') }
+	@{ Name = 'p1_houses'; Done = 1; Args = @('-Server', '2') },
+	# (R1, the beta readiness chat, 2026-10-16: RUNNER-GROUPING.md sections 10 and 15. Those marked Always restart
+	# nothing and run in every suite run: free premium with Web Tester, stamina with Bot Tester 3, free blessings with Bot
+	# Testers 2-4, each putting back what it changes)
+	@{ Name = 'p1_premium'; Always = $true; Done = 1; Args = @('-Server', '2') },
+	@{ Name = 'p1_stamina'; Always = $true; Done = 1; Args = @('-Server', '2') },
+	@{ Name = 'p1_blessings'; Always = $true; Done = 1; Args = @('-Server', '2') },
+	# (they stop and start server 2: the daily boosts' pick and a missed save, three starts; the event calendar's keys on
+	# a copy of server 2's json folder, two starts)
+	@{ Name = 'p3_daily_boosts'; Done = 5 },
+	@{ Name = 'p3_events_active'; Done = 1 }
 )
 # Needing no running server: a .php check (exit 0 and VERDICT PASS) or a .ps1 script on a throwaway copy (the same)
 $standalone = @(
@@ -86,7 +164,7 @@ if ($wanted) {
 	$scripts = @($scripts | Where-Object { $wanted -contains $_.Name })
 	$standalone = @($standalone | Where-Object { $wanted -contains $_.Name })
 }
-$scripts = @($scripts | Where-Object { $WithRestarts })
+$scripts = @($scripts | Where-Object { $_.Always -or $WithRestarts })
 
 $failed = 0
 foreach ($check in $standalone) {
@@ -125,12 +203,14 @@ if (-not $SkipSnapshot -and ($tests -or $scripts)) {
 		-RedirectStandardOutput $guardOut -RedirectStandardError "$guardOut.err" -WindowStyle Hidden -PassThru | Wait-Process
 	if (-not (Select-String -Path $guardOut -Pattern '\[test rw_inbox_guard\] DONE \d+ passed, 0 failed' -Quiet)) { throw "the marker could not be put in $bot's Store inbox (rw_inbox_guard): $guardOut" }
 	# (the bots' logout saves the marker; the snapshot needs the bot logged out)
-	for ($try = 0; $try -lt 10; $try++) {
-		Start-Sleep 2
-		& $php "$PSScriptRoot\bot_snapshot.php" --server=2 save "$outDir\bot-before.json" $bot
-		if ($LASTEXITCODE -eq 0) { break }
+	foreach ($b in $snapBots) {
+		for ($try = 0; $try -lt 10; $try++) {
+			Start-Sleep 2
+			& $php "$PSScriptRoot\bot_snapshot.php" --server=2 save "$outDir\bot-before-$($b -replace ' ', '_').json" $b
+			if ($LASTEXITCODE -eq 0) { break }
+		}
+		if ($LASTEXITCODE -ne 0) { throw "bot_snapshot save failed (is $b logged out?)" }
 	}
-	if ($LASTEXITCODE -ne 0) { throw "bot_snapshot save failed (is $bot logged out?)" }
 }
 
 foreach ($test in $tests) {
@@ -143,8 +223,12 @@ foreach ($test in $tests) {
 		$helper = Start-Process $php -ArgumentList "$PSScriptRoot\$($test.Helper)" -RedirectStandardOutput "$out.helper.txt" -RedirectStandardError "$out.helper.err" -WindowStyle Hidden -PassThru
 		$null = $helper.Handle # (keeps its exit code readable)
 	}
+	# (an entry's Env: variables its run needs, set for that run only; R1, 2026-10-16: p1_world_type's attacking bot
+	# turns secure mode off with TIBIAOT_BOT_SECURE=0)
+	foreach ($k in @($test.Env.Keys | Where-Object { $_ })) { [Environment]::SetEnvironmentVariable($k, $test.Env[$k], 'Process') }
 	# (-PassThru | Wait-Process: -Wait would also wait for a canary.exe that run.ps1 had to start)
 	Start-Process powershell.exe -ArgumentList $runArgs -RedirectStandardOutput $out -RedirectStandardError "$out.err" -WindowStyle Hidden -PassThru | Wait-Process
+	foreach ($k in @($test.Env.Keys | Where-Object { $_ })) { [Environment]::SetEnvironmentVariable($k, $null, 'Process') }
 	$helperOk = $true
 	if ($helper) {
 		if (-not $helper.WaitForExit(90000)) {
@@ -157,7 +241,7 @@ foreach ($test in $tests) {
 	$lines = @(Get-Content $out)
 	$testLines = @($lines | Where-Object { $_ -match "\[test $($test.Name)\]" })
 	$fails = @($testLines | Where-Object { $_ -cmatch ' FAIL ' })
-	$done = @($testLines | Where-Object { $_ -match ' DONE ' })
+	$done = @($testLines | Where-Object { $_ -cmatch ' DONE \d+ passed' }) # (case-sensitive: a test's own line may say "nothing done", R1, 2026-10-16)
 	$errorsOk = Test-Errors $lines $test
 	$ok = $done.Count -eq 1 -and $fails.Count -eq 0 -and $errorsOk -and $helperOk
 	if (-not $ok) { $failed++ }
@@ -173,7 +257,7 @@ foreach ($script in $scripts) {
 	$proc | Wait-Process
 	$lines = @(Get-Content $out)
 	$fails = @($lines | Where-Object { $_ -cmatch ' FAIL |^FAIL ' })
-	$done = @($lines | Where-Object { $_ -match '\[test [^\]]+\] .*DONE ' })
+	$done = @($lines | Where-Object { $_ -cmatch '\[test [^\]]+\] DONE \d+ passed' })
 	$errorsOk = Test-Errors $lines $script
 	$ok = $proc.ExitCode -eq 0 -and $fails.Count -eq 0 -and $errorsOk -and $done.Count -eq $script.Done
 	if (-not $ok) { $failed++ }
@@ -184,9 +268,25 @@ foreach ($script in $scripts) {
 if (-not $SkipSnapshot -and ($tests -or $scripts)) {
 	# (the bots log out at the end of each run; give the last logout its save)
 	Start-Sleep 8
-	& $php "$PSScriptRoot\bot_snapshot.php" --server=2 compare "$outDir\bot-before.json" $bot
-	if ($LASTEXITCODE -ne 0) { $failed++; Write-Host "FAIL $bot changed (see above)" } else { Write-Host "PASS $bot as before the suite" }
+	# the bots' squares put back: p1_stages, p1_world_type and p3_antibot_report leave a bot on the square they moved it
+	# to (R1, 2026-10-16; finding (5) of R1's findings); every moved bot is named here, and the compare below checks the rest
+	$cfg2 = [IO.File]::ReadAllText("$R\server2\config.lua")
+	$env:MYSQL_PWD = [regex]::Match($cfg2, '(?m)^mysqlPass\s*=\s*"([^"]*)"').Groups[1].Value
+	try {
+		foreach ($b in $snapBots) {
+			$p = (Get-Content "$outDir\bot-before-$($b -replace ' ', '_').json" -Raw | ConvertFrom-Json).players
+			$q = "UPDATE players SET posx = $([int]$p.posx), posy = $([int]$p.posy), posz = $([int]$p.posz) WHERE name = '$b' AND id NOT IN (SELECT player_id FROM players_online) AND (posx <> $([int]$p.posx) OR posy <> $([int]$p.posy) OR posz <> $([int]$p.posz)); SELECT ROW_COUNT();"
+			$moved = & "$R\mariadb\bin\mariadb.exe" -h 127.0.0.1 -u canary lunaris_test2 --batch --skip-column-names -e $q
+			if ($LASTEXITCODE -ne 0) { throw "putting $b's square back failed" }
+			if ([int]$moved -gt 0) { Write-Host "   $b was left on another square: put back on $($p.posx),$($p.posy),$($p.posz)" }
+		}
+	} finally { $env:MYSQL_PWD = $null }
+	foreach ($b in $snapBots) {
+		& $php "$PSScriptRoot\bot_snapshot.php" --server=2 compare "$outDir\bot-before-$($b -replace ' ', '_').json" $b
+		if ($LASTEXITCODE -ne 0) { $failed++; Write-Host "FAIL $b changed (see above)" } else { Write-Host "PASS $b as before the suite" }
+	}
 }
+Exit-RunLease $lease
 Write-Host "the runs' output: $outDir"
 Write-Host $(if ($failed) { "VERDICT FAIL ($failed)" } else { 'VERDICT PASS' })
 exit $failed
