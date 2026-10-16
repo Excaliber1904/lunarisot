@@ -651,6 +651,11 @@ function Economy.describeItem(item)
 	return text
 end
 
+-- one row; from and to are plain values: { guid, account, ip } (insert only: async is safe, L01)
+local function writeTransfer(kind, from, to, amount, note)
+	db.asyncQuery(string.format("INSERT INTO `lunaris_gold_transfers` (`created_at`, `kind`, `from_id`, `from_account`, `from_ip`, `to_id`, `to_account`, `to_ip`, `amount`, `note`) VALUES (%d, %s, %d, %d, %d, %d, %d, %d, %d, %s)", os.time(), db.escapeString(kind), from.guid, from.account, from.ip, to.guid, to.account, to.ip, amount, db.escapeString((note or ""):sub(1, 255))))
+end
+
 function Economy.logTransfer(kind, from, to, amount, note)
 	if not from or amount < Economy.settings.transferMin then
 		return false
@@ -666,18 +671,80 @@ function Economy.logTransfer(kind, from, to, amount, note)
 			Result.free(resultId)
 		end
 	end
-	db.asyncQuery(string.format("INSERT INTO `lunaris_gold_transfers` (`created_at`, `kind`, `from_id`, `from_account`, `from_ip`, `to_id`, `to_account`, `to_ip`, `amount`, `note`) VALUES (%d, %s, %d, %d, %d, %d, %d, %d, %d, %s)", os.time(), db.escapeString(kind), from:getGuid(), from:getAccountId(), from:getIp(), toId, toAccount, toIp, amount, db.escapeString((note or ""):sub(1, 255))))
+	writeTransfer(kind, { guid = from:getGuid(), account = from:getAccountId(), ip = from:getIp() }, { guid = toId, account = toAccount, ip = toIp }, amount, note)
 	return true
 end
 
--- both players accepted a trade: gold going each way (item = what `player` gives)
+-- one side of a trade as plain values: no Player object is kept for later
+local function tradeSide(player)
+	return { id = player:getId(), guid = player:getGuid(), account = player:getAccountId(), ip = player:getIp(), money = player:getMoney() }
+end
+
+-- LunarisOT (the Lua fixes chat, 2026-10-16; engine chat M's finding (182)): both players accepted a trade (item = what
+-- `player` gives). The engine moves the items right after this call, and the move can still fail (no room, no
+-- capacity): this logged trades that never happened, and two players could make rows at will (gold against something
+-- that cannot fit). What each side gives is taken now, and the rows are written a moment later, after the transfer,
+-- only for a trade that happened (Economy.finishTrade). Returns the trade, or nil when no side gives transferMin.
 function Economy.logTrade(player, target, item, targetItem)
 	local given, received = Economy.goldIn(item), Economy.goldIn(targetItem)
+	local min = Economy.settings.transferMin
+	if given < min and received < min then
+		return nil
+	end
+	local trade = {
+		a = tradeSide(player),
+		b = tradeSide(target),
+		given = given,
+		received = received,
+		givenFor = "for " .. Economy.describeItem(targetItem),
+		receivedFor = "for " .. Economy.describeItem(item),
+	}
+	addEvent(Economy.finishTrade, 0, trade)
+	return trade
+end
+
+-- whether a trade happened, read from the coins the players carry (the traded items are in their bags until the
+-- transfer): "done" when a side's coins moved by what it received less what it gave, "failed" when no side still
+-- online saw its coins move, "unknown" otherwise (gold for as much gold, both players gone, or another change of coins
+-- in that moment)
+function Economy.tradeOutcome(trade)
+	local change = trade.received - trade.given -- side a's coins after the trade; side b's move the other way
+	if change == 0 then
+		return "unknown"
+	end
+	local seen, unmoved = 0, 0
+	for _, side in ipairs({ { trade.a, change }, { trade.b, -change } }) do
+		local player = Player(side[1].id)
+		if player then
+			seen = seen + 1
+			local moved = player:getMoney() - side[1].money
+			if moved == side[2] then
+				return "done"
+			elseif moved == 0 then
+				unmoved = unmoved + 1
+			end
+		end
+	end
+	if seen > 0 and unmoved == seen then
+		return "failed"
+	end
+	return "unknown"
+end
+
+-- after the transfer: the rows of a trade that happened (one that could not be checked is logged and says so)
+function Economy.finishTrade(trade)
+	local outcome = Economy.tradeOutcome(trade)
+	if outcome == "failed" then
+		return 0
+	end
+	local mark = outcome == "unknown" and " (outcome not checked)" or ""
 	local logged = 0
-	if Economy.logTransfer("trade", player, target, given, "for " .. Economy.describeItem(targetItem)) then
+	if trade.given >= Economy.settings.transferMin then
+		writeTransfer("trade", trade.a, trade.b, trade.given, trade.givenFor .. mark)
 		logged = logged + 1
 	end
-	if Economy.logTransfer("trade", target, player, received, "for " .. Economy.describeItem(item)) then
+	if trade.received >= Economy.settings.transferMin then
+		writeTransfer("trade", trade.b, trade.a, trade.received, trade.receivedFor .. mark)
 		logged = logged + 1
 	end
 	return logged

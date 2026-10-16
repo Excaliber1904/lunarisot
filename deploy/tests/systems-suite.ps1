@@ -173,6 +173,8 @@ $standalone = @(
 	@{ Name = 'lf_daily_clock'; File = 'lf_daily_clock.php' },
 	# (removeMoneyBank pays with the engine's own payment, no absolute bank write; (172))
 	@{ Name = 'lf_remove_money_bank'; File = 'lf_remove_money_bank.php' },
+	# (the trade log's rows after the transfer, only for a trade that happened; (182))
+	@{ Name = 'lf_trade_log'; File = 'lf_trade_log.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
