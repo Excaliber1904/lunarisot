@@ -1,7 +1,42 @@
-# VPS Deploy Chat (Phase 6): LunarisOT on the new server
+# Prompt: VPS Deploy Chat (Phase 6): LunarisOT on the new server
 
 Copy everything below the line into a new chat (Opus, high effort). The owner is present: ask before anything
 outward-facing (DNS, firewall, purchases, public posts) and confirm each step on the server.
+
+*(Added 2026-10-16 by the records housekeeping chat, with the owner's OK: the header below, brought to the prompt
+checklist of `deploy/QUALITY-STANDARDS.md` section 6. Written 2026-10-04 (0b8a9df8) and kept current by the chats in
+its git log, last 2026-10-08 (1b5a7522) and 2026-10-16 (68aed281). The title was "# VPS Deploy Chat (Phase 6): ...".
+Everything below the line is the prompt; its task is as those chats wrote it, and "What changed since 2026-10-04" below
+the line says what is no longer so.)*
+
+- **Model and effort:** Opus 5.5, **max** effort: the live server's backups, restore and installer (saves and
+  accounts, the Critical class), its firewall and SSH (security), with no undo for a lost world. The line above said
+  "Opus, high" on 2026-10-04, before the house rule of 2026-10-14 (memory `chat-prompt-kickoff`). Fable 5.1 only for
+  one step Opus at max could not crack.
+- **Order:** the VPS week starts Sun 18 Oct; live payments Fri 30 Oct, the beta Sat 14 Nov.
+  - **It waits for** the Sol steward chat for T3: its three fixes to `deploy/linux/restore.sh`, `backup.sh` and
+    `install.sh` (T3-01, T3-03, T3-02; not committed yet when this was written, 2026-10-16: find them with `git log -- deploy/linux/restore.sh deploy/linux/backup.sh deploy/linux/install.sh`, or ask the steward, which messages each hash). Build the bundle and run a backup or a restore on the VPS only
+    from those commits.
+  - **Side by side** with any chat that does not hold its files. It changes `deploy/linux/*`, `deploy/DEPLOY.md`,
+    `deploy/build-bundle.ps1` and its output under `deploy\out\` (the owner's client copy `deploy\out\LunarisClient`
+    included), `deploy\keys\game-key-production.txt`. The reconciliation chat (before 30 Oct) and the passwords chat
+    (before 14 Nov) also change `install.sh`: agree by message who commits first. `build-bundle.ps1` takes some
+    inputs from the working folder (step 4): build only when `git status` is clean there.
+  - **Uses:** the VPS (its own), Cloudflare and OVH's panel with the owner; no local game server, bot or client of the
+    other chats.
+- **Owner:** present for the whole deploy, in sittings: the first SSH login and the ssh-agent (step 1), every
+  outward-facing step (DNS, firewall, Cloudflare, Stripe, R2: a 🛑 each), the admin password and `offsite.key` into the
+  password manager, the client login with a GOD or test account (step 6), what the website shows until the beta (step
+  5). A few minutes at the start for the to-dos.
+- **Estimated work:** about 12-18 h in several sittings (the records housekeeping chat's estimate, 2026-10-16; the
+  prompt gave none): steps 1-3 about 2 h, step 4 (the bundle, the install, the game key) 2-3 h, steps 5-6 2-3 h, steps
+  7-8 1-2 h, step 9 1-2 h, the T3 checks on the VPS 1-2 h, the 15 findings added on 2026-10-16 3-5 h, the records 1 h.
+
+**To start the chat, paste this** (Opus 5.5, max effort):
+
+```text
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT) as THE VPS DEPLOY CHAT. Read deploy/VPS-DEPLOY-CHAT-PROMPT.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, messages to the busy chats, the reading list, what changed since 2026-10-04). Then do "The work, in order", steps 1 to 10, with me present: ask before anything outward-facing (DNS, firewall, purchases, public posts), explain each server command in plain words, and never ask me for a passphrase or a password in the chat. Then the Sol T3 checks and the findings added on 2026-10-16. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
+```
 
 ---
 
@@ -32,6 +67,95 @@ nothing is done until it is tested, and every step must be easy to undo.
   build packages it installed stay (the installer installs the same: build-essential, cmake, ninja-build, patchelf and
   their dependencies). `deploy/DEPLOY.md` step 4 says what to expect; PATCHES "Engine chat K's fixes" and the
   tracker's Phase 6 row "Our own Canary build on the VPS" have the details.
+
+## What changed since 2026-10-04 (checked 2026-10-16 by the records housekeeping chat)
+
+Every fact above and in "Read first" and "The work" was checked against HEAD 20561f33 and the records of 2026-10-16,
+by reading only (no network: the VPS and DNS were not looked at live). What is still so is not repeated here.
+
+- **The server and the domain:** nothing in the records changed since engine chat K's build test on 2026-10-07 (the
+  session log of that day; memory `vps-deploy-ops`): no firewall, no A record, nothing else installed or run there.
+  For that test the owner unlocked the key in Windows' ssh-agent; whether the agent is still on is not known.
+- **Android (no APKs):** done on 2026-10-04 (11635cc1): `build-bundle.ps1` prints "the Android app is paused (D66): no
+  APK is built". The client launch chat has finished and holds nothing; no chat holds `build-bundle.ps1` today (the
+  board, `git status`).
+- **Our Canary build:** `deploy/canary/fixes/` has **118** diffs (not 56 or 84). The step "add the build-ours step
+  to install.sh" (step 2 of "The work") is **already done** (635a9857, engine chat K, 2026-10-07; the tracker row "Our
+  own Canary build on the VPS" is "done", `install-build-check.ps1` 32/32): step 2 is now its first real run on the
+  VPS. It builds only when the bundle carries `canary-fixes/MANIFEST.sha256`; when the build fails it keeps the exe
+  it had, and on a first install Canary's official release goes in.
+- **The Sol T3 fixes (2026-10-16):** the Sol steward chat for T3 is bringing three fixes to main: `restore.sh` stops
+  when a service fails to stop or start, waits for cron's running jobs, takes the lock
+  `backups/.backup-restore.lock` (`backup.sh` takes it too) and leaves `backups/restore-unfinished` after a restore that
+  did not finish (`backup.sh` then refuses to back up); `backup.sh` keeps the uploaded guild, editor and gallery
+  pictures in their own archive `uploads-<time>.tar.gz`; `install.sh`'s website step checks its file lists before it
+  changes anything. DEPLOY.md's Backups and Restore text changes with them. Take these scripts only from the
+  steward's commits (it messages the hashes). **Its checks for this chat, on a scratch database or before go-live,
+  never the live one** (the steward's message of 2026-10-16; its tracker row "Findings (Sol T3, 2026-10-16)", which it writes with its commits):
+  - the restore: a normal `restore.sh --yes` once; `systemctl show -p Result --value tibiaot-canary` reads `success`
+    after a normal stop; `/sys/fs/cgroup/system.slice/cron.service/cgroup.procs` exists while cron runs; a Ctrl-C
+    during the game server's stop starts it again; a second restore while one runs is refused; the Monday drill waits
+    for the lock;
+  - the backup: one run; `uploads-*.tar.gz` and its decrypted off-site copy unpacked into a scratch folder, owners and
+    modes intact; its size with real uploads (before off-site retention is on);
+  - the install: a re-run's website step on the live site with the new scan (T3-02);
+  - C04 (closed by the lock): a second `sudo tibiaot backup` during a run is refused; C05 (closed by the PHP-FPM
+    list): `systemctl list-units --type=service --all --no-legend --plain 'php*-fpm.service'` shows
+    `php8.3-fpm.service` loaded and active; C07, C08 (the health check's first run, `--status` beside a run) and C09
+    (the weekly drill's log) stay open and unproven: this chat, or a later Sol round.
+- **The release (step 4):** the build still stops, but for another reason. D102 (owner, 2026-10-14) scratched the
+  Almanac of the Dark Orders too: D100 no longer stands and C5 will not run. D102 says the next chat that touches the
+  release takes the Almanac's quest content out of `deploy/release/release-list.json`; on 2026-10-16 its line 22 still
+  lists it under `launch` ("... (C5's rework)"; last changed cf34d093). The release build chat's finding (7)
+  (`almanac_fight.lua`'s race 10001; the check stops the bundle) is now "the owner decides": **ask the owner before you
+  build any bundle.** The `held` list still holds the Phase Regalia, Antirra and the custom creature types; the Hall of
+  Phases still launches.
+- **The working folder (step 4's last lines, finding (12)):** still so. `build-bundle.ps1` still takes `install.sh`,
+  `config-settings.lua`, the Linux scripts, `setup/*.php`, the engine diffs, `website/` and `SERVER-INFO.md` from the
+  working folder (617f2c0d fixed only `build-canary.ps1`). A bundle built while the Sol T3 changes are uncommitted
+  would ship them.
+- **The game login key:** `deploy\keys\game-key-production.txt` does not exist yet. Without it, `build-bundle.ps1
+  -Domain` does not stop: it skips the client and builds the bundle only (build-bundle.ps1 lines 283-288).
+- **One client (D104, D111, 2026-10-14/15):** the Lunaris Client is the only client we offer; the Standard Client is
+  dropped from Downloads, the bundle and marketing (e2c18a19), and `check-facts.php` fails any page text that names it.
+  So the Rules' "D32/D59 client names" now reads: D32's names where the Standard Client is mentioned at all, no
+  "Recommended" or "Classic Experience" card (D59's), never "official" for CipSoft's client (memory `client-naming`).
+  DEPLOY.md line 84 (HEAD) still says "The two clients" (stale). DEPLOY.md lines 195-196 say to remove any old
+  `LunarisOT-client.zip` (none was uploaded yet).
+- **Step 6:** `scripts\web-crawl-test.ps1` takes `-Base`, not `-BaseUrl`; the other commands are as written.
+- **The commit rule (the Rules):** see the correction under the Rules.
+- **Tracker findings that name this chat but are not in the list "Added 2026-10-16" below:** the release build chat's
+  (1)-(3) (Low) and (12) (Medium), and its (10) (the gate's list, run before the install), row "Findings (the
+  release build chat, 2026-10-08: ...)"; chat D's (3): the Reward Wall's client and datapack ship together, row
+  "Findings (D: CipSoft's look; chat D, 2026-10-15)"; the deploy note in row "Findings (the quality backlog chat,
+  2026-10-15; ...)": stop the old rent code with its save before the new file's first start; the second quality
+  backlog chat's (9): old werewolf-helmet ids in the item tables before launch, row "Findings (the second quality
+  backlog chat, 2026-10-15; ...)"; and the checks row "On the VPS (Phase 6)" (todo). Read each with
+  `records-view.php --row=<words of the title>`.
+- **Dates:** the beta Sat 14 Nov to Mon 30 Nov, the launch Sat 12 Dec 00:00 US Eastern (`deploy/LAUNCH-TIMELINE.md`;
+  D8); the VPS week 18-24 Oct; live payments Fri 30 Oct. The passwords chat (D86, before 14 Nov) measures its work
+  factor on the VPS once this chat says the site runs there.
+
+## At the start
+
+*(Added 2026-10-16 by the records housekeeping chat, the prompt checklist; "Read first" below and its "At the start"
+paragraph are as written.)*
+
+1. Title your session "LunarisOT VPS deploy". Read out the owner's open to-dos briefly
+   (`tools\php\php.exe tools\improvement\records-view.php --owner-todo`, one line each; memory `owner-reminders`): the
+   ones this chat touches are "The host is bought", "When the VPS exists: turn on off-site backups ...", "Website
+   admin password and `--admin-ip`" and "SMTP".
+2. `ListAgents`, read `deploy/TEAM-BOARD.md`, and add your row: owns `deploy/linux/*`, `deploy/DEPLOY.md`,
+   `deploy/build-bundle.ps1` while you change them, `deploy\keys\game-key-production.txt`, your rows in LAUNCH-PLAN,
+   PATCHES and LESSONS; uses the VPS, Cloudflare and OVH's panel (with the owner).
+3. Message the busy chats (CLAUDE.md section 2's format): the Sol steward chat for T3 (wait for its commits, above);
+   any chat whose row holds `deploy/linux/*`, `build-bundle.ps1`, `deploy/release/` or the client build; the
+   reconciliation and passwords chats if they run (they change `install.sh` too).
+4. Read "Read first" below, and the tracker rows "Findings (Sol T3, 2026-10-16)" (the checks the steward hands to this
+   chat) and the Phase 6 rows (`records-view.php --row=<words of the title>`).
+5. **This prompt is a snapshot:** "Where things stand" is of 2026-10-04, "What changed since 2026-10-04" of
+   2026-10-16. Check every file, step, count and command it names against today's code and records before you rely on
+   it.
 
 ## Read first
 
@@ -115,6 +239,28 @@ chats (the client launch chat changes `build-bundle.ps1`; wait for its commits b
 - Ask before outward-facing steps (DNS, firewall, anything public); explain each server command in plain words.
 - Player-facing text: plain words, Title Case labels, "LunarisOT" (never "Lunara"), D32/D59 client names.
 - Anything not fixed on the spot goes into the tracker (memory: track-unfixed-findings).
+
+*(Correction 2026-10-16, the records housekeeping chat: the first rule is out of date. `CLAUDE.md` section 2 says
+today: right before you stage, `git diff --cached --name-only` must be empty, and right before you commit it lists only
+your files; stage your own lines of `LAUNCH-PLAN.md` and `PATCHES.md` with `tools\php\php.exe tools\git-stage-rows.php
+<edits.json>`; never `git add` a file that has another chat's unsaved lines; never `git commit --only` a shared file;
+write the message to a file and use `git commit -F`. Before each commit, `scripts\quality-gate.ps1` (`-Suggest` names
+the tests the staged files need).)*
+
+## At the end
+
+*(Added 2026-10-16 by the records housekeeping chat, the prompt checklist; step 10 above stays the task's list.)*
+
+- Before each commit: `scripts\quality-gate.ps1` on the staged files (`-Suggest` names the tests they need), shellcheck
+  on every changed shell script; an adversarial review of each change to `install.sh`, `backup.sh` or `restore.sh`
+  (CLAUDE.md section 5: saves and accounts are the Critical class).
+- The records: numbers taken right before staging, `tools\php\php.exe tools\records-check.php` before and after; the
+  Sol T3 checks and the 15 findings below marked where they stand, and their chats told; a lesson for anything that
+  slipped (CLAUDE.md section 6); memory `vps-deploy-ops` for what the VPS really does.
+- The board row to "Finished"; every chat told what now runs on the VPS (the commit of the bundle) and what stays
+  closed until the beta.
+- The next chats (CLAUDE.md section 2, D103): each with its model, effort, a prompt file and a paste-ready kickoff (for
+  example the go-live of payments on Fri 30 Oct), or "none needed" with the reason.
 
 ## Added 2026-10-16 by the improvement loop chat (the owner's D116)
 

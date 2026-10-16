@@ -100,13 +100,6 @@ deploy/VIP-ENGINE-CHAT-PROMPT.md :: handover
 deploy/VIP-ENGINE-FINDINGS-CHAT-PROMPT.md :: model
 deploy/VIP-ENGINE-FINDINGS-CHAT-PROMPT.md :: order
 deploy/VIP-ENGINE-FINDINGS-CHAT-PROMPT.md :: owner
-deploy/VPS-DEPLOY-CHAT-PROMPT.md :: title
-deploy/VPS-DEPLOY-CHAT-PROMPT.md :: model
-deploy/VPS-DEPLOY-CHAT-PROMPT.md :: order
-deploy/VPS-DEPLOY-CHAT-PROMPT.md :: owner
-deploy/VPS-DEPLOY-CHAT-PROMPT.md :: kickoff
-deploy/VPS-DEPLOY-CHAT-PROMPT.md :: start
-deploy/VPS-DEPLOY-CHAT-PROMPT.md :: handover
 deploy/WEBSITE-BACKGROUND-AI-PROMPT.md :: model
 deploy/WEBSITE-BACKGROUND-AI-PROMPT.md :: order
 deploy/WEBSITE-BACKGROUND-AI-PROMPT.md :: owner
