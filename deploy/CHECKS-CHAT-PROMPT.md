@@ -85,3 +85,16 @@ check have not come back; the ones that came back had a rule, a memory note or a
   ("a check the gate runs since <commit>", `CLAUDE.md` section 6).
 - The records: the session-log row; findings for what you leave; the board row to Finished.
 - The next chats (`CLAUDE.md` section 2, D103): model, effort, a prompt file each.
+
+## Added 2026-10-16 by the Lua fixes chat
+
+Two checks proposed by lesson L93 and its fixes (each a proposal until it exists; QUALITY-STANDARDS 4.1):
+
+- **Fixed-second day arithmetic:** a gate check over both datapacks and the overrides for `os.date` of `time - 24 * 60 *
+  60`, `+ 86400` or `+ 24 * 60 * 60` meant as "tomorrow", and `time - seconds - 1`: each was an hour off on the two
+  daylight-saving Sundays (finding (205): 1c7ffa96 fixed three; `lf_daily_clock` tests them).
+- **Undefined globals in the datapack files that are not overrides:** the gate's luacheck reads the overrides only, so
+  `JeanPierreMelee` and five other names Lua does not have (d105e494: every buff of the potions and Jean Pierre's dishes
+  had sub-id 0) and the candy ball's `condition_i` stayed unseen until those files became overrides. A report-only pass
+  of luacheck's undefined-global warning over all of `server\data` and `server\data-otservbr-global`, its baseline
+  kept, would show the next one.

@@ -241,6 +241,10 @@ Read `git diff` line by line against `CLAUDE.md` section 3, and check:
 - both datapack copies are in, with the PATCHES row;
 - no line-ending churn (`git diff --stat` shows only the lines you meant to change).
 
+A finding names the cases its reviewer saw, not its class (lesson L93): before fixing a finding's list, search for the
+class (the same arithmetic, the same data shape, the same call), and fix or record every case the search finds; where
+the class can be read from data (items.xml, the loot lists), build the check over the whole class.
+
 ### 4.2 The adversarial review (Critical and High)
 
 Before you commit a change that moves money, items, progress or account data, or touches logins, saves or the engine,

@@ -259,3 +259,11 @@ The outside model Sol read our engine diffs (track T1, report only). The evidenc
 Sol's two PHP checks only test the source's shape: they fail on any other correct fix, so they are records, not tests
 for a runner. Sol's original commits are in `C:\Users\svega\TibiaOT-sol-t1` (branch `sol/t1-20261016`), kept until you
 are done (the owner, 2026-10-16).
+
+## Added 2026-10-16 by the Lua fixes chat
+
+- **The client's own report window reaches no script** (the wording review's (28), corrected 2026-10-16): our engine never
+  reads packet 0xF2 (`protocolgame.cpp`:1539 is commented out, no diff of ours reads it), so a right-click "Report
+  Character Name" is dropped. The Lua side is safe since 1d6e3441 (`Player:onReportRuleViolation` takes only a name of
+  letters and spaces). Ask the owner: read 0xF2 (a small diff) and let the Lua side send the report to
+  `lunaris_player_reports` (the `!report` list), or leave it off (the Server Rules point to `!report`).

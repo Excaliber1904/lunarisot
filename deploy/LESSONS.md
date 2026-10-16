@@ -135,6 +135,7 @@ Template:
 | L90 | 2026-10-16 | Ops, shell | A file list read through a process substitution hid a failed scan; its first fix stopped on files the live site renames | Read a list whole into a variable and check its status; a scan of a live tree leaves out what the live program rewrites; its test makes a file vanish mid-scan | Closed (b7757fcb; `sol_t3_website_hashes`; sweep: the 9 process substitutions in deploy/linux) |
 | L91 | 2026-10-16 | Process, secrets | A reviewer subagent printed the session's environment, a token in it, into its own tool output (a PowerShell quoting mistake in a probe) | Reviewer prompts forbid printing the environment and run probes from files | Closed (the owner rotated the token, 2026-10-16) |
 | L92 | 2026-10-16 | Engine, saves | A player's save forgot its storage changes before its commit: a later failure rolled them back and no save wrote them again, while the items were written (Sol T1-01) | A save step marks what it wrote as saved only after the outer commit, and writing the same queue again is harmless; its test fails the step after it and saves the same player again; `QUALITY-STANDARDS.md` 2.6 | Open (engine chat N fixes it; a rule, by hand: no check blocks it) |
+| L93 | 2026-10-16 | Lua, items, time, process | Two findings listed their cases from a read: the Lua copies of the daily-save time named two functions, the sweep found a third (the anti-bot's day); the worn items handed out named six, the sweep of every creature against items.xml and every script found five more (the death ring at two creatures, the sword ring, the ring of healing, the music box's soft boots) | Fix by the class, not the list: a check over the whole class (`lf_active_items` in the gate: every creature's loot against every timed worn form); the date arithmetic: `lf_daily_clock` (the gate) and a pattern check proposed to the checks chat | Closed for the worn forms (9549683b, a check that blocks); the date arithmetic's pattern check proposed |
 
 ## The lessons
 
@@ -2477,3 +2478,23 @@ Template:
   clear and the two forge-history clears acknowledge early; the wheel's `m_kvChanged` clears early but its keys stay
   pending in the key-value store until `markSaved` after the commit; the rest is written whole at every save. Not
   swept: the house, guild and map saves (engine chat N's (184) is the house one).
+### L93: A finding's list of cases is not the class (2026-10-16, Lua, items, time, process)
+
+- **What happened:** two of engine chat M's findings were written from a read and named their cases. (205), the Lua
+  copies of the daily-save time, named `GetNextOccurrence` and `GrimvaleMoon.day`; the Lua fixes chat's sweep of every
+  `os.date` with fixed-second arithmetic found a third, `AntiBot.dayOf` (01:00-06:00 EST on 1 November booked to the
+  next server day). (194), worn ("active") items handed out unworn, named six ids; a check of every creature's loot
+  against items.xml's 40 timed worn forms found five more drops (the death ring at fury and furyosa, the sword ring at
+  the mooh'tah warrior, the ring of healing at Lloyd) and the surprise music box's soft boots.
+- **Why it got through:** a finding from a review is a list of what the reviewer saw; the fix chat's prompt quoted the
+  list, and fixing only the list would have closed the finding with the class still open.
+- **Fixed:** 1c7ffa96 (the clock, `lf_daily_clock`), 9549683b (the worn forms, `lf_active_items`).
+- **Prevention:** a check that blocks, for the worn forms: `lf_active_items.php` reads items.xml's timed worn forms and
+  every creature's loot, in `systems-suite.ps1`'s standalone list, which the gate runs (a new drop of a worn form fails
+  the gate). For the date arithmetic: `lf_daily_clock.php` (the gate) covers the three functions; a pattern check
+  (`os.date` of `time - 24 * 60 * 60`, `+ 86400` for "tomorrow", `time - seconds - 1`) is **proposed** for the checks
+  chat (`deploy/CHECKS-CHAT-PROMPT.md`). A rule in `QUALITY-STANDARDS.md` 4.1: before fixing a finding's list,
+  search for its class and fix or record every case.
+- **Sweep:** `os.date("*t"` in both datapacks and the overrides (13 sites: the three fixed, the rest read only today's
+  date or use the calendar already); every creature's loot (1,671 files) and every script's literal of the 40 timed worn
+  ids (the music box found; the rest are unique ids, positions or the elixir's plain-to-worn map).
