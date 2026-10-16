@@ -134,6 +134,9 @@ $tests = @(
 	# 2026-10-16: both were in no runner, and the first had gone stale since D78
 	'deploy\tests\server-info-check.ps1'
 	'deploy\tests\store-catalog-check.ps1'
+	# tools/improvement/: the prompt lint, the records' views and dry-run split, the test map, each with a copy of the
+	# tool broken on purpose (the improvement loop chat, 2026-10-16)
+	'deploy\tests\tools_improvement.php'
 )
 $failed = 0
 foreach ($t in $tests) {

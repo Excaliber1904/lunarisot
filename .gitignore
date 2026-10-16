@@ -93,3 +93,5 @@
 !/tools/spawn-blocking/
 # the quality gate's core, luacheck config and baselines (the quality gate chat, 2026-10-15; scripts/quality-gate.ps1)
 !/tools/quality-gate/
+# the improvement loop's tools: the prompt lint, the records' views and split, the test map (2026-10-16)
+!/tools/improvement/
