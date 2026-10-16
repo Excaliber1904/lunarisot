@@ -1,7 +1,8 @@
 # The website suites that read only: no bot logs in, nothing in the game is written (QUALITY-STANDARDS.md section 5 had
 # no runner for the website suites; a check went stale for two days unseen: p5_trust_pages' refund rule, fixed
-# 2026-10-07). Each runs on its own, one after another, its output kept in logs\website-suite\<name>.txt; a suite fails
-# on a non-zero exit. Needs the website on http://127.0.0.1:8080 and the database. About 3 minutes.
+# 2026-10-07). Each runs on its own, one after another, its output kept in logs\website-suite\<run>\<name>.txt (a folder
+# per run, so a failure's output stays: lesson L13); a suite fails on a non-zero exit. Needs the website on
+# http://127.0.0.1:8080 and the database. About 3 minutes.
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1 [-Only p5_trust_pages,p5_landing_page] [-WithBots]
 # -WithBots adds the suites below that log in with a test account and put back what they set (agree the account with
 # the other chats first: they share it). Others that log in, write test rows or start their own servers are not here
@@ -10,7 +11,7 @@ param([string[]]$Only = @(), [switch]$WithBots)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
-$out = "$R\logs\website-suite"
+$out = "$R\logs\website-suite\$(Get-Date -Format 'yyyyMMdd-HHmmss')"
 New-Item -ItemType Directory -Force $out | Out-Null
 # name = what it covers (every one reads only)
 $suites = [ordered]@{
@@ -52,5 +53,6 @@ foreach ($name in $suites.Keys) {
 		Write-Host ("ok   {0}: {1}" -f $name, ($lines | Select-Object -Last 1))
 	}
 }
+Write-Host "the runs' output: $out"
 if ($failed.Count) { Write-Host "FAILED: $($failed -join ', ')"; exit 1 }
 Write-Host 'Website suites (read only): all passed'
