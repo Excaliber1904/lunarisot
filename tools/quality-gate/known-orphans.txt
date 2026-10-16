@@ -12,8 +12,6 @@ cmd2_bank_answers.lua | test
 cmd3_command_texts.lua | test
 d1_cobra_bastion.lua | test
 d2_vasko.lua | test
-d3_livestream.lua | test
-d3_livestream.ps1 | test
 hor_wings.lua | test
 lib_party_participants.lua | helper
 looks1_npcs.lua | test
