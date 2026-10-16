@@ -43,16 +43,23 @@ return function(t)
 	end
 
 	local added = {}
+	-- (R1, the beta readiness chat, 2026-10-15: the depot and the boxes are counted once per fill and the count is kept
+	-- as items go in; recounting every item of the 20 boxes at each of up to 3000 steps held the game thread for millions
+	-- of item visits in one tick: RUNNER-GROUPING.md section 15)
 	local function fill(target)
+		local have = depotCount(bot)
+		local inBox = {}
+		for i, b in ipairs(boxes) do
+			inBox[i] = b:getItemHoldingCount()
+		end
 		for _ = 1, 3000 do
-			local have = depotCount(bot)
 			if have >= target then
-				return true
+				return depotCount(bot) >= target
 			end
 			local into
-			for _, b in ipairs(boxes) do
-				if b:getItemHoldingCount() < 3000 then
-					into = b
+			for i, b in ipairs(boxes) do
+				if inBox[i] < 3000 then
+					into = i
 					break
 				end
 			end
@@ -60,22 +67,23 @@ return function(t)
 				t.log("filling stopped: boxes 15-20 hold 3000 items each")
 				return false
 			end
-			local need = math.min(target - have, 3000 - into:getItemHoldingCount())
-			local item
+			local need = math.min(target - have, 3000 - inBox[into])
+			local item, size
 			if need >= 21 then
-				item = Game.createItem(FILLER_BP, 1)
+				item, size = Game.createItem(FILLER_BP, 1), 21
 				for _ = 1, 20 do
 					item:addItem(FILLER, 1)
 				end
 			else
-				item = Game.createItem(FILLER, 1)
+				item, size = Game.createItem(FILLER, 1), 1
 			end
-			local ret = into:addItemEx(item, INDEX_WHEREEVER, FLAG_NOLIMIT)
+			local ret = boxes[into]:addItemEx(item, INDEX_WHEREEVER, FLAG_NOLIMIT)
 			if ret ~= RETURNVALUE_NOERROR then
 				t.log(string.format("filling stopped: a box refused an item (return value %s) at %d of %d", tostring(ret), have, target))
 				return false
 			end
 			table.insert(added, item)
+			have, inBox[into] = have + size, inBox[into] + size
 		end
 		return depotCount(bot) >= target
 	end

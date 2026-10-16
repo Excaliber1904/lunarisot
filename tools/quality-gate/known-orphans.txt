@@ -96,7 +96,6 @@ p0e2_clock.lua | test
 p0e2_depot_client.php | test
 p0e2_depot_client_check.lua | test
 p0e2_depot_client_setup.lua | test
-p0e2_depot_limits.lua | test
 p0e2_depot_save_a.lua | test
 p0e2_depot_save_b.lua | test
 p0e2_house_bid.php | test
