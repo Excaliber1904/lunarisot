@@ -59,7 +59,7 @@ end
 
 -- the value of a plain `name = value` line in config.lua (a number or a quoted string); only the names asked for
 local function fileValue(name)
-	local f = io.open("config.lua", "r") -- Canary's working folder is server\
+	local f = io.open("config.lua", "r") -- Canary's working folder is server\ (server2\ on server 2)
 	if not f then
 		return nil
 	end
