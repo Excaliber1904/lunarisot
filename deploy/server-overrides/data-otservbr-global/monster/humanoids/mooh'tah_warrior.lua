@@ -88,7 +88,7 @@ monster.loot = {
 	{ name = "minotaur leather", chance = 5340 },
 	{ name = "minotaur horn", chance = 4550, maxCount = 2 },
 	{ name = "small topaz", chance = 4350 },
-	{ id = 3094, chance = 1580 }, -- sword ring
+	{ id = 3091, chance = 1580 }, -- sword ring (LunarisOT: the plain form, not the worn 3094; finding (194))
 	{ name = "cowtana", chance = 1380 },
 	{ id = 21166, chance = 1380 }, -- mooh'tah plate
 	{ name = "knight armor", chance = 990 },

@@ -82,7 +82,7 @@ monster.loot = {
 	{ id = 3392, chance = 4000 }, -- royal helmet
 	{ id = 8052, chance = 2000 }, -- swamplair armor
 	{ id = 3436, chance = 1000 }, -- medusa shield
-	{ id = 9392, chance = 43590 }, -- claw of 'The Noxious Spawn'
+	{ id = 9393, chance = 43590 }, -- claw of 'The Noxious Spawn' (LunarisOT: the plain form, not the worn 9392; finding (194))
 }
 
 monster.attacks = {

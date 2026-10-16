@@ -76,7 +76,7 @@ monster.voices = {
 monster.loot = {
 	{ name = "gold coin", chance = 100000, maxCount = 350 },
 	{ name = "platinum coin", chance = 100000, maxCount = 38 },
-	{ id = 3100, chance = 100000 }, -- ring of healing
+	{ id = 3098, chance = 100000 }, -- ring of healing (LunarisOT: the plain form, not the worn 3100; finding (194))
 	{ name = "wand of starstorm", chance = 100000 },
 	{ name = "mastermind potion", chance = 100000 },
 	{ name = "violet crystal shard", chance = 71790, maxCount = 5 },

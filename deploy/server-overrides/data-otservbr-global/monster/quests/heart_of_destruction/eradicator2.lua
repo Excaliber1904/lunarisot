@@ -102,14 +102,14 @@ monster.loot = {
 	{ id = 23544, chance = 9756 }, -- collar of red plasma
 	{ id = 23518, chance = 100000 }, -- spark sphere
 	{ id = 23474, chance = 4878 }, -- tiara of power
-	{ id = 23476, chance = 20325 }, -- void boots
+	{ id = 23477, chance = 20325 }, -- void boots (LunarisOT: the plain form, not the worn 23476; finding (194))
 	{ id = 16119, chance = 66667, maxCount = 5 }, -- blue crystal shard
 	{ id = 3032, chance = 19512, maxCount = 19 }, -- small emerald
 	{ id = 281, chance = 15447 }, -- giant shimmering pearl
 	{ id = 3028, chance = 24390, maxCount = 19 }, -- small diamond
 	{ id = 3036, chance = 3252 }, -- violet gem
 	{ id = 3039, chance = 23577 }, -- red gem
-	{ id = 23526, chance = 4878 }, -- collar of blue plasma
+	{ id = 23542, chance = 4878 }, -- collar of blue plasma (LunarisOT: the plain form, not the worn 23526; finding (194))
 	{ id = 23543, chance = 13008 }, -- collar of green plasma
 	{ id = 7426, chance = 12195 }, -- amber staff
 	{ id = 8050, chance = 1626 }, -- crystalline armor

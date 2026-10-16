@@ -92,7 +92,7 @@ monster.loot = {
 	{ id = 23543, chance = 13333 }, -- collar of green plasma
 	{ id = 7418, chance = 1667 }, -- nightmare blade
 	{ id = 23474, chance = 3333 }, -- tiara of power
-	{ id = 23476, chance = 25000 }, -- void boots
+	{ id = 23477, chance = 25000 }, -- void boots (LunarisOT: the plain form, not the worn 23476; finding (194))
 	{ id = 3029, chance = 21667, maxCount = 17 }, -- small sapphire
 	{ id = 825, chance = 5000 }, -- lightning robe
 	{ id = 3037, chance = 23333 }, -- yellow gem
@@ -101,7 +101,7 @@ monster.loot = {
 	{ id = 3333, chance = 8333 }, -- crystal mace
 	{ id = 3033, chance = 31667, maxCount = 19 }, -- small amethyst
 	{ id = 7388, chance = 1667 }, -- vile axe
-	{ id = 23526, chance = 6667 }, -- collar of blue plasma
+	{ id = 23542, chance = 6667 }, -- collar of blue plasma (LunarisOT: the plain form, not the worn 23526; finding (194))
 	{ id = 3041, chance = 16667 }, -- blue gem
 	{ id = 3038, chance = 15000 }, -- green gem
 	{ id = 828, chance = 6667 }, -- lightning headband

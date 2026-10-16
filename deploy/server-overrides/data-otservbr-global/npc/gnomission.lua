@@ -171,7 +171,7 @@ npcConfig.shop = {
 	{ itemName = "blue rose", clientId = 3659, sell = 250 },
 	{ itemName = "bright sword", clientId = 3295, sell = 6000 },
 	{ itemName = "ceremonial ankh", clientId = 6561, sell = 20000 },
-	{ itemName = "claw of 'the noxious spawn'", clientId = 9392, sell = 15000 },
+	{ itemName = "claw of 'the noxious spawn'", clientId = 9393, sell = 15000 }, -- LunarisOT: 9393, the claw as dropped and as a worn one (9392) turns back when taken off (finding (194))
 	{ itemName = "claw of 'The Noxious Spawn'", clientId = 9393, sell = 15000 },
 	{ itemName = "claw of 'The Noxious Spawn'", clientId = 9394, sell = 15000 },
 	{ itemName = "claw of 'The Noxious Spawn'", clientId = 9395, sell = 15000 },

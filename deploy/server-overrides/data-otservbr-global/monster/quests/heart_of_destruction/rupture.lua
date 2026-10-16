@@ -111,7 +111,7 @@ monster.loot = {
 	{ id = 7451, chance = 17857 }, -- shadow sceptre
 	{ id = 3037, chance = 19643 }, -- yellow gem
 	{ id = 822, chance = 1786 }, -- lightning legs
-	{ id = 23526, chance = 12500 }, -- collar of blue plasma
+	{ id = 23542, chance = 12500 }, -- collar of blue plasma (LunarisOT: the plain form, not the worn 23526; finding (194))
 	{ id = 3041, chance = 12500 }, -- blue gem
 	{ id = 6553, chance = 1786 }, -- ruthless axe
 	{ id = 7403, chance = 1786 }, -- berserker

@@ -110,7 +110,7 @@ monster.loot = {
 	{ id = 3364, chance = 1794 }, -- golden legs
 	{ id = 3033, chance = 12108, maxCount = 39 }, -- small amethyst
 	{ id = 3039, chance = 9865 }, -- red gem
-	{ id = 23526, chance = 7175 }, -- collar of blue plasma
+	{ id = 23542, chance = 7175 }, -- collar of blue plasma (LunarisOT: the plain form, not the worn 23526; finding (194))
 	{ id = 3324, chance = 13901 }, -- skull staff
 	{ id = 3041, chance = 12108 }, -- blue gem
 	{ id = 8027, chance = 3139 }, -- composite hornbow

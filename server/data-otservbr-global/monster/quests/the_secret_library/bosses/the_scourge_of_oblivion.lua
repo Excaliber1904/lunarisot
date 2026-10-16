@@ -128,7 +128,7 @@ monster.loot = {
 	{ id = 5809, chance = 4706 }, -- soul stone
 	{ id = 9057, chance = 18824, maxCount = 23 }, -- small topaz
 	{ id = 23529, chance = 9412 }, -- ring of blue plasma
-	{ id = 23476, chance = 3529 }, -- void boots
+	{ id = 23477, chance = 3529 }, -- void boots (LunarisOT: the plain form, not the worn 23476; finding (194))
 	{ id = 7439, chance = 18824, maxCount = 19 }, -- berserk potion
 	{ id = 3324, chance = 22353 }, -- skull staff
 	{ id = 3041, chance = 9412 }, -- blue gem

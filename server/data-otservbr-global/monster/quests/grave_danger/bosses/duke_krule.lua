@@ -102,7 +102,7 @@ monster.loot = {
 	{ id = 5888, chance = 29524, minCount = 4, maxCount = 4 }, -- piece of hell steel
 	{ id = 3036, chance = 11429, maxCount = 2 }, -- violet gem
 	{ id = 23544, chance = 9524 }, -- collar of red plasma
-	{ id = 23526, chance = 10476 }, -- collar of blue plasma
+	{ id = 23542, chance = 10476 }, -- collar of blue plasma (LunarisOT: the plain form, not the worn 23526; finding (194))
 	{ id = 23543, chance = 13333 }, -- collar of green plasma
 	{ id = 23533, chance = 1905 }, -- ring of red plasma
 	{ id = 23529, chance = 10476 }, -- ring of blue plasma

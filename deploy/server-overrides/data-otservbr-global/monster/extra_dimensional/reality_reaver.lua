@@ -102,7 +102,7 @@ monster.loot = {
 	{ id = 23531, chance = 220 }, -- ring of green plasma
 	{ id = 8092, chance = 832 }, -- wand of starstorm
 	{ id = 8043, chance = 357 }, -- focus cape
-	{ id = 23526, chance = 235 }, -- collar of blue plasma
+	{ id = 23542, chance = 235 }, -- collar of blue plasma (LunarisOT: the plain form, not the worn 23526; finding (194))
 	{ id = 50152, chance = 299 }, -- collar of orange plasma
 	{ id = 23533, chance = 326 }, -- ring of red plasma
 	{ id = 50150, chance = 294 }, -- ring of orange plasma

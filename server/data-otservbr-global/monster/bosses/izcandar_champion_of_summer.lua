@@ -107,7 +107,7 @@ monster.loot = {
 	{ id = 9058, chance = 7500 }, -- gold ingot
 	{ id = 5904, chance = 7500 }, -- magic sulphur
 	{ id = 3036, chance = 12500 }, -- violet gem
-	{ id = 23526, chance = 7500 }, -- collar of blue plasma
+	{ id = 23542, chance = 7500 }, -- collar of blue plasma (LunarisOT: the plain form, not the worn 23526; finding (194))
 }
 
 monster.attacks = {

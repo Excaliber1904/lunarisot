@@ -175,6 +175,8 @@ $standalone = @(
 	@{ Name = 'lf_remove_money_bank'; File = 'lf_remove_money_bank.php' },
 	# (the trade log's rows after the transfer, only for a trade that happened; (182))
 	@{ Name = 'lf_trade_log'; File = 'lf_trade_log.php' },
+	# (no creature drops a timed worn form; the hand-outs give the plain forms; (194))
+	@{ Name = 'lf_active_items'; File = 'lf_active_items.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {

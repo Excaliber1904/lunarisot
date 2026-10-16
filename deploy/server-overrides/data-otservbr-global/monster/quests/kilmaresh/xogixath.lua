@@ -89,7 +89,7 @@ monster.loot = {
 	{ id = 675, chance = 15686, maxCount = 4 }, -- small enchanted sapphire
 	{ id = 3071, chance = 1961 }, -- wand of inferno
 	{ id = 6299, chance = 1961 }, -- death ring
-	{ id = 30402, chance = 1000 }, -- enchanted theurgic amulet
+	{ id = 30403, chance = 1000 }, -- enchanted theurgic amulet (LunarisOT: the plain form, not the worn 30402; finding (194))
 }
 
 monster.attacks = {

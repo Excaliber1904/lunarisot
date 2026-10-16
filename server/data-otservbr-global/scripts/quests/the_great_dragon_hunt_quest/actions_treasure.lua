@@ -8,7 +8,7 @@ local items = {
 			{ id = 3030, count = 1 },
 		},
 	},
-	{ description = "a life ring", items = { { id = 3089, count = 1 } } },
+	{ description = "a life ring", items = { { id = 3052, count = 1 } } }, -- LunarisOT: the plain life ring, not the worn 3089 (finding (194))
 	{ description = "a red gem", items = { { id = 3039, count = 1 } } },
 	{ description = "a mana potion", items = { { id = 237, count = 10 } } },
 	{ description = "a health potion", items = { { id = 236, count = 8 } } },
@@ -20,8 +20,8 @@ function adventurersTreasure.onUse(player, item, fromPosition, target, toPositio
 	if player:getStorageValue(Storage.Quest.U10_80.TheGreatDragonHunt.DragonCounter) >= 50 then
 		local treasure = items[math.random(#items)]
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "It is impossible to take along all of the treasures here. But you pick out " .. treasure.description)
-		for _, item in ipairs(treasure.items) do
-			player:addItem(item.id, item.count)
+		for _, reward in ipairs(treasure.items) do
+			player:addItem(reward.id, reward.count)
 		end
 
 		player:setStorageValue(Storage.Quest.U10_80.TheGreatDragonHunt.DragonCounter, 0)

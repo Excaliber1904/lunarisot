@@ -77,7 +77,7 @@ monster.loot = {
 	{ name = "sea horse figurine", chance = 6000 },
 	{ id = 31557, chance = 3500 }, -- blister ring
 	{ id = 31324, chance = 7692 }, -- golden mask
-	{ id = 30402, chance = 1000 }, -- enchanted theurgic amulet
+	{ id = 30403, chance = 1000 }, -- enchanted theurgic amulet (LunarisOT: the plain form, not the worn 30402; finding (194))
 	{ id = 31617, chance = 405 }, -- winged boots
 }
 

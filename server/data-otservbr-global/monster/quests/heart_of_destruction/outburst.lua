@@ -107,7 +107,7 @@ monster.loot = {
 	{ id = 9057, chance = 17213, maxCount = 19 }, -- small topaz
 	{ id = 8027, chance = 4918 }, -- composite hornbow
 	{ id = 3041, chance = 25410 }, -- blue gem
-	{ id = 23526, chance = 4918 }, -- collar of blue plasma
+	{ id = 23542, chance = 4918 }, -- collar of blue plasma (LunarisOT: the plain form, not the worn 23526; finding (194))
 	{ id = 3036, chance = 2459 }, -- violet gem
 	{ id = 7426, chance = 9836 }, -- amber staff
 	{ id = 23531, chance = 16393 }, -- ring of green plasma

@@ -115,7 +115,7 @@ local chargeItem = {
 	["spiritthorn ring"] = { noChargeID = 39179, ChargeID = 39177 },
 	["alicorn ring"] = { noChargeID = 39182, ChargeID = 39180 },
 	["arcanomancer sigil"] = { noChargeID = 39185, ChargeID = 39183 },
-	["arboreal ring"] = { noChargeID = 39188, ChargeID = 39187 },
+	["arboreal ring"] = { noChargeID = 39188, ChargeID = 39186 }, -- LunarisOT: the charged ring 39186, not its worn form 39187 (finding (194))
 	["turtle amulet"] = { noChargeID = 39235, ChargeID = 39233 },
 	["merudri brooch"] = { noChargeID = 50156, ChargeID = 50154 },
 	["ethereal ring"] = { noChargeID = 50150, ChargeID = 50147 },

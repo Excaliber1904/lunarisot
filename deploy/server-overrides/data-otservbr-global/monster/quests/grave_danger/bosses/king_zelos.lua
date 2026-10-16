@@ -91,7 +91,7 @@ monster.loot = {
 	{ id = 5885, chance = 1887 }, -- flask of warrior's sweat
 	{ id = 11674, chance = 1887 }, -- cobra crown
 	{ id = 5904, chance = 7547 }, -- magic sulphur
-	{ id = 23526, chance = 15094 }, -- collar of blue plasma
+	{ id = 23542, chance = 15094 }, -- collar of blue plasma (LunarisOT: the plain form, not the worn 23526; finding (194))
 	{ id = 825, chance = 1887 }, -- lightning robe
 	{ id = 811, chance = 9434 }, -- terra mantle
 	{ id = 3079, chance = 9434 }, -- boots of haste

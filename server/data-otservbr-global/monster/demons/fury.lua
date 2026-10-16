@@ -88,7 +88,7 @@ monster.loot = {
 	{ name = "orichalcum pearl", chance = 1500, maxCount = 4 },
 	{ name = "red piece of cloth", chance = 4000 },
 	{ name = "soul orb", chance = 21500 },
-	{ id = 6300, chance = 60 }, -- death ring
+	{ id = 6299, chance = 60 }, -- death ring (LunarisOT: the plain form, not the worn 6300; finding (194))
 	{ name = "demonic essence", chance = 22500 },
 	{ name = "flask of demonic blood", chance = 35000 },
 	{ name = "assassin dagger", chance = 660 },
