@@ -93,7 +93,7 @@ Template:
 | L48 | 2026-10-07 | Quests, tests | A test passed `nil` as a Use's target where Canary passes a table: our horn fix broke the bear hug and the mammoth, and the test still passed | Tests pass the engine's table; the type check before a target's method (QUALITY-STANDARDS 2.2); memory | Open (sweep: finding (87)) |
 | L49 | 2026-10-07 | Items, tools | Item entries copied from their references copied the references' bug and lost a key written in another case: three two-handed pieces read as one-handed | The test reads what the engine made of each entry (slot bits, bond), not the text; the generator reads keys as Canary does; sweep: 40 stock weapons recorded | Closed (sweep: tracker C4 finding (16)) |
 | L50 | 2026-10-07 | Lunaris Client, tests | A layout check measured whatever the mouse had left in a box (the forge's cut description text passed for days); then a new check, and a check of Canary's log, measured nothing and reported it clean | Every text set by the test through the window's own code; a check fails when a part measured nothing; words measured in their own widget; log checks read from a mark; QUALITY-STANDARDS 3.9; memory | Closed (sweep: three tracker findings); seen again 2026-10-07 (Astra 04 round 2, X-05: a login-server log check that matched nothing it writes); seen again 2026-10-08 (the release build chat: a Go walk saw no file through a junction and reported clean; the walks refuse an empty result now) |
-| L51 | 2026-10-07 | Engine, key-value store | Two of our engine fixes were unsafe in their first version: one took written removals out of memory (each read became a query, on hot paths too), one undid any failed statement as a "refused key" (a player's items could commit without its keys) | Before taking something out of memory, find who reads it; an error handler names the errors it handles; a test of an error path also feeds an error of another kind and counts its readers' queries | Closed (sweep: the statements and `catch` blocks our 84 diffs add; only k04 took entries out of a cache hot paths read) |
+| L51 | 2026-10-07 | Engine, key-value store | Two of our engine fixes were unsafe in their first version: one took written removals out of memory (each read became a query, on hot paths too), one undid any failed statement as a "refused key" (a player's items could commit without its keys) | Before taking something out of memory, find who reads it; an error handler names the errors it handles; a test of an error path also feeds an error of another kind and counts its readers' queries | Closed (sweep: the statements and `catch` blocks our 84 diffs add; only k04 took entries out of a cache hot paths read); seen again 2026-10-16 (Sol T3: each of Sol's three fixes and the steward's first versions needed changes; L88) |
 | L52 | 2026-10-07 | Linux build, VPS | The list of downloads our VPS build may make was generated from one kind of download call; the first real build stopped twice (vcpkg's own patchelf, a licence file) | A list of allowed downloads is proven by one real run with everything else blocked; its generator stops on a download it can't classify | Closed (sweep: every cmake file of the 22 ports and 3 helper ports) |
 | L53 | 2026-10-07 | Boss art, process | A quality pass on an approved boss sprite redrew her face from an art review's notes; the owner sent it back to the original | A quality pass keeps the approved shapes; a shape change goes to the owner first, beside the original (`deploy/BOSS-SPRITES.md` section 8); art reviewers are told which shapes are approved; memory | Closed (4bab5132; sweep: no other case) |
 | L54 | 2026-10-07 | Lua, quests | A boss room's ten-minute timer cleared whoever was in the room, a later visit's boss too; eleven boxes missed squares | A delayed event carries a token and checks it; a test runs it after a second use | Closed (sweep: 15 uses of the shared room helpers, finding (91)); seen again 2026-10-08 (quest lane 1: the Walls' timers, lesson L59; quest lane 2: four OTServBR boss portals, `boss_portal_rooms`) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): Closed while its sweep, finding (91), is still open.* |
@@ -130,6 +130,10 @@ Template:
 | L85 | 2026-10-15 | Lua, performance, tests | The VIP sync's query-count fix and its test covered a cold start only: in the steady state every `isVip()` on a hot path still read its own account the moment its entry was 60 s old | A query-count test runs the steady state: logins at other seconds, the hot paths' calls between ticks, ticks at the engine's real spacing (59-61 s); QUALITY-STANDARDS 3.2 | Closed (fixed before the commit, found by its adversarial review; `qb_vip_sync.php`) |
 | L86 | 2026-10-16 | Canary, items, tests | An item type with a duration and no `decayTo` never decays, and a test stand-in said our `decay()` started it (the vial of liquid silver, the lion's mane flower) | A type with a duration has a `decayTo` (`qb2_items_decay_to.php` blocks a new one); a stand-in follows the engine's condition (`Item::canDecay`); memory | Fixed for the two (02c850e2); twenty more listed (the second quality backlog chat's finding (1)) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): `qb2_items_decay_to.php` ran only in `systems-suite.ps1`, by hand, though it needs no server; the gate runs it since D118.* |
 | L87 | 2026-10-16 | Process, records | A review that needed someone to remember to start it never ran (the review night of 2026-10-06), while records counted on it: 283 open findings named no living owner, the board kept 29 old rows | The gate's `review-queue` count at every run; `CLAUDE.md` section 2 "Every finding gets a named owner"; the weekly review (D115) | Closed (D115, D116 68aed281, be869d55; sweep: the owner's 14 quest playtests and the Sol tracks, to the weekly review) |
+| L88 | 2026-10-16 | Ops, VPS scripts | The restore could replace the database while something still wrote: failed stops were warnings, and where `systemctl` said 0 cron's jobs wrote on; four reviews of the fix found more, a High among them in the fix's own new state | A destructive step checks that its precondition holds, not that a command returned 0; each step of a recovery path tested with a signal and a closed terminal; refusing beats remembering | Closed (c9215f76; `sol_t3_restore_services` in `tools-suite.ps1`; sweep: the warnings that go on in deploy/linux) |
+| L89 | 2026-10-16 | Ops, backups | The daily backup left out the pictures players and staff upload (guild logos, news pictures): only the VPS has them | A backup test puts a file in every folder only the server writes and restores it; a new such folder joins backup.sh and that test in one commit | Closed (abe74c3e; `sol_t3_backup_uploads`; sweep: install.sh's writable folders, the owner's `config.ini` links recorded) |
+| L90 | 2026-10-16 | Ops, shell | A file list read through a process substitution hid a failed scan; its first fix stopped on files the live site renames | Read a list whole into a variable and check its status; a scan of a live tree leaves out what the live program rewrites; its test makes a file vanish mid-scan | Closed (b7757fcb; `sol_t3_website_hashes`; sweep: the 9 process substitutions in deploy/linux) |
+| L91 | 2026-10-16 | Process, secrets | A reviewer subagent printed the session's environment, a token in it, into its own tool output (a PowerShell quoting mistake in a probe) | Reviewer prompts forbid printing the environment and run probes from files | Open (the owner rotates the token) |
 
 ## The lessons
 
@@ -1438,6 +1442,11 @@ Template:
   result and fails its caller (h01, j01, a08, k02, k04); the one `catch` (f04) turns a broken game key into a stopped
   start; e15's forge history keeps upstream's "warn and go on" for a row it can't add (a history table, not money or
   progress). Only k04 took entries out of a cache that hot paths read.
+- **Seen again:** 2026-10-16 (Sol T3, `deploy/reviews/sol/t3-verdicts-r1.md`): each of Sol's three fixes needed changes
+  before main (T3-01 left the services down at a failed start, T3-02 would have stopped the install on files the live
+  site renames, T3-03 mixed the pictures with the secrets), and so did the steward's own first versions (tar's exit 1
+  accepted for the secrets; the restore's new mark and trap, through four reviews). Strengthened: a recovery change
+  gets one more review while the last one found anything above Low (L88).
 
 ### L52: A generated list of allowed downloads missed two kinds (2026-10-07, Linux build)
 
@@ -2362,3 +2371,85 @@ Template:
   - the Sol tracks T1, T2 and T4 start "when the owner opens Codex" (`SOL-STABILITY-PROMPT.md`): their steward chats
     hold them; the weekly review asks;
   - the quest lanes need the owner's paste per batch: they ran every day; no change.
+
+### L88: The restore could replace the database while something still wrote (2026-10-16, ops, VPS scripts)
+
+- **What happened:** Sol (T3-01) found that `deploy/linux/restore.sh` turned every failed `systemctl` into a warning: a
+  stop that failed went on to the safety dump, `DROP DATABASE` and the import while that service might still write.
+  Four adversarial reviews of the fix then found the same class where `systemctl` returns 0: Ubuntu's `cron.service`
+  stops cron alone (`KillMode=process`), so MyAAC's cron job and the Discord bridge wrote on; the PHP-FPM lookup read a
+  failed unit's status mark ("●", or "*" in a C locale, which `systemctl stop` takes for every unit) and only the first
+  PHP version; a service started again from another terminal or by a package update; two restores at once. And in the
+  fix's own new state (a mark for a restore that did not finish, an exit trap): "Done" after a retry named a dump of
+  the half-restored database as the way back (a High: `LAUNCH-DAY.md` F3 would restore it), a trap cut short by a dead
+  terminal or a second signal, a stale mark.
+- **Why it got through:** the restore's harness (`backup-restore-check.sh`, 2026-10-04) tested the order of the steps
+  and the failures we expected (a short dump, a failed import), with a `systemctl` stand-in that always succeeded.
+  Nobody asked what a 0 from `systemctl stop` promises (the unit is stopped, not every process it started), and no test
+  interrupted the script. Then the steward's own additions were state that lives across runs (the mark) and paths that
+  run on signals (the trap), and each review found the next gap in them.
+- **Fixed:** c9215f76; test `deploy/tests/sol_t3_restore_services.sh` (66 checks, real TERM and HUP at each step, a
+  closed terminal) in `sol-t3-ops-check.ps1`, run by `tools-suite.ps1`.
+- **Prevention:**
+  - a destructive step checks that its precondition holds (the writers' processes are gone: cron's control group is
+    empty, the units are inactive right before the step), not that a command returned 0;
+  - a recovery path is tested with a signal at each step, a second signal, and a closed terminal;
+  - refusing beats remembering: a mark that outlives a run is trusted only while nothing contradicts it (the game
+    running means someone acted by hand, so the restore refuses and the operator decides);
+  - a recovery change gets one more review while the last one found anything above Low (here: four rounds);
+  - proposed for `deploy/QUALITY-STANDARDS.md` 2.5 (that file had another chat's uncommitted lines that day): the first
+    two, as rules.
+- **Sweep:** `deploy/linux` for a failure turned into a warning before a step that changes data: restore.sh's was the
+  only one; `install.sh`'s fail2ban warning is meant; the health check only reads.
+
+### L89: The backups left out the pictures players upload (2026-10-16, ops, backups)
+
+- **What happened:** `deploy/linux/backup.sh` archived the database and a list of settings files. The website's upload
+  folders (`images/guilds`: the logos guilds upload; `images/editor`: the news pictures; `images/gallery`) exist only on
+  the VPS (the database keeps only their names) and were in no backup: losing the VPS lost them for good. Sol found it
+  (T3-03). Its fix put them into the secrets archive; the review showed that a copy of the pictures would then carry
+  the keys, and the steward's first addition (tar's exit 1 accepted) would have kept a settings file cut short while
+  read.
+- **Why it got through:** the backup was designed from "what holds secrets and settings", and its tests checked that
+  those came back; the weekly restore drill compares the database only. Nobody listed the folders the server writes
+  after the install.
+- **Fixed:** abe74c3e (`uploads-<time>.tar.gz`, apart from the secrets); test `deploy/tests/sol_t3_backup_uploads.sh`.
+- **Prevention:** a backup test puts a file in every folder only the server writes and restores it byte for byte, from
+  the local and the decrypted off-site copy; a new such folder joins `backup.sh` and that test in one commit; what an
+  archive tolerates (tar's exit 1) is decided per archive, by what a file cut short would cost.
+- **Sweep:** `install.sh`'s writable website folders: `system/cache`, `system/logs`, `system/php_sessions`,
+  `images/outfits` (made again, or not worth keeping), `files/` (the client downloads, from the release), the three
+  upload folders (now backed up); the template's owner links in `config.ini` (set on the VPS, in no backup: the Phase 6
+  row "Findings (Sol T3, 2026-10-16)" (7), Low).
+
+### L90: A file list read through a process substitution hid a failed scan (2026-10-16, ops, shell)
+
+- **What happened:** `install.sh`'s website sync read its two file lists with `done < <(website_hashes ...)`: a failed
+  `find` or `sha1sum` there is invisible, to the loop and to `set -euo pipefail`. A cut-short list of the bundle moved
+  good files out; one of the installed site overwrote files without keeping their old copies (Sol, T3-02). Sol's fix
+  checked the lists' status, but the installed site's list included the folders the live site writes during the
+  install (Twig renames a temp file into its cache): it would have stopped re-runs at random.
+- **Why it got through:** `set -euo pipefail` reads as "every failure stops", but a process substitution's status is
+  lost, and shellcheck says nothing about it. Sol's test ran on a quiet scratch folder, never on a tree that changes
+  while it is scanned.
+- **Fixed:** b7757fcb; test `deploy/tests/sol_t3_website_hashes.sh` (a cache file vanishing mid-scan among its checks).
+- **Prevention:** a list a script acts on is read whole into a variable first and its status checked
+  (`x="$(cmd)" || die`); a scan of a live tree leaves out what the live program rewrites; its test makes a file vanish
+  mid-scan.
+- **Sweep:** the 9 process substitutions in `deploy/linux`: the website sync (fixed); `build-canary.sh` 147, the stage
+  from a fresh source (a failed `find` would leave old files: the Phase 6 row "Findings (Sol T3, 2026-10-16)" (8),
+  Low); `install.sh` 272 fails closed (it checks the exe's checksum after); `restore.sh`'s and the health check's only
+  read.
+
+### L91: A reviewer subagent printed the session's environment, a token in it (2026-10-16, process, secrets)
+
+- **What happened:** the third adversarial review of Sol's T3-01 ran a probe whose PowerShell quoting went wrong, and
+  the session's environment variables, `PIXELLAB_API_TOKEN` among them, appeared in the subagent's own tool output (its
+  transcript on this PC). It said so in its report; nothing was written to the repo or sent anywhere.
+- **Why it got through:** reviewer prompts named the tools to avoid (the paid ones) and the files not to touch, not the
+  output that can carry a secret; PowerShell's `$` expansion inside a pasted multi-line probe is easy to get wrong.
+- **Fixed:** open: the owner rotates the token (the Owner to-do).
+- **Prevention:** every reviewer or helper prompt says: never print environment variables (no `Get-ChildItem env:`,
+  `set`, `env`, `printenv`, nor unquoted `$` expansions in PowerShell); write a probe to a file and run the file. The
+  memory note `rules-quality-lessons-team` says so.
+- **Sweep:** this chat's other eight reviewer reports mention no such output (their transcripts were not read).
