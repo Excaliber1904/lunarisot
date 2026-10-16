@@ -82,13 +82,24 @@ local lionsGetLionsMane = Action()
 
 function lionsGetLionsMane.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You picked a beautiful lion's mane flower.")
-	player:addItem(21389, 1)
+	-- (LunarisOT, the second quality backlog chat, 2026-10-15; finding (108), lesson L60: the flower lasts an hour,
+	-- TibiaWiki "Lion's Mane Flower"; a made item starts no decay)
+	local flower = player:addItem(21389, 1)
+	if flower then
+		flower:decay()
+	end
 	player:setStorageValue(Storage.Quest.U10_70.LionsRock.Questline, math.max(player:getStorageValue(Storage.Quest.U10_70.LionsRock.Questline), 1))
 	player:setStorageValue(Storage.Quest.U8_1.TibiaTales.DefaultStart, 1)
+	-- (the bush grows back by its square, not by the Item object kept across addEvent: CLAUDE.md section 3)
+	local bushPosition = item:getPosition()
 	item:transform(21935)
-	addEvent(function()
-		item:transform(21388)
-	end, 60 * 1000)
+	addEvent(function(position)
+		local tile = Tile(position)
+		local bush = tile and tile:getItemById(21935)
+		if bush then
+			bush:transform(21388)
+		end
+	end, 60 * 1000, bushPosition)
 	return true
 end
 
@@ -117,7 +128,7 @@ function lionsRockFountain.onUse(player, item, fromPosition, target, toPosition,
 		return false
 	end
 	if player:getStorageValue(Storage.Quest.U10_70.LionsRock.Time) < os.time() then
-		local reward = ""
+		local reward
 		if player:hasMount(40) then
 			repeat
 				reward = math.random(1, #rewards)

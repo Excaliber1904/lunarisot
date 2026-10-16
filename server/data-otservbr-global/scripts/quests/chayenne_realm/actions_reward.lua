@@ -4,7 +4,12 @@ function chayenneReward.onUse(player, item, fromPosition, itemEx, toPosition)
 		local backpack = player:addItem(5949, 1)
 		backpack:addItem(16244, 1)
 		backpack:addItem(3659, 1)
-		backpack:addItem(9034, 1)
+		-- (LunarisOT, the second quality backlog chat, 2026-10-15; finding (108), lesson L60: an enchanted dracoyle statue
+		-- loses its charge after days, TibiaWiki "Dracoyle Statue (Enchanted)"; a made item starts no decay)
+		local statue = backpack:addItem(9034, 1)
+		if statue then
+			statue:decay()
+		end
 		backpack:addItem(3027, 1)
 		backpack:addItem(5882, 1)
 		backpack:addItem(5791, 1)

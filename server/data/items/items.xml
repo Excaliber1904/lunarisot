@@ -42392,6 +42392,7 @@
 	<item id="21389" article="a" name="lion's mane flower">
 		<attribute key="description" value="It is an orange-red flower with fringed petals. But in the desert's heat it will wither soon"/>
 		<attribute key="duration" value="3600"/>
+		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="100"/>
 	</item>
 	<item id="21390" article="a" name="slightly feline statue">
@@ -43799,6 +43800,7 @@ Awarded by TibiaMagazine.com.ve"/>
 	<item id="22058" article="a" name="vial of liquid silver">
 		<attribute key="description" value="It shimmers faintly, like the full moon"/>
 		<attribute key="duration" value="86400"/>
+		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="240"/>
 	</item>
 	<item id="22059" article="a" name="silvered trap">
@@ -43967,9 +43969,14 @@ Awarded by TibiaMagazine.com.ve"/>
 		</attribute>
 	</item>
 	<item id="22088" article="an" name="enchanted werewolf helmet">
-		<attribute key="description" value="This helmet can only be worn by knights and amplifies axe fighting."/>
+		<attribute key="description" value="This helmet can only be worn by wielders of magic such as sorcerers or druids."/>
 		<attribute key="transformequipto" value="22127"/>
 		<attribute key="weight" value="2500"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="level" value="100"/>
+			<attribute key="slot" value="head"/>
+			<attribute key="vocation" value="Sorcerer;true, Druid;true, Master Sorcerer, Elder Druid"/>
+		</attribute>
 	</item>
 	<item id="22089" article="the" name="remains of feroxa">
 		<attribute key="duration" value="10"/>
@@ -44049,24 +44056,44 @@ Awarded by TibiaMagazine.com.ve"/>
 	</item>
 	<item id="22112" name="RESERVED SPRITE"/>
 	<item id="22113" article="an" name="enchanted werewolf helmet">
-		<attribute key="description" value="This helmet can only be worn by knights and amplifies club fighting."/>
+		<attribute key="description" value="This helmet can only be worn by knights and amplifies sword fighting."/>
 		<attribute key="transformequipto" value="22128"/>
 		<attribute key="weight" value="2500"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="level" value="100"/>
+			<attribute key="slot" value="head"/>
+			<attribute key="vocation" value="Knight;true, Elite Knight"/>
+		</attribute>
 	</item>
 	<item id="22114" article="an" name="enchanted werewolf helmet">
-		<attribute key="description" value="This helmet can only be worn by paladins."/>
+		<attribute key="description" value="This helmet can only be worn by knights and amplifies club fighting."/>
 		<attribute key="transformequipto" value="22129"/>
 		<attribute key="weight" value="2500"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="level" value="100"/>
+			<attribute key="slot" value="head"/>
+			<attribute key="vocation" value="Knight;true, Elite Knight"/>
+		</attribute>
 	</item>
 	<item id="22115" article="an" name="enchanted werewolf helmet">
-		<attribute key="description" value="This helmet can only be worn by wielders of magic such as sorcerers or druids."/>
+		<attribute key="description" value="This helmet can only be worn by knights and amplifies axe fighting."/>
 		<attribute key="transformequipto" value="22130"/>
 		<attribute key="weight" value="2500"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="level" value="100"/>
+			<attribute key="slot" value="head"/>
+			<attribute key="vocation" value="Knight;true, Elite Knight"/>
+		</attribute>
 	</item>
 	<item id="22116" article="an" name="enchanted werewolf helmet">
-		<attribute key="description" value="This helmet can only be worn by knights and amplifies sword fighting."/>
+		<attribute key="description" value="This helmet can only be worn by paladins."/>
 		<attribute key="transformequipto" value="22132"/>
 		<attribute key="weight" value="2500"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="level" value="100"/>
+			<attribute key="slot" value="head"/>
+			<attribute key="vocation" value="Paladin;true, Royal Paladin"/>
+		</attribute>
 	</item>
 	<item id="22117" name="RESERVED SPRITE"/>
 	<item id="22118" name="Tibia coins">
@@ -44102,7 +44129,7 @@ Awarded by TibiaMagazine.com.ve"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="4"/>
-		<attribute key="skillaxe" value="1"/>
+		<attribute key="magiclevelpoints" value="1"/>
 		<attribute key="duration" value="3600"/>
 		<attribute key="decayTo" value="22062"/>
 		<attribute key="armor" value="9"/>
@@ -44110,14 +44137,14 @@ Awarded by TibiaMagazine.com.ve"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="100"/>
 			<attribute key="slot" value="head"/>
-			<attribute key="vocation" value="Knight;true, Elite Knight"/>
+			<attribute key="vocation" value="Sorcerer;true, Druid;true, Master Sorcerer, Elder Druid"/>
 		</attribute>
 	</item>
 	<item id="22128" article="an" name="enchanted werewolf helmet">
 		<attribute key="showduration" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="4"/>
-		<attribute key="skillclub" value="1"/>
+		<attribute key="skillsword" value="1"/>
 		<attribute key="duration" value="3600"/>
 		<attribute key="decayTo" value="22062"/>
 		<attribute key="armor" value="9"/>
@@ -44132,7 +44159,7 @@ Awarded by TibiaMagazine.com.ve"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="4"/>
-		<attribute key="skilldist" value="1"/>
+		<attribute key="skillclub" value="1"/>
 		<attribute key="duration" value="3600"/>
 		<attribute key="decayTo" value="22062"/>
 		<attribute key="armor" value="9"/>
@@ -44140,13 +44167,14 @@ Awarded by TibiaMagazine.com.ve"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="100"/>
 			<attribute key="slot" value="head"/>
-			<attribute key="vocation" value="Paladin;true, Royal Paladin"/>
+			<attribute key="vocation" value="Knight;true, Elite Knight"/>
 		</attribute>
 	</item>
 	<item id="22130" article="an" name="enchanted werewolf helmet">
+		<attribute key="showduration" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="4"/>
-		<attribute key="magiclevelpoints" value="1"/>
+		<attribute key="skillaxe" value="1"/>
 		<attribute key="duration" value="3600"/>
 		<attribute key="decayTo" value="22062"/>
 		<attribute key="armor" value="9"/>
@@ -44154,7 +44182,7 @@ Awarded by TibiaMagazine.com.ve"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="100"/>
 			<attribute key="slot" value="head"/>
-			<attribute key="vocation" value="Sorcerer;true, Druid;true, Master Sorcerer, Elder Druid"/>
+			<attribute key="vocation" value="Knight;true, Elite Knight"/>
 		</attribute>
 	</item>
 	<item id="22131" name="remains of owin">
@@ -44166,7 +44194,7 @@ Awarded by TibiaMagazine.com.ve"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="4"/>
-		<attribute key="skillsword" value="1"/>
+		<attribute key="skilldist" value="1"/>
 		<attribute key="duration" value="3600"/>
 		<attribute key="decayTo" value="22062"/>
 		<attribute key="armor" value="9"/>
@@ -44174,7 +44202,7 @@ Awarded by TibiaMagazine.com.ve"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="100"/>
 			<attribute key="slot" value="head"/>
-			<attribute key="vocation" value="Knight;true, Elite Knight"/>
+			<attribute key="vocation" value="Paladin;true, Royal Paladin"/>
 		</attribute>
 	</item>
 	<item id="22133" name="remains of owin">
@@ -84282,6 +84310,11 @@ Granted by TibiaGoals.com"/>
 		<attribute key="description" value="This helmet can only be worn by monks and amplifies fist fighting."/>
 		<attribute key="transformequipto" value="50192"/>
 		<attribute key="weight" value="2500"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="level" value="100"/>
+			<attribute key="slot" value="head"/>
+			<attribute key="vocation" value="Monk;true, Exalted Monk"/>
+		</attribute>
 	</item>
 	<item id="50192" article="an" name="enchanted werewolf helmet">
 		<attribute key="showduration" value="1"/>

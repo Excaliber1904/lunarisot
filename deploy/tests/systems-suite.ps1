@@ -61,6 +61,9 @@ $tests = @(
 	@{ Name = 'rw_claim_race'; Bots = 3; Seconds = 40; Helper = 'rw_claim_race_locker.php' },
 	# (the quality backlog chat, 2026-10-15: the fields quest scripts make decay once started; no bot)
 	@{ Name = 'qb_field_decay_server'; Bots = 0; Seconds = 15 },
+	# (the second quality backlog chat, 2026-10-15: the vial and the flower decay once started, and the resting werewolf
+	# helmet worn on GOD's empty head slot becomes its timed form; no bot)
+	@{ Name = 'qb2_decay_server'; Bots = 0; Seconds = 20 },
 	# (R1, the beta readiness chat, 2026-10-16: RUNNER-GROUPING.md section 10, our systems' tests no runner called; D101
 	# keeps these systems at launch. Phase 1: commands, the party bonus, quality of life, stages, the world type)
 	@{ Name = 'p1_commands'; Bots = 1; Seconds = 30 },
@@ -157,6 +160,9 @@ $standalone = @(
 	@{ Name = 'qb2_login_guards'; File = 'qb2_login_guards.php' },
 	# (VIP values kept through failed reads: no more than was bought; finding (9))
 	@{ Name = 'qb2_vip_stale'; File = 'qb2_vip_stale.php' },
+	# (items scripts make start their decay, the werewolf helmets as CipSoft's; every type with a duration has a decayTo)
+	@{ Name = 'qb2_decay_starts'; File = 'qb2_decay_starts.php' },
+	@{ Name = 'qb2_items_decay_to'; File = 'qb2_items_decay_to.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {

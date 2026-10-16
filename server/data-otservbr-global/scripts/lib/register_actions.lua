@@ -365,7 +365,12 @@ function onUseShovel(player, item, fromPosition, target, toPosition, isHotkey)
 					player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found an ancient amulet. Strange engravings cover it. Maybe Morris can make them out.")
 					player:setStorageValue(Storage.Quest.U10_55.Dawnport.TheLostAmulet, 2)
 				elseif rand <= 80 then
-					player:addItem(21395, 1)
+					-- (LunarisOT, the second quality backlog chat, 2026-10-15; finding (108), lesson L60: CipSoft's "some broken
+					-- shells" are "drying and dissolving in the sunlight as you watch", items.xml 5 s; a made item starts no decay)
+					local shells = player:addItem(21395, 1)
+					if shells then
+						shells:decay()
+					end
 					player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You dig up sand and sea shells.")
 				elseif rand > 95 then
 					player:addItem(3492, math.random(1, 10))
@@ -666,7 +671,12 @@ function onUsePick(player, item, fromPosition, target, toPosition, isHotkey)
 					"Carefully you gather some of the liquified \z
 				silver from this vein in a small flask. You now feel strangely affected to the moon."
 				)
-				player:addItem(22058)
+				-- (LunarisOT, the second quality backlog chat, 2026-10-15; finding (108), lesson L60: the vial lasts 24 hours
+				-- from its making, TibiaWiki and the client's appearances "clockexpire"; a made item starts no decay)
+				local vial = player:addItem(22058)
+				if vial then
+					vial:decay()
+				end
 				target:transform(4464)
 				addEvent(revertItem, 10 * 60 * 1000, toPosition, 4464, 22075)
 			end
