@@ -230,7 +230,7 @@ Players create their account and character on the website, then log in to the cl
 | `tibiaot logs` | live game server log (Ctrl+C to leave; the server keeps running) |
 | `sudo tibiaot restart` | save and restart the game server |
 | `sudo tibiaot stop` / `start` | save and stop / start |
-| `sudo tibiaot backup` | database and secrets backup now |
+| `sudo tibiaot backup` | database, secrets and uploaded pictures backup now |
 | `sudo tibiaot drill` | restore drill now (the newest backup into a scratch database; the game keeps running) |
 | `sudo tibiaot health` | every health check now (ports, login server, website, database, disk, memory, backups) |
 | `sudo tibiaot test-login` | log the GOD character in to check everything works |
@@ -241,20 +241,26 @@ Players create their account and character on the website, then log in to the cl
 
 ## Backups
 
-Every day at 06:20 (right after the 06:00 server save) `/opt/tibiaot/setup/backup.sh` writes two files to
-`/opt/tibiaot/backups/`, both readable by root only and kept 14 days:
+Every day at 06:20 (right after the 06:00 server save) `/opt/tibiaot/setup/backup.sh` writes three files to
+`/opt/tibiaot/backups/`, all readable by root only and kept 14 days:
 
 | File | Holds |
 |---|---|
 | `canary-YYYY-MM-DD-HHMM.sql.gz` | the whole database (game, website, payments): one consistent snapshot, checked before it is kept (a damaged or cut-short dump is refused and the old ones stay) |
 | `secrets-YYYY-MM-DD-HHMM.tar.gz` | what exists only on the VPS: `config.lua`, `credentials.env`, the payment and Discord settings, the login server's `.env`, `key.pem`, the website's `config.local.php`, the off-site settings and key |
+| `uploads-YYYY-MM-DD-HHMM.tar.gz` | the pictures uploaded on the website, which exist only on the VPS too (the database keeps only their names): guild logos, the news editor's and the gallery's pictures. Apart from the secrets, so a copy of the pictures never carries a key |
 
 The result of the last run is in `/opt/tibiaot/backups/last-backup.status` (`result=ok`, `partial` or `failed`); the
-health check warns on staff Discord when it is not `ok` or older than 26 hours.
+health check warns on staff Discord when it is not `ok` or older than 26 hours. A picture that changed while it was
+read (a guild logo replaced at 06:20) is noted there and the day stays `ok` (the day before has it whole); a pictures
+archive that fails makes the day `failed`, and the database and the secrets still go off-site. One backup, restore or
+drill runs at a time: a backup started beside one of them refuses to start.
 
 **Off-site copies (recommended).** A backup on the same disk won't survive losing the VPS. Recommended storage:
 **Cloudflare R2** (the account the domain is already on; $0.015 per GB a month, the first 10 GB a month free, no
-download fees; our backups stay far under 10 GB, so about $0; prices read 2026-10-04 on developers.cloudflare.com/r2/pricing).
+download fees; our backups stay far under 10 GB, so about $0; prices read 2026-10-04 on developers.cloudflare.com/r2/pricing;
+the pictures, an estimate of 2026-10-16: a guild logo is at most 80 KB, so 1,000 guilds add about 80 MB a day, 2.4 GB
+over the 30 days kept off-site; measure it once real uploads exist).
 Runner-up: Backblaze B2 ($6.95 per TB a month, the first 10 GB free). Setup, once:
 
 1. In Cloudflare: R2 > create a bucket (e.g. `lunarisot-backups`), then R2 > Manage API tokens > a token with
@@ -287,8 +293,8 @@ not to undo one player's problem.
    soon as Canary is up: to check a few characters first, turn on maintenance
    mode in `config.lua` before the restore and off after the check (`deploy/LAUNCH-DAY.md`: 0.1 closes, 0.2 opens, F3
    is a rollback in that order). Then check `sudo tibiaot status` (the game, the login server) and
-   `sudo tibiaot health` (the website too). One restore or drill runs at a time: a restore started beside another one
-   refuses to start; the Monday drill waits.
+   `sudo tibiaot health` (the website too). One backup, restore or drill runs at a time: a restore or a backup started
+   beside another one refuses to start; the Monday drill waits.
 4. Nothing is changed, and the restore ends before the database, when a service does not stop, a cron job still runs
    after 3 minutes, or a stopped service runs again (another terminal, a package update): it prints what it had
    stopped already (check the services before you try again). Stopped by Ctrl-C or a dropped session before that
@@ -299,15 +305,21 @@ not to undo one player's problem.
    **A restore that did not finish** leaves `backups/restore-unfinished` (its safety dump). Until a restore finishes,
    every message names that dump as the way back, and the restore never starts the game or the website on the
    half-restored database (not even when a later safety dump fails). A restore started while that file exists and the
-   game server runs (started by hand, or by a reboot) refuses: the file may be stale, so you decide first. Delete the
-   file only if the database is whole.
+   game server runs (started by hand, or by a reboot) refuses: the file may be stale, so you decide first. While it
+   exists the backup refuses to run at all (nothing is copied or pruned, the day ends `failed`); after a restore that
+   did not finish cron stays stopped too, so neither the backup nor the health check runs until cron is started.
+   Delete the file only if the database is whole.
 5. If the VPS itself is lost: on the new VPS (a) run `install.sh` as for a first install (it stops at "Game login
    key": the clients' key is in the backups, (c) brings it back); (b) put the key from your
    password manager into `/etc/tibiaot/offsite.key`, set up rclone (Backups, step 2) and download the newest
-   `secrets-*.tar.gz.enc` and `canary-*.sql.gz.enc`; (c) decrypt the secrets
+   `secrets-*.tar.gz.enc`, `uploads-*.tar.gz.enc` and `canary-*.sql.gz.enc`, and note their time: (d) makes a backup
+   of the new, empty database at its end, which is then the newest one here and off-site, so a step repeated later
+   takes the files of that time, never "the newest"; (c) decrypt the secrets
    (`sudo openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass stdin -in secrets-<time>.tar.gz.enc -out /root/secrets.tar.gz < /etc/tibiaot/offsite.key`)
    and unpack them over the new ones (`sudo tar -xzf /root/secrets.tar.gz -C /`): the old passwords, payment keys and
-   settings come back; (d) run `install.sh` once more with the same options (it applies them); (e)
+   settings come back; the same for `uploads-<time>.tar.gz.enc` (`-out /root/uploads.tar.gz`, then
+   `sudo tar -xzf /root/uploads.tar.gz -C /`): the uploaded pictures come back, with their owners; (d) run
+   `install.sh` once more with the same options (it applies them, and keeps the pictures); (e)
    `sudo /opt/tibiaot/setup/restore.sh --yes canary-<time>.sql.gz.enc` (it decrypts by itself).
 
 ## Restore drill
@@ -359,7 +371,7 @@ Turn the posts on (once):
 | `/var/lib/tibiaot-build` | our Canary build (user `tibiaot-build`): its inputs, vcpkg and its libraries, the build; `work/logs/` has each build's log (about 5 GB) |
 | `/var/www/tibiaot` | website |
 | `/etc/tibiaot/credentials.env` | database + admin passwords |
-| `/opt/tibiaot/backups` | database and secrets backups, restore safety dumps, website update copies (`website-<time>/`), `last-backup.status`, `restore-drill.log` |
+| `/opt/tibiaot/backups` | database, secrets and uploaded pictures backups, restore safety dumps, website update copies (`website-<time>/`), `last-backup.status`, `restore-drill.log` |
 | `/etc/tibiaot/offsite.conf`, `offsite.key` | the off-site backup destination (empty = off) and the key its copies are encrypted with |
 | `/etc/tibiaot/monitor.conf`, `site.env` | the health check's staff webhook and thresholds (made once), the domain (written every run) |
 | `/var/log/tibiaot-health.log` | every problem and recovery the health check saw |

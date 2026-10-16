@@ -8,6 +8,9 @@ $checks = [ordered]@{
 	# T3-01: restore.sh replaces the database only when nothing else can write (stops, cron's jobs, a service running
 	# again, one restore at a time), an unfinished restore and signals included (about a minute: it sends real signals)
 	'sol_t3_restore_services.sh' = 'deploy\linux\restore.sh'
+	# T3-03: the uploaded pictures in their own archive, here and off-site; one backup at a time, none of a half-restored
+	# database
+	'sol_t3_backup_uploads.sh' = 'deploy\linux\backup.sh'
 }
 $work = Join-Path ([IO.Path]::GetTempPath()) 'lunaris-sol-t3'
 New-Item -ItemType Directory -Force $work | Out-Null

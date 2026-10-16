@@ -148,15 +148,15 @@ run
 check 'failed first stop prints no start command' '! grep -q "Stopped so far" "$T/out"'
 unset FAIL_SERVICE
 
-# The adversarial reviews' checks (2026-10-16). One restore or drill at a time: a restore is refused at once,
+# The adversarial reviews' checks (2026-10-16). One backup, restore or drill at a time: a restore is refused at once,
 # the drill (a cron job) waits for the lock
 export FLOCK_BUSY=1
 run
-check 'a second restore while one runs changes nothing' '[[ $rc != 0 ]] && ! grep -q "^systemctl stop" "$CALLS" && grep -q "a restore or drill is running" "$T/out"'
+check 'a second restore while one runs changes nothing' '[[ $rc != 0 ]] && ! grep -q "^systemctl stop" "$CALLS" && grep -q "a backup, restore or drill is running" "$T/out"'
 : > "$CALLS"
 rc=0
 bash "$T/restore.sh" --drill "$T/input.sql.gz" > "$T/out" 2>&1 || rc=$?
-check 'the drill waits for the lock, and does nothing when it never comes' '[[ $rc != 0 ]] && grep -qx "flock -w 1800 9" "$CALLS" && ! grep -q "^sql DROP" "$CALLS" && grep -q "the drill did not run" "$T/out"'
+check 'the drill waits for the lock, gives it up to a restore (cron stopped), and does nothing then' '[[ $rc != 0 ]] && grep -qx "flock -w 10 9" "$CALLS" && ! grep -q "^sql DROP" "$CALLS" && grep -q "cron is stopped (a restore is running?): the drill did not run" "$T/out"'
 unset FLOCK_BUSY
 
 # cron's unit stops cron alone: the jobs it started run on in its control group, and the restore waits for them

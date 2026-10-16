@@ -991,8 +991,9 @@ systemctl restart tibiaot-canary # saves and restarts if it was already running 
 cat > /etc/cron.d/tibiaot <<EOF
 # MyAAC scheduled tasks
 * * * * * www-data /usr/bin/php $WEB/aac cronjob >> $WEB/system/logs/cron.log 2>&1
-# Daily database and secrets backup right after the 06:00 server save (kept 14 days in $BASE/backups; off-site copies
-# when /etc/tibiaot/offsite.conf names a destination); the result in $BASE/backups/last-backup.status
+# Daily database, secrets and uploaded pictures backup right after the 06:00 server save (kept 14 days in
+# $BASE/backups; off-site copies when /etc/tibiaot/offsite.conf names a destination); the result in
+# $BASE/backups/last-backup.status
 20 6 * * * root $BASE/setup/backup.sh >/dev/null 2>&1
 # Restore drill every Monday: the newest backup restored into the scratch database tibiaot_restore_drill, dumped again,
 # compared and dropped (the game keeps running); the result in $BASE/backups/restore-drill.log

@@ -18,7 +18,7 @@
 # database is replaced, or the safety dump fails (then everything is started again, unless a restore before this one
 # did not finish: backups/restore-unfinished). If a later step fails it leaves the services stopped and says how to go
 # back (the safety dump). A service systemd refuses to start is named and the restore ends without "Done"; one that
-# starts and then fails shows in sudo tibiaot status and health. One restore or drill at a time
+# starts and then fails shows in sudo tibiaot status and health. One backup, restore or drill at a time
 # (backups/.backup-restore.lock). A restore that did not finish leaves backups/restore-unfinished (below).
 # deploy/DEPLOY.md, "Restore" and "Restore drill". Test overrides (deploy/tests/backup-restore-check.ps1,
 # deploy/tests/sol-t3-ops-check.ps1): TIBIAOT_BACKUP_DIR, TIBIAOT_ROOT, TIBIAOT_DB_NAME, TIBIAOT_MYSQL_DEFAULTS,
@@ -61,16 +61,23 @@ if [[ "$MODE" != check && -z "${TIBIAOT_SKIP_ROOT_CHECK:-}" ]]; then
 fi
 [[ "$DRILL_DB" =~ ^[A-Za-z0-9_]+$ && "$DB" =~ ^[A-Za-z0-9_]+$ ]] || die "odd database name"
 [[ "$DRILL_DB" != "$DB" ]] || die "the drill database must not be the live one ($DB)"
-# LunarisOT (Sol T3-01's reviews): one restore or drill at a time; a second restore would mix its DROP and import with
-# the first one's. A restore is refused at once; the weekly drill (a cron job) waits. (flock is in every Ubuntu; the
-# tests' Git bash has none.)
+# LunarisOT (Sol T3-01's reviews): one backup, restore or drill at a time (backup.sh takes the same lock, Sol T3-03); a
+# second restore would mix its DROP and import with the first one's. A restore is refused at once; the weekly drill (a
+# cron job) waits. (flock is in every Ubuntu; the tests' Git bash has none.)
 if [[ "$MODE" != check ]] && command -v flock > /dev/null; then
 	(umask 077; mkdir -p "$DIR")
 	exec 9>> "$DIR/.backup-restore.lock"
 	if [[ "$MODE" == drill ]]; then
-		flock -w 1800 9 || die "a restore has held the lock for 30 minutes: the drill did not run"
+		# (it waits 30 minutes at most, and not for a restore: a restore stops cron and waits for cron's jobs, this
+		# drill among them, so a drill that sees cron stopped gives the lock up)
+		waited=0
+		until flock -w 10 9; do
+			waited=$((waited + 10))
+			systemctl is-active --quiet cron 2> /dev/null || die "cron is stopped (a restore is running?): the drill did not run"
+			((waited < 1800)) || die "a backup or restore has held the lock for 30 minutes: the drill did not run"
+		done
 	else
-		flock -n 9 || die "a restore or drill is running; wait for it to end (the lock: $DIR/.backup-restore.lock)"
+		flock -n 9 || die "a backup, restore or drill is running; wait for it to end (the lock: $DIR/.backup-restore.lock)"
 	fi
 fi
 
