@@ -12,7 +12,7 @@
 #   tools\php, tools\luacheck, tools\shellcheck, tools\git (git and Git bash), LuaJIT's package (same paths as here),
 #   website\vendor; ref\canary-v3.6.1 (server\src, cmake, tests and the four root files, as released), ref\canary-ours
 #   (the same with deploy\canary\fixes\*.diff applied in name order, as build-canary.ps1 does), ref\canary-docs,
-#   ref\memory (five Claude memory notes, point-in-time), ref\TEAM-BOARD-now.md (the board as it is, uncommitted rows
+#   ref\memory (five Claude memory notes and the canary-pitfalls-*.md parts, point-in-time), ref\TEAM-BOARD-now.md (the board as it is, uncommitted rows
 #   included), ref\START.md.
 # What it never copies: server\config.lua, *.local.*, keys, the database, logs, deploy\out, the map.
 #
@@ -118,6 +118,10 @@ if (Test-Path -LiteralPath $Path) {
 		$src = Join-Path $Memory $m
 		if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src (Join-Path $ref "memory\$m") } else { Write-Host "  (memory note missing, skipped: $m)" }
 	}
+	# LunarisOT: since 2026-10-16 canary-engine-pitfalls.md is only the index of its topic parts (owner D117): copy them too
+	$parts = @(Get-ChildItem -LiteralPath $Memory -Filter 'canary-pitfalls-*.md' -File -ErrorAction SilentlyContinue)
+	foreach ($p in $parts) { Copy-Item -LiteralPath $p.FullName (Join-Path $ref "memory\$($p.Name)") }
+	if (-not $parts.Count) { Write-Host '  (no canary-pitfalls-*.md parts in the memory folder: only the index copied)' }
 	Copy-Item -LiteralPath (Join-Path $Repo 'deploy\TEAM-BOARD.md') (Join-Path $ref 'TEAM-BOARD-now.md')
 
 	$start = @(
