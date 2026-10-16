@@ -20,5 +20,5 @@ Started 2026-10-15 by the Sol prompt chat.
 |---|---|---|---|---|---|---|---|
 | T1 | Our engine diffs (C++) | | | | | | Report only: engine chat N changes the C++ |
 | T2 | Our Lua datapack | | | | | | After the quality backlog chat and the Lua fixes chat |
-| T3 | Hosting and operations | | | | | | Before the VPS deploy week (18 Oct) |
+| T3 | Hosting and operations | `C:\Users\svega\TibiaOT-sol-t3`, branch `sol/t3-20261015`, base d41e201f (2026-10-15) | | | | | Before the VPS deploy week (18 Oct) |
 | T4 | The website's other pages | | | | | | After the passwords and reconciliation chats, or beside them |
