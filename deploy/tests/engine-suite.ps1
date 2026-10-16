@@ -265,7 +265,7 @@ foreach ($test in $tests) {
 	$lines = @(Get-Content $out)
 	$testLines = @($lines | Where-Object { $_ -match "\[test $($test.Name)\]" })
 	$fails = @($testLines | Where-Object { $_ -cmatch ' FAIL ' })
-	$done = @($testLines | Where-Object { $_ -match ' DONE ' })
+	$done = @($testLines | Where-Object { $_ -cmatch ' DONE \d+ passed' }) # (case-sensitive: a test's own line may say "nothing done", R1, 2026-10-16)
 	Write-Host ("   {0}" -f $test.Name)
 	$errorsOk = Test-Errors $lines $test
 	$ok = $done.Count -eq 1 -and $fails.Count -eq 0 -and $errorsOk -and $helperOk
@@ -289,7 +289,7 @@ foreach ($script in $scripts) {
 		continue
 	}
 	$fails = @($lines | Where-Object { $_ -cmatch ' FAIL |^FAIL ' })
-	$done = @($lines | Where-Object { $_ -match '\[test [^\]]+\] .*DONE ' })
+	$done = @($lines | Where-Object { $_ -cmatch '\[test [^\]]+\] DONE \d+ passed' })
 	Write-Host ("   {0}" -f $script.Name)
 	$errorsOk = Test-Errors $lines $script
 	$ok = $proc.ExitCode -eq 0 -and $fails.Count -eq 0 -and $errorsOk -and $(if ($script.Verdict) { $verdict -and $verdict[0] -eq 'VERDICT PASS' } else { $done.Count -eq $script.Done })
