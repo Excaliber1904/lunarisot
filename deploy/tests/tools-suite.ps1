@@ -101,6 +101,10 @@ $tests = @(
 	# the snapshot is info, not a change; real changes still CHANGED; a snapshot saved before the rule still compares (the
 	# reward wall chat's finding (14); the quality gate chat, 2026-10-15)
 	'deploy\tests\tools_bot_snapshot.php'
+	# scripts/start-all.ps1 keeps its logs: its Save-OldLog taken out by PowerShell's parser and run alone on scratch
+	# files (never the script), and every fixed-name log kept before its service starts (lesson L13; the quality gate
+	# chat, 2026-10-15)
+	'deploy\tests\tools_start_all_logs.php'
 )
 $failed = 0
 foreach ($t in $tests) {
