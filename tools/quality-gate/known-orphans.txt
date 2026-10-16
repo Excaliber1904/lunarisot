@@ -150,3 +150,7 @@ q3019_husky_kill.lua | test
 q3020_spike_levels.lua | test
 q3021_parchment_global.lua | test
 q3024_spike_quest_log.lua | test
+# Kept as a record, out of every runner (owner, 2026-10-16, D114): p4_android_apk.ps1 and p4_forge_phone.lua (D66, Android
+# paused), pr_reload.lua, pr12_bow_shot.lua, pr12_bow_shot.ps1, pr12_tester.php, pr9_trade.lua and pr9_trade.ps1 (D93, the
+# custom items paused). Held out until they put the bots back (R2): finding (5) of R1's findings. The quest and NPC tests:
+# the next quest chats and chat G or N2 (D114).

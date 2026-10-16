@@ -12,7 +12,7 @@ offline, website, login, engine and systems groups are in runners (sections 2-10
 p2_vip, which the second quality backlog chat took over (its part C2), the tools are marked (section 14) and the client
 runners were taught to the scan before (section 13). Left: the quest chats' 108 and the NPC regression's 8 (sections 11
 and 12: sent and recorded, not R1's runners), fourteen systems tests held out because they leave the bots changed (section
-10, finding (5) of "Findings (R1, the beta readiness chat, 2026-10-16)"), the obsolete eight (section 16: the owner; al_staged is called by the tour's runner),
+10, finding (5) of "Findings (R1, the beta readiness chat, 2026-10-16)"), the obsolete eight (section 16: kept as a record, D114),
 p2_vip and p2_vip_perks (the second quality backlog chat). `tools/quality-gate/known-orphans.txt` holds the rest.
 
 **Who decides.** R1 decides every line here. Each grouping is a proposal, not a decision. When R1 adds a test to a
@@ -594,7 +594,7 @@ chat holds) makes it, with a test that fails first (CLAUDE.md section 4).
 <a id="obsolete"></a>
 ## 16. Obsolete: retire or keep as a record (9)
 
-*Status 2026-10-16 (R1): the owner's decision (asked at R1's end); until then they stay in `known-orphans.txt`.*
+*Status 2026-10-16 (R1): the owner decided (D114): kept as a record, out of every runner, listed in `known-orphans.txt` with that reason; al_staged is called by the Hall of Phases tour's runner. Sections 11 and 12's rows: the next quest chats and chat G or N2 add them (D114).*
 
 Tests for content the owner paused or scratched. Nothing is deleted under D93 and D102 ("We don't have to delete things",
 D93; "Nothing is deleted", D102). So the proposal for each is **keep the file as a record**, out of every runner, until
