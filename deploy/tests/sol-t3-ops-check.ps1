@@ -11,6 +11,8 @@ $checks = [ordered]@{
 	# T3-03: the uploaded pictures in their own archive, here and off-site; one backup at a time, none of a half-restored
 	# database
 	'sol_t3_backup_uploads.sh' = 'deploy\linux\backup.sh'
+	# T3-02: install.sh's website update reads both file lists whole and stops on a failed scan, the site untouched
+	'sol_t3_website_hashes.sh' = 'deploy\linux\install.sh'
 }
 $work = Join-Path ([IO.Path]::GetTempPath()) 'lunaris-sol-t3'
 New-Item -ItemType Directory -Force $work | Out-Null

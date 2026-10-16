@@ -569,7 +569,10 @@ step "Website (MyAAC)"
 WEBSITE_OWNER_KEYS="social_discord social_youtube social_tiktok social_instagram social_x"
 website_hashes() { # <dir>: "<sha1>  <path>" for every file under it, the paths relative to it
 	# (GNU sha1sum writes "<sha1>  ./path"; in binary mode, e.g. Git's bash on Windows, "<sha1> *./path")
-	(cd "$1" && find . -type f -print0 | xargs -0 -r sha1sum) | sed 's|^\([0-9a-f]\{40\}\) [ *]\./|\1  |'
+	# LunarisOT (Sol T3-02): the folders of website_server_only are left out: sync_website skips them, and the live site
+	# changes them while this runs (Twig renames a temp file into its cache); a failed scan now stops the sync
+	(cd "$1" && find . \( -path ./files -o -path ./images/outfits -o -path ./system/cache -o -path ./system/logs \
+		-o -path ./system/php_sessions \) -prune -o -type f -print0 | xargs -0 -r sha1sum) | sed 's|^\([0-9a-f]\{40\}\) [ *]\./|\1  |'
 }
 website_merge_ini() { # <bundle config.ini> <installed config.ini> <output>: the bundle's file with the owner's links set here
 	awk -v keys="$WEBSITE_OWNER_KEYS" '
@@ -589,11 +592,17 @@ website_server_only() { # <path>: files that exist only on this server (never co
 sync_website() { # <bundle website dir> <installed website dir> <backup dir, made only when something is replaced or moved>
 	local src="$1" dst="$2" keep="$3" line rel dir merged new=0 changed=0 removed=0
 	local -A have=()
+	# LunarisOT: validate both inventories before changing files; process-substitution failures look like EOF.
+	local src_hashes dst_hashes
+	dst_hashes="$(website_hashes "$dst")" || die "Website: could not hash installed files; website unchanged"
+	src_hashes="$(website_hashes "$src")" || die "Website: could not hash release files; website unchanged"
 	while IFS= read -r line; do
+		[[ -n "$line" ]] || continue
 		[[ "$line" == \\* ]] && continue # sha1sum escapes names with a backslash or a newline: none of ours
 		have["${line:42}"]="${line:0:40}"
-	done < <(website_hashes "$dst")
+	done <<< "$dst_hashes"
 	while IFS= read -r line; do
+		[[ -n "$line" ]] || continue
 		[[ "$line" == \\* ]] && { warn "Website: skipped a file with an unusual name: $line"; continue; }
 		rel="${line:42}"
 		website_server_only "$rel" && continue
@@ -629,7 +638,7 @@ sync_website() { # <bundle website dir> <installed website dir> <backup dir, mad
 		mkdir -p "$dst/$dir"
 		cp -p "$src/$rel" "$dst/$rel"
 		unset 'have[$rel]'
-	done < <(website_hashes "$src")
+	done <<< "$src_hashes"
 	# what is left was installed before but the bundle no longer ships it: moved out, except this server's own files
 	for rel in "${!have[@]}"; do
 		website_server_only "$rel" && continue
