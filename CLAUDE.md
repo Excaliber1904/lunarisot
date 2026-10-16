@@ -70,6 +70,12 @@ must be accurate always."
 3. Add your own row to the board: the files and areas you'll change, the servers and bots you'll use, and when. Keep it
    current while you work. At the end, move it to "Finished".
 4. Message every busy chat whose area touches yours (the message format is below).
+5. Read the records through their views (owner D118): `tools\php\php.exe tools\improvement\records-view.php
+   --owner-todo` (the owner's to-dos, one line each), `--findings` (each row's owners and open items) and `--row=<words
+   of its title>` (one row in full).
+
+**Every finding gets a named owner:** a chat that runs or is queued, or the owner; never "a later chat" or "a review
+night". The weekly review (D115) takes the findings whose row names no living owner (`records-view.php --stale`).
 
 **Who owns what:**
 
@@ -236,6 +242,9 @@ D104), and a rollback kept.
 - **Every fix has a test that fails on the old code and passes on the new one.** Run it on the old code: copy your
   file aside, `git checkout HEAD -- <file>`, run the test, put your file back, and check `git diff --stat`. A test that
   also passes on the old code proves nothing. A bug is proven by a test before it is fixed (L10).
+  - **Not for a tool other chats run** (`run.ps1`, the suites, `/test`, `bot_snapshot.php`, the gate): never check it
+    out or edit it in place. Change a scratch copy, test it through its path override, run the old version from a
+    copy, and write it back only at its announced commit (L83, `QUALITY-STANDARDS.md` 3.1).
 - **Every new feature is tested on six paths:**
   1. the normal path;
   2. the failure paths: player offline or gone, no answer from the database, a full backpack or capacity, wrong input;
@@ -277,7 +286,8 @@ D104), and a rollback kept.
     problems" (memory `tibiaot-project-basics` has the full commands);
   - shellcheck on changed shell scripts;
   - `scripts\quality-gate.ps1` shows no new failure: before every commit to a shared area (it checks the staged
-    files), and `-All` before a hand-over.
+    files), and `-All` before a hand-over. `-Suggest` prints the server-tier tests your staged files need (it runs
+    none).
 - [ ] **Everything is in place:** both datapack copies, a `deploy/PATCHES.md` row, the schema in the bootstrap, config
       in `config-settings.lua`.
 - [ ] **You read your own diff** (`git diff`) line by line against section 3. No debug code is left, the comments match
@@ -302,9 +312,14 @@ When a test, a review, a playtest, a log or a player finds a problem, and especi
 4. **Record a lesson** in `deploy/LESSONS.md`, using the template there: what happened, why it got through, the fix,
    the prevention, the sweep.
 5. **Prevent the whole class**, not just the case. In order of strength:
-   - a check that blocks it (a test in a runner, the quality gate, a luacheck rule);
+   - a check that blocks it (a check or a test the quality gate runs, a luacheck rule); a test in a server runner is
+     weaker: it runs by hand;
    - a rule in this file or in `QUALITY-STANDARDS.md`;
    - a memory note (`canary-engine-pitfalls` for engine behaviour).
+
+   Say which it is, exactly (owner D118). Only a check the gate runs blocks; a test in a runner that needs a server
+   runs "by hand". A prevention you propose but cannot build is a proposal: ask the owner in the chat or add an Owner
+   to-do, and the lesson says "proposed" until it exists (8 lessons listed proposals as their prevention).
 6. **Sweep:** search the codebase for the same pattern, and fix or record every other case you find. Write in the
    lesson what you searched and what you found.
 7. **Report it:** the lesson's number goes in the commit message, the session-log row and your answer to the owner.
