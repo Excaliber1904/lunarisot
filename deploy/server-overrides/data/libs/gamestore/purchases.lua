@@ -285,8 +285,17 @@ local function processNameChangePurchase(player, offer, productType, newName)
 			return error({ code = 1, message = result.reason })
 		end
 
-		local normalizedName = Game.getNormalizedPlayerName(newName, true)
-		if normalizedName then
+		-- LunarisOT (the Lua fixes chat, 2026-10-16; the quality backlog chat's (1), L17): the players table, as the
+		-- website asks it (the column's collation ignores case). Game.getNormalizedPlayerName(name, true) loaded an
+		-- offline player of that name, and for every free name the engine logged "Result is nullptr" as an [error].
+		-- (COUNT(*) always has a row, so a failed query is not taken for a free name)
+		local resultId = db.storeQuery("SELECT COUNT(*) AS `n` FROM `players` WHERE `name` = " .. db.escapeString(newName))
+		if not resultId then
+			return error({ code = 1, message = "The name could not be checked. Please try again later." })
+		end
+		local taken = Result.getNumber(resultId, "n") > 0
+		Result.free(resultId)
+		if taken then
 			return error({ code = 1, message = "A character with this name already exists. Please pick another one." })
 		end
 

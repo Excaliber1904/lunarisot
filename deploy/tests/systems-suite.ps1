@@ -191,6 +191,8 @@ $standalone = @(
 	@{ Name = 'lf_potion_kv'; File = 'lf_potion_kv.php' },
 	# (the pronoun helpers answer for every pronoun; the quality backlog chat's (5))
 	@{ Name = 'lf_pronouns'; File = 'lf_pronouns.php' },
+	# (the Store's name change asks the players table, no offline load: no [error] per free name; the quality backlog's (1))
+	@{ Name = 'lf_store_name_check'; File = 'lf_store_name_check.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
