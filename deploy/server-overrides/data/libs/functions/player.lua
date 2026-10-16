@@ -221,10 +221,12 @@ function Player:getUpdatedAccountStorage(bucket)
 	return bit.bor(fromDB, fromMemory)
 end
 
-function Player.getMarriageDescription(thing)
+-- (LunarisOT, the Lua fixes chat, 2026-10-16; the quality backlog chat's (5): `self`, the one who looks, was an undefined
+-- global, so it never said "You are", and the spouse went into a global; nothing calls it today)
+function Player:getMarriageDescription(thing)
 	local descr = ""
 	if getPlayerMarriageStatus(thing:getGuid()) == MARRIED_STATUS then
-		playerSpouse = getPlayerSpouse(thing:getGuid())
+		local playerSpouse = getPlayerSpouse(thing:getGuid())
 		if self == thing then
 			descr = descr .. " You are "
 		else
@@ -468,20 +470,23 @@ function Player.getFinalLowLevelBonus(self)
 	return self:getGrindingXpBoost()
 end
 
+-- LunarisOT (the Lua fixes chat, 2026-10-16; the reward wall chat's (12), the quality backlog chat's (5)): the helpers
+-- take (pronoun, name, sex); these passed the sex as the name (a "Name" pronoun read "1's") and the name as the sex (never
+-- "she"), and getSubjectVerb called Pronouns.getPlayerSubjectVerb, which does not exist (getVerbForPronoun does).
 function Player.getSubjectPronoun(self)
-	return Pronouns.getPlayerSubjectPronoun(self:getPronoun(), self:getSex(), self:getName())
+	return Pronouns.getPlayerSubjectPronoun(self:getPronoun(), self:getName(), self:getSex())
 end
 
 function Player.getObjectPronoun(self)
-	return Pronouns.getPlayerObjectPronoun(self:getPronoun(), self:getSex(), self:getName())
+	return Pronouns.getPlayerObjectPronoun(self:getPronoun(), self:getName(), self:getSex())
 end
 
 function Player.getPossessivePronoun(self)
-	return Pronouns.getPlayerPossessivePronoun(self:getPronoun(), self:getSex(), self:getName())
+	return Pronouns.getPlayerPossessivePronoun(self:getPronoun(), self:getName(), self:getSex())
 end
 
 function Player.getSubjectVerb(self, past)
-	return Pronouns.getPlayerSubjectVerb(self:getPronoun(), past)
+	return Pronouns.getVerbForPronoun(self:getPronoun(), past)
 end
 
 function Player.updateHazard(self)

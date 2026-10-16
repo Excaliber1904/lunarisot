@@ -189,6 +189,8 @@ $standalone = @(
 	@{ Name = 'lf_report_path'; File = 'lf_report_path.php' },
 	# (a potion reads the "!flask" setting once per login, not the key-value store at every potion; K's (2))
 	@{ Name = 'lf_potion_kv'; File = 'lf_potion_kv.php' },
+	# (the pronoun helpers answer for every pronoun; the quality backlog chat's (5))
+	@{ Name = 'lf_pronouns'; File = 'lf_pronouns.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
