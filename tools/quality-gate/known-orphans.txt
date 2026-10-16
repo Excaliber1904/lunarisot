@@ -6,8 +6,6 @@ a3_npc_fixes.lua | test
 a5_broken_commands.lua | test
 a5_staff_commands.lua | test
 a6_transfer_names.lua | test
-bb0_load_lines.lua | test
-bots_home.lua | test
 bs1_raceless_cooldown.lua | test
 cmd1_bless.lua | test
 cmd2_bank_answers.lua | test
@@ -16,12 +14,7 @@ d1_cobra_bastion.lua | test
 d2_vasko.lua | test
 d3_livestream.lua | test
 d3_livestream.ps1 | test
-dj_n3_efreet.lua | test
-dj_n3_marid.lua | test
 hor_wings.lua | test
-j04_resting_make.php | test
-j04_resting_scan.lua | test
-j04_resting_seeds.lua | test
 lib_party_participants.lua | helper
 looks1_npcs.lua | test
 looks2_npcs.lua | test
@@ -66,7 +59,6 @@ mon019_experience.lua | test
 mon020_izcandar_corpse.lua | test
 mon021_death_events.lua | test
 n1_shop_fixes.lua | test
-p0e_bot_rescue.lua | test
 p1_blessings.lua | test
 p1_blessings.ps1 | test
 p1_commands.lua | test
@@ -77,7 +69,6 @@ p1_qol.lua | test
 p1_stages.lua | test
 p1_stamina.lua | test
 p1_stamina.ps1 | test
-p1_welcome_preview.lua | test
 p1_world_type.lua | test
 p2_bank.lua | test
 p2_founder_one_step.lua | test
@@ -121,12 +112,10 @@ p4_client_calendar.lua | test
 p4_forge_dust_party.lua | test
 p4_forge_phone.lua | test
 p4_helper_data.lua | helper
-p4_helper_data_write.lua | helper
 p4_helper_syntax.lua | test
 p4_npc_screen_text.lua | test
 p4_wheel_codec.lua | test
 p4_wheel_data.lua | helper
-p4_wheel_data_write.lua | helper
 p4_wheel_datapack.lua | test
 pg_check.lua | test
 pg_setup.lua | test

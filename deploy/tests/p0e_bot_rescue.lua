@@ -1,3 +1,4 @@
+-- Tool: a rescue step run by hand (run.ps1 p0e_bot_rescue), not a check: no runner calls it (R1, 2026-10-16).
 -- P0-E helper: brings Bot Tester 1 back to its town's temple at once (if a test left it somewhere dangerous) and says
 -- where it was and how it is.
 --   powershell -ExecutionPolicy Bypass -File deploy\tests\run.ps1 -Seconds 10 p0e_bot_rescue

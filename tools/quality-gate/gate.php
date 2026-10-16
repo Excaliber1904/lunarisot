@@ -471,7 +471,7 @@ $CHECKS['orphans'] = ['quick' => true, 'level' => 'warn', 'title' => 'tests name
 	$items = [];
 	$lines = [];
 	foreach ($scan as $f => $x) {
-		if ($x['reached']) continue;
+		if ($x['reached'] || $x['kind'] === 'tool') continue; // (a tool says so in its header: R1, 2026-10-16)
 		$items[] = $f;
 		$lines[] = "$f\t{$x['kind']}";
 	}

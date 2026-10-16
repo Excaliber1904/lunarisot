@@ -52,6 +52,8 @@ $mutations = [
 	[$gate, "if (\$added !== true && !isset(\$added[\$ln])) continue;", 'continue;', 'luacheck: L41 never reported'],
 	[$lib, "if ((\$left[\$key] ?? 0) > 0) {", 'if (false) {', 'known list: ignored'],
 	[$lib, "foreach (\$left as \$key => \$n) for (\$i = 0; \$i < \$n; \$i++) \$gone[] = \$key;", '', 'known list: "gone" never reported'],
+	[$lib, "if (preg_match('/^\\s*(--|\\/\\/|#)\\s*Tool:/m', ", "if (false && preg_match('/x/', ", 'orphans: a file marked Tool: listed as an orphan'],
+	[$gate, "if (\$x['reached'] || \$x['kind'] === 'tool') continue;", "if (\$x['reached']) continue;", 'orphans: the gate lists a tool'],
 	[$gate, "foreach (\$extra as \$pattern) foreach (glob(qgAbs(\$pattern)) ?: [] as \$f) \$runners[] = str_replace('\\\\', '/', \$f);", '', 'orphans: the runners outside the tests folder not read'],
 ];
 

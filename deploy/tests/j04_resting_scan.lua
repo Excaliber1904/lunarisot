@@ -1,4 +1,5 @@
 -- run.ps1 -Server 2 -Seconds 30 j04_resting_scan   (a tool, not a check: see j04_resting_make.php's header)
+-- Tool: builds the resting-area seeds with j04_resting_make.php, not a check (R1, 2026-10-16).
 -- Engine chat J (2026-10-05), the Resting Areas (owner D45, D83). From every depot locker (j04_resting_seeds.lua), every
 -- town's temple position and the Adventurers' Guild, the protection-zone squares a character can walk to from it on
 -- its floor (side by side; ground and nothing solid, or a door) make one region: walls end it, so a depot or temple

@@ -1,3 +1,4 @@
+-- Tool: a rescue step run by hand (run.ps1 bots_home), not a check: no runner calls it (R1, 2026-10-16).
 -- Puts every online "Bot Tester N" back in its town's temple and removes the monsters next to where it stood, so a bot
 -- left outside after a test (e.g. a wolf kept Bot Tester 1 in fight after the feasibility run, 2026-10-02) can log
 -- out instead of dying. Run: deploy\tests\run.ps1 bots_home

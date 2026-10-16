@@ -318,7 +318,7 @@ function qgReadBaseline(string $file): array
 // Which files in the tests folder (its top level: .lua, .ps1, .php, .sh) the runners reach (lesson L06, CLAUDE.md
 // section 4: a test no runner calls stops protecting us). A runner reaches a file its code names (the name, with or
 // without its extension; comments do not count) or a Get-ChildItem "$PSScriptRoot\<glob>" matches; a file it reaches
-// reaches what its own code names, and so on. Returns [name => ['file' => basename, 'kind' => test|helper, 'reached' =>
+// reaches what its own code names, and so on. Returns [name => ['file' => basename, 'kind' => test|helper|tool, 'reached' =>
 // bool]] for every file but the runners themselves.
 function qgOrphanScan(string $testsDir, array $runnerFiles): array
 {
@@ -381,6 +381,9 @@ function qgOrphanScan(string $testsDir, array $runnerFiles): array
 	foreach ($files as $f => $name) {
 		if (isset($runnerBase[strtolower($f)])) continue;
 		$kind = preg_match('/(^|_)lib(_|$)|_data(_write)?$/i', $name) ? 'helper' : 'test';
+		// a tool (a rescue script, a generator, the data it generates: R1, 2026-10-16) says so in a comment among its first six
+		// lines ("-- Tool: ...", "// Tool: ...", "# Tool: ..."): no runner calls it, and the scan does not list it
+		if (preg_match('/^\s*(--|\/\/|#)\s*Tool:/m', implode("\n", array_slice(file("$testsDir/$f", FILE_IGNORE_NEW_LINES) ?: [], 0, 6)))) $kind = 'tool';
 		$out[$f] = ['file' => $f, 'kind' => $kind, 'reached' => isset($reached[$f])];
 	}
 	ksort($out);

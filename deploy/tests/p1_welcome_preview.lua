@@ -1,3 +1,4 @@
+-- Tool: a preview for the owner run by hand (run.ps1 p1_welcome_preview), not a check (R1, 2026-10-16).
 -- Shows the first-login welcome window (tibiaot_welcome.lua) to every online player who is not staff or a test bot,
 -- e.g. for the owner to look at it without making a new character. Since 2026-10-07 (client chat 2) every button also
 -- opens Customise Character, as after a first login: Cancel closes it.
