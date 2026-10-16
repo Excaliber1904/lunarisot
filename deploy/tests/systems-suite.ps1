@@ -65,6 +65,7 @@ $standalone = @(
 	@{ Name = 'qb_login_guards'; File = 'qb_login_guards.php' },
 	@{ Name = 'qb_economy_order'; File = 'qb_economy_order.php' },
 	@{ Name = 'qb_players_online'; File = 'qb_players_online.php' },
+	@{ Name = 'qb_vip_sync'; File = 'qb_vip_sync.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {

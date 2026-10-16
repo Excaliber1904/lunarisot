@@ -89,6 +89,11 @@ function Player.initializeLoyaltySystem(self, silent)
 	if not configManager.getBoolean(configKeys.LOYALTY_ENABLED) then
 		return true
 	end
+	-- (the quality backlog chat, 2026-10-15: an account whose row could not be read yet keeps its title: unknown is no
+	-- new account; data/libs/systems/vip.lua)
+	if self:getVipAccountData().unknown then
+		return true
+	end
 	local loyalty = self:getLoyalty()
 	self:setLoyaltyTitle(loyalty.title and loyalty.title.name or "")
 	self:setLoyaltyBonus(Loyalty.bonusOf(loyalty.title))
@@ -103,6 +108,11 @@ end
 -- game (Player.addVipDaysBought). Returns true when the title changed.
 function Player.updateLoyalty(self)
 	if not configManager.getBoolean(configKeys.LOYALTY_ENABLED) then
+		return false
+	end
+	-- (the quality backlog chat, 2026-10-15: an account whose row could not be read yet keeps its title: unknown is no
+	-- new account; data/libs/systems/vip.lua)
+	if self:getVipAccountData().unknown then
 		return false
 	end
 	local loyalty = self:getLoyalty()

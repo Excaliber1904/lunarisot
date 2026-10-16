@@ -50,24 +50,83 @@ db.query("ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_until` INT UNSIGN
 -- too (Payments::migrate)
 db.query("ALTER TABLE `accounts` ADD COLUMN IF NOT EXISTS `vip_days_bought` INT UNSIGNED NOT NULL DEFAULT 0")
 
-local vipCache = {} -- account id -> { vipUntil, vipDaysBought, creation, loadedAt }
+local vipCache = {} -- account id -> { vipUntil, vipDaysBought, creation, loadedAt[, unknown] }
 
--- the account's VIP time, the VIP days it bought and its creation time (loyalty), read at most once a minute
-local function accountData(accountId)
+-- LunarisOT (the quality backlog chat, 2026-10-15; the quality review's (4), lesson L14): the accounts' rows are read in
+-- one query for many accounts: the minute's sync reads every online account at once (it read them one by one, about
+-- 700 queries in one burst at launch), and between two syncs nothing else reads (a login and a write read their own
+-- account at once; an entry is read alone only when it is missing, or older than three minutes should the sync stop).
+-- A read that fails keeps the last known values (before, it read as "no VIP" for a minute, and the sync took the VIP
+-- outfit and mounts away; reads failing for an hour are logged once). An account never read has `unknown` set until a
+-- read works: Player.syncVip and loyalty then give and take nothing. Entries not read for an hour go.
+local function readAccounts(ids, now)
+	if #ids == 0 then
+		return true
+	end
+	local resultId = db.storeQuery("SELECT `id`, `vip_until`, `vip_days_bought`, `creation` FROM `accounts` WHERE `id` IN (" .. table.concat(ids, ", ") .. ")")
+	local read = {}
+	if resultId then
+		repeat
+			local id = Result.getNumber(resultId, "id")
+			read[id] = true
+			vipCache[id] = {
+				vipUntil = Result.getNumber(resultId, "vip_until"),
+				vipDaysBought = Result.getNumber(resultId, "vip_days_bought"),
+				creation = Result.getNumber(resultId, "creation"),
+				loadedAt = now,
+				readAt = now,
+			}
+		until not Result.next(resultId)
+		Result.free(resultId)
+	end
+	-- (the accounts of characters in the game exist: an account without its row is a read that failed)
+	for _, id in ipairs(ids) do
+		if not read[id] then
+			local entry = vipCache[id]
+			if entry then
+				entry.loadedAt = now -- (the last known values stay; asked again in a minute)
+				if entry.readAt and now - entry.readAt > 3600 and not entry.staleLogged then
+					entry.staleLogged = true
+					logger.warn("[VIP] the account {} could not be read for an hour: its last known VIP values stay", id)
+				end
+			else
+				vipCache[id] = { vipUntil = 0, vipDaysBought = 0, creation = now, loadedAt = now, unknown = true }
+			end
+		end
+	end
+	return resultId and true or false
+end
+
+-- the account's VIP time, the VIP days it bought and its creation time (loyalty), as the minute's sync last read them;
+-- force: read it now (a login, a write; a failed read keeps the last known values)
+local function accountData(accountId, force)
 	local entry = vipCache[accountId]
 	local now = os.time()
-	if not entry or now - entry.loadedAt >= VipPerks.cacheSeconds then
-		entry = { vipUntil = 0, vipDaysBought = 0, creation = now, loadedAt = now }
-		local resultId = db.storeQuery("SELECT `vip_until`, `vip_days_bought`, `creation` FROM `accounts` WHERE `id` = " .. accountId)
-		if resultId then
-			entry.vipUntil = Result.getNumber(resultId, "vip_until")
-			entry.vipDaysBought = Result.getNumber(resultId, "vip_days_bought")
-			entry.creation = Result.getNumber(resultId, "creation")
-			Result.free(resultId)
-		end
-		vipCache[accountId] = entry
+	if force or not entry or now - entry.loadedAt >= 3 * VipPerks.cacheSeconds then
+		readAccounts({ accountId }, now)
+		entry = vipCache[accountId]
 	end
 	return entry
+end
+
+-- Reads the accounts of these players in one query, and drops the entries not read for an hour (the minute's sync:
+-- data/scripts/globalevents/tibiaot_vip_sync.lua).
+function VipPerks.refreshAccounts(players)
+	local now = os.time()
+	local ids, seen = {}, {}
+	for _, player in ipairs(players) do
+		local id = player:getAccountId()
+		if not seen[id] then
+			seen[id] = true
+			ids[#ids + 1] = id
+		end
+	end
+	readAccounts(ids, now)
+	for id, entry in pairs(vipCache) do
+		if now - entry.loadedAt > 3600 then
+			vipCache[id] = nil
+		end
+	end
 end
 
 -- { vipUntil, vipDaysBought, creation } of this character's account (read only: the cache's own table)
@@ -107,7 +166,7 @@ function Player.addVipDaysBought(self, days)
 	end
 	local accountId = self:getAccountId()
 	db.query(string.format("UPDATE `accounts` SET `vip_days_bought` = `vip_days_bought` + %d WHERE `id` = %d", days, accountId))
-	vipCache[accountId] = nil
+	accountData(accountId, true) -- (read again now; a failed read keeps the last known values)
 	if Loyalty then
 		Loyalty.refreshAccount(accountId)
 	end
@@ -127,7 +186,7 @@ function Player.addVipDays(self, days, bought)
 	if not db.query(string.format("UPDATE `accounts` SET `vip_until` = GREATEST(`vip_until`, %d) + %d, `vip_days_bought` = `vip_days_bought` + %d WHERE `id` = %d", os.time(), seconds, boughtDays, accountId)) then
 		return nil
 	end
-	vipCache[accountId] = nil
+	accountData(accountId, true) -- (read again now; a failed read keeps the last known values)
 	self:updateEngineVip() -- (the account's other online character follows at the minute sync)
 	if boughtDays > 0 and Loyalty then
 		Loyalty.refreshAccount(accountId)
@@ -146,7 +205,7 @@ function Player.removeVipDays(self, days)
 	if not db.query(string.format("UPDATE `accounts` SET `vip_until` = GREATEST(0, CAST(`vip_until` AS SIGNED) - %d) WHERE `id` = %d", seconds, accountId)) then
 		return nil
 	end
-	vipCache[accountId] = nil
+	accountData(accountId, true) -- (read again now; a failed read keeps the last known values)
 	self:updateEngineVip()
 	return self:getVipUntil()
 end
@@ -227,8 +286,9 @@ function Player.syncVip(self, fresh)
 		self:updateEngineVip() -- (VIP switched off: none of the engine's perks either)
 		return false
 	end
-	if fresh then
-		vipCache[self:getAccountId()] = nil
+	if accountData(self:getAccountId(), fresh).unknown then
+		-- (the account's row could not be read yet: nothing is given or taken until it can, and no VIP message)
+		return false
 	end
 	local isCurrentlyVip = self:isVip()
 	local hadVipStatus = self:kv():scoped("account"):get("vip-system") or false
