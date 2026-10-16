@@ -20,5 +20,5 @@ Started 2026-10-15 by the Sol prompt chat.
 |---|---|---|---|---|---|---|---|
 | T1 | Our engine diffs (C++) | | | | | | Report only: engine chat N changes the C++ |
 | T2 | Our Lua datapack | | | | | | After the quality backlog chat and the Lua fixes chat |
-| T3 | Hosting and operations | `C:\Users\svega\TibiaOT-sol-t3`, branch `sol/t3-20261015`, base d41e201f (2026-10-15) | 2026-10-15 (f648043f; 3 findings) | 2026-10-16: all 3 confirmed, all 3 changed (`t3-verdicts-r1.md`) | T3-01 c9215f76, T3-03 abe74c3e, T3-02 b7757fcb | none (no held file) | The real-Ubuntu checks to the VPS deploy chat; a round 2 optional (C07-C09) |
+| T3 | Hosting and operations | `C:\Users\svega\TibiaOT-sol-t3`, branch `sol/t3-20261015`, base d41e201f (2026-10-15) | 2026-10-15 (f648043f; 3 findings) | 2026-10-16: all 3 confirmed, all 3 changed (`t3-verdicts-r1.md`) | T3-01 c9215f76, T3-03 abe74c3e, T3-02 b7757fcb | none (no held file) | The real-Ubuntu checks to the VPS deploy chat. The owner, 2026-10-16: the workspace stays until after the VPS week (Sol's original commits are only there), and a round 2 (C07-C09) is considered then |
 | T4 | The website's other pages | | | | | | After the passwords and reconciliation chats, or beside them |
