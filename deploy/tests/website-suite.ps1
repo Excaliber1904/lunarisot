@@ -2,13 +2,15 @@
 # no runner for the website suites; a check went stale for two days unseen: p5_trust_pages' refund rule, fixed
 # 2026-10-07). Each runs on its own, one after another, its output kept in logs\website-suite\<run>\<name>.txt (a folder
 # per run, so a failure's output stays: lesson L13); a suite fails on a non-zero exit. Needs the website on
-# http://127.0.0.1:8080 and the database. About 5 minutes (8 with -WithBots).
-#   powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1 [-Only p5_trust_pages,p5_landing_page] [-WithBots]
+# http://127.0.0.1:8080 and the database. About 3 minutes (4 with -WithBots, 1 more with -WithWrites: measured 2026-10-16).
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1 [-Only p5_trust_pages,p5_landing_page] [-WithBots] [-WithWrites]
 # -WithBots adds the suites below that log in with a test account and put back what they set (agree the account with
 # the other chats first: they share it). A suite that starts its own stand-in server checks its port is free first.
-# Others that write test rows into the live tables are not here (deploy/QUALITY-REVIEW-CHAT-PROMPT.md section 9.1):
-# run those by hand, one at a time.
-param([string[]]$Only = @(), [switch]$WithBots)
+# -WithWrites adds the suites that seed test rows into the live tables (server 1's database) and remove them, one at a
+# time after the others (R1, the beta readiness chat, 2026-10-16; RUNNER-GROUPING.md section 7): tell the chats on
+# server 1 first, since p3_client_highscores logs "Test Sorcerer" into server 1 and p5_bans_page wants no other chat in
+# the game's tables meanwhile (deploy/QUALITY-REVIEW-CHAT-PROMPT.md section 9.1).
+param([string[]]$Only = @(), [switch]$WithBots, [switch]$WithWrites)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
@@ -49,6 +51,18 @@ if ($WithBots) {
 	$suites['p5_payments_schema'] = 'the payment pages while the tables are behind (a scratch database, its own web server on 8096, refused when busy; Bot Tester 3''s account logs in there)'
 	$suites['p5_game_logins'] ='Game Logins, Log Out Everywhere and every password page, held game logins and a failing history line (Bot Tester 3''s account and test rows, all put back; a trigger on the history table for a few seconds; about 2 minutes)'
 }
+if ($WithWrites) {
+	$suites['p3_antibot_page'] = 'Admin > Anti-Bot (seeds flags, hunting days, a report and a GM check for Bot Tester 2 and a test IP, then cleans up)'
+	$suites['p3_economy_page'] = 'Admin > Economy (seeds made-up snapshots dated 2031, removed)'
+	$suites['p3_halloffame_page'] = 'the Hall of Fame (seeds made-up records dated 2031, removed)'
+	$suites['p3_highscores_page'] = 'the highscores (seeds known values on Bot Testers 3-7, then cleans up)'
+	$suites['p3_moon_hunts_page'] = 'Moon Hunts on the website (seeds Moon Marks on Bot Testers 3-5, then cleans up)'
+	$suites['p5_bans_page'] = 'the public Bans list never shows a payment lock (account_bans rows for @bot7 and @bot8, removed)'
+	$suites['p5_astra03'] = 'Astra review 03: the account and admin fixes (Bot Tester 6''s account, its website flags put back)'
+	$suites['p5_astra03_r2'] = 'Astra review 03, round 2 (Bot Tester 6; a second connection holds a row lock)'
+	$suites['p5_astra03_r3'] = 'Astra review 03, round 3 (Bot Tester 6; a second connection changes or locks rows)'
+	$suites['p3_client_highscores'] = 'the client''s Cyclopedia Highscores and the website agree ("Test Sorcerer" logs into server 1)'
+}
 $only = @($Only | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ })
 $failed = @()
 foreach ($name in $suites.Keys) {
@@ -68,4 +82,4 @@ foreach ($name in $suites.Keys) {
 }
 Write-Host "the runs' output: $out"
 if ($failed.Count) { Write-Host "FAILED: $($failed -join ', ')"; exit 1 }
-Write-Host 'Website suites (read only): all passed'
+Write-Host $(if ($WithWrites) { 'Website suites (with test rows): all passed' } else { 'Website suites: all passed' })

@@ -33,7 +33,8 @@ $GO = "$ROOT/tools/go/bin/go.exe";
 // What needs a server, a bot, a client or the owner: listed by -ListServerTier, never run by the gate.
 $SERVER_TIER = [
 	['website-suite', 'powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1', 'the website on 8080 and the database; no bot', 'about 3 min', 'none (reads only)'],
-	['website-suite -WithBots', 'powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1 -WithBots', "the website, Bot Tester 3's account (rows put back), a trigger for seconds", 'about 5 min', 'tell the chats that use @bot3'],
+	['website-suite -WithBots', 'powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1 -WithBots', "the website, Bot Tester 3's and @player1's accounts (rows put back), a trigger for seconds, scratch databases", 'about 4 min', 'tell the chats that use @bot3 or @player1'],
+	['website-suite -WithWrites', 'powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1 -WithWrites', "the website and server 1's database: test rows seeded and removed (Bot Testers 2-7, @bot7 and @bot8's bans, Bot Tester 6's flags); Test Sorcerer logs into server 1", 'about 1 min more', "tell the chats on server 1 (p5_bans_page wants no other chat in the game's tables)"],
 	['the crawl', 'powershell -ExecutionPolicy Bypass -File scripts\web-crawl-test.ps1', 'the website on 8080', 'a few min', 'none'],
 	['page-check', 'the browser pane at 1280 and 375 px (memory website-page-design)', 'the website on 8080', 'a few min', 'none'],
 	['login-suite', 'powershell -ExecutionPolicy Bypass -File deploy\tests\login-suite.ps1 [-LoginUrl <copy>]', 'the login server on 8088 (or a test copy); throwaway accounts; Bot Tester 9 enters server 1 at the end', 'about 3 min', 'tell the chats on server 1'],

@@ -466,7 +466,8 @@ $out = trim(helper("end-reset-code $bot"));
 $left = $live->query("SELECT `email_code`, `email_code_time` FROM `accounts` WHERE `id` = $bot")->fetch(PDO::FETCH_ASSOC);
 check($out === 'done' && $left['email_code'] === '' && !str_contains($checkCode($code), $form), "A-04: tibiaot_end_reset_code ends an unused code ($out)");
 $fn = (string)file_get_contents("$root/website/system/functions_custom.php");
-check((bool)preg_match('/function tibiaot_end_game_logins\(int \$accountId, string \$where\): void\s*\{\s*tibiaot_end_reset_code\(\$accountId\);/', $fn),
+// (R1, 2026-10-16: the function returns whether every game login ended since 029c1328, and step-3.php writes its line through tibiaot_log_action() since dbc0f0d0; both checks read the old shapes)
+check((bool)preg_match('/function tibiaot_end_game_logins\(int \$accountId, string \$where\): (void|bool)\s*\{\s*tibiaot_end_reset_code\(\$accountId\);/', $fn),
 	'A-04: every new password ends it (tibiaot_end_game_logins: Change Password, both lost-account resets, the admin panel)');
 $sources = [
 	// (round 3, A-11: the confirm is one conditional update; the code ends when it went through)
@@ -580,7 +581,7 @@ check(!str_contains($line, 'Astra03new2') && !str_contains($line, $code), '... w
 $live->prepare('UPDATE `accounts` SET `password` = ?' . (isset($snapshot['salt']) ? ', `salt` = ?' : '') . ' WHERE `id` = ?')
 	->execute(array_merge([$snapshot['password']], isset($snapshot['salt']) ? [$snapshot['salt']] : [], [$bot]));
 $step3 = (string)file_get_contents("$root/website/system/pages/account/lost/recovery-key/step-3.php");
-check(str_contains($step3, "\$account->logAction('Password and e-mail address changed with the recovery key.');"), 'B-01: a reset with the recovery key writes one too (step-3.php; not run here: it changes the login e-mail)');
+check(str_contains($step3, "tibiaot_log_action(\$account, 'Password and e-mail address changed with the recovery key.');"), 'B-01: a reset with the recovery key writes one too (step-3.php; not run here: it changes the login e-mail)');
 $boot = (string)file_get_contents("$root/setup/myaac-bootstrap.php");
 $on = (string)$live->query("SELECT `value` FROM `myaac_settings` WHERE `name` = 'core' AND `key` = 'mail_send_when_change_password'")->fetchColumn();
 check(str_contains($boot, "'mail_send_when_change_password' => 'true',") && $on === 'true', "B-01: the password-changed e-mail is on in the bootstrap and on this site ($on; it goes out once mail is on)");
