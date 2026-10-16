@@ -22,6 +22,8 @@ before you start, and message only the chats whose area touches yours.
 
 | Chat (session title) | Since | Task (prompt file) | Owns: files and areas | Uses: servers, bots, times | Status |
 |---|---|---|---|---|---|
+| LunarisOT Sol steward: T1 our engine diffs (the Sol steward chat for T1) | 2026-10-16 | `deploy/SOL-STEWARD-CHAT-PROMPT.md`, track T1 | `deploy/reviews/sol/` (T1's files, the README's T1 row; `new-sol-workspace.ps1`'s fix of today), the fixes I bring in (named when committed: T1 is report-only, so mostly records and hand-overs to engine chat N), my rows in LAUNCH-PLAN, LESSONS and PATCHES | Part A: none. Part B: only server windows booked by message, for the server tests Sol names (throwaway testers, never a lane's bot or the owner's Test Character) | Part A done 2026-10-16 13:40: the workspace `C:\Users\svega\TibiaOT-sol-t1` from e8868ec0, its `ref\HELD-FILES.md`; waiting for the owner to start Sol, then for "Sol T1 is done" (part B) |
+| Sol (ChatGPT 6.1 in Codex), track T1 (row kept by the Sol steward chat for T1: Sol can't edit the board) | 2026-10-16 | `deploy/SOL-STABILITY-PROMPT.md` track T1 (our 118 engine diffs: findings, traces, proposed diffs; no C++ changed) | **Nothing in the main checkout**: only its own folder `C:\Users\svega\TibiaOT-sol-t1` and its branch `sol/t1-20261016` there (base e8868ec0) | **No server, database, bot, port or network** | Workspace ready; not started yet (the owner opens Codex on that folder) |
 
 ## Finished (the last 7 days)
 
