@@ -1,3 +1,7 @@
+-- LunarisOT (the Lua fixes chat, 2026-10-16; the quality gate chat's (4)): the sub-ids by the engine's names (AttrSubId_*,
+-- lua_enums.cpp). The bare names (JeanPierreMelee, ...) are nil in Lua, so every one of these buffs had sub-id 0 and
+-- replaced the others: a carrot cake ended a berserk potion. One per skill, as TibiaWiki says (a bullseye potion and a
+-- carrot cake do not stack).
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_MAGIC_BLUE)
 combat:setParameter(COMBAT_PARAM_AGGRESSIVE, false)
@@ -5,28 +9,28 @@ combat:setParameter(COMBAT_PARAM_AGGRESSIVE, false)
 local conditionTicks = 60 * 1000
 
 local knightCondition = Condition(CONDITION_MENTOROTHER)
-knightCondition:setParameter(CONDITION_PARAM_SUBID, MentorOther)
+knightCondition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_MentorOther)
 knightCondition:setParameter(CONDITION_PARAM_TICKS, conditionTicks)
 knightCondition:setParameter(CONDITION_PARAM_BUFF_DAMAGERECEIVED, 97)
 
 -- TODO: Add a buff that only increases the auto attack damage
 local paladinCondition = Condition(CONDITION_MENTOROTHER)
-paladinCondition:setParameter(CONDITION_PARAM_SUBID, MentorOther)
+paladinCondition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_MentorOther)
 paladinCondition:setParameter(CONDITION_PARAM_TICKS, conditionTicks)
 paladinCondition:setParameter(CONDITION_PARAM_BUFF_AUTOATTACKDEALT, 105)
 
 local sorcererCondition = Condition(CONDITION_MENTOROTHER)
-sorcererCondition:setParameter(CONDITION_PARAM_SUBID, MentorOther)
+sorcererCondition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_MentorOther)
 sorcererCondition:setParameter(CONDITION_PARAM_TICKS, conditionTicks)
 sorcererCondition:setParameter(CONDITION_PARAM_BUFF_DAMAGEDEALT, 105)
 
 local druidCondition = Condition(CONDITION_MENTOROTHER)
-druidCondition:setParameter(CONDITION_PARAM_SUBID, MentorOther)
+druidCondition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_MentorOther)
 druidCondition:setParameter(CONDITION_PARAM_TICKS, conditionTicks)
 druidCondition:setParameter(CONDITION_PARAM_BUFF_HEALINGDEALT, 105)
 
 local monkCondition = Condition(CONDITION_MENTOROTHER)
-monkCondition:setParameter(CONDITION_PARAM_SUBID, MentorOther)
+monkCondition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_MentorOther)
 monkCondition:setParameter(CONDITION_PARAM_TICKS, conditionTicks)
 monkCondition:setParameter(CONDITION_PARAM_BUFF_HARMONYBONUS, 102)
 

@@ -1,26 +1,30 @@
+-- LunarisOT (the Lua fixes chat, 2026-10-16; the quality gate chat's (4)): the sub-ids by the engine's names (AttrSubId_*,
+-- lua_enums.cpp). The bare names (JeanPierreMelee, ...) are nil in Lua, so every one of these buffs had sub-id 0 and
+-- replaced the others: a carrot cake ended a berserk potion. One per skill, as TibiaWiki says (a bullseye potion and a
+-- carrot cake do not stack).
 local defenseCondition = Condition(CONDITION_ATTRIBUTES)
-defenseCondition:setParameter(CONDITION_PARAM_SUBID, JeanPierreDefense)
+defenseCondition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_JeanPierreDefense)
 defenseCondition:setParameter(CONDITION_PARAM_BUFF_SPELL, 1)
 defenseCondition:setParameter(CONDITION_PARAM_TICKS, 60 * 60 * 1000)
 defenseCondition:setParameter(CONDITION_PARAM_SKILL_SHIELD, 10)
 defenseCondition:setParameter(CONDITION_PARAM_FORCEUPDATE, true)
 
 local magicLevelCondition = Condition(CONDITION_ATTRIBUTES)
-magicLevelCondition:setParameter(CONDITION_PARAM_SUBID, JeanPierreMagicLevel)
+magicLevelCondition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_JeanPierreMagic)
 magicLevelCondition:setParameter(CONDITION_PARAM_BUFF_SPELL, 1)
 magicLevelCondition:setParameter(CONDITION_PARAM_TICKS, 60 * 60 * 1000)
 magicLevelCondition:setParameter(CONDITION_PARAM_STAT_MAGICPOINTS, 5)
 magicLevelCondition:setParameter(CONDITION_PARAM_FORCEUPDATE, true)
 
 local meleeCondition = Condition(CONDITION_ATTRIBUTES)
-meleeCondition:setParameter(CONDITION_PARAM_SUBID, JeanPierreMelee)
+meleeCondition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_JeanPierreMelee)
 meleeCondition:setParameter(CONDITION_PARAM_BUFF_SPELL, 1)
 meleeCondition:setParameter(CONDITION_PARAM_TICKS, 60 * 60 * 1000)
 meleeCondition:setParameter(CONDITION_PARAM_SKILL_MELEE, 10)
 meleeCondition:setParameter(CONDITION_PARAM_FORCEUPDATE, true)
 
 local distanceCondition = Condition(CONDITION_ATTRIBUTES)
-distanceCondition:setParameter(CONDITION_PARAM_SUBID, JeanPierreDistance)
+distanceCondition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_JeanPierreDistance)
 distanceCondition:setParameter(CONDITION_PARAM_BUFF_SPELL, 1)
 distanceCondition:setParameter(CONDITION_PARAM_TICKS, 60 * 60 * 1000)
 distanceCondition:setParameter(CONDITION_PARAM_SKILL_DISTANCE, 10)
@@ -34,6 +38,11 @@ local lightCondition = Condition(CONDITION_LIGHT)
 lightCondition:setParameter(CONDITION_PARAM_LIGHT_LEVEL, 15)
 lightCondition:setParameter(CONDITION_PARAM_LIGHT_COLOR, 154)
 lightCondition:setTicks(60 * 60 * 1000)
+
+-- LunarisOT (the Lua fixes chat, 2026-10-16; luacheck, once this file became an override): the "You became invisible."
+-- branch added condition_i, a name no file defines (nil: no invisibility). TibiaWiki: invisible for 10 minutes.
+local invisibleCondition = Condition(CONDITION_INVISIBLE)
+invisibleCondition:setTicks(10 * 60 * 1000)
 
 local demonicCandyBall = Action()
 
@@ -56,7 +65,7 @@ function demonicCandyBall.onUse(player, item, fromPosition, target, toPosition, 
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You feel enlightened.")
 	elseif randomConditionIndex == 3 then
 		player:updateFood(item:getId(), 3600)
-		player:addCondition(condition_i)
+		player:addCondition(invisibleCondition)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You became invisible.")
 	elseif randomConditionIndex == 4 then
 		player:addHealth(player:getMaxHealth())

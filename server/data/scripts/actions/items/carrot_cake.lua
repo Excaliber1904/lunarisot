@@ -1,5 +1,9 @@
+-- LunarisOT (the Lua fixes chat, 2026-10-16; the quality gate chat's (4)): the sub-ids by the engine's names (AttrSubId_*,
+-- lua_enums.cpp). The bare names (JeanPierreMelee, ...) are nil in Lua, so every one of these buffs had sub-id 0 and
+-- replaced the others: a carrot cake ended a berserk potion. One per skill, as TibiaWiki says (a bullseye potion and a
+-- carrot cake do not stack).
 local distanceCondition = Condition(CONDITION_ATTRIBUTES)
-distanceCondition:setParameter(CONDITION_PARAM_SUBID, JeanPierreDistance)
+distanceCondition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_JeanPierreDistance)
 distanceCondition:setParameter(CONDITION_PARAM_BUFF_SPELL, 1)
 distanceCondition:setParameter(CONDITION_PARAM_TICKS, 60 * 60 * 1000)
 distanceCondition:setParameter(CONDITION_PARAM_SKILL_DISTANCE, 10)

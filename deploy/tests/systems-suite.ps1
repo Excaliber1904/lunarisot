@@ -193,6 +193,8 @@ $standalone = @(
 	@{ Name = 'lf_pronouns'; File = 'lf_pronouns.php' },
 	# (the Store's name change asks the players table, no offline load: no [error] per free name; the quality backlog's (1))
 	@{ Name = 'lf_store_name_check'; File = 'lf_store_name_check.php' },
+	# (the buffs' sub-ids by the engine's AttrSubId_ names, one per skill; the quality gate chat's (4))
+	@{ Name = 'lf_condition_subids'; File = 'lf_condition_subids.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
