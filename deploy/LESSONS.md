@@ -133,7 +133,7 @@ Template:
 | L88 | 2026-10-16 | Ops, VPS scripts | The restore could replace the database while something still wrote: failed stops were warnings, and where `systemctl` said 0 cron's jobs wrote on; four reviews of the fix found more, a High among them in the fix's own new state | A destructive step checks that its precondition holds, not that a command returned 0; each step of a recovery path tested with a signal and a closed terminal; refusing beats remembering | Closed (c9215f76; `sol_t3_restore_services` in `tools-suite.ps1`; sweep: the warnings that go on in deploy/linux) |
 | L89 | 2026-10-16 | Ops, backups | The daily backup left out the pictures players and staff upload (guild logos, news pictures): only the VPS has them | A backup test puts a file in every folder only the server writes and restores it; a new such folder joins backup.sh and that test in one commit | Closed (abe74c3e; `sol_t3_backup_uploads`; sweep: install.sh's writable folders, the owner's `config.ini` links recorded) |
 | L90 | 2026-10-16 | Ops, shell | A file list read through a process substitution hid a failed scan; its first fix stopped on files the live site renames | Read a list whole into a variable and check its status; a scan of a live tree leaves out what the live program rewrites; its test makes a file vanish mid-scan | Closed (b7757fcb; `sol_t3_website_hashes`; sweep: the 9 process substitutions in deploy/linux) |
-| L91 | 2026-10-16 | Process, secrets | A reviewer subagent printed the session's environment, a token in it, into its own tool output (a PowerShell quoting mistake in a probe) | Reviewer prompts forbid printing the environment and run probes from files | Open (the owner rotates the token) |
+| L91 | 2026-10-16 | Process, secrets | A reviewer subagent printed the session's environment, a token in it, into its own tool output (a PowerShell quoting mistake in a probe) | Reviewer prompts forbid printing the environment and run probes from files | Closed (the owner rotated the token, 2026-10-16) |
 
 ## The lessons
 
@@ -2448,7 +2448,7 @@ Template:
   transcript on this PC). It said so in its report; nothing was written to the repo or sent anywhere.
 - **Why it got through:** reviewer prompts named the tools to avoid (the paid ones) and the files not to touch, not the
   output that can carry a secret; PowerShell's `$` expansion inside a pasted multi-line probe is easy to get wrong.
-- **Fixed:** open: the owner rotates the token (the Owner to-do).
+- **Fixed:** the owner rotated the token on 2026-10-16 (the Owner to-do).
 - **Prevention:** every reviewer or helper prompt says: never print environment variables (no `Get-ChildItem env:`,
   `set`, `env`, `printenv`, nor unquoted `$` expansions in PowerShell); write a probe to a file and run the file. The
   memory note `rules-quality-lessons-team` says so.
