@@ -40,9 +40,14 @@ $lists = [
 foreach ($lists as $label => [$names, $onPurpose]) {
 	$refused = array_values(array_filter($names, static fn(string $n): bool => NameFilter::check($n) !== null));
 	$unexpected = array_diff($refused, array_keys($onPurpose));
-	$nowPassing = array_diff(array_keys($onPurpose), $refused);
-	check(count($names) > 50 && !$unexpected && !$nowPassing, sprintf('%s: %d names, %d pass%s%s%s', $label, count($names), count($names) - count($refused),
+	// a name refused on purpose that is no longer in its list (an NPC file made a stub: "Test Server", 0376b948) is asked
+	// of the filter on its own: it must still be refused (the quality gate chat, 2026-10-15)
+	$gone = array_values(array_diff(array_keys($onPurpose), $names));
+	$nowPassing = array_merge(array_diff(array_intersect(array_keys($onPurpose), $names), $refused),
+		array_filter($gone, static fn(string $n): bool => NameFilter::check($n) === null));
+	check(count($names) > 50 && !$unexpected && !$nowPassing, sprintf('%s: %d names, %d pass%s%s%s%s', $label, count($names), count($names) - count($refused),
 		$onPurpose ? '; refused on purpose: ' . implode(', ', array_map(static fn($n, $why) => "$n ($why)", array_keys($onPurpose), $onPurpose)) : '',
+		$gone ? '; no longer in the list, asked on its own: ' . implode(', ', $gone) : '',
 		$unexpected ? '; REFUSED: ' . implode(', ', $unexpected) : '', $nowPassing ? '; NOW PASSING: ' . implode(', ', $nowPassing) : ''));
 }
 

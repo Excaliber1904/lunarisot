@@ -4,9 +4,6 @@
 # A key listed twice covers two identical lines. Own lists: the tests in no runner, tools/quality-gate/known-orphans.txt;
 # luacheck's and shellcheck's warnings of today, tools/quality-gate/luacheck-baseline.txt and shellcheck-baseline.txt.
 
-# ---- offline tests
-offline-tests p5_name_corpus | 0376b948 made test_server.lua a stub; the test's expectation is stale (QUALITY-GATE-CHAT-PROMPT.md part C3)
-
 # ---- table rows with another cell count than their header (lesson L22's sweep, 2026-10-06: a missing or extra cell,
 # none a merged row; left to their chats and the review nights)
 tables deploy/LAUNCH-PLAN.md :: D56 :: 3 of 4 cells | L22 sweep: no date cell
