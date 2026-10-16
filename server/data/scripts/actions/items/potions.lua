@@ -77,6 +77,22 @@ local potions = {
 	},
 }
 
+-- LunarisOT (the Lua fixes chat, 2026-10-16; engine chat K's finding (2), L14): whether a player's empty flasks vanish
+-- ("!flask on"), by player id while the player is online. The key-value store never caches a key it lacks, so every
+-- potion of a player who never said "!flask on" was a database read. Read once per login here, set by !flask
+-- (talkactions/player/flask.lua, the key's only writer), emptied at logout (creaturescripts/player/logout.lua).
+PotionFlasks = PotionFlasks or {}
+
+local function flasksVanish(player)
+	local id = player:getId()
+	local vanish = PotionFlasks[id]
+	if vanish == nil then
+		vanish = player:kv():get("talkaction.potions.flask") and true or false
+		PotionFlasks[id] = vanish
+	end
+	return vanish
+end
+
 local flaskPotion = Action()
 
 function flaskPotion.onUse(player, item, fromPosition, target, toPosition, isHotkey)
@@ -117,8 +133,7 @@ function flaskPotion.onUse(player, item, fromPosition, target, toPosition, isHot
 		player:addAchievementProgress("Potion Addict", 100000)
 		target:say("Aaaah...", MESSAGE_POTION)
 
-		local deactivatedFlasks = player:kv():get("talkaction.potions.flask") or false
-		if not deactivatedFlasks then
+		if not flasksVanish(player) then
 			if fromPosition.x == CONTAINER_POSITION then
 				player:addItem(potion.flask, 1)
 			else

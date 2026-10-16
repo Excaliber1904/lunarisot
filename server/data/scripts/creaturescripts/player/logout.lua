@@ -11,6 +11,10 @@ function playerLogout.onLogout(player)
 		LastQuestlogUpdate[playerId] = nil
 	end
 
+	if PotionFlasks then -- (LunarisOT, the Lua fixes chat, 2026-10-16: the potions' "!flask" setting, read once per login)
+		PotionFlasks[playerId] = nil
+	end
+
 	if PlayerTrackedMissionRemovalEvents and PlayerTrackedMissionRemovalEvents[playerId] and player.flushTrackedMissionRemovalEvents then
 		player:flushTrackedMissionRemovalEvents(false)
 	end
