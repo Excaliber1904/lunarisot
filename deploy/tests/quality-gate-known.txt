@@ -23,3 +23,4 @@ server-tier qp1_guide_keys | fails 11 checks since 533442fd: finding (20) of "Fi
 server-tier af1_start | still checks Domizian's old look 95/94/0/40 (the NPC looks audit made him 95/94/3/3): the Quests row's finding (3) about An Ancient Feud's tests; playtest chat A's session-log row, 2026-10-15
 server-tier af3_rhargu | Bot Tester 1 on server 1 holds two empty casks: finding (19) of "Findings (A: NPC talk, Quest Log, Curse Spreads)"
 server-tier p0e2_pale_count | a flake (10/10 when run again): playtest chat A's session-log row, 2026-10-15
+server-tier pp5_creature_pages | ten creatures without a picture of their own, six of them held by the owner: finding (1) of "Findings (R1, the beta readiness chat, 2026-10-16)"

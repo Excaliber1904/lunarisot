@@ -188,15 +188,6 @@ p5_astra03.php | test
 p5_astra03_r2.php | test
 p5_astra03_r3.php | test
 p5_bans_page.php | test
-p5_bootstrap_indexes.php | test
-p5_discord_bridge.php | test
-p5_logout.php | test
-p5_name_ideas.php | test
-p5_name_rules.php | test
-p5_payments_holder.php | test
-p5_payments_logic.php | test
-p5_security.php | test
-p5_vip_loyalty_page.php | test
 p6_config_reload.lua | test
 p6_config_reload.ps1 | test
 p6_config_reload_bot.lua | test
@@ -207,7 +198,6 @@ pg2_setup.lua | test
 pp2_spells_restore.lua | test
 pp2_spells_setup.lua | test
 pp4_loot_audit.lua | test
-pp5_creature_pages.php | test
 pr_reload.lua | test
 pr12_bow_shot.lua | test
 pr12_bow_shot.ps1 | test

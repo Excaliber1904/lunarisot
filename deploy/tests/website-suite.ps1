@@ -2,11 +2,12 @@
 # no runner for the website suites; a check went stale for two days unseen: p5_trust_pages' refund rule, fixed
 # 2026-10-07). Each runs on its own, one after another, its output kept in logs\website-suite\<run>\<name>.txt (a folder
 # per run, so a failure's output stays: lesson L13); a suite fails on a non-zero exit. Needs the website on
-# http://127.0.0.1:8080 and the database. About 3 minutes.
+# http://127.0.0.1:8080 and the database. About 5 minutes (8 with -WithBots).
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\website-suite.ps1 [-Only p5_trust_pages,p5_landing_page] [-WithBots]
 # -WithBots adds the suites below that log in with a test account and put back what they set (agree the account with
-# the other chats first: they share it). Others that log in, write test rows or start their own servers are not here
-# (deploy/QUALITY-REVIEW-CHAT-PROMPT.md section 9.1): run those by hand, one at a time.
+# the other chats first: they share it). A suite that starts its own stand-in server checks its port is free first.
+# Others that write test rows into the live tables are not here (deploy/QUALITY-REVIEW-CHAT-PROMPT.md section 9.1):
+# run those by hand, one at a time.
 param([string[]]$Only = @(), [switch]$WithBots)
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -30,11 +31,23 @@ $suites = [ordered]@{
 	'qb_spells_page' = 'the Spells page with an unknown, a malformed and a real vocation: no warning in the website''s log'
 	'qb_log_action_calls' = 'every history line through tibiaot_log_action() (a check of the sources)'
 	'qb_db_table_cache' = 'MyAAC keeps a missing table''s "no" a minute, then asks again (a scratch database it makes and drops)'
+	# (R1, the beta readiness chat, 2026-10-16: RUNNER-GROUPING.md sections 4 and 5; each was in no runner)
+	'p5_security' = 'the website refuses what the 2026-10-02 review found and keeps its protections (nothing logs in, nothing is written)'
+	'pp5_creature_pages' = 'every creature page: no PHP error, its picture, spot values from the game (reads only)'
+	'p5_bootstrap_indexes' = 'the installer adds the history table''s index (a scratch database it makes and drops)'
+	'p5_payments_logic' = 'the payments plugin: webhooks, every coin, refunds and disputes (a scratch database and its own Stripe stand-in on 8097, refused when busy; a second connection holds row locks)'
+	'p5_discord_bridge' = 'the Discord bridge end to end (a scratch database and its own Discord stand-in on 8098, refused when busy; about a minute)'
 }
 if ($WithBots) {
 	$suites['p5_character_page'] = 'the character page and its privacy switches (Bot Tester 3''s account, the admin''s query count; all put back)'
 	$suites['p5_death_lists'] = 'the death lists name a player''s summon "of" its master (three made-up deaths of Bot Tester 3, removed; MyAAC''s cache cleared)'
-	$suites['p5_game_logins'] = 'Game Logins, Log Out Everywhere and every password page, held game logins and a failing history line (Bot Tester 3''s account and test rows, all put back; a trigger on the history table for a few seconds; about 2 minutes)'
+	# (R1, 2026-10-16: RUNNER-GROUPING.md section 6, and p5_payments_schema from section 15 once it refused a busy port)
+	$suites['p5_logout'] = 'log out only by POST with the page''s own token (Bot Tester 3''s account, logging in only)'
+	$suites['p5_name_ideas'] = '"Suggest a Name" ideas pass the live name check, vary, follow the Sex picked (Bot Tester 3''s account, logging in only)'
+	$suites['p5_name_rules'] = 'the name rules: no staff-like names, vulgar names refused, taken names said (Bot Tester 3''s account, logging in only)'
+	$suites['p5_vip_loyalty_page'] = 'the /vip page''s numbers against the game''s code (@player1 with 95 VIP days, put back at the end)'
+	$suites['p5_payments_schema'] = 'the payment pages while the tables are behind (a scratch database, its own web server on 8096, refused when busy; Bot Tester 3''s account logs in there)'
+	$suites['p5_game_logins'] ='Game Logins, Log Out Everywhere and every password page, held game logins and a failing history line (Bot Tester 3''s account and test rows, all put back; a trigger on the history table for a few seconds; about 2 minutes)'
 }
 $only = @($Only | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ })
 $failed = @()
