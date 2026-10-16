@@ -281,7 +281,7 @@ class CreateCharacter
 				. '<b>See you in the game!</b>'
 		));
 
-		$account->logAction('Created character <b>' . $name . '</b>.');
+		tibiaot_log_action($account, 'Created character <b>' . $name . '</b>.'); // LunarisOT: a failed history line never stops the page (the quality backlog chat, 2026-10-15; Astra review 04, round 3, (3))
 		return true;
 	}
 }

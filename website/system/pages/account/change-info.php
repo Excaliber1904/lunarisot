@@ -62,7 +62,7 @@ if(isset($_POST['changeinfosave']) && $_POST['changeinfosave'] == 1) {
 		}
 		$log .= '.';
 
-		$account_logged->logAction($log);
+		tibiaot_log_action($account_logged, $log); // LunarisOT: a failed history line never stops the page (the quality backlog chat, 2026-10-15; Astra review 04, round 3, (3))
 		$twig->display('success.html.twig', array(
 			'title' => 'Public Information Changed',
 			'description' => 'Your public information has been changed.'

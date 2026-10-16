@@ -14,24 +14,24 @@ use MyAAC\Models\Spell;
 defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Spells';
 
-if(isset($_REQUEST['vocation_id'])) {
-	$vocation_id = $_REQUEST['vocation_id'];
-	if($vocation_id == 'all') {
-		$vocation = 'all';
-	}
-	else {
+// LunarisOT (the quality backlog chat, 2026-10-15; the quality review's (13)): the vocation is read with type checks;
+// one that is unknown, an array or empty shows every spell, as "all" does, where it raised an undefined-key warning
+$vocation_id = 'all';
+$vocation = 'all';
+$requestedId = $_REQUEST['vocation_id'] ?? null;
+$requestedName = $_REQUEST['vocation'] ?? null;
+if($requestedId !== null) {
+	if(is_string($requestedId) && ctype_digit($requestedId) && isset($config['vocations'][(int)$requestedId])) {
+		$vocation_id = (int)$requestedId;
 		$vocation = $config['vocations'][$vocation_id];
 	}
 }
-else {
-	$vocation = (isset($_REQUEST['vocation']) ? urldecode($_REQUEST['vocation']) : 'all');
-
-	if($vocation == 'all') {
-		$vocation_id = 'all';
-	}
-	else {
-		$vocation_ids = array_flip($config['vocations']);
-		$vocation_id = $vocation_ids[$vocation];
+else if(is_string($requestedName)) {
+	$vocation_ids = array_flip($config['vocations']);
+	$name = urldecode($requestedName);
+	if(isset($vocation_ids[$name])) {
+		$vocation_id = $vocation_ids[$name];
+		$vocation = $name;
 	}
 }
 

@@ -33,7 +33,7 @@ if (isRequestMethod('post')) {
 		}
 		// what is hidden now, as stored (another save may have changed a switch this form left alone)
 		$lunarisList = \LunarisSite\Privacy::listOf(\LunarisSite\Privacy::hidden((int)$account_logged->getId()));
-		$account_logged->logAction('Character pages: ' . ($lunarisList === '' ? 'everything shown to everyone.' : $lunarisList . ' hidden from others.'));
+		tibiaot_log_action($account_logged, 'Character pages: ' . ($lunarisList === '' ? 'everything shown to everyone.' : $lunarisList . ' hidden from others.')); // LunarisOT: a failed history line never stops the page (the quality backlog chat, 2026-10-15; Astra review 04, round 3, (3))
 	}
 	header('Location: ' . getLink('account/manage') . '#Character+Page', true, 303);
 	exit;

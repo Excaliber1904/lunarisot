@@ -30,6 +30,11 @@ class OTS_DB_MySQL extends OTS_Base_DB
 	private array $has_table_cache = [];
 	private array $has_column_cache = [];
 	private array $get_column_info_cache = [];
+	// LunarisOT (the quality backlog chat, 2026-10-15; the website wording review's (30)): when each table or column that
+	// does not exist was first found missing ("t:<table>", "c:<table>.<column>" => time); such a "no" is kept
+	// MISSING_SECONDS, then asked again (it was kept for good: a table the game makes later stayed "missing")
+	private array $missing_since = [];
+	private const MISSING_SECONDS = 60;
 
 	private bool $clearCacheAfter = false;
 /**
@@ -126,6 +131,26 @@ class OTS_DB_MySQL extends OTS_Base_DB
 				if($cache->fetch('database_columns_info', $tmp) && $tmp) {
 					$this->get_column_info_cache = unserialize($tmp);
 				}
+
+				// (LunarisOT: the "no" answers younger than MISSING_SECONDS; older ones are asked again)
+				$tmp = null;
+				if($cache->fetch('database_missing', $tmp) && $tmp) {
+					foreach ((array)unserialize($tmp) as $key => $since) {
+						if (time() - (int)$since < self::MISSING_SECONDS) {
+							$this->missing_since[$key] = (int)$since;
+						}
+					}
+				}
+				foreach ($this->has_table_cache as $name => $exists) {
+					if (!$exists && !isset($this->missing_since['t:' . $name])) {
+						unset($this->has_table_cache[$name]);
+					}
+				}
+				foreach ($this->has_column_cache as $name => $exists) {
+					if (!$exists && !isset($this->missing_since['c:' . $name])) {
+						unset($this->has_column_cache[$name]);
+					}
+				}
 			}
 		}
 
@@ -168,6 +193,8 @@ class OTS_DB_MySQL extends OTS_Base_DB
 			else if ($this->hasCacheChanged) {
 				$cache->set('database_tables', serialize($this->has_table_cache), 3600);
 				$cache->set('database_columns', serialize($this->has_column_cache), 3600);
+				// (LunarisOT: when each "no" was found, so it is asked again after MISSING_SECONDS)
+				$cache->set('database_missing', serialize($this->missing_since), 3600);
 				$cache->set('database_columns_info', serialize($this->get_column_info_cache), 3600);
 				$cache->set('database_checksum', serialize(sha1($config['database_host'] . '.' . $config['database_name'])), 3600);
 			}
@@ -231,7 +258,11 @@ class OTS_DB_MySQL extends OTS_Base_DB
 	{
 		$this->hasCacheChanged = true;
 
-		return ($this->has_table_cache[$name] = $this->query('SELECT `TABLE_NAME` FROM `information_schema`.`tables` WHERE `TABLE_SCHEMA` = ' . $this->quote(config('database_name')) . ' AND `TABLE_NAME` = ' . $this->quote($name) . ' LIMIT 1;')->rowCount() > 0);
+		$exists = ($this->has_table_cache[$name] = $this->query('SELECT `TABLE_NAME` FROM `information_schema`.`tables` WHERE `TABLE_SCHEMA` = ' . $this->quote(config('database_name')) . ' AND `TABLE_NAME` = ' . $this->quote($name) . ' LIMIT 1;')->rowCount() > 0);
+		if (!$exists) {
+			$this->missing_since['t:' . $name] = time(); // (LunarisOT: asked again after MISSING_SECONDS)
+		}
+		return $exists;
 	}
 
 	public function hasColumn($table, $column): bool
@@ -246,7 +277,11 @@ class OTS_DB_MySQL extends OTS_Base_DB
 	private function hasColumnInternal($table, $column): bool {
 		$this->hasCacheChanged = true;
 
-		return $this->hasTable($table) && ($this->has_column_cache[$table . '.' . $column] = count($this->query('SHOW COLUMNS FROM `' . $table . "` LIKE " . $this->quote($column))->fetchAll()) > 0);
+		$exists = $this->hasTable($table) && ($this->has_column_cache[$table . '.' . $column] = count($this->query('SHOW COLUMNS FROM `' . $table . "` LIKE " . $this->quote($column))->fetchAll()) > 0);
+		if (!$exists && isset($this->has_column_cache[$table . '.' . $column])) {
+			$this->missing_since['c:' . $table . '.' . $column] = time(); // (LunarisOT: asked again after MISSING_SECONDS)
+		}
+		return $exists;
 	}
 
 	public function hasTableAndColumns(string $table, array $columns = []): bool

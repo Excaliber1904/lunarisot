@@ -378,6 +378,9 @@ function apply_tibiaot_settings(): void
 		// says the password changed, never what it is (mail.password_changed.html.twig). Was off while MyAAC's e-mail held
 		// the new password in plain text (owner D-A03, 2026-10-05; Astra review 03, B-01)
 		'mail_send_when_change_password' => 'true',
+		// a new recovery key is shown once on the page and never e-mailed: MyAAC's e-mail held it in plain text (the website
+		// wording review's (4), N-4; the quality backlog chat, 2026-10-15)
+		'mail_send_when_generate_reckey' => 'false',
 		// the sign-up page sent every visitor's IP to ipinfo.io to guess the country (privacy: nothing leaves the site)
 		'account_country_recognize' => 'false',
 		// no uploading or switching plugins from the admin panel (plugins are code; they come with the bundle)

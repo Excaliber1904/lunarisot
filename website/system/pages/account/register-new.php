@@ -47,7 +47,7 @@ else
 				{
 					$account_logged->setCustomField('key', $new_rec_key);
 					$account_logged->setCustomField(setting('core.donate_column'), $account_logged->getCustomField(setting('core.donate_column')) - setting('core.account_generate_new_reckey_price'));
-					$account_logged->logAction('Generated new recovery key for ' . setting('core.account_generate_new_reckey_price') . ' premium points.');
+					tibiaot_log_action($account_logged, 'Generated new recovery key for ' . setting('core.account_generate_new_reckey_price') . ' premium points.'); // LunarisOT: a failed history line never stops the page, which shows the key only once (the quality backlog chat, 2026-10-15; the sweep of Astra review 04, round 3, (3))
 					$message = '<br />Your recovery key was sent on email address <b>'.$account_logged->getEMail().'</b> for '.setting('core.account_generate_new_reckey_price').' premium points.';
 				}
 				else

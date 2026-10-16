@@ -1,6 +1,14 @@
 <?php
 defined('MYAAC') or die('Direct access not allowed!');
 
+// LunarisOT (the quality backlog chat, 2026-10-15; the website wording review's (1), N-1): this page is reached through
+// Lost Account's step 1 (account/lost/step-1.php sets $account); by its own address (a refresh, an old link) $account was
+// never set and the page answered a blank 500. Such a request goes to Lost Account's start.
+if (!isset($account) || !($account instanceof OTS_Account)) {
+	header('Location: ' . getLink('account/lost'));
+	return;
+}
+
 require __DIR__ . '/../base.php';
 
 csrfProtect();

@@ -362,7 +362,10 @@ $themeMenu = Menu::select(['name'])
 	->where('link', $tmpPageOriginal)
 	->where('access', '>', $logged_access);
 
-if (!$found || $themeMenu->count() >= 1) {
+// LunarisOT (the quality backlog chat, 2026-10-15; the website wording review's (2), N-2): pages LunarisOT does not
+// offer (hidden from the menu, D-W) answer "Page Not Found" too, by their address and their old ?subtopic= links
+$lunarisPagesOff = '#^(forum|gallery)(/|$)#';
+if (!$found || $themeMenu->count() >= 1 || preg_match($lunarisPagesOff, (string)$page)) {
 	$page = '404';
 	$file = SYSTEM . 'pages/404.php';
 }

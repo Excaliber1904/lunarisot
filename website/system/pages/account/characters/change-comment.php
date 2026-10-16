@@ -45,7 +45,7 @@ if($player_name != null) {
 					$player->hide = $new_hideacc;
 					$player->comment = $new_comment;
 					$player->save();
-					$account_logged->logAction('Changed comment for character <b>' . $player->name . '</b>.');
+					tibiaot_log_action($account_logged, 'Changed comment for character <b>' . $player->name . '</b>.'); // LunarisOT: a failed history line never stops the page (the quality backlog chat, 2026-10-15; Astra review 04, round 3, (3))
 					// TibiaOT (wording review W-19)
 					$twig->display('success.html.twig', array(
 						'title' => 'Character Page Saved',

@@ -95,7 +95,7 @@ else
 						}
 
 						$account_logged->setCustomField(setting('core.donate_column'), $points - setting('core.account_change_character_name_price'));
-						$account_logged->logAction('Changed name from <b>' . $old_name . '</b> to <b>' . $player->getName() . '</b>.');
+						tibiaot_log_action($account_logged, 'Changed name from <b>' . $old_name . '</b> to <b>' . $player->getName() . '</b>.'); // LunarisOT: a failed history line never stops the page (the quality backlog chat, 2026-10-15; Astra review 04, round 3, (3))
 						$twig->display('success.html.twig', array(
 							'title' => 'Character Name Changed',
 							'description' => 'The character <b>'.$old_name.'</b> name has been changed to <b>' . $player->getName() . '</b>.'

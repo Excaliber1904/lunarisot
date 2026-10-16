@@ -25,6 +25,10 @@ $suites = [ordered]@{
 	'p3_events_page' = 'the Event Schedule and the Today box (the boosted pair)'
 	'p3_client_hints' = 'the client hints service'
 	'p5_privacy_schema' = 'the character pages'' privacy table and saves, on a scratch database it makes and drops'
+	# (the quality backlog chat, 2026-10-15)
+	'qb_spells_page' = 'the Spells page with an unknown, a malformed and a real vocation: no warning in the website''s log'
+	'qb_log_action_calls' = 'every history line through tibiaot_log_action() (a check of the sources)'
+	'qb_db_table_cache' = 'MyAAC keeps a missing table''s "no" a minute, then asks again (a scratch database it makes and drops)'
 }
 if ($WithBots) {
 	$suites['p5_character_page'] = 'the character page and its privacy switches (Bot Tester 3''s account, the admin''s query count; all put back)'

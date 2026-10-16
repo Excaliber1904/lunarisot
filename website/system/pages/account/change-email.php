@@ -97,7 +97,7 @@ else
 			$confirm->execute([(string)$email_new, (int)$account_logged->getId(), (string)$email_new, $email_new_time, time()]);
 			if ($confirm->rowCount() === 1) {
 				tibiaot_end_reset_code((int)$account_logged->getId()); // TibiaOT (Astra review 03, A-04): the old mailbox's link stops working
-				$account_logged->logAction('Account email changed to <b>' . $email_new . '</b>');
+				tibiaot_log_action($account_logged, 'Account email changed to <b>' . $email_new . '</b>'); // LunarisOT: a failed history line never stops the page (the quality backlog chat, 2026-10-15; Astra review 04, round 3, (3))
 
 				$twig->display('success.html.twig', array(
 					'title' => 'E-mail Address Changed',
