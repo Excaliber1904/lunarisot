@@ -74,9 +74,12 @@ function playerLoginGlobal.onLogin(player)
 	end
 
 	-- Send Recruiter Outfit
-	local resultId = db.storeQuery("SELECT `recruiter` FROM `accounts` WHERE `id`= " .. Game.getPlayerAccountId(getPlayerName(player)))
+	-- (the quality backlog chat, 2026-10-15; the quality review's (6): the account by the player's own id, not by a name
+	-- lookup, and the result freed: every login leaked one)
+	local resultId = db.storeQuery("SELECT `recruiter` FROM `accounts` WHERE `id` = " .. player:getAccountId())
 	if resultId then
 		local recruiterStatus = Result.getNumber(resultId, "recruiter")
+		Result.free(resultId)
 		local sex = player:getSex()
 		local outfitId = (sex == 1) and 746 or 745
 		for outfitAddOn = 0, 2 do
