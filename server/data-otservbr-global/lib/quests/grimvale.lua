@@ -18,7 +18,9 @@ function GrimvaleMoon.day(time)
 	local saveMinutes = (tonumber(hour) or 6) * 60 + (tonumber(minute) or 0)
 	local now = os.date("*t", time)
 	if now.hour * 60 + now.min < saveMinutes then
-		now = os.date("*t", time - 24 * 60 * 60)
+		-- LunarisOT (the Lua fixes chat, 2026-10-16; finding (205)): the day before by the calendar, taken at its noon.
+		-- time - 24 h missed it on the night after a 23-hour day (00:00-01:00 EDT on 15 March 2027 gave the 13th).
+		now = os.date("*t", os.time({ year = now.year, month = now.month, day = now.day - 1, hour = 12 }))
 	end
 	return now.day
 end

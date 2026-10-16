@@ -146,9 +146,14 @@ function AntiBot.dayOf(time)
 		return lastDay -- the minute tick asks once per player
 	end
 	local t = os.date("*t", time)
-	local seconds = t.hour * 3600 + t.min * 60 + t.sec
+	if t.hour * 3600 + t.min * 60 + t.sec < dayStartOffset then
+		-- LunarisOT (the Lua fixes chat, 2026-10-16; the sweep of finding (205)): the day before by the calendar, taken at
+		-- its noon. time - seconds - 1 counted the seconds by the clock: after the clocks went back (01:00-06:00 EST on
+		-- 1 November) that landed on the new day.
+		t = os.date("*t", os.time({ year = t.year, month = t.month, day = t.day - 1, hour = 12 }))
+	end
 	lastTime = time
-	lastDay = os.date("%Y-%m-%d", seconds < dayStartOffset and (time - seconds - 1) or time)
+	lastDay = string.format("%04d-%02d-%02d", t.year, t.month, t.day)
 	return lastDay
 end
 

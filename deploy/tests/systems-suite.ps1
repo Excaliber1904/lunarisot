@@ -169,6 +169,8 @@ $standalone = @(
 	@{ Name = 'qb2_items_decay_to'; File = 'qb2_items_decay_to.php' },
 	# (Soul War's pools keep their pending changes through a save; finding (8))
 	@{ Name = 'qb2_soulwar_save'; File = 'qb2_soulwar_save.php' },
+	# (the Lua fixes chat, 2026-10-16: the Lua copies of the daily-save time keep each day's own daylight saving; (205))
+	@{ Name = 'lf_daily_clock'; File = 'lf_daily_clock.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {

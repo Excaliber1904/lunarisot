@@ -1014,11 +1014,17 @@ function GetNextOccurrence(timeStr)
 	dateTable.hour = hours
 	dateTable.min = minutes
 	dateTable.sec = seconds
+	-- LunarisOT (the Lua fixes chat, 2026-10-16; engine chat M's finding (205)): each day's own daylight-saving time, as
+	-- the engine's daily save since m20 and GetScheduledNextServerSave. With now's flag, and 24 h added for tomorrow,
+	-- 06:00 came out 05:00 on 1 November and 07:00 on 14 March.
+	dateTable.isdst = nil
 
 	local nextTime = os.time(dateTable)
 
 	if nextTime <= currentTime then
-		nextTime = nextTime + (24 * 60 * 60)
+		dateTable.day = dateTable.day + 1 -- os.time works out a month's end
+		dateTable.isdst = nil
+		nextTime = os.time(dateTable)
 	end
 
 	return nextTime
