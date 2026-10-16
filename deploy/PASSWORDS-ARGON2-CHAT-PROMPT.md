@@ -83,3 +83,22 @@ the website's account suites stay green.
   chat)", the login server's Low follow-ups.
 - Records: `deploy/PATCHES.md` rows, the tracker row "Passwords off SHA-1 (D86)", a session-log row, lessons if
   anything went wrong.
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings (the reward wall chat, 2026-10-07/08)` (4): Go and Lua read odd `globalServerSaveTime` strings differently (Low).
+- `Findings (the reward wall chat, 2026-10-07/08)` (21): the login server logs `[ERRO]` when a client leaves after the gRPC answer (Low).
+- `Findings (Astra 03 verify chat, round 2, 2026-10-05)` (1): the website's login lock counts parallel tries as one (X-02) (Low).
+- `Findings (Astra 04 verify chat, 2026-10-07)` (2): the login screen's public data per request; a data race on two numbers (B-02) (Low).
+- `Findings (Astra 04 verify chat, 2026-10-07)` (5): a countdown after failed logins: a seconds field, then the client (B-06) (low); the client findings chat takes a part (the tracker says which).
+- `Findings (Astra 04 verify chat, 2026-10-07)` (13): a late token login loses its Lunaris block with an error line (Low).
+- `Findings (Astra 04 verify chat, round 2, 2026-10-07)` (5): a login server just started answers 3001 for about a second (Low).
+- `Findings (Astra 04 verify chat, round 2, 2026-10-07)` (8): the recovery-key reset's message is checked by its source only (Low).
+- `Findings (Astra 04 verify chat, round 3, 2026-10-08)` (2): a clock that steps back reopens A-12 for a moment (Low).
+- `Findings (Astra 04 verify chat, round 3, 2026-10-08)` (10): a missing `previous_session` column fails token logins for up to a minute (Low).
+- `Findings (Astra 04 verify chat, round 3, 2026-10-08)` (12): a login stall under 10 s leaves no trace (Low).

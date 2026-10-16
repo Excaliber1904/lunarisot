@@ -106,3 +106,19 @@ The second quality backlog chat could not reach you (you were not running) and l
   "Enchanted Werewolf Helmet (Fist)", 15.00) cannot be had. Maeryn's monk line from TibiaWiki or s2ward first; then the
   value she sets goes into `moonlight_crystals.lua`'s table (50191, the resting helmet: items.xml has its equip event
   since 02c850e2).
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings (overnight chat, quest designs, 2026-10-04)` (1): Inigo answers "rookgaard" with nothing for level 10+ (CipSoft has a line) (minor).
+- `Findings (overnight chat, quest designs, 2026-10-04)` (9): `n3_lib` parks Bot Tester 1 beside NPCs among monsters.
+- `Findings (P0-C1 Djinn factions + Friends and Traders, quest lane 1, 2026-10-07)` (70): Yaman's and Haroun's extraction trades: no permission check, worn items first (Medium).
+- `Findings (P0-C2 Rashid, Postman, Paw and Fur, quest lane 2, 2026-10-07)` (94): Elgar's and Murim's trade windows sell nothing (Medium).
+- `Findings (P0-C2 Rashid, Postman, Paw and Fur, quest lane 2, 2026-10-07)` (95): The Postman Missions' leftover hints and topics (Low).
+- `Findings (P0-G Roshamuul repair, quest lane 1, 2026-10-07/08)` (106): 323 NPCs' transcripts sit in s2ward sub-folders (Low).
+- `Findings (P0-F Kilmaresh + Grave Danger, quest lane 2, 2026-10-08 to 2026-10-14)` (111): Gail greets with OTServBR's template; the frayed plants (Low).
+- `Findings (P0-F Kilmaresh + Grave Danger, quest lane 2, 2026-10-08 to 2026-10-14)` (139): Issavi's sheep rule is not checked (Low).

@@ -101,3 +101,14 @@ The list is `KNOWN` in `deploy/tests/qb2_items_decay_to.php`: the shapeshifter r
 Each finding struck where it is ("fixed by the third quality backlog chat in <commit>, test <name>, <date>"); a lesson
 for anything that slipped; L60 and L86's status lines; PATCHES rows; the board row to "Finished"; the next chats named
 (CLAUDE.md, D103) with model, effort and a prompt file.
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings (P0-B The Way of the Monk, quest lane 2, 2026-10-06)` (54): 257 Blue Valley objects have no name (low).
+- `Findings (P0-G Roshamuul repair, quest lane 1, 2026-10-07/08)` (108): items scripts make with no decay: calls with an id in a variable (Medium).
+- `Findings (P0-F Kilmaresh + Grave Danger, quest lane 2, 2026-10-08 to 2026-10-14)` (136): junk can cover a small boat's middle parts (typed `teleport`) (Low).

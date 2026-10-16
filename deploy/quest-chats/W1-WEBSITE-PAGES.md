@@ -90,3 +90,12 @@ count is 243 (`deploy/marketing/FACTS.md`, `hof.bosses`).
 - The tracker's W1 row (stage done, next stage), a session-log row, the changelog entry if the site's changelog lists
   new pages; `deploy/quest-chats/README.md`.
 - A short summary in plain words with the page links (local) and screenshots of the pages.
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings (website wording review chat)` (13): a beta-aware home page step for 14-30 Nov and 4-7 Dec (N-13).

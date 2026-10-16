@@ -159,3 +159,23 @@ player loses those clicks too.
   (`tools\php\php.exe tools\git-stage-rows.php`), commit messages from a file.
 - **The next chats** (D103): name every follow-up chat with its model, effort, prompt file and kickoff.
 - A short plain summary for me: what was wrong, what changed, what to try.
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings: engine and client items left for later (forge and engine audit, 2026-10-03)` (7): client crash: `UIAnchorLayout::updateWidget` recursion (helper2 dumps).
+- `Findings: engine and client items left for later (forge and engine audit, 2026-10-03)` (9): OTClient's Smart-Click/Classic loot pick-up is a no-op.
+- `Findings: left for later from the wheel review (2026-10-04)` (1): a save's answer after a 1.1 s+ round trip can come from an older wheel message.
+- `Findings: left for later from the wheel review (2026-10-04)` (16): the Helper's auto-skinning missed a one-hit kill.
+- `Findings: the client launch research (2026-10-04, `deploy/CLIENT-LAUNCH-RESEARCH.md`)` (12): `game_shop/serverSIDE` and `otclientrc.lua` still ship in the client.
+- `Findings: the client launch research (2026-10-04, `deploy/CLIENT-LAUNCH-RESEARCH.md`)` (16): "Move to Obtain Containers" is a no-op.
+- `Findings: the client launch research (2026-10-04, `deploy/CLIENT-LAUNCH-RESEARCH.md`)` (17): the wheel suite was kicked by the 25 packets/s limit (cause not analysed).
+- `Findings (the release build chat, 2026-10-08: its adversarial review and its runs)` (4): the client's minimap is drawn from `server\`'s working copy, not the commit (Low).
+- `Findings (the release build chat, 2026-10-08: its adversarial review and its runs)` (11): `make-installer.ps1`'s default `-Client` path is one no build makes (Low).
+- `Findings (the second quality backlog chat, 2026-10-15)` (13): the resting helmets may show 0 time in the Lunaris Client (Low).
+- `Findings (P0-G2 Upper Roshamuul, quest lane 1, 2026-10-08 to 2026-10-14)` (133): the client's minimap paints the cave right only from its next build (Low).
+- `Findings (engine chat M, 2026-10-14)` (199): the client shows the "Error" box twice for an untradeable offer (Low).

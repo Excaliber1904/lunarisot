@@ -134,3 +134,14 @@ passes after. Prices and what an offer gives are the server's (do not change the
 - Records: PATCHES rows; the tracker (your Phase 4 row, chat D's findings marked fixed where they are, your own
   findings), an Owner to-do with what to look at, a lesson if something got through, `tools\php\php.exe
   tools\records-check.php` before and after, the session log, your board row to "Finished", and the next chats.
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings (B: Helper and Reward Wall)` (4): the other CipSoft-modelled windows were never compared with CipSoft's pictures (Medium).
+- `Findings (D: CipSoft's look)` (5): a stray carriage-return byte in a PATCHES row (Low).
+- `Findings (S2 Phase Regalia art, 2026-10-07: its adversarial review of step 1)` (7): `client\assets` keeps base appearances; two tools read the first file found (Low).

@@ -84,3 +84,19 @@ town entry.
   a session-log row; `deploy/quest-chats/README.md` (M1 done); PATCHES rows with credit.
 - Memory: map-and-content-tooling (the cut method, pitfalls).
 - A short summary in plain words with screenshots.
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings (P0-B The Way of the Monk, quest lane 2, 2026-10-06)` (53): the Blue Valley's floors 6 and 5 lack CipSoft's parts (low).
+- `Findings (P0-C1 Djinn factions + Friends and Traders, quest lane 1, 2026-10-07)` (71): no level 40 door at the Orc King (Low).
+- `Findings (P0-D Travel and access gates II, quest lane 1, 2026-10-07)` (84): Nargor's floor 6 (and 5) lacks the western rim (Low).
+- `Findings (P0-G Roshamuul repair, quest lane 1, 2026-10-07/08)` (99): the Roshamuul Cistern's rooms our map lacks (Low).
+- `Findings (P0-G2 Upper Roshamuul, quest lane 1, 2026-10-08 to 2026-10-14)` (129): Upper Roshamuul's floor-6 gap (Low).
+- `Findings (P0-G2 Upper Roshamuul, quest lane 1, 2026-10-08 to 2026-10-14)` (130): the bookcase room's west stairs are a one-square pocket (Low).
+- `Findings (P0-F Kilmaresh + Grave Danger, quest lane 2, 2026-10-08 to 2026-10-14)` (135): the Nykri River's boats and bridges are not protection zones (Low).
+- `Findings (A: NPC talk, Quest Log, Curse Spreads)` (18): The Curse Spreads' basin look, stone piles, three books (Low).

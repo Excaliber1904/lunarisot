@@ -212,3 +212,18 @@ The second quality backlog chat could not reach you (you were not running) and l
 - (3): **`item:decay(id)` with an argument rewrites the item type's `decayTo`** for every item of that type
   (`item_functions.cpp`, `luaItemDecay`); sweep the datapack's callers that pass one (or leave them to the Lua fixes
   chat).
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings: engine and client items left for later (forge and engine audit, 2026-10-03)` (6): forge history loaded whole at login; a failed history save aborts the player save; results lose attributes.
+- `Findings: engine and client items left for later (forge and engine audit, 2026-10-03)` (15): the server takes a convergence fusion's core options from a modified client.
+- `Findings: left for later from the wheel review (2026-10-04)` (7): a gem row edited in the database indexes arrays unchecked.
+- `Findings: left for later from the wheel review (2026-10-04)` (8): `removeItemCountById` can take fragments in part before failing (a07 refund misses them).
+- `Findings: left for later from the wheel review (2026-10-04)` (15): a character at 0 maximum health stays dead but online.
+- `Findings (the quality gate chat, 2026-10-15)` (9): the generated globals need a rerun after an engine update (Low).
+- `Findings (engine chat M, 2026-10-14)` (174): a house square that changes floor may let a Store item out (Low).

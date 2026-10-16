@@ -115,3 +115,26 @@ chats (the client launch chat changes `build-bundle.ps1`; wait for its commits b
 - Ask before outward-facing steps (DNS, firewall, anything public); explain each server command in plain words.
 - Player-facing text: plain words, Title Case labels, "LunarisOT" (never "Lunara"), D32/D59 client names.
 - Anything not fixed on the spot goes into the tracker (memory: track-unfixed-findings).
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings to address later (Phase 3 chat 1)` (4): the launch entry's hour is the server save until the real launch hour is set.
+- `Findings (the release build chat, 2026-10-08: its adversarial review and its runs)` (6): the release build's scratch tree may rebuild `tools\` exes through a junction (Low).
+- `Findings (B: Helper and Reward Wall)` (6): the marketing facts' Hall of Fame boss count is behind the site (`check-facts` fails) (Low).
+- `Findings (Astra 03 verify chat, round 3, 2026-10-05)` (1): one e-mail address can land on two accounts (X-03): needs a UNIQUE key (Low).
+- `Findings (Astra 04 verify chat, 2026-10-07)` (4): login health metrics (B-05).
+- `Findings (Astra 04 verify chat, 2026-10-07)` (10): A-07's rest: refuse a foreign `Sec-Fetch-Site` in nginx's `/login.php` block (Low).
+- `Findings (website polish chat)` (5): after a cache clear the first /downloads takes 3.3 s; keep that cache on the VPS.
+- `Findings (website wording review chat)` (7): Server Info's "Updated" is the file's save time on the VPS (N-7).
+- `Findings (website wording review chat)` (9): test characters in public lists until the launch-day wipe (N-9).
+- `Findings (website wording review chat)` (14): "Stay Logged In" ends after ~24 idle minutes on the VPS (`gc_maxlifetime`).
+- `Findings (website wording review chat)` (15): `accounts.email` has no unique key.
+- `Findings (launch kit chat)` (1): the status port: set `maxPlayers` after the load test and the x1 rates it reports.
+- `Findings (launch kit chat)` (7): the pages show "Crypto" in test mode; check the VPS shows only live providers.
+- `Findings (C3 Almanac build chat, 2026-10-05/06)` (7): FACTS.md: 18 source-line warnings.
+- `Findings (P0-H1 Gnome chain, quest lane 1, 2026-10-14)` (159): characters the old task code left half-recruited (Low/Medium).

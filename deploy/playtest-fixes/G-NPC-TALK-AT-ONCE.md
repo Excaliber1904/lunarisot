@@ -324,3 +324,13 @@ first and follow it. At every 🛑, ask the owner with AskUserQuestion, the reco
   - rebuild the owner's client copy and the Downloads zip (agreed with E or F if they run);
   - rebuild the test builds the suites use (memory `otclient-ltc`);
   - the owner's replay of Daniel Steelsoul and Milos.
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings (P0-C2 Rashid, Postman, Paw and Fur, quest lane 2, 2026-10-07)` (97): `pp1_royal_guards` fails inside the full NPC regression (Low).
+- `Findings (P0-G2 Upper Roshamuul, quest lane 1, 2026-10-08 to 2026-10-14)` (128): `NpcHandler:say` with a plain string is not cancelled; `[error]` (Low).

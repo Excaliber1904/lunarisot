@@ -102,3 +102,15 @@ id, order, account, amounts, a plain sentence) for a period (default: the last 3
   player-facing words none (this is admin tooling: plain labelled English in the panel).
 - When done: the tracker's row "Astra 02 B-01" to done, a session-log row, and tell me what the first run on the
   sandbox showed.
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings (Phase 5 chat 1)` (6): PayPal webhooks: certificate chain not checked; fetch the capture before crediting.
+- `Findings (Phase 5 chat 1)` (9): one ban row per account: `/ban` overwrites a chargeback lock.
+- `Findings (Astra 03 verify chat, round 2, 2026-10-05)` (2): `p5_trust_pages.php` matches `Payments.php`'s old code shape.
+- `Findings (website wording review chat)` (18): Admin > Payments' note "Founder pack cancelled".

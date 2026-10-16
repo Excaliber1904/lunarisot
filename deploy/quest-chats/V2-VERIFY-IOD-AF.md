@@ -84,3 +84,16 @@ For each quest:
 refuses every login (finding (121), lesson L70). Guard it as aee6d383 guarded the Almanac's and The Way of the Monk's
 (look the library up when the event runs, `if cod and cod.TOWN and ...`, or `pcall`), then take its row out of
 `tools/quest-audit/baseline.tsv` (`pitfall-login-unguarded`): the audit then blocks a new case.
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings (overnight chat, quest designs, 2026-10-04)` (2): Isle of Destiny leftovers: Party Skeletons hit harder, sword 17109 has no `weaponType`, no PZ/bank limit on the Isle.
+- `Findings (Lion Sanctum follow-up chat)` (11): An Ancient Feud kill tests and `p3_moon_hunts` keep the shielding tries and proficiency they give; R2 takes a part (the tracker says which).
+- `Findings (C4 Phase Regalia chat, 2026-10-07)` (13): `af11_boss_kill` gives Bot Tester 1 the kill's proficiency (low).
+- `Findings (C3 Almanac build chat, 2026-10-05/06)` (9): kill tests leak weapon proficiency (`af8_full`, `gm5_kills`, `vdt4_sabotage` ...); R2 takes a part (the tracker says which).
+- `Findings (P0-G Roshamuul repair, quest lane 1, 2026-10-07/08)` (102): older tests raise Bot Tester 1's proficiency (af4, vdt4, cs3, dp1, dp3) (Low); R2 takes a part (the tracker says which).

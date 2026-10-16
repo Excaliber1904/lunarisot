@@ -124,3 +124,29 @@ The quality backlog chat could not reach you (you were not running) and left the
 - (1): the Store's name change logs an `[error]` for every free name (`data/libs/gamestore/purchases.lua:288`).
 
 Its LuaJIT stand-in helper `deploy/tests/qb_lib.php` runs a check on the files as they are and on the files before a fix.
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings to address later (Phase 3 chat 2)` (4): guild bank moves and house trades are not in the transfer log.
+- `Findings (the reward wall chat, 2026-10-07/08)` (2): the daily reward's history row is written outside the player's save (Low).
+- `Findings (the reward wall chat, 2026-10-07/08)` (8): Store refusals that could be known before payment come after it (crash window) (Low).
+- `Findings (the reward wall chat, 2026-10-07/08)` (9): `useStaminaXpBoost`'s KV read once a minute per player; boost KV 1-2 min high (Low).
+- `Findings: the client launch research (2026-10-04, `deploy/CLIENT-LAUNCH-RESEARCH.md`)` (22): the Treasure Found screenshot moment comes from one chest only.
+- `Findings (Astra 03 verify chat, 2026-10-05)` (2): a report's file is named from the client's target name; the duplicate check never matches.
+- `Findings (website polish chat)` (1): `!serverinfo`'s Spells section has the old words.
+- `Findings (website wording review chat)` (8): in-game "colours" x4 and `!serverinfo`'s "follows Tibia" line (N-8).
+- `Findings (website wording review chat)` (28): "Report Character Name" only writes a file nobody reads.
+- `Findings (quality review 2026-10-06)` (6): `login.lua` 142's daily-reward read at every login (Low-Medium).
+- `Findings (quality review 2026-10-06)` (9): the Store's "Home Offers" branch never runs (Low).
+- `Findings (quality review 2026-10-06)` (15): `[error]` from `Monsters::getMonsterType` on character-name checks (Low).
+- `Findings (the quality gate chat, 2026-10-15)` (4): berserk, mastermind and bullseye potions share one condition id (Low-Medium).
+- `Findings (onHealthChange chat, 2026-10-07)` (7): `monsterStorage` never drops an entry and loops on every call (Low).
+- `Findings (P0-B The Way of the Monk, quest lane 2, 2026-10-06)` (55): `cond and nil or x` lines in foods, potions and the god talkactions (low).
+- `Findings (P0-D Travel and access gates II, quest lane 1, 2026-10-07)` (77): `player:addMoney` loses gold that doesn't fit (the other 19 calls) (Medium).
+- `Findings (C: equipment, /i, respawn)` (152): 45 datapack lines ignore `addItemEx`'s answer (Low).
+- `Findings (P0-H1 Gnome chain, quest lane 1, 2026-10-14)` (163): a mission with a description sends "questlog updated" at every change (Low).

@@ -97,3 +97,23 @@ for a test's own change.
   findings with owners and severity; the session-log row; an Owner to-do only if something is the owner's.
 - Lessons: a "Seen again" on L06 for each case; RUNNER-GROUPING.md section 10's status line.
 - Board row to "Finished"; the next chats (CLAUDE.md, D103).
+
+## Added 2026-10-16 by the improvement loop chat (the owner's D116)
+
+The owner gave this chat these tracker findings, which had no living owner (`deploy/IMPROVEMENT-LOOP-2026-10.md` part
+B.3; the subagent's reasons in `deploy/IMPROVEMENT-LOOP-2026-10-UNOWNED.md`). Check each against today's code first (it
+may be fixed or moved since it was written), then fix it with a test that fails on the old code, or record why not;
+mark it where it stands (`CLAUDE.md` section 2):
+
+- `Findings (Astra 04 verify chat, round 3, 2026-10-08)` (7): `db-copy.php` copies every trigger into server 2's database (Low).
+- `Findings (quality review 2026-10-06)` (16): tests that hurt the shared server (`math.random` swaps, a double callback, `n3_lib`, kept tries) (Low-Medium).
+- `Findings (the quality gate chat, 2026-10-15)` (3): `setup-server2.ps1:127` and `release-server-run.ps1:181` overwrite their logs (L13) (Low).
+- `Findings (R1, the beta readiness chat, 2026-10-16)` (2): Bot Tester 4 is level 51 with no blessings in both databases (note).
+- `Findings (engine chat K, 2026-10-07)` (13): Canary's connection flood rule and the login server's busy answer trip the bot tools (Low).
+- `Findings (the livestream viewer chat, 2026-10-14: its adversarial review and its runs)` (5): `d3_livestream.ps1` is in no runner (Low).
+- `Findings (the livestream viewer chat, 2026-10-14: its adversarial review and its runs)` (7): `tibia-protocol.php`'s `readFrame` loses a frame's length on a timeout (Low).
+- `Findings (C3 Almanac build chat, 2026-10-05/06)` (4): `al0_map`'s stair walk passes spawns (risk to Bot Tester 1) (low).
+- `Findings (P0-C2 Rashid, Postman, Paw and Fur, quest lane 2, 2026-10-07)` (98): the regressions change Bot Tester 1 (shielding, storages, proficiency) (Low).
+- `Findings (P0-G Roshamuul repair, quest lane 1, 2026-10-07/08)` (109): a test that replaces a global table or number keeps it (Low).
+- `Findings (P0-G2 Upper Roshamuul, quest lane 1, 2026-10-08 to 2026-10-14)` (123): `setup/bot.php` has no "@usewith" (Low).
+- `Findings (C: equipment, /i, respawn)` (158): tools delete test characters while a server runs; their keys come back (Low).
