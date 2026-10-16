@@ -50,7 +50,9 @@ $tests = @(
 	# (a real death in a boss room: Bot Tester 3 dies in the first half and is put back after its new login in the second)
 	@{ Name = 'sz_familiar_room_death_a'; Bots = 3; Seconds = 20 },
 	@{ Name = 'sz_familiar_room_death_b'; Bots = 3; Seconds = 20 },
-	@{ Name = 'rw_claim_race'; Bots = 3; Seconds = 40; Helper = 'rw_claim_race_locker.php' }
+	@{ Name = 'rw_claim_race'; Bots = 3; Seconds = 40; Helper = 'rw_claim_race_locker.php' },
+	# (the quality backlog chat, 2026-10-15: the fields quest scripts make decay once started; no bot)
+	@{ Name = 'qb_field_decay_server'; Bots = 0; Seconds = 15 }
 )
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line and this many DONE lines of its own run.ps1 tests
 $scripts = @(
@@ -68,6 +70,10 @@ $standalone = @(
 	@{ Name = 'qb_vip_sync'; File = 'qb_vip_sync.php' },
 	@{ Name = 'qb_antibot_tick'; File = 'qb_antibot_tick.php' },
 	@{ Name = 'qb_login_recruiter'; File = 'qb_login_recruiter.php' },
+	@{ Name = 'qb_guild_war_kill'; File = 'qb_guild_war_kill.php' },
+	@{ Name = 'qb_icon_timers'; File = 'qb_icon_timers.php' },
+	@{ Name = 'qb_field_decay'; File = 'qb_field_decay.php' },
+	@{ Name = 'qb_bounded_tables'; File = 'qb_bounded_tables.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {

@@ -28,7 +28,11 @@ function sacrificeSkulls.onStepIn(creature, item, position, fromPosition)
 	for i = 1, #positions do
 		local skull = Tile(positions[i]):getItemById(3114)
 		if skull then
-			Game.createItem(105, 1, positions[i])
+			-- (a made item starts no decay by itself: the poison field goes, as every one; lesson L60, finding (108))
+			local field = Game.createItem(105, 1, positions[i])
+			if field then
+				field:decay()
+			end
 			skull:remove(1)
 		end
 	end

@@ -99,7 +99,11 @@ function othersFireBug.onUse(player, item, fromPosition, target, toPosition, isH
 			return true
 		elseif target.actionid == 12550 or target.actionid == 12551 then -- Secret Service Quest
 			if player:getStorageValue(Storage.Quest.U8_1.SecretService.TBIMission01) == 1 then
-				Game.createItem(2118, 1, Position(32893, 32012, 6))
+				-- (a made item starts no decay by itself: the field burns out, as every fire field; lesson L60, finding (108))
+				local field = Game.createItem(2118, 1, Position(32893, 32012, 6))
+				if field then
+					field:decay()
+				end
 				player:setStorageValue(Storage.Quest.U8_1.SecretService.TBIMission01, 2)
 			end
 		end

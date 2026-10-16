@@ -186,23 +186,28 @@ function creatureIconAction.onSay(player, words, param)
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Applied icon '%s' in %s mode with quantity: %d", iconName, direction, count))
 
+	-- (the quality backlog chat, 2026-10-15; the quality review's (10): the timers keep the player's id and look the
+	-- player up again, as no Player object may be kept across addEvent: a GM who logs out meanwhile is simply gone)
+	local playerId = player:getId()
 	local function updateIcon(current, target, step)
-		if not player or not player:isPlayer() then
+		local gm = Player(playerId)
+		if not gm then
 			return
 		end
 
-		player:setIcon(key, category, iconId, current)
+		gm:setIcon(key, category, iconId, current)
 
 		if (step > 0 and current < target) or (step < 0 and current > target) then
 			addEvent(function()
 				updateIcon(current + step, target, step)
 			end, 1000)
 		else
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Icon countdown ended. Removing in 10 seconds...")
+			gm:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Icon countdown ended. Removing in 10 seconds...")
 			addEvent(function()
-				if player and player:isPlayer() then
-					player:setIcon(key, category, 0, 0)
-					player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Icon removed.")
+				local later = Player(playerId)
+				if later then
+					later:setIcon(key, category, 0, 0)
+					later:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Icon removed.")
 				end
 			end, 10000)
 		end

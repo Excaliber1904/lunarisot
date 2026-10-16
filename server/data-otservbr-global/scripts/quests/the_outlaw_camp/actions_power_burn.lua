@@ -10,7 +10,11 @@ function theOutlawPower.onUse(player, item, fromPosition, target, toPosition, is
 		power1:getItemById(3050):transform(2118)
 		wall:getItemById(1270):remove()
 		stone:getItemById(1791):transform(1270)
-		Game.createItem(2118, 1, burn)
+		-- (a made item starts no decay by itself: the field burns out; lesson L60, finding (108))
+		local field = Game.createItem(2118, 1, burn)
+		if field then
+			field:decay()
+		end
 	end
 	item:transform(item.itemid == 2772 and 2773 or 2772)
 	return true

@@ -38,6 +38,13 @@ function TibiaOTStackHint.check(player)
 	if last and now - last < TibiaOTStackHint.every then
 		return false
 	end
+	-- (the quality backlog chat, 2026-10-15; the quality review's (11): entries older than `every` mean nothing, so a
+	-- hint written drops them, and the table never grows past the last few minutes' players; not on every think)
+	for id, at in pairs(TibiaOTStackHint.last) do
+		if now - at >= TibiaOTStackHint.every then
+			TibiaOTStackHint.last[id] = nil
+		end
+	end
 	TibiaOTStackHint.last[guid] = now
 	player:sendTextMessage(MESSAGE_FAILURE, TibiaOTStackHint.text)
 	return true

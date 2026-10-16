@@ -551,6 +551,12 @@ function AntiBot.report(reporter, text, now)
 		return false, AntiBot.REPORT_USAGE
 	end
 	local reporterId = reporter:getGuid()
+	-- (the quality backlog chat, 2026-10-15; the quality review's (11): an entry matters 2 seconds, the older ones go)
+	for id, at in pairs(reportExhaust) do
+		if now - at >= 2 then
+			reportExhaust[id] = nil
+		end
+	end
 	if now - (reportExhaust[reporterId] or 0) < 2 then
 		return false, "Please wait a moment before the next report."
 	end
