@@ -20,8 +20,8 @@
 # It never starts, stops or reloads a server, never logs a character in, never uses a bot or a client window, never
 # stages, resets or checks out anything (the git index is shared, L08), never reads deploy\out but the client checks'
 # read-only look, and writes only into logs\quality-gate-<stamp>\ (its children's TMP and TEMP point there).
-# Measured on this PC, 2026-10-15: -All without -Go 40 s (tools-suite starts first and runs beside the other checks);
-# -Quick 8 s;
+# Measured on this PC, 2026-10-15: -All without -Go about 75 s (tools-suite starts first and runs beside the other
+# checks, and is most of it: 46 s, its run.ps1 test 26 s); -Quick 8 s;
 # -Go adds about 21 s. The one exception to "only into logs\": -Go's tests get a TMP of their own under the system's
 # temporary folder (boss-sprites' tests need one outside any repository), removed after the run.
 # The gate's own test: deploy\tests\tools_quality_gate.php (in tools-suite.ps1); after changing a check, also
