@@ -126,6 +126,9 @@ $tests = @(
 	# the depot limit test (i05) fills 15,000 items in one game tick without recounting the depot at each step: a model
 	# of the depot counts the item visits (LuaJIT; R1, 2026-10-15; it hung server 2 once)
 	'deploy\tests\tools_depot_fill.php'
+	# the daily boosts' writing tests stop before any read or write on a database other than server 2's (they write the
+	# day's boosted pair and reset every boss cooldown; LuaJIT and stand-ins; R1, 2026-10-15)
+	'deploy\tests\tools_server2_only.php'
 )
 $failed = 0
 foreach ($t in $tests) {

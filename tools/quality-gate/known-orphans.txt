@@ -153,10 +153,6 @@ p3_antibot_multiclient.lua | test
 p3_antibot_page.php | test
 p3_antibot_report.lua | test
 p3_client_highscores.php | test
-p3_daily_boosts.lua | test
-p3_daily_boosts.ps1 | test
-p3_daily_boosts_after.lua | test
-p3_daily_boosts_missed.lua | test
 p3_double_xp.lua | test
 p3_economy_command.lua | test
 p3_economy_page.php | test
@@ -177,7 +173,6 @@ p3_moon_hunts_gm.lua | test
 p3_moon_hunts_npc.lua | test
 p3_moon_hunts_page.php | test
 p3_moon_hunts_shop.lua | test
-p3_prey_price.lua | test
 p4_android_apk.ps1 | test
 p4_client_calendar.lua | test
 p4_forge_dust_party.lua | test

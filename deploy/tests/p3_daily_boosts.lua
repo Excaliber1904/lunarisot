@@ -2,7 +2,13 @@
 -- Checks the candidate rules, the 30-day history, the cooldown and bosstiary-slot reset, then writes a real next pick
 -- (DailyBoosts.prepareNext, as the server save does). p3_daily_boosts.ps1 then restarts Canary and runs
 -- p3_daily_boosts_after, which checks Canary loaded that pick.
+-- Server 2 only (R1, the beta readiness chat, 2026-10-15; RUNNER-GROUPING.md section 15): it writes the day's boosted
+-- pair and resets every character's cooldown for the boosted boss; on another database it stops before any write.
 return function(t)
+	if configManager.getString(configKeys.MYSQL_DB) ~= "lunaris_test2" then
+		t.check(false, "runs on server 2 only (database lunaris_test2, not " .. configManager.getString(configKeys.MYSQL_DB) .. "): nothing was written")
+		return t.done()
+	end
 	local creatures = DailyBoosts.creatureCandidates()
 	local names = DailyBoosts.spawnedNames()
 	local bad = {}
