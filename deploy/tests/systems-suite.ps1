@@ -163,6 +163,8 @@ $standalone = @(
 	# (items scripts make start their decay, the werewolf helmets as CipSoft's; every type with a duration has a decayTo)
 	@{ Name = 'qb2_decay_starts'; File = 'qb2_decay_starts.php' },
 	@{ Name = 'qb2_items_decay_to'; File = 'qb2_items_decay_to.php' },
+	# (Soul War's pools keep their pending changes through a save; finding (8))
+	@{ Name = 'qb2_soulwar_save'; File = 'qb2_soulwar_save.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {

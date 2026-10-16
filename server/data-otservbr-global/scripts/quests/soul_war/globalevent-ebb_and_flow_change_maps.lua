@@ -167,9 +167,13 @@ end
 eddAndFlowInundate:interval(SoulWarQuest.ebbAndFlow.intervalChangeMap * 60 * 1000)
 eddAndFlowInundate:register()
 
+-- LunarisOT (the second quality backlog chat, 2026-10-15; finding (8) of "Findings (the quality backlog chat,
+-- 2026-10-15)"): the pools' pending changes are dropped when the server shuts down, not at every save: upstream's onSave
+-- ran at the hourly saves too (and at a start that saves, house rent's), and cancelled the pools' way back mid-cycle, so
+-- they stayed as they were until the next map change. The event keeps its name.
 local cleanupOnSave = GlobalEvent("EbbFlowCleanupOnSave")
 
-function cleanupOnSave.onSave()
+function cleanupOnSave.onShutdown()
 	clearPendingEvents()
 	return true
 end
