@@ -3,7 +3,10 @@
 -- stand-ins: the talkaction loaded, seven tests run through /test: one takes a method off (a FAIL, put back at once); one
 -- leaves a stub and a method of its own (noted, put back 10 minutes later with an error in the log); a hand-over over two
 -- tests (a raw method and an inherited one, put back by the second: nothing to note, no error later); a hot-loaded fixed
--- "datapack" script (kept); a test that puts its stub back.
+-- "datapack" script (kept); a test that puts its stub back. And global names a test rebinds itself (R1, 2026-10-15;
+-- finding (2) of the quality gate chat): a global function taken off (a FAIL, put back at once); addEvent and Creature
+-- rebound and left (noted, the next test still runs, put back 10 minutes later with an error); a test that stops on a
+-- Lua error with addEvent rebound (put back at once); a global helper a test defines again at each run (not watched).
 --   luajit tools_test_guard.lua <tibiaot_test.lua> <datapack folder>   (TIBIAOT_TEST_DIR = the folder with the tests)
 -- Run by deploy/tests/tools_test_guard.php, which writes the tests and the datapack script. The first line stops it
 -- before any stand-in replaces a global, should it be started by /test on a server (no `arg` there).
@@ -55,6 +58,11 @@ rawset(Player, "getId", function(self)
 	return self.id
 end)
 rawset(Player, "sendTextMessage", function() end)
+local realCombat = function()
+	return "combat"
+end
+doTargetCombatHealth = realCombat
+local realAddEvent, realCreature = addEvent, Creature
 function string.trim(s)
 	return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
@@ -126,5 +134,27 @@ check(Player.sendCancelMessage() == "fixed" and Player.getVocationName() == "Kni
 out = run("g_clean")
 check(out:find("DONE 1 passed, 0 failed", 1, true) and not out:find("NOTE", 1, true), "a test that puts its stub back passes", out)
 check(fireLate() == "", "no late put-back for them")
+
+-- (R1, 2026-10-15) global names a test rebinds itself
+out = run("g_global_removed")
+check(out:find("FAIL the test took these off, now put back (L06): doTargetCombatHealth", 1, true) and out:find("DONE 1 passed, 1 failed", 1, true), "a global function taken off fails the test", out)
+check(doTargetCombatHealth == realCombat, "the global is back at once", out)
+out = run("g_global_left")
+check(out:find("NOTE left in place: Creature, addEvent", 1, true) and out:find("DONE 1 passed, 0 failed", 1, true), "globals rebound and left are noted (a hand-over is allowed)", out)
+check(addEvent ~= realAddEvent and Creature ~= realCreature, "the stand-ins stay for the next test", out)
+out = run("g_clean")
+check(out:find("DONE 1 passed, 0 failed", 1, true), "the next test runs while addEvent is a stand-in", out)
+err = fireLate()
+check(addEvent == realAddEvent and Creature == realCreature, "10 minutes later both globals are put back", err)
+check(err:find("addEvent left in place by test g_global_left was put back after 10 minutes (L06)", 1, true) and err:find("Creature left in place", 1, true), "with an error in the log naming the test", err)
+out = run("g_global_crash")
+check(out:find("FAIL Lua error in the test", 1, true) and out:find("NOTE put back at once, the test stopped on a Lua error (L06): addEvent", 1, true), "a test that stops on a Lua error hands nothing over", out)
+check(addEvent == realAddEvent, "addEvent is back at once", out)
+check(fireLate() == "", "and nothing is left for later")
+out = run("g_global_helper")
+local helper = GUARD_TEST_HELPER
+out = out .. "\n" .. run("g_global_helper")
+check(not out:find("NOTE", 1, true) and select(2, out:gsub("DONE 1 passed, 0 failed", "")) == 2, "a global helper a test defines again at each run is not watched", out)
+check(GUARD_TEST_HELPER ~= nil and GUARD_TEST_HELPER ~= helper and fireLate() == "", "it stays as the last run made it, with nothing logged later")
 print(("tools_test_guard: %d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

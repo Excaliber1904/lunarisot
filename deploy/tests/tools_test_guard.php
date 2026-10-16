@@ -3,7 +3,9 @@
 // put-back ran twice and took Player.getLevel off server 1, and every login failed until a restart):
 // - /test's class guard (tibiaot_test.lua): a method a test took off fails the test and is put back at once; a stub left in
 //   place is noted and put back 10 minutes later with an error in the log, unless a later test of the run puts it back
-//   (a hand-over); a hot-loaded datapack script is kept (deploy/tests/tools_test_guard.lua, seven tests written here);
+//   (a hand-over); a hot-loaded datapack script is kept (deploy/tests/tools_test_guard.lua, the tests written here);
+//   the same for a global name a test rebinds itself (addEvent, Creature: R1, 2026-10-15), and a test that stops on a
+//   Lua error hands nothing over (what it left goes back at once);
 // - bb_lib's stub helper: an original put back once, safely (deploy/tests/bb_lib_stubs.lua).
 // Both with LuaJIT (the Lua Canary is built with) and stand-ins; the datapack's two copies of tibiaot_test.lua must match.
 //   tools\php\php.exe deploy\tests\tools_test_guard.php [--runner=<tibiaot_test.lua>] [--bblib=<bb_lib.lua>]
@@ -48,7 +50,12 @@ $files = [
 	"$tests/g_clean.lua" => "-- stubs and puts back, as a good test does\nreturn function(t)\n\tlocal raw = rawget(Player, \"getLevel\")\n\trawset(Player, \"getLevel\", function() return 80 end)\n\trawset(Player, \"getLevel\", raw)\n\tt.check(true, \"ran\")\n\tt.done()\nend\n",
 	"$tests/g_handover_a.lua" => "-- a hand-over's first test: hooks a raw method and an inherited one, keeps them over its t.done\nreturn function(t)\n\tGUARD_KEEP = { cancel = rawget(Player, \"sendCancelMessage\"), say = rawget(Player, \"say\") }\n\trawset(Player, \"sendCancelMessage\", function() return \"hooked\" end)\n\trawset(Player, \"say\", function() return \"hooked\" end)\n\tt.check(true, \"ran\")\n\tt.done()\nend\n",
 	"$tests/g_handover_b.lua" => "-- the hand-over's second test: puts both back\nreturn function(t)\n\trawset(Player, \"sendCancelMessage\", GUARD_KEEP.cancel)\n\trawset(Player, \"say\", GUARD_KEEP.say)\n\tt.check(true, \"ran\")\n\tt.done()\nend\n",
-	"$pack/fixed.lua" => "-- a datapack script outside the tests folder\nfunction Player.getVocationName(self)\n\treturn \"Knight\"\nend\nfunction Player.sendCancelMessage(self)\n\treturn \"fixed\"\nend\n",
+	// (R1, 2026-10-15: tests that rebind a global name themselves, finding (2) of the quality gate chat)
+	"$tests/g_global_left.lua" => "-- rebinds two globals itself (q1027's addEvent, q3022's Creature) and leaves them\nreturn function(t)\n\taddEvent = function() return 0 end\n\tCreature = function() return nil end\n\tt.check(true, \"ran\")\n\tt.done()\nend\n",
+	"$tests/g_global_removed.lua" => "-- takes a global function off\nreturn function(t)\n\tdoTargetCombatHealth = nil\n\tt.check(true, \"ran\")\n\tt.done()\nend\n",
+	"$tests/g_global_crash.lua" => "-- rebinds addEvent, then stops on a Lua error before its put-back (q1027 without its pcall)\nreturn function(t)\n\tlocal real = addEvent\n\taddEvent = function() return 0 end\n\terror(\"boom\")\n\taddEvent = real\nend\n",
+	"$tests/g_global_helper.lua" => "-- defines a global helper of its own while it runs, as a test lib loaded by dofile may at every load\nreturn function(t)\n\tGUARD_TEST_HELPER = function() return 1 end\n\tt.check(GUARD_TEST_HELPER() == 1, \"ran\")\n\tt.done()\nend\n",
+	"$pack/fixed.lua" =>"-- a datapack script outside the tests folder\nfunction Player.getVocationName(self)\n\treturn \"Knight\"\nend\nfunction Player.sendCancelMessage(self)\n\treturn \"fixed\"\nend\n",
 ];
 foreach ($files as $path => $text) {
 	file_put_contents($path, $text);

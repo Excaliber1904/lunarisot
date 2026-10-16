@@ -42,6 +42,18 @@ local function fromTest(value)
 	return info ~= nil and normPath(info.source):sub(1, #testSource) == testSource
 end
 
+-- LunarisOT (R1, the beta readiness chat, 2026-10-15; finding (2) of the quality gate chat): the global names are guarded
+-- too, for a test that rebinds one itself (`addEvent = ...`, `Creature = ...`, `Tile = ...`: q1027, q3022): a global that
+-- held a function or a guarded class and is gone is put back at once, and a test-made function in the place of one that
+-- was not is left like a class's stub. A global the game code empties (a table, a number) is its own business, and a new
+-- global is not watched. A test that stopped on a Lua error hands nothing over: what it left goes back at once. The
+-- harness schedules its own steps with the addEvent it found at load, never a test's stand-in.
+local GUARDED_NAMES = {}
+for _, name in ipairs(GUARDED) do
+	GUARDED_NAMES[name] = true
+end
+local harnessAddEvent = addEvent
+
 local function guardSnapshot()
 	local snap = {}
 	for _, name in ipairs(GUARDED) do
@@ -54,6 +66,13 @@ local function guardSnapshot()
 			snap[#snap + 1] = { name = name, class = class, fields = fields }
 		end
 	end
+	local globals = {}
+	for key, value in next, _G do
+		if type(value) == "function" or GUARDED_NAMES[key] then
+			globals[key] = value
+		end
+	end
+	snap.globals = globals
 	return snap
 end
 
@@ -61,6 +80,17 @@ end
 -- in place: { class, key, value = the one before the test, now, name })
 local function guardCheck(snap)
 	local removed, left = {}, {}
+	for key, value in next, snap.globals do
+		local now = rawget(_G, key)
+		if now ~= value then
+			if now == nil and not fromTest(value) then
+				rawset(_G, key, value)
+				removed[#removed + 1] = tostring(key)
+			elseif fromTest(now) and not fromTest(value) then -- (a test helper a later test file defines again is not watched)
+				left[#left + 1] = { class = _G, key = key, value = value, now = now, name = tostring(key) }
+			end
+		end
+	end
 	for _, s in ipairs(snap) do
 		local class = s.class
 		for key, value in next, s.fields do
@@ -141,6 +171,7 @@ local function newTest(player, name)
 		local ok, err = pcall(fn, t)
 		if not ok then
 			t.failed = t.failed + 1
+			t.crashed = true
 			t.log("FAIL Lua error in the test: " .. tostring(err))
 			t.done()
 		end
@@ -229,14 +260,20 @@ local function newTest(player, name)
 			if #removed > 0 then
 				t.check(false, "the test took these off, now put back (L06): " .. guardNames(removed))
 			end
-			if #left > 0 then
+			if #left > 0 and t.crashed then
+				-- (a test that stopped on a Lua error hands nothing over: its stand-ins go back now)
+				for _, entry in ipairs(left) do
+					rawset(entry.class, entry.key, entry.value)
+				end
+				t.log("NOTE put back at once, the test stopped on a Lua error (L06): " .. guardNames(left))
+			elseif #left > 0 then
 				t.log(string.format("NOTE left in place: %s (a hand-over to a later test of the run is fine; put back in %d minutes unless a test does it first, L06)", guardNames(left), GUARD_HANDOVER_MS / 60000))
-				addEvent(guardHandoverEnd, GUARD_HANDOVER_MS, name, left)
+				harnessAddEvent(guardHandoverEnd, GUARD_HANDOVER_MS, name, left)
 			end
 		end
 		t.log(string.format("DONE %d passed, %d failed", t.passed, t.failed))
 		current = nil
-		addEvent(startNext, 1000)
+		harnessAddEvent(startNext, 1000)
 	end
 
 	t.run = run
