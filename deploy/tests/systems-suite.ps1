@@ -171,6 +171,8 @@ $standalone = @(
 	@{ Name = 'qb2_soulwar_save'; File = 'qb2_soulwar_save.php' },
 	# (the Lua fixes chat, 2026-10-16: the Lua copies of the daily-save time keep each day's own daylight saving; (205))
 	@{ Name = 'lf_daily_clock'; File = 'lf_daily_clock.php' },
+	# (removeMoneyBank pays with the engine's own payment, no absolute bank write; (172))
+	@{ Name = 'lf_remove_money_bank'; File = 'lf_remove_money_bank.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {

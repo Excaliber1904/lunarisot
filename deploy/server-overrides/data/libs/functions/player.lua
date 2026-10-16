@@ -122,32 +122,37 @@ function Player.withdrawMoney(self, amount)
 end
 
 function Player.removeMoneyBank(self, amount)
+	-- (the engine reads a uint64: NaN is undefined there, a negative becomes 0, a fraction is cut off; a price is never
+	-- cut, it is taken up to the whole coin)
+	if type(amount) ~= "number" or amount ~= amount or amount < 0 then
+		return false
+	end
+	amount = math.ceil(amount)
 	local inventoryMoney = self:getMoney()
 	local bankBalance = self:getBankBalance()
+	if amount > inventoryMoney + bankBalance then
+		return false
+	end
+
+	-- LunarisOT (the Lua fixes chat, 2026-10-16; engine chat M's finding (172), L04, L78): the engine's own payment, the
+	-- bags' coins first, then the bank, settled in one step (engine m02), and its answer is the answer. This took the
+	-- coins, then Bank.debit, then wrote the balance read before as an absolute value (a credit to the bank in between
+	-- was written over), and answered true whatever the coins' removal or the debit did.
+	if not self:removeMoney(amount, 0, true) then
+		return false
+	end
 
 	if amount <= inventoryMoney then
-		self:removeMoney(amount)
 		if amount > 0 then
 			self:sendTextMessage(MESSAGE_TRADE, ("Paid %d gold from inventory."):format(amount))
 		end
 		return true
 	end
 
-	if amount <= (inventoryMoney + bankBalance) then
-		local remainingAmount = amount
-
-		if inventoryMoney > 0 then
-			self:removeMoney(inventoryMoney)
-			remainingAmount = remainingAmount - inventoryMoney
-		end
-
-		Bank.debit(self, remainingAmount)
-
-		self:setBankBalance(bankBalance - remainingAmount)
-		self:sendTextMessage(MESSAGE_TRADE, ("Paid %s from inventory and %s gold from bank account. Your account balance is now %s gold."):format(FormatNumber(amount - remainingAmount), FormatNumber(remainingAmount), FormatNumber(self:getBankBalance())))
-		return true
-	end
-	return false
+	-- (every coin carried is worth less than what is left to pay, so the engine took them all, whole, with no change)
+	local fromBank = amount - inventoryMoney
+	self:sendTextMessage(MESSAGE_TRADE, ("Paid %s from inventory and %s gold from bank account. Your account balance is now %s gold."):format(FormatNumber(inventoryMoney), FormatNumber(fromBank), FormatNumber(self:getBankBalance())))
+	return true
 end
 
 function Player.hasRookgaardShield(self)

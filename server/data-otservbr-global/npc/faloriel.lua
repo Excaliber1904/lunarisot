@@ -82,7 +82,7 @@ local function sellFlask(npc, creature, player)
 		player:sendCancelMessage(ret)
 		return false
 	end
-	-- the engine's own payment (the bags' coins first, then the bank), with its result: Player.removeMoneyBank ignores it
+	-- the engine's own payment (the bags' coins first, then the bank), with its result (Player.removeMoneyBank ignored it until the Lua fixes chat, 2026-10-16)
 	if not player:removeMoney(F.FLASK_PRICE, 0, true) then
 		flask:remove()
 		npcHandler:say(npcHandler:getMessage(MESSAGE_NEEDMONEY), npc, creature)
