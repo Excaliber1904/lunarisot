@@ -247,7 +247,6 @@ q1023_forgotten_knowledge_log.lua | test
 q1024_cults_souls.lua | test
 q1025_warzone_access_log.lua | test
 q1026_mouthpiece.lua | test
-q1027_captured_dwarf.lua | test
 q1028_blood_well.lua | test
 q1029_chayenne_lever.lua | test
 q2001_glooth_horror.lua | test
@@ -290,7 +289,6 @@ q3018_asura_portals.lua | test
 q3019_husky_kill.lua | test
 q3020_spike_levels.lua | test
 q3021_parchment_global.lua | test
-q3022_masters_voice.lua | test
 q3024_spike_quest_log.lua | test
 restore-drill.ps1 | test
 server-info-check.ps1 | test

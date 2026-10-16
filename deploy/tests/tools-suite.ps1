@@ -120,6 +120,9 @@ $tests = @(
 	# payments schema test (8096), the health check's test (18083 and four more); R1, 2026-10-15, RUNNER-GROUPING.md
 	# section 15; a few seconds
 	'deploy\tests\tools_port_guards.php'
+	# two quest tests that replace globals put them back on every path, a Lua error in the quest's code too (Q1-027's
+	# addEvent and math.random, Q3-022's Tile, Creature, Game.createMonster; LuaJIT and stand-ins; R1, 2026-10-15)
+	'deploy\tests\tools_test_putback.php'
 )
 $failed = 0
 foreach ($t in $tests) {
