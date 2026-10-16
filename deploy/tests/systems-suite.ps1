@@ -137,6 +137,10 @@ $scripts = @(
 	@{ Name = 'p1_premium'; Always = $true; Done = 1; Args = @('-Server', '2') },
 	@{ Name = 'p1_stamina'; Always = $true; Done = 1; Args = @('-Server', '2') },
 	@{ Name = 'p1_blessings'; Always = $true; Done = 1; Args = @('-Server', '2') },
+	# (the second quality backlog chat, 2026-10-15: VIP and its perks with Bot Testers 1 and 2, each putting back what it
+	# changes by value, p2_vip_botstate.ps1; finding (10))
+	@{ Name = 'p2_vip'; Always = $true; Done = 1; Args = @('-Server', '2') },
+	@{ Name = 'p2_vip_perks'; Always = $true; Done = 1; Args = @('-Server', '2') },
 	# (they stop and start server 2: the daily boosts' pick and a missed save, three starts; the event calendar's keys on
 	# a copy of server 2's json folder, two starts)
 	@{ Name = 'p3_daily_boosts'; Done = 5 },

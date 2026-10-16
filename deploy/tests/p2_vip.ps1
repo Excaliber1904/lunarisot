@@ -1,5 +1,8 @@
-# Runs deploy/tests/p2_vip.lua with Bot Tester 1 and 2 logged in, then takes the test VIP time and coins away from
-# both bot accounts again (accounts.vip_until, created by data/libs/systems/vip.lua at server start).
+# Runs deploy/tests/p2_vip.lua with Bot Tester 1 and 2 logged in. The test starts both accounts with no VIP and no coins;
+# afterwards both bots get back exactly what they had (the second quality backlog chat, 2026-10-15; finding (10), L06:
+# before, the accounts were left at 0 and the bots kept the test's distance skill tries, Bot Tester 2 its new square,
+# and their exercise and Store cooldown keys): p2_vip_botstate.ps1, on every exit path, and a stopped run's state put
+# back by the next run.
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\p2_vip.ps1 [-Restart]
 param([switch]$Restart, [ValidateSet(1, 2)][int]$Server = 1) # (-Server 2: the quality backlog chat, 2026-10-15)
 $ErrorActionPreference = 'Stop'
@@ -13,14 +16,17 @@ function Invoke-Sql([string]$query) {
 	if ($LASTEXITCODE -ne 0) { throw "SQL failed: $query" }
 	$out
 }
+. "$PSScriptRoot\p2_vip_botstate.ps1"
 $reset = "UPDATE accounts a JOIN players p ON p.account_id = a.id SET a.vip_until = 0, a.vip_days_bought = 0, a.coins = 0, a.coins_transferable = 0 WHERE p.name IN ('Bot Tester 1', 'Bot Tester 2')"
 if ($Restart) {
 	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\run.ps1" -Server $Server -Restart -Seconds 5
 }
-Invoke-Sql $reset | Out-Null
+Restore-PendingVipBotState $Server
+$state = Save-VipBotState 'p2_vip' $Server @('Bot Tester 1', 'Bot Tester 2')
 try {
+	Invoke-Sql $reset | Out-Null
 	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\run.ps1" -Server $Server -Bots 2 -Seconds 30 p2_vip
 } finally {
 	Start-Sleep 8 # the bots log out and save
-	Invoke-Sql $reset | Out-Null
+	Complete-VipBotState 'p2_vip' $Server $state
 }
