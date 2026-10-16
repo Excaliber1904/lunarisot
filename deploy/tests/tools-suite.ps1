@@ -90,6 +90,10 @@ $tests = @(
 	# scratch file it is pointed at and passes once the seed is out; the known list, the server tier's list (the quality
 	# gate chat, 2026-10-15; lesson L31; tools\quality-gate\mutation-check.php breaks each check and sees this test fail)
 	'deploy\tests\tools_quality_gate.php'
+	# the quest chests' table as quest_reward_common.lua reads it: every chest with a reward has its storage (a nil one
+	# gave the reward at every use: chest 6093's silver key), keyAction only with a container (the quality gate chat,
+	# 2026-10-15; LuaJIT, the real storages.lua and chest.lua of both copies)
+	'deploy\tests\qg_chest_rewards.php'
 )
 $failed = 0
 foreach ($t in $tests) {

@@ -746,7 +746,6 @@ deploy/server-overrides/data-otservbr-global/scripts/spells/monster/time_guardia
 deploy/server-overrides/data-otservbr-global/scripts/spells/monster/time_guardiann.lua :: W311 :: local spectator1 = nil
 deploy/server-overrides/data-otservbr-global/scripts/spells/monster/time_guardiann.lua :: W311 :: local spectators2, spectator2 = Game.getSpectators(Position(32978, 31665, 14), false, false, 15, 15, 15, 15)
 deploy/server-overrides/data-otservbr-global/scripts/spells/monster/walker_skill_reducer.lua :: W433 :: local n, i = Tile({ x = pos.x, y = pos.y, z = pos.z }).creatures, 1
-deploy/server-overrides/data-otservbr-global/startup/tables/chest.lua :: W113 :: storage = keyAction,
 deploy/server-overrides/data-otservbr-global/startup/tables/item.lua :: W314 :: [12107] = {
 deploy/server-overrides/data-otservbr-global/startup/tables/item.lua :: W314 :: [4649] = {
 deploy/server-overrides/data/events/scripts/party.lua :: W113 :: if member:getId() ~= playerId then

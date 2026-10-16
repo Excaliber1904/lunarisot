@@ -993,11 +993,11 @@ ChestUnique = {
 		reward = { { 3073, 1 } },
 		storage = Storage.Quest.U7_24.TheParadoxTower.Reward.Wand,
 	},
-	[6093] = {
+	[6093] = { -- the silver key 3002
+		isKey = true,
 		itemId = 2474,
 		reward = { { 2969, 1 } },
-		keyAction = Storage.Quest.Key.ID3002,
-		storage = keyAction,
+		storage = Storage.Quest.Key.ID3002,
 		itemPos = { { x = 32802, y = 31576, z = 7 } },
 	},
 	-- Hidden Threats Quest
