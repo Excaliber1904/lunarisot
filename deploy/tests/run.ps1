@@ -11,8 +11,14 @@
 #     (-Server 2: the second test server, server2\ on 7271/7272 with its own login server on 8188 and database
 #     lunaris_test2: deploy\tests\server2\setup-server2.ps1, deploy\quest-chats\README.md "Servers". Without -Server
 #     everything runs on server 1 exactly as before.)
+# One run per server at a time (the quality gate chat, 2026-10-15; finding (169)): a run takes the server's lease
+# (deploy\tests\run-lease.ps1); a second run on that server waits up to -LeaseWait seconds (60), then refuses, naming
+# when the other run started. A run started by a runner that holds the lease runs inside it.
+# Server 2 starts in an order that never leaves it down (the reward wall chat's finding (15)): its Canary stopped, its
+# login server stopped only when server 1's login-server.exe changed (the sync cannot copy it while it runs), the sync,
+# its login server, its Canary; a sync that refuses still starts server 2 again on its own files, and the run stops.
 [CmdletBinding(PositionalBinding = $false)]
-param([switch]$Restart, [int]$Seconds = 20, [int]$Bots = 0, [ValidateSet(1, 2)][int]$Server = 1, [Parameter(ValueFromRemainingArguments)][string[]]$Names)
+param([switch]$Restart, [int]$Seconds = 20, [int]$Bots = 0, [ValidateSet(1, 2)][int]$Server = 1, [int]$LeaseWait = 60, [Parameter(ValueFromRemainingArguments)][string[]]$Names)
 
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -23,15 +29,14 @@ $logDir = if ($Server -eq 2) { "$R\logs\server2" } else { "$R\logs" }
 function Get-CanaryLog { Get-ChildItem "$logDir\canary-2*.log" -Exclude *.err.log | Sort-Object LastWriteTime | Select-Object -Last 1 }
 # only this repository's server (another tool's canary.exe may run on the same machine; server 1 and 2 by their paths)
 function Get-OurCanary { Get-Process canary -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$serverDir\canary.exe" } | Select-Object -First 1 }
+function Get-Login2 { Get-Process login-server -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$R\server2\login-server\login-server.exe" } | Select-Object -First 1 }
 
-if ($Server -eq 2) {
-	# server 2's bots get their session from its own login server (setup/tibia-protocol.php reads TIBIAOT_LOGIN_URL)
-	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\server2\setup-server2.ps1" -StartLogin
-	if ($LASTEXITCODE -ne 0) { throw "server 2's login server did not start" }
-	$env:TIBIAOT_LOGIN_URL = 'http://127.0.0.1:8188/login'
-}
-
-if ($Restart -or -not (Get-OurCanary)) {
+. "$PSScriptRoot\run-lease.ps1"
+$lease = Enter-RunLease -Server $Server -Root $R -WaitSeconds $LeaseWait
+try {
+$willStart = $Restart -or -not (Get-OurCanary)
+$syncError = $null
+if ($willStart) {
 	$canary = Get-OurCanary
 	if ($canary) {
 		& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$R\scripts\send-ctrl-c.ps1" -ProcessId $canary.Id
@@ -39,10 +44,25 @@ if ($Restart -or -not (Get-OurCanary)) {
 		if (Get-Process -Id $canary.Id -ErrorAction SilentlyContinue) { throw 'Canary did not stop within 2 minutes' }
 	}
 	if ($Server -eq 2) {
+		# its login server runs an older build when server 1's changed: the sync refuses to copy it while it runs
+		$login2 = Get-Login2
+		if ($login2 -and (Test-Path "$R\login-server\login-server.exe") -and (Get-FileHash "$R\login-server\login-server.exe").Hash -ne (Get-FileHash $login2.Path).Hash) {
+			Stop-Process -Id $login2.Id -Force
+			$login2 | Wait-Process -Timeout 30 -ErrorAction SilentlyContinue
+		}
 		# the same build, key, settings and data root files as server 1 (a stopped server 2 takes them over)
 		& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\server2\setup-server2.ps1" -Sync
-		if ($LASTEXITCODE -ne 0) { throw 'server 2 could not be synced (setup-server2.ps1 -Sync)' }
+		if ($LASTEXITCODE -ne 0) { $syncError = 'setup-server2.ps1 -Sync refused (its output is above)' }
 	}
+}
+if ($Server -eq 2) {
+	# server 2's bots get their session from its own login server (setup/tibia-protocol.php reads TIBIAOT_LOGIN_URL)
+	& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\server2\setup-server2.ps1" -StartLogin
+	if ($LASTEXITCODE -ne 0) { throw "server 2's login server did not start" }
+	$env:TIBIAOT_LOGIN_URL = 'http://127.0.0.1:8188/login'
+}
+
+if ($willStart) {
 	$env:TIBIAOT_TEST_DIR = $PSScriptRoot -replace '\\', '/'
 	$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 	Start-Process -FilePath "$serverDir\canary.exe" -WorkingDirectory $serverDir -WindowStyle Minimized `
@@ -57,6 +77,7 @@ if ($Restart -or -not (Get-OurCanary)) {
 	$startup = Get-Content $log | Select-String '\[(warning|error|critical)\]'
 	Write-Host ("Startup warnings/errors: {0}" -f @($startup).Count)
 	$startup | Select-Object -First 20 | ForEach-Object { Write-Host "  $($_.Line)" }
+	if ($syncError) { throw "server 2 could not be synced ($syncError): it was started again on its own files, and no test ran" }
 }
 
 $log = (Get-CanaryLog).FullName
@@ -86,3 +107,6 @@ $botProcs | Wait-Process -Timeout 30 -ErrorAction SilentlyContinue
 Start-Sleep 1
 # everything Canary logged meanwhile (Lua errors span several lines), without the god's own login noise
 Get-Content $log | Select-Object -Skip $from | Where-Object { $_ -notmatch 'GOD has logged (in|out)|/test ' -or $_ -match '\[test ' }
+} finally {
+	Exit-RunLease $lease
+}

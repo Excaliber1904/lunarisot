@@ -111,6 +111,11 @@ $tests = @(
 	# /test leaves a FAIL and a DONE line for a test file that cannot load, stops at its top level or returns no function
 	# (finding (125) of P0-G2; the real harness in LuaJIT with stand-ins; the quality gate chat, 2026-10-15)
 	'deploy\tests\tools_test_result_line.php'
+	# deploy/tests/run.ps1 in a scratch repository with stand-in programs (no real server): one run per server (a lease: a
+	# second run waits, then refuses; a run its holder starts runs inside it; a lease whose process is gone is free),
+	# server 2's start order (its login server stopped before the sync, a sync that refuses still starts server 2 again);
+	# finding (169), the reward wall chat's (15); the quality gate chat, 2026-10-15; about 26 s
+	'deploy\tests\tools_run_ps1.php'
 )
 $failed = 0
 foreach ($t in $tests) {
