@@ -194,7 +194,8 @@ steps, starts it again, and checks what survived. Use it for anything that must 
 ### 3.7 The log check after a server test
 
 Note the time before the test. Afterwards, read `logs\canary-*.log` from that time (Canary writes dates as
-YYYY-DD-MM). Any new `[error]` or Lua script error fails the run, even when every check passed.
+YYYY-MM-DD since engine k06, 3bdb3a9f, 2026-10-07; logs from before it have day and month swapped). Any new `[error]`
+or Lua script error fails the run, even when every check passed.
 
 ### 3.8 Query counts and timing
 
@@ -210,7 +211,7 @@ YYYY-DD-MM). Any new `[error]` or Lua script error fails the run, even when ever
   mouse message it got). Example: `deploy/ltc/feasibility/forge_suite.lua`, `r4_descriptions_<size>`.
 - **Count what was measured:** a check fails when a part measured nothing, so "nothing seen" can neither pass nor pose
   as the bug. A check of Canary's log reads from a mark taken at the start (the log's length), not by the lines' dates
-  (3.7: year-day-month).
+  (3.7: the date format changed on 2026-10-07).
 - **Measure where OTClient draws:** in an HTML window the words are a text widget of their own inside the box (the
   box's own text stays empty): measure it against the box's padding rect, and take the copy the tab shows
   (`findWidgets` and `isVisible`; `findWidget` gives the first in OTClient's class index, which lists copies backwards).
@@ -260,6 +261,12 @@ Astra (ChatGPT) reviews read-only zips; a Claude chat checks every claim (memory
 
 A test that no runner calls stops protecting us: register it in the same commit.
 
+**Which tests block** (owner D118, 2026-10-16): only what the gate runs before every commit blocks: its static
+checks, `tools-suite.ps1`, its offline tests (the six it names and `systems-suite.ps1`'s stand-alone PHP tests) and
+the quest audit. A test in a runner that needs a server, a bot or a client runs **by hand**, when a chat chooses to:
+a lesson or a record calls it that, never "a check that blocks". A test that needs no server belongs where the gate
+runs it (part A of `deploy/IMPROVEMENT-LOOP-2026-10.md`: of 86 lessons, 49 rested on by-hand runners).
+
 - **Quest tests:** the `$Quests` table in `deploy/tests/quest-regression.ps1`.
 - **NPC tests:** `deploy/tests/npc-regression.ps1`.
 - **Other server tests:** `deploy/tests/*.lua`, run by name with `deploy/tests/run.ps1`. Add them to the runner of their
@@ -283,3 +290,32 @@ A test that no runner calls stops protecting us: register it in the same commit.
   - `tools\shellcheck\shellcheck.exe`;
   - `tools\php\php.exe tools\records-check.php`: no D, lesson or finding number used twice (L25). `--plan=` and
     `--lessons=` check other copies.
+
+## 6. Prompts for the next chats
+
+A prompt is the next chat's whole start: what it misses, the chat guesses (owner D103; memory `chat-prompt-kickoff`).
+`tools\php\php.exe tools\improvement\prompt-check.php --files=<it>` checks the parts marked (lint), and the gate runs it
+on every prompt file it commits (owner D118).
+
+Above the `---` line:
+
+1. `# Prompt: <the chat>`, who wrote it, from which records, and "Everything below the line is the prompt" (lint).
+2. **Model and effort, with one line on why** (lint): Opus 5.5 by default; extra for plan-driven work; max for C++,
+   security, the Critical class and wide shared changes; Fable 5.1 only for one step Opus at max could not crack.
+3. **Order and side by side** (lint): what it waits for (by commit), what runs beside it, the servers, bots and ports,
+   booked by message.
+4. **Owner** (lint): when the owner is needed; the owner's steps first.
+5. **Estimated work**, per part (lint warns).
+6. **The kickoff in a `text` block** (lint): the repo path, this file's own path, "read it in full and follow it
+   exactly: everything below the --- line is your prompt", the start section, the parts in order, "Quality over speed".
+
+Below the line:
+
+7. **At the start** (lint): the session title; the owner's to-dos (`records-view.php --owner-todo`); `ListAgents`; the
+   board row; the messages; the reading list (files, sections, memory notes, lessons by number).
+8. **The files to stay out of**, and "check every mapped fact against today's code": a prompt is a snapshot.
+9. **Each part:** what and why, the cause with file:line where known, a test that fails on the old code first (lint
+   warns), the regression (`scripts\quality-gate.ps1 -Suggest`), the records.
+10. **The traps of the work:** shared tools in scratch copies (L83); never pipe a test; server windows by message.
+11. **At the end** (lint): the board row to Finished; the records (a D number read right before staging,
+    `records-check.php`); the lessons; the next chats, each with model, effort and a prompt file.
