@@ -251,16 +251,25 @@ function test.onSay(player, words, param)
 		player:sendTextMessage(MESSAGE_ADMINISTRATOR, "Usage: /test <name> (a file <name>.lua in " .. testDir .. ")")
 		return true
 	end
-	local chunk, err = loadfile(testDir .. "/" .. name .. ".lua")
-	if not chunk then
-		player:sendTextMessage(MESSAGE_ADMINISTRATOR, "Cannot load the test: " .. tostring(err))
-		logger.error("[test {}] cannot load: {}", name, tostring(err))
+	-- LunarisOT: a test file that cannot load, or stops at its top level, still leaves its result in the log, read by the
+	-- runners like any run's: a FAIL line with the reason, then "DONE 0 passed, 1 failed" (the quality gate chat,
+	-- 2026-10-15; finding (125) of P0-G2: only the god heard of it, and a runner showed NO RESULT)
+	local function loadFailed(why)
+		player:sendTextMessage(MESSAGE_ADMINISTRATOR, why)
+		logger.error("[test {}] FAIL {}", name, why)
+		logger.info("[test {}] DONE 0 passed, 1 failed", name)
 		return true
 	end
+	local chunk, err = loadfile(testDir .. "/" .. name .. ".lua")
+	if not chunk then
+		return loadFailed("cannot load the test: " .. tostring(err))
+	end
 	local ok, fn = pcall(chunk)
-	if not ok or type(fn) ~= "function" then
-		player:sendTextMessage(MESSAGE_ADMINISTRATOR, "The test file must return function(t): " .. tostring(fn))
-		return true
+	if not ok then
+		return loadFailed("the test file stopped at its top level: " .. tostring(fn))
+	end
+	if type(fn) ~= "function" then
+		return loadFailed("the test file must return function(t), not " .. type(fn))
 	end
 	queue[#queue + 1] = { playerId = player:getId(), name = name, fn = fn }
 	if not current then

@@ -108,6 +108,9 @@ $tests = @(
 	# files (never the script), and every fixed-name log kept before its service starts (lesson L13; the quality gate
 	# chat, 2026-10-15)
 	'deploy\tests\tools_start_all_logs.php'
+	# /test leaves a FAIL and a DONE line for a test file that cannot load, stops at its top level or returns no function
+	# (finding (125) of P0-G2; the real harness in LuaJIT with stand-ins; the quality gate chat, 2026-10-15)
+	'deploy\tests\tools_test_result_line.php'
 )
 $failed = 0
 foreach ($t in $tests) {
