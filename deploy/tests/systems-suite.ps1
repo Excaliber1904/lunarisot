@@ -74,6 +74,7 @@ $standalone = @(
 	@{ Name = 'qb_icon_timers'; File = 'qb_icon_timers.php' },
 	@{ Name = 'qb_field_decay'; File = 'qb_field_decay.php' },
 	@{ Name = 'qb_bounded_tables'; File = 'qb_bounded_tables.php' },
+	@{ Name = 'qb_decay_to_overlap'; File = 'qb_decay_to_overlap.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {

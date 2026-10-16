@@ -113,3 +113,7 @@ forgeMaxDust = 325
 -- Server save (server-local time; the VPS runs in America/New_York)
 globalServerSaveTime = "06:00:00"
 globalServerSaveShutdown = true
+
+-- Start-up (the quality backlog chat, 2026-10-15; the quality review's (17)): Canary writes its Lua API documentation at
+-- every start, about 6.4 of 11.3 s, for nothing we use (the quality gate keeps its own list of the Lua API).
+generateLuaApiDocs = false
