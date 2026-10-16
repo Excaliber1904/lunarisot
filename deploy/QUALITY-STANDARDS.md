@@ -255,10 +255,15 @@ A test that no runner calls stops protecting us: register it in the same commit.
 - **Standalone tests** (LuaJIT with stand-ins, the tools; no server): `deploy/tests/tools-suite.ps1`. The NPC library's
   (`pa1_npc_pacing`, `pa3_questlog_logic`, `pa5_npc_traps`) and real NPC files' (`pa5_npc_files`: money and items in a
   talk, with no gold on a bot) are there since playtest chat A (2026-10-15).
-- **Website suites:** `deploy/tests/*.php`. There is no single runner yet: the quality review night's
-  `scripts/quality-gate.ps1` will list them.
+- **Website suites:** `deploy/tests/*.php`, run by `deploy/tests/website-suite.ps1` (the read-only ones; `-WithBots` for
+  those that use Bot Tester 3's account). `scripts\quality-gate.ps1 -ListServerTier` lists it and the other suites
+  that need a server, a bot or the owner.
 - **Client suites:** `deploy/ltc/` (the client chats). A client test of an engine fix goes into
   `deploy/tests/engine-suite.ps1` as a script with its `Path` (the livestream viewer test, `livestream-run.ps1`, L68).
+- **The quality gate, before every commit to a shared area:** `powershell -ExecutionPolicy Bypass -File
+  scripts\quality-gate.ps1` (the staged files; `-All` before a hand-over). It runs the static checks below, the offline
+  tests and `tools-suite.ps1`, reads only, and names any new failure; known ones are in
+  `deploy/tests/quality-gate-known.txt`, today's luacheck and shellcheck warnings in `tools/quality-gate/`.
 - **Static checks:**
   - `tools\php\php.exe tools\storage-check.php ...` and `tools\quest-audit\quest-audit.php` (memory
     `tibiaot-project-basics`);

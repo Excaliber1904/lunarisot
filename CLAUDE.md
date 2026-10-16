@@ -276,8 +276,8 @@ D104), and a rollback kept.
   - `tools\php\php.exe tools\storage-check.php ...` reports 0, and `tools\quest-audit\quest-audit.php` reports "0 new
     problems" (memory `tibiaot-project-basics` has the full commands);
   - shellcheck on changed shell scripts;
-  - `scripts\quality-gate.ps1` (once it exists; the quality review night of 2026-10-06 builds it) shows no new
-    failure.
+  - `scripts\quality-gate.ps1` shows no new failure: before every commit to a shared area (it checks the staged
+    files), and `-All` before a hand-over.
 - [ ] **Everything is in place:** both datapack copies, a `deploy/PATCHES.md` row, the schema in the bootstrap, config
       in `config-settings.lua`.
 - [ ] **You read your own diff** (`git diff`) line by line against section 3. No debug code is left, the comments match
