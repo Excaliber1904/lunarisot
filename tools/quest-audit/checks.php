@@ -214,6 +214,7 @@ const QA_FINDING = [
     'qlmsg' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)"',
     'talk' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)" (1)', // A5's reviews: own code without a talk check
     'alias' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)" (4)', // aliases made before their answers
+    'login' => 'LAUNCH-PLAN "Findings (P0-G2 Upper Roshamuul ...)" (121)', // a login event that calls its library straight (L70)
 ];
 
 function qaRowsPointer(array $rows): string {
@@ -1285,6 +1286,42 @@ function qaCheckAliasAnswers(array $D, array &$P): void {
     }
 }
 
+// (6) A quest's login event that calls its library straight (the quality backlog chat, 2026-10-15; finding (121), lesson
+// L70): a Lua error in any login event refuses the login (CreatureEvents::playerLogin), so a library that failed to
+// load, a nil or a throw keeps every player out. Fine: the library looked up when the event runs and called under
+// pcall (`local f = Lib and Lib.onLogin; if f then pcall(f, player) end`). Straight: a call or a field read (`Lib.TOWN`
+// errors as well when Lib is missing) on a global table of ours (not one of Canary's classes, not a local of the
+// file) that is not right after `Lib and`.
+const QA_ENGINE_ROOTS = ['Game', 'Player', 'Creature', 'Monster', 'Npc', 'Item', 'Container', 'Tile', 'Position', 'Result', 'House',
+    'Party', 'Guild', 'Town', 'Vocation', 'Condition', 'Combat', 'ItemType', 'MonsterType', 'NpcType', 'Spell', 'Teleport', 'Zone',
+    'Storage', 'GlobalStorage', 'Outfit', 'Variant', 'ModalWindow', 'NetworkMessage', 'Webhook', 'EventCallback', 'CreatureEvent',
+    'GlobalEvent', 'MoveEvent', 'Action', 'TalkAction', 'Weapon', 'Raid', 'Mount', 'Familiar', 'Bosstiary', 'Imbuement', 'Loot',
+    'Shop', 'Account', 'Achievements', 'Graphics', 'Spdlog'];
+
+function qaCheckLoginGuard(array $D, array &$P): void {
+    foreach ($D['src'] as $p => $src) {
+        if (!str_starts_with($p, 'data-otservbr-global/scripts/quests/') || !preg_match('/[.:]onLogin\s*\(/', $src)) continue;
+        preg_match_all('/^\s*local\s+(?:function\s+)?([A-Za-z_]\w*)/m', $src, $lm);
+        $locals = array_flip($lm[1]);
+        if (!preg_match_all('/\bfunction\s+[\w.:]+[.:]onLogin\s*\(/', $src, $fm, PREG_OFFSET_CAPTURE)) continue;
+        foreach ($fm[0] as [$head, $at]) {
+            $body = qaFunctionBody($src, $at);
+            // (the strings out: a word in a message is no call)
+            $code = preg_replace(['/"(?:\\\\.|[^"\\\\])*"/', "/'(?:\\\\.|[^'\\\\])*'/"], '""', $body);
+            if (!preg_match_all('/(?<![\w.:])([A-Z]\w*)((?:[.:]\w+)+)/', $code, $cm, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) continue;
+            foreach ($cm as $c) {
+                $root = $c[1][0];
+                if (in_array($root, QA_ENGINE_ROOTS, true) || isset($locals[$root])) continue;
+                if (preg_match('/\b' . preg_quote($root, '/') . '\s+and\s+$/', substr($code, 0, $c[0][1]))) continue;
+                $use = $root . $c[2][0];
+                $line = qaLine($src, $at + $c[0][1]);
+                qaAdd($P, 'pitfall-login-unguarded', "$p | $use", "line $line: the login event uses $use straight: a Lua error there refuses every login; look the library up when the event runs and call it under pcall (lesson L70)", qaFilePointer($D, $p) ?? QA_FINDING['login']);
+                break;
+            }
+        }
+    }
+}
+
 function qaCheckHarness(array $D, array &$P): void {
     foreach ($D['status'] as $s) {
         if ($s['status'] === 'ok') continue;
@@ -1372,6 +1409,7 @@ const QA_CHECKS = [
     'pitfall-kv-progress-no-log' => 'Pitfall: Quest Log progress kept in KV changes with no "Your questlog has been updated."',
     'pitfall-npc-no-talk-check' => 'Pitfall: an NPC\'s message callback or own keyword handler never checks the talk (players who never greeted reach it)',
     'pitfall-alias-before-answers' => 'Pitfall: an NPC\'s alias made before its node\'s answers (the alias asks, the answer goes elsewhere)',
+    'pitfall-login-unguarded' => 'Pitfall: a quest\'s login event calls its library straight (a Lua error there refuses every login)',
     'lua-load-error' => 'Lua file that fails while loading',
     'startup-log' => 'Startup log warning or error',
 ];
@@ -1397,6 +1435,7 @@ function questAuditMain(string $ROOT, string $TOOL, string $SERVER, string $OUT,
     qaCheckQuestLogProgress($D, $P);
     qaCheckNpcTalkGuard($D, $P);
     qaCheckAliasAnswers($D, $P);
+    qaCheckLoginGuard($D, $P);
     qaCheckHarness($D, $P);
     $logFile = isset($opts['no-log']) ? null : qaCheckLog($D, $P, $opts);
     ksort($P);

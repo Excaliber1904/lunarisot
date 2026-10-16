@@ -55,6 +55,9 @@ $tests = @(
 	# pitfall-kv-progress-no-log, pitfall-npc-no-highlight, pitfall-npc-no-talk-check, pitfall-alias-before-answers and
 	# the Lua block reading they rest on, on small sources
 	'deploy\tests\pa6_audit_checks.php'
+	# the quest audit's pitfall-login-unguarded: a quest's login event that uses its library straight (the quality
+	# backlog chat, 2026-10-15; finding (121), lesson L70)
+	'deploy\tests\qb_audit_login_guard.php'
 	# whose kill it is by the damage map (Kilmaresh.mostDamagePlayer: Enusat, the Fafnar cultists), the cases one bot
 	# cannot reach, with LuaJIT and stand-ins (quest lane 2, P0-F, 2026-10-08; lesson L61 seen again)
 	'deploy\tests\km_most_damage.php'

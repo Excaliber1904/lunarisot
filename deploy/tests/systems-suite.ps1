@@ -62,6 +62,7 @@ $scripts = @(
 # Needing no running server: a .php check (exit 0 and VERDICT PASS) or a .ps1 script on a throwaway copy (the same)
 $standalone = @(
 	@{ Name = 'qb_house_rent'; File = 'qb_house_rent.php' },
+	@{ Name = 'qb_login_guards'; File = 'qb_login_guards.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {

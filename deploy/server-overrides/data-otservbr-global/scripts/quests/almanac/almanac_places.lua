@@ -111,10 +111,20 @@ doorOut:aid(Almanac.AID.DOOR)
 doorOut:register()
 
 -- a player who logs in inside a wing that no longer holds their team goes to the vestibule
+-- (the quality backlog chat, 2026-10-15; finding (121), lesson L70: a Lua error in any login event refuses the login,
+-- so the library is looked up when the event runs and called under pcall, and its first error is logged)
 local login = CreatureEvent("AlmanacWingLogin")
+local loginErrorLogged = false
 
 function login.onLogin(player)
-	Almanac.onLoginPlace(player)
+	local onLoginPlace = Almanac and Almanac.onLoginPlace
+	if onLoginPlace then
+		local ok, err = pcall(onLoginPlace, player)
+		if not ok and not loginErrorLogged then
+			loginErrorLogged = true
+			logger.error("[Almanac] the login of {}: {} (later errors of this login event are not logged until the next start)", player:getName(), tostring(err))
+		end
+	end
 	return true
 end
 
