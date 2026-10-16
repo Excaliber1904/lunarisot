@@ -1,0 +1,67 @@
+diff --git a/src/creatures/players/components/player_forge_history.cpp b/src/creatures/players/components/player_forge_history.cpp
+index cd92e029..fbdb06aa 100644
+--- a/src/creatures/players/components/player_forge_history.cpp
++++ b/src/creatures/players/components/player_forge_history.cpp
+@@ -88,8 +88,6 @@ bool PlayerForgeHistory::save() {
+ 			g_logger().error("Failed to delete forge history entries for player with ID: {}", playerGUID);
+ 			return false;
+ 		}
+-
+-		m_removedHistoryIds.clear();
+ 	}
+ 
+ 	// (the bonus, cost and gained columns were never written: a fusion's bonus mark was gone after the next login)
+@@ -111,8 +109,6 @@ bool PlayerForgeHistory::save() {
+ 		return false;
+ 	}
+ 
+-	m_modifiedHistory.clear();
+-
+ 	benchmark.log("PlayerForgeHistory::save completed");
+ 	return true;
+ }
+diff --git a/src/creatures/players/components/player_forge_history.hpp b/src/creatures/players/components/player_forge_history.hpp
+index f402c0b3..186646b0 100644
+--- a/src/creatures/players/components/player_forge_history.hpp
++++ b/src/creatures/players/components/player_forge_history.hpp
+@@ -50,6 +50,12 @@ public:
+ 	bool load();
+ 	bool save();
+ 
++	// LunarisOT: discard pending history only after the enclosing player save commits.
++	void markSaved() {
++		m_modifiedHistory.clear();
++		m_removedHistoryIds.clear();
++	}
++
+ private:
+ 	std::vector<ForgeHistory> m_history;
+ 	std::vector<ForgeHistory> m_modifiedHistory;
+diff --git a/src/io/functions/iologindata_save_player.cpp b/src/io/functions/iologindata_save_player.cpp
+index 6c530645..ef7e0beb 100644
+--- a/src/io/functions/iologindata_save_player.cpp
++++ b/src/io/functions/iologindata_save_player.cpp
+@@ -868,7 +868,6 @@ bool IOLoginDataSave::savePlayerStorage(const std::shared_ptr<Player> &player) {
+ 		return false;
+ 	}
+ 
+-	storage.clearDirty();
+ 	return true;
+ }
+ 
+diff --git a/src/io/iologindata.cpp b/src/io/iologindata.cpp
+index d9a57384..078a45fe 100644
+--- a/src/io/iologindata.cpp
++++ b/src/io/iologindata.cpp
+@@ -258,6 +258,11 @@ bool IOLoginData::savePlayer(const std::shared_ptr<Player> &player) {
+ 		} else {
+ 			// LunarisOT (j02): committed: these keys are clean now (unless they changed again meanwhile)
+ 			g_kv().markSaved(keysWritten);
++			// LunarisOT: a later KV error or failed COMMIT must leave ordinary storages pending for retry.
++			if (!player->isOffline()) {
++				player->storage().clearDirty();
++				player->forgeHistory().markSaved();
++			}
+ 			ownersSave.committed = true; // LunarisOT (m10)
+ 		}
+ 

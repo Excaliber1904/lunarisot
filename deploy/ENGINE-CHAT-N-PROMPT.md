@@ -227,3 +227,35 @@ mark it where it stands (`CLAUDE.md` section 2):
 - `Findings: left for later from the wheel review (2026-10-04)` (15): a character at 0 maximum health stays dead but online.
 - `Findings (the quality gate chat, 2026-10-15)` (9): the generated globals need a rerun after an engine update (Low).
 - `Findings (engine chat M, 2026-10-14)` (174): a house square that changes floor may let a Store item out (Low).
+
+## Added 2026-10-16 by the Sol steward chat for T1
+
+The outside model Sol read our engine diffs (track T1, report only). The evidence is in
+`deploy/reviews/sol/t1-verdicts-r1.md`, Sol's traces and recipes in `t1-findings-r1.md`, and its proposed diffs in
+`t1-patches/`. The items are in `deploy/LAUNCH-PLAN.md`, Phase 6, "Findings (Sol T1, 2026-10-16)":
+
+- **(1) Critical, in your part A beside (184)** (the owner, 2026-10-16). A player's save clears its storage dirty sets
+  (`savePlayerStorage`'s `clearDirty`) and its forge-history queues before the commit. A failure in `savePlayerKV` or
+  in the commit rolls them back, and no later save writes them again, while the items are written: a quest's reward can
+  stay while its flag returns.
+  - Sol's `t1-patches/T1-01.diff` (acknowledge after the commit, online players only) is right for the storages.
+  - Before you use it, make the forge-history insert idempotent. Because of `unique_player_done_at`, a commit whose
+    reply is lost would otherwise fail every later save of that player.
+  - Write in its PATCHES row that `toggleSaveAsync` stays false.
+  - Test it as (184), on a throwaway database:
+    1. a trigger makes the final key write fail with an error that is not a refused row;
+    2. the same in-memory player is saved again, and the rows are read (old build: the item without the flag; new:
+       both);
+    3. then a failed commit, and the same history queue saved twice.
+- **(2) Low (hardening), part D:** `Teleport::checkInfinityLoop` never returns for A->B->C->B. Our maps have no such
+  cycle today (2,766 teleports checked); a map edit or a GM's destination command could make one. Sol's `T1-02.diff`
+  is right.
+- **(3) Low (hardening), part D:** an item can bounce through a hole or a ramp between two teleports
+  (`Tile::queryDestination`), which the loop check doesn't follow. A depth guard in `Teleport::addThing` covers it.
+- **(4) Low, part D:** `players.onlinetime` counts the session again at every save (nothing reads it today).
+- **(5) Low, part D:** a depot over its limit refuses moves between its own boxes. Decide with i05's rule; a change of
+  what players may do is the owner's.
+
+Sol's two PHP checks only test the source's shape: they fail on any other correct fix, so they are records, not tests
+for a runner. Sol's original commits are in `C:\Users\svega\TibiaOT-sol-t1` (branch `sol/t1-20261016`), kept until you
+are done (the owner, 2026-10-16).

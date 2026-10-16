@@ -1,0 +1,41 @@
+diff --git a/src/game/movement/teleport.cpp b/src/game/movement/teleport.cpp
+index 6de5b11c..f3ce7b9e 100644
+--- a/src/game/movement/teleport.cpp
++++ b/src/game/movement/teleport.cpp
+@@ -13,6 +13,8 @@
+ #include "game/game.hpp"
+ #include "game/scheduling/dispatcher.hpp"
+ 
++#include <unordered_set>
++
+ Attr_ReadValue Teleport::readAttr(AttrTypes_t attr, PropStream &propStream) {
+ 	if (attr == ATTR_TELE_DEST) {
+ 		if (!propStream.read<uint16_t>(destPos.x) || !propStream.read<uint16_t>(destPos.y) || !propStream.read<uint8_t>(destPos.z)) {
+@@ -49,16 +51,19 @@ std::shared_ptr<Cylinder> Teleport::queryDestination(int32_t &, const std::share
+ }
+ 
+ bool Teleport::checkInfinityLoop(const std::shared_ptr<Tile> &destTile) {
+-	if (!destTile) {
+-		return false;
+-	}
+-
+-	if (std::shared_ptr<Teleport> teleport = destTile->getTeleportItem()) {
+-		const Position &nextDestPos = teleport->getDestPos();
+-		if (getPosition() == nextDestPos) {
++	// LunarisOT: a chain may enter a cycle that never returns to this teleport.
++	// Walk iteratively and reject any repeated teleport, including the entrance.
++	std::unordered_set<const Teleport*> visited { this };
++	auto tile = destTile;
++	while (tile) {
++		const auto teleport = tile->getTeleportItem();
++		if (!teleport) {
++			return false;
++		}
++		if (!visited.insert(teleport.get()).second) {
+ 			return true;
+ 		}
+-		return checkInfinityLoop(g_game().map.getTile(nextDestPos));
++		tile = g_game().map.getTile(teleport->getDestPos());
+ 	}
+ 	return false;
+ }

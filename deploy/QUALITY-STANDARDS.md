@@ -117,6 +117,11 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 
 - Locks are always taken in one order. A transaction's statements can't be interleaved by another thread (j01).
 - Async database tasks have no order (`DatabaseTasks`, L01).
+- A save step marks what it wrote as saved (clears a queue, a dirty set or a flag) only after the outer transaction
+  commits, and writing the same queue again is harmless (an upsert, `INSERT IGNORE`): a failed later step or a failed
+  commit leaves the whole of it to the next save (L92). Its test makes the step after it fail on a throwaway database,
+  saves the same in-memory player again and reads the rows; a kill between two steps can't show it (the memory goes
+  too).
 - Every lookup is null-checked.
 - The work at logout and at the save is bounded.
 - Saves stay compatible with the database and the 15.11 clients. Every fix has a test and a rollback.

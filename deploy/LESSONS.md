@@ -60,7 +60,7 @@ Template:
 | L15 | 2026-09-30 | Tests, data | A test's made-up day pruned today's real rows | Prune from the real day (rule) | Closed |
 | L16 | 2026-10-04 | Lua | `a and b() or c()` ran `c()` when `b()` returned false | Rule (a luacheck rule proposed 2026-10-06) | Closed; seen again 2026-10-06 (a test's setup; sweep: finding (55)); a check since 2026-10-15 (the gate's luacheck rule, 20ddb92b) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): the gate's rule reads datapack Lua only (`gate.php` 286-296), not `deploy/tests` or the client, where its return was (`wotm_full.lua`); its pattern misses `cond and A or B or C`.* |
 | L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open; seen again 2026-10-08 (the login server: a client that left wrote errors, X-06, fixed in 19342bfb); 2026-10-15 (lamps warned at every use: 5750a18a, check `qb_decay_to_overlap.php`; the Store's name check and the bank's refund: findings of the quality backlog chat (1), (2)) |
-| L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open; seen again 2026-10-14 (quest lane 2: a quest key's meaning changed without a search for its other readers; caught by the adversarial review before the commit); seen again 2026-10-15 (luacheck found two of ours: 061da10e, d87f98b8); a check since *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): the check is luacheck's undefined names in changed overrides; GD3's (a key's other readers) and Manop's (a ReturnValue read as a boolean) classes are rules only; the body's 2026-10-06 case is not in the index.* |
+| L18 | 2026-10-06 | Upstream code | Bugs in upstream files we override (guild war, reward chest, Store) | Read the whole function; fix in your path or record | Open; seen again 2026-10-14 (quest lane 2: a quest key's meaning changed without a search for its other readers; caught by the adversarial review before the commit); seen again 2026-10-15 (luacheck found two of ours: 061da10e, d87f98b8); a check since *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): the check is luacheck's undefined names in changed overrides; GD3's (a key's other readers) and Manop's (a ReturnValue read as a boolean) classes are rules only; the body's 2026-10-06 case is not in the index.*; seen again 2026-10-16 (Sol T1-02: upstream `Teleport::checkInfinityLoop`, called by the `addThing` our m27 changed, never returns for a cycle that does not come back to its entrance; not reachable in our maps; the Phase 6 row "Findings (Sol T1, 2026-10-16)" (2)) |
 | L19 | 2026-10-06 | Process | The same tool traps cost time in chat after chat | Memory notes; `git commit -F`; the traps listed in rules | Closed (keep adding); seen again 2026-10-07 (client chat 2: Sort-Object Name put c10 before c1; engine chat K: double quotes stripped from native arguments); seen again 2026-10-08 (quest lane 1: the runner reads 25 header lines; Set-Location persists; variable names ignore case; quest lane 2: a test header the runner could not read stopped its list, now a check; `Start-Process -Wait` waited for the Canary a restart started); seen again 2026-10-15 (engine chat M: the Grep tool rooted at `server` found nothing again, twice, and a sweep said "no Lua names" the fire portals' ids, m27's review caught it; and engine chat M told playtest chat A that run.ps1 starts a stopped server 2 on its own exe: it syncs server 1's, chat D caught it) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): "Closed" while the class came back on 2026-10-15; the hook it proposed exists since D118 (a Grep rooted at `server` is refused: `tools/improvement/grep-server-guard.php`); `run.ps1 -KeepExe` does not.* |
 | L20 | 2026-10-06 | Quest research | TibiaWiki's "deprecated" (today's status) left a quest live at 15.11 out of the register | Check the removal update against 15.11; memory; correction in H1 | Closed (sweep: 2 others gone before 15.11, 1 with no date) |
 | L21 | 2026-10-06 | Lua, game rules | A new bonus doubled one the datapack already gave (the streak's soul and stamina) | Search config, datapack and engine for the effect first; test the real start path; memory | Closed (cacb8341) |
@@ -134,6 +134,7 @@ Template:
 | L89 | 2026-10-16 | Ops, backups | The daily backup left out the pictures players and staff upload (guild logos, news pictures): only the VPS has them | A backup test puts a file in every folder only the server writes and restores it; a new such folder joins backup.sh and that test in one commit | Closed (abe74c3e; `sol_t3_backup_uploads`; sweep: install.sh's writable folders, the owner's `config.ini` links recorded) |
 | L90 | 2026-10-16 | Ops, shell | A file list read through a process substitution hid a failed scan; its first fix stopped on files the live site renames | Read a list whole into a variable and check its status; a scan of a live tree leaves out what the live program rewrites; its test makes a file vanish mid-scan | Closed (b7757fcb; `sol_t3_website_hashes`; sweep: the 9 process substitutions in deploy/linux) |
 | L91 | 2026-10-16 | Process, secrets | A reviewer subagent printed the session's environment, a token in it, into its own tool output (a PowerShell quoting mistake in a probe) | Reviewer prompts forbid printing the environment and run probes from files | Closed (the owner rotated the token, 2026-10-16) |
+| L92 | 2026-10-16 | Engine, saves | A player's save forgot its storage changes before its commit: a later failure rolled them back and no save wrote them again, while the items were written (Sol T1-01) | A save step marks what it wrote as saved only after the outer commit, and writing the same queue again is harmless; its test fails the step after it and saves the same player again; `QUALITY-STANDARDS.md` 2.6 | Open (engine chat N fixes it; a rule, by hand: no check blocks it) |
 
 ## The lessons
 
@@ -2453,3 +2454,26 @@ Template:
   `set`, `env`, `printenv`, nor unquoted `$` expansions in PowerShell); write a probe to a file and run the file. The
   memory note `rules-quality-lessons-team` says so.
 - **Sweep:** this chat's other eight reviewer reports mention no such output (their transcripts were not read).
+
+### L92: A player's save forgot its storage changes before the commit (2026-10-16, engine, saves)
+
+- **What happened:** `IOLoginDataSave::savePlayerStorage` (upstream) clears the player's list of changed storages right
+  after its SQL, inside the save's transaction. Our j02 (2026-10-05) put the key-value write after it in the same
+  transaction, and m12 made a lost connection fail the transaction, saying "a save is tried again whole at the next
+  one". A failure in the key write or in the commit rolls the storages back, but the list is already empty: the next
+  save writes the items and not those storages, so a quest's reward can stay while its flag returns. Forge history
+  clears its queues the same way. Sol found it from the source (T1-01); it was not seen live.
+- **Why it got through:** j02's and m12's reviews checked that a failed save leaves the database consistent (the
+  rollback), not that the next save of the same character writes everything again: "tried again whole" was assumed,
+  not traced through each component's state in memory. Their crash tests kill the process between two steps
+  (`j02_crash.ps1`), which loses the memory too, so a retry gap can't show there.
+- **Fixed:** not yet. Engine chat N (the Phase 6 row "Findings (Sol T1, 2026-10-16)" (1), its part A): Sol's diff plus
+  an idempotent forge-history insert (the review: a commit whose reply is lost would otherwise fail every later save).
+- **Prevention:** a rule in `QUALITY-STANDARDS.md` 2.6: a save step marks what it wrote as saved only after the outer
+  commit, and writing the same queue again is harmless; a save path's test makes the step after it fail on a throwaway
+  database and saves the same in-memory player again. By hand (engine chat N's test, in `engine-suite.ps1`): no check
+  blocks it.
+- **Sweep:** the player's save path (`savePlayerGuard`'s steps and `saveOnlyDataForOnlinePlayer`'s): only the storage
+  clear and the two forge-history clears acknowledge early; the wheel's `m_kvChanged` clears early but its keys stay
+  pending in the key-value store until `markSaved` after the commit; the rest is written whole at every save. Not
+  swept: the house, guild and map saves (engine chat N's (184) is the house one).
