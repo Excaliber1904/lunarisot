@@ -69,11 +69,24 @@ $move = function (string $from, int $itemId, int $stack, string $to) use ($clien
 $refusals = [];
 try {
 	check($client->login('@bot1', $botPassword, 'Bot Tester 1'), 'Bot Tester 1 logged in on server 2');
-	$listen(3.0);
-	$use(tilePos(0xFFFF, 3, 0), $backpackId, 0, 0);
-	check($opened($listen(1.5), 0, $backpackId), "the backpack ($backpackId) opened as window 0");
-	$use(winSlot(0, 0), 2853, 0, 5);
-	check($opened($listen(1.5), 5, 2853), 'the test bag (the backpack\'s first slot) opened as window 5');
+	// (R1, 2026-10-16: Canary reopens at login a container saved as open, and a use closes an open one: the backpack and
+	// the bag are used only when the login did not open them already, which also leaves their saved state as it was;
+	// lesson L06, C4b's case. A backpack saved open made every move below go nowhere)
+	$atLogin = $listen(3.0);
+	$open = $opened($atLogin, 0, $backpackId);
+	if (!$open && preg_match('/\x6E[\s\S]' . preg_quote(pack('v', $backpackId), '/') . '/', $atLogin)) {
+		check(false, 'the login opened the backpack in a window other than 0: this test expects window 0');
+	} elseif (!$open) {
+		$use(tilePos(0xFFFF, 3, 0), $backpackId, 0, 0);
+		$open = $opened($listen(1.5), 0, $backpackId);
+	}
+	check($open, "the backpack ($backpackId) opened as window 0");
+	$open = $opened($atLogin, 5, 2853);
+	if (!$open) {
+		$use(winSlot(0, 0), 2853, 0, 5);
+		$open = $opened($listen(1.5), 5, 2853);
+	}
+	check($open, 'the test bag (the backpack\'s first slot) opened as window 5');
 	$lockerOpen = false;
 	for ($stack = 1; $stack <= 3 && !$lockerOpen; $stack++) {
 		$use(tilePos($LOCKER[0], $LOCKER[1], $LOCKER[2]), $LOCKER[3], $stack, 1);

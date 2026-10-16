@@ -4,7 +4,8 @@
 # Each test runs through run.ps1 (Start-Process, output to a file, never piped); a test passes when its log lines have
 # no FAIL and every [error] line Canary logged meanwhile is one the test causes on purpose (listed below, from its
 # header). A test's Helper (a PHP script: a second database connection) is started just before it and must end with
-# exit 0. Bot Tester 1 is snapshotted before and compared after.
+# exit 0. Every Bot Tester (1-10) is snapshotted before and compared after (R1, 2026-10-16: Bot Tester 1 only before),
+# and the suite holds server 2's lease from its start to its end.
 # First, with no server: k03's test (deploy\tests\k03_transaction_guard.ps1: Canary's database.cpp of the build stage
 # against stand-ins; -SkipHarness leaves it out).
 # Last, the scripts: those marked Always change nothing; the others stop, kill or restart server 2 and run only with
@@ -19,6 +20,12 @@ $php = "$R\tools\php\php.exe"
 $outDir = "$R\logs\server2\engine-suite-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
 New-Item -ItemType Directory -Force $outDir | Out-Null
 $wanted = @($Only -split ',' | Where-Object { $_ })
+# server 2's lease for the whole suite (finding (12) of the quality gate chat: no other run between two of its tests;
+# its run.ps1 calls run inside it; it frees itself when this process ends): R1, the beta readiness chat, 2026-10-16
+. "$PSScriptRoot\run-lease.ps1"
+$lease = Enter-RunLease -Server 2 -Root $R
+# every Bot Tester is snapshotted before and compared after (the tests below use Bot Testers 1, 2, 3, 4, 9 and 10)
+$snapBots = 1..10 | ForEach-Object { "Bot Tester $_" }
 
 $failed = 0
 if (-not $SkipHarness -and (-not $wanted -or $wanted -contains 'k03_transaction_guard')) {
@@ -74,7 +81,47 @@ $tests = @(
 	@{ Name = 'j02_kv_logout_a'; Bots = 1; Seconds = 20 },
 	@{ Name = 'j02_kv_logout_b'; Bots = 0; Seconds = 20 },
 	@{ Name = 'j02_parallel_save'; Bots = 3; Seconds = 30 },
-	@{ Name = 'j02_save_timing'; Bots = 1; Seconds = 30 }
+	@{ Name = 'j02_save_timing'; Bots = 1; Seconds = 30 },
+	# (R1, the beta readiness chat, 2026-10-16: RUNNER-GROUPING.md section 9, the engine fixes' tests no runner called.
+	# Parts that follow each other run in this order, the bot logging out and in between; a Php entry is a PHP step
+	# against server 2, run between two of them: a pass is exit 0 with no FAIL line)
+	# j01: an async write while a transaction is open (its own table, made and dropped)
+	@{ Name = 'j01_transaction_lock'; Bots = 0; Seconds = 60 },
+	# j03: the Bestiary classes, then the Cyclopedia titles in five states and the f pair (the bot as part a found it)
+	@{ Name = 'j03_bestiary_classes'; Bots = 0; Seconds = 20 },
+	@{ Name = 'j03_titles_a'; Bots = 1; Seconds = 20 },
+	@{ Name = 'j03_titles_b'; Bots = 1; Seconds = 20 },
+	@{ Name = 'j03_titles_c'; Bots = 1; Seconds = 20 },
+	@{ Name = 'j03_titles_d'; Bots = 1; Seconds = 20 },
+	@{ Name = 'j03_titles_e'; Bots = 1; Seconds = 20 },
+	@{ Name = 'j03_titles_f1'; Bots = 1; Seconds = 20 },
+	@{ Name = 'j03_titles_f2'; Bots = 1; Seconds = 20 },
+	# j04: the Resting Areas' bonuses and regeneration
+	@{ Name = 'j04_resting_bonuses'; Bots = 1; Seconds = 30 },
+	@{ Name = 'j04_resting_regen'; Bots = 1; Seconds = 75 },
+	# P0-E2's engine fixes: i03 the clock, i05 the depot limit (live: the fill of 15,000 items timed in its output; the
+	# client's own path in three parts; a save and a relog), i06 the house bid, i04 level 8, i02 the reward chest, i01
+	# the titles at login
+	@{ Name = 'p0e2_clock'; Bots = 0; Seconds = 40 },
+	@{ Name = 'p0e2_depot_limits'; Bots = 1; Seconds = 40 },
+	@{ Name = 'p0e2_depot_client_setup'; Bots = 1; Seconds = 20 },
+	@{ Name = 'p0e2_depot_client'; Php = $true },
+	@{ Name = 'p0e2_depot_client_check'; Bots = 1; Seconds = 20 },
+	@{ Name = 'p0e2_depot_save_a'; Bots = 1; Seconds = 30 },
+	@{ Name = 'p0e2_depot_save_b'; Bots = 1; Seconds = 30 },
+	@{ Name = 'p0e2_house_bid'; Php = $true },
+	@{ Name = 'p0e2_level_eight'; Bots = 2; Seconds = 20 },
+	@{ Name = 'lv2_death_setup'; Bots = 2; Seconds = 15 },
+	@{ Name = 'p0e2_level_death_check'; Bots = 2; Seconds = 20 },
+	@{ Name = 'p0e2_rewards'; Bots = 1; Seconds = 20 },
+	@{ Name = 'p0e2_titles_a'; Bots = 1; Seconds = 20 },
+	@{ Name = 'p0e2_titles_b'; Bots = 1; Seconds = 20 },
+	# e06 the zones' creature lists, D54/D55 the wheel's datapack half, D35 the stack hint (i08's area), the upstream ports
+	@{ Name = 'p4_zone_cache'; Bots = 0; Seconds = 20 },
+	@{ Name = 'p4_wheel_engine'; Bots = 0; Seconds = 20 },
+	@{ Name = 'a1_stack_hint'; Bots = 2; Seconds = 40 },
+	@{ Name = 'up1_item_ranges'; Bots = 0; Seconds = 20 },
+	@{ Name = 'up2_eat_sounds'; Bots = 1; Seconds = 30 }
 )
 # (engine chat M's other em tests run in its scripts below: they need its tester and scripted client, or restarts)
 # Scripts (deploy\tests\<Name>.ps1): a pass is exit code 0, no FAIL line, then "VERDICT PASS" (Verdict) or this
@@ -135,7 +182,21 @@ $scripts = @(
 	# (engine chat M, 2026-10-14: its spawn fixes' tests, listed in the script's header; it restarts server 2 once per
 	# spawn rate and once at the end, on a copy of its data\json folder whose events.json holds one event of the rate,
 	# the folder's link put back and checked)
-	@{ Name = 'em03_spawn'; Verdict = $true }
+	@{ Name = 'em03_spawn'; Verdict = $true },
+	# (R1, the beta readiness chat, 2026-10-16: RUNNER-GROUPING.md sections 9 and 15; the wrappers that hard-coded
+	# server 1 take -Server 2. a1: Bot Tester 2 casts on Bot Tester 1's square (i08); g01-g04/g06: Bot Tester 1 casts
+	# Avatar of Steel, its VIP time and storage put back; g06's badges: Bot Tester 2's account aged for one login; h01:
+	# a coin change the website makes while the game changes the same balance; j04: the Resting Area statuses Bot Tester
+	# 1's client receives; the config reload on the running server 2, server2\config.lua put back byte for byte)
+	@{ Name = 'a1_spell_stack'; Always = $true; Done = 1; Args = @('-Server', '2') },
+	@{ Name = 'p2_vip_engine'; Always = $true; Done = 2; Args = @('-Server', '2') },
+	@{ Name = 'p2_vip_engine_badges'; Always = $true; Done = 3; Args = @('-Server', '2') },
+	@{ Name = 'p2_coins_one_step'; Always = $true; Done = 1; Args = @('-Server', '2') },
+	@{ Name = 'j04_resting_status'; Always = $true; Done = 1; Args = @('-Server', '2') },
+	@{ Name = 'p6_config_reload'; Always = $true; Done = 4 },
+	# (it STOPS AND STARTS server 2 twice: maxPlayers = 1 in server2\config.lua, the bytes put back; g05, VIP first in
+	# the login queue)
+	@{ Name = 'p2_vip_engine_queue'; Done = 2 }
 )
 if ($wanted) {
 	$tests = @($tests | Where-Object { $wanted -contains $_.Name })
@@ -160,12 +221,28 @@ function Test-Errors([string[]]$lines, [hashtable]$entry) {
 }
 
 if (-not $SkipSnapshot -and ($tests -or $scripts)) {
-	& $php "$PSScriptRoot\bot_snapshot.php" --server=2 save "$outDir\bot-before.json"
-	if ($LASTEXITCODE -ne 0) { throw 'bot_snapshot save failed (is Bot Tester 1 logged out?)' }
+	foreach ($b in $snapBots) {
+		& $php "$PSScriptRoot\bot_snapshot.php" --server=2 save "$outDir\bot-before-$($b -replace ' ', '_').json" $b
+		if ($LASTEXITCODE -ne 0) { throw "bot_snapshot save failed (is $b logged out?)" }
+	}
 }
 
 foreach ($test in $tests) {
 	$out = "$outDir\$($test.Name).txt"
+	$started = Get-Date
+	if ($test.Php) {
+		# a PHP step against server 2 (its game client or its database), between two server tests
+		$proc = Start-Process $php -ArgumentList "`"$PSScriptRoot\$($test.Name).php`"" -RedirectStandardOutput $out -RedirectStandardError "$out.err" -WindowStyle Hidden -PassThru
+		$null = $proc.Handle # (keeps its exit code readable)
+		$proc | Wait-Process
+		$lines = @(Get-Content $out)
+		$fails = @($lines | Where-Object { $_ -cmatch '^FAIL ' })
+		$ok = $proc.ExitCode -eq 0 -and $fails.Count -eq 0
+		if (-not $ok) { $failed++ }
+		Write-Host ("{0} {1}: exit {2} ({3:N0} s)" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $test.Name, $proc.ExitCode, ((Get-Date) - $started).TotalSeconds)
+		$fails | Select-Object -First 10 | ForEach-Object { Write-Host "   $_" }
+		continue
+	}
 	$runArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\run.ps1", '-Server', '2', '-Seconds', $test.Seconds)
 	if ($test.Bots -gt 0) { $runArgs += @('-Bots', $test.Bots) }
 	$runArgs += $test.Name
@@ -193,7 +270,7 @@ foreach ($test in $tests) {
 	$errorsOk = Test-Errors $lines $test
 	$ok = $done.Count -eq 1 -and $fails.Count -eq 0 -and $errorsOk -and $helperOk
 	if (-not $ok) { $failed++ }
-	Write-Host ("{0} {1}: {2}" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $test.Name, $(if ($done) { ($done[0] -replace '^.*DONE ', '') } else { 'no DONE line' }))
+	Write-Host ("{0} {1}: {2} ({3:N0} s)" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $test.Name, $(if ($done) { ($done[0] -replace '^.*DONE ', '') } else { 'no DONE line' }), ((Get-Date) - $started).TotalSeconds)
 	$fails | ForEach-Object { Write-Host "   $_" }
 }
 
@@ -224,9 +301,12 @@ foreach ($script in $scripts) {
 if (-not $SkipSnapshot -and ($tests -or $scripts)) {
 	# (the bots log out at the end of each run; give the last logout its save)
 	Start-Sleep 5
-	& $php "$PSScriptRoot\bot_snapshot.php" --server=2 compare "$outDir\bot-before.json"
-	if ($LASTEXITCODE -ne 0) { $failed++; Write-Host 'FAIL Bot Tester 1 changed (see above)' } else { Write-Host 'PASS Bot Tester 1 as before the suite' }
+	foreach ($b in $snapBots) {
+		& $php "$PSScriptRoot\bot_snapshot.php" --server=2 compare "$outDir\bot-before-$($b -replace ' ', '_').json" $b
+		if ($LASTEXITCODE -ne 0) { $failed++; Write-Host "FAIL $b changed (see above)" } else { Write-Host "PASS $b as before the suite" }
+	}
 }
+Exit-RunLease $lease
 Write-Host "the runs' output: $outDir"
 Write-Host $(if ($failed) { "VERDICT FAIL ($failed)" } else { 'VERDICT PASS' })
 exit $failed

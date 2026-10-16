@@ -7,8 +7,11 @@
  */
 declare(strict_types=1);
 $root = dirname(__DIR__, 2);
-preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', (string)file_get_contents($root . '/server/config.lua'), $m);
-$connect = static fn(): PDO => new PDO('mysql:host=127.0.0.1;dbname=canary', 'canary', $m[1] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+// (argument 1 = the server, 1 or 2: R1, 2026-10-16; server 2's database is lunaris_test2, its config.lua names it)
+$config = (string)file_get_contents($root . (($argv[1] ?? '1') === '2' ? '/server2/config.lua' : '/server/config.lua'));
+preg_match('/^mysqlPass\s*=\s*"([^"]*)"/m', $config, $m);
+preg_match('/^mysqlDatabase\s*=\s*"([^"]*)"/m', $config, $d);
+$connect = static fn(): PDO => new PDO('mysql:host=127.0.0.1;dbname=' . ($d[1] ?? 'canary'), 'canary', $m[1] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $website = $connect(); // the transaction
 $signals = $connect(); // autocommit: what the game test reads
 
