@@ -285,8 +285,6 @@ q3020_spike_levels.lua | test
 q3021_parchment_global.lua | test
 q3024_spike_quest_log.lua | test
 restore-drill.ps1 | test
-server-info-check.ps1 | test
-store-catalog-check.ps1 | test
 up1_item_ranges.lua | test
 up2_eat_sounds.lua | test
 wheel_lib.lua | helper

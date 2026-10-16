@@ -6,6 +6,7 @@ $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $info = [IO.File]::ReadAllText("$R\deploy\SERVER-INFO.md")
 $stages = [IO.File]::ReadAllText("$R\server\data\stages.lua")
 $settings = [IO.File]::ReadAllText("$R\deploy\config-settings.lua")
+$loyaltyDays = [int][regex]::Match([IO.File]::ReadAllText("$R\server\data\libs\systems\loyalty.lua"), '(?m)^\s*daysPerPoint\s*=\s*(\d+)').Groups[1].Value
 $failed = 0
 function Check([bool]$ok, [string]$text) { if ($ok) { Write-Host "PASS $text" } else { Write-Host "FAIL $text"; $script:failed++ } }
 function Setting([string]$key) { [regex]::Match($settings, "(?m)^$key\s*=\s*(.+?)\s*$").Groups[1].Value.Trim('"') }
@@ -28,7 +29,10 @@ $expect = [ordered]@{
 	'rateLoot 1' = @{ ok = (Setting 'rateLoot') -eq '1'; text = '**x1** (the normal rate)' }
 	'lowLevelBonusExp' = @{ ok = $true; text = "**+$(Setting 'lowLevelBonusExp')% up to level 50**" }
 	'adventurersBlessingLevel' = @{ ok = $true; text = "**All free up to level $([int](Setting 'adventurersBlessingLevel') - 1)**" }
-	'loyaltyPointsPerCreationDay' = @{ ok = $true; text = "**$(Setting 'loyaltyPointsPerCreationDay') loyalty points per day of account age**" }
+	# (D78: LunarisOT's loyalty points are data/libs/systems/loyalty.lua's, one per daysPerPoint days of age and of VIP
+	# bought; the engine's own loyaltyPointsPerCreationDay only feeds the Cyclopedia badges. R1, 2026-10-16: the check
+	# still asked for the engine's "1 loyalty points per day" line, which D78 took off the page)
+	'loyalty daysPerPoint' = @{ ok = $loyaltyDays -gt 0; text = "**1 point for every $loyaltyDays days**. Every **$loyaltyDays days of VIP bought**" }
 	'houseLoseAfterInactivity' = @{ ok = $true; text = "**$(Setting 'houseLoseAfterInactivity') days without logging in**" }
 	'daysToCloseBid' = @{ ok = $true; text = "Auctions last **$(Setting 'daysToCloseBid') days**" }
 	'staminaOrangeDelay' = @{ ok = (Setting 'staminaPz') -eq 'true'; text = "1 minute per $(Setting 'staminaOrangeDelay') minutes" }

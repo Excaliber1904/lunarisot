@@ -1,6 +1,6 @@
 # Tests of our own tools that need no server (client chat 3, 2026-10-07; CLAUDE.md 4: every test in a runner).
 #   powershell -ExecutionPolicy Bypass -File deploy\tests\tools-suite.ps1
-# Each test is a PHP script that prints PASS and FAIL lines and exits 1 on a failure.
+# Each test is a PHP script (or a .ps1 check) that prints PASS and FAIL lines and exits 1 on a failure.
 $ErrorActionPreference = 'Stop'
 $R = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $php = "$R\tools\php\php.exe"
@@ -129,11 +129,18 @@ $tests = @(
 	# the daily boosts' writing tests stop before any read or write on a database other than server 2's (they write the
 	# day's boosted pair and reset every boss cooldown; LuaJIT and stand-ins; R1, 2026-10-15)
 	'deploy\tests\tools_server2_only.php'
+	# deploy/SERVER-INFO.md states the rates and rules really configured (stages.lua, config-settings.lua, loyalty.lua);
+	# the store catalog's mounts, outfits and items exist as sold (mounts.xml, outfits.xml, the 15.11 client); R1,
+	# 2026-10-16: both were in no runner, and the first had gone stale since D78
+	'deploy\tests\server-info-check.ps1'
+	'deploy\tests\store-catalog-check.ps1'
 )
 $failed = 0
 foreach ($t in $tests) {
-	# (no 2>&1 on a native tool: Windows PowerShell would turn its stderr into a stopping error)
-	& $php "$R\$t"
+	# (no 2>&1 on a native tool: Windows PowerShell would turn its stderr into a stopping error; a .ps1 check runs in its
+	# own PowerShell, exit 1 on a failure like the PHP ones)
+	if ($t -like '*.ps1') { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$R\$t" }
+	else { & $php "$R\$t" }
 	if ($LASTEXITCODE -ne 0) { Write-Host "FAIL $t"; $failed++ } else { Write-Host "PASS $t" }
 }
 if ($failed) { Write-Host "tools-suite: $failed failed"; exit 1 }
