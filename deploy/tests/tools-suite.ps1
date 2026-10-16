@@ -97,6 +97,10 @@ $tests = @(
 	# tools/copy-to-overrides.ps1 in a scratch repository: a new file copied, changed and copied again is copied (finding
 	# (142) of P0-F); an override with a line the server copy lacks is still refused (the quality gate chat, 2026-10-15)
 	'deploy\tests\tools_copy_to_overrides.php'
+	# deploy/tests/bot_snapshot.php itself with no database (its PDO line swapped for a stand-in): a column added since
+	# the snapshot is info, not a change; real changes still CHANGED; a snapshot saved before the rule still compares (the
+	# reward wall chat's finding (14); the quality gate chat, 2026-10-15)
+	'deploy\tests\tools_bot_snapshot.php'
 )
 $failed = 0
 foreach ($t in $tests) {
