@@ -78,12 +78,6 @@ deploy/OVERNIGHT-CHAT-PROMPT.md :: owner
 deploy/OVERNIGHT-CHAT-PROMPT.md :: kickoff
 deploy/OVERNIGHT-CHAT-PROMPT.md :: start
 deploy/OVERNIGHT-CHAT-PROMPT.md :: handover
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: model
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: order
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: owner
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: kickoff
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: start
-deploy/PASSWORDS-ARGON2-CHAT-PROMPT.md :: handover
 deploy/SOL-STABILITY-PROMPT.md :: model
 deploy/SOL-STABILITY-PROMPT.md :: owner
 deploy/SOL-STABILITY-PROMPT.md :: kickoff
