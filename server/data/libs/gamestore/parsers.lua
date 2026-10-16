@@ -403,11 +403,21 @@ local function parseBuyStoreOffer(playerId, msg)
 	if table.contains({ GameStore.OfferTypes.OFFER_TYPE_HOUSE, GameStore.OfferTypes.OFFER_TYPE_EXPBOOST, GameStore.OfferTypes.OFFER_TYPE_PREYBONUS, GameStore.OfferTypes.OFFER_TYPE_BLESSINGS, GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS, GameStore.OfferTypes.OFFER_TYPE_INSTANT_REWARD_ACCESS }, offer.type) then
 		insertPlayerTransactionSummary(player, offer)
 	end
+	-- LunarisOT (the Lua fixes chat, 2026-10-16; engine chat M's finding (187), the owner's answer "save right after"):
+	-- the coins leave the account in the database at once, while the goods (the Store inbox's items, a hireling's lamp,
+	-- skill or outfit, the XP boost's count and the summary as player keys) waited in memory for the player's next save,
+	-- and a crash or a failed save before it lost them with the coins gone. The player is saved now, after the last of
+	-- them. (The offers that charge on their own, SHOW_CONFIGURE, are saved too: a step that only asked for their details
+	-- saves nothing new.)
 	if paid then
 		player:recordOfferPaid(offer, paid)
+		player:save()
 		local message = string.format("You have purchased %s for %d coins.", offer.name, paid.price)
 		sendUpdatedStoreBalances(playerId)
 		return addPlayerEvent(sendStorePurchaseSuccessful, 650, playerId, message)
+	end
+	if configure == GameStore.ConfigureOffers.SHOW_CONFIGURE then
+		player:save()
 	end
 
 	player:updateUIExhausted()

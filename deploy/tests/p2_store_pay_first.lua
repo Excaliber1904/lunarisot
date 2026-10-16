@@ -164,6 +164,9 @@ return function(t)
 				getName = function(self)
 					return self.name
 				end,
+				save = function() -- (the Lua fixes chat, 2026-10-16: a paid rename saves the hireling's row, finding (187))
+					return true
+				end,
 			},
 		})
 	end

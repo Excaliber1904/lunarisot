@@ -416,6 +416,17 @@ local function processHirelingPurchase(player, offer, productType, hirelingName,
 	end
 end
 
+-- LunarisOT (the Lua fixes chat, 2026-10-16; engine chat M's finding (187)): a paid change to a hireling goes to the
+-- database right away: its row (Hireling:save, the whole row from memory, where the hireling lives) and the player
+-- (the lamp's words). Hireling:save answers false when the database refused it: then SaveHirelings tries again (at the
+-- shutdown, /save and /reload), and the log says so.
+local function saveHirelingChange(player, hireling)
+	if not hireling:save() then
+		logger.error("[GameStore] the paid change to hireling {} (id {}) of {} could not be saved yet; SaveHirelings tries again (the shutdown, /save, /reload)", hireling:getName(), hireling:getId(), player:getName())
+	end
+	player:save()
+end
+
 -- Hireling Helpers
 local function HandleHirelingNameChange(playerId, offer, newHirelingName)
 	local player = Player(playerId)
@@ -450,6 +461,9 @@ local function HandleHirelingNameChange(playerId, offer, newHirelingName)
 		if lamp then
 			lamp:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "This mysterious lamp summons your very own personal hireling.\nThis item cannot be traded.\nThis magic lamp is the home of " .. hireling:getName() .. ".")
 		end
+		-- LunarisOT (the Lua fixes chat, 2026-10-16; finding (187)): paid in the database, so the new name goes there now
+		-- (the hireling's row, and the lamp's words with the player), not at the next hireling save
+		saveHirelingChange(playerInFunction, hireling)
 		logger.debug("{} has been renamed to {}", oldName, hireling.name)
 		sendUpdatedStoreBalances(playerIdInFunction)
 	end
@@ -522,6 +536,7 @@ local function HandleHirelingSexChange(playerId, offer)
 
 		hireling.sex = changeTo
 		hireling.looktype = lookType
+		saveHirelingChange(playerInFunction, hireling) -- (LunarisOT, finding (187): paid, so saved now)
 
 		logger.debug("{} sex was changed to {}", hireling:getName(), sexString)
 		sendUpdatedStoreBalances(playerIdInFunction)

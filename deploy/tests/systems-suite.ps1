@@ -78,6 +78,14 @@ $tests = @(
 	@{ Name = 'p2_store_balance_window'; Bots = 1; Seconds = 20 },
 	# (r3 tests the Store's failure paths, which log on purpose: a give-back the database refused, a hireling's lamp that
 	# can't be delivered; its header says so, and it checks the lines' words)
+	# (the Lua fixes chat, 2026-10-16, finding (187): the Store saves the player right after a purchase; its S2 makes that
+	# save fail on purpose with a test trigger on Bot Tester 1's row, so the save's failure lines are expected)
+	@{ Name = 'lf_store_save'; Bots = 1; Seconds = 30; Allowed = @(
+			'Query: UPDATE `players` SET `name` = ''Bot Tester 1''',
+			'MySQL error \[1114\]: lunaris lf187 test: the table is full',
+			'\[DBTransaction::executeWithinTransaction\] Error occurred during transaction, error: \[IOLoginData::savePlayerGuard\] - Failed to save player first: Bot Tester 1',
+			'\[IOLoginData::savePlayer\] Error occurred saving player',
+			'Failed to save player Bot Tester 1\.') },
 	@{ Name = 'p2_store_r3'; Bots = 1; Seconds = 30; Allowed = @(
 			'\[GameStore\] could not give back \d+ coins and \d+ transferable coins to account \d+ \(Bot Tester 1\): add them by hand',
 			'\[GameStore\] a purchase of Bot Tester 1 \(account \d+\) took \d+ coins and could not give them back: add them by hand',
