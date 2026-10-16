@@ -51,11 +51,39 @@ end
 
 option:register()
 
+-- (the second quality backlog chat, 2026-10-15; finding (7), lesson L70: a Lua error in a login or logout event refuses
+-- that login or logout, CreatureEvents::playerLogin and playerLogout; so the library is looked up when the event runs
+-- and called under pcall, and each distinct failure is logged once a start or reload (at most 20), with what was
+-- left undone)
+local loggedErrors, loggedCount = {}, 0
+
+local function guardedCall(player, undone, fn, ...)
+	local ok, result = false, "its library is not loaded"
+	if type(fn) == "function" then
+		ok, result = pcall(fn, ...)
+	end
+	local text = undone .. ": " .. tostring(result)
+	if not ok and not loggedErrors[text] and loggedCount <= 20 then
+		loggedErrors[text] = true
+		loggedCount = loggedCount + 1
+		if loggedCount > 20 then
+			logger.error("[LunarisAutoLoot] more errors of these events are not logged until the next start or reload")
+		else
+			logger.error("[LunarisAutoLoot] {} for {}: {} (each distinct error is logged once until the next start or reload)", undone, player:getName(), tostring(result))
+		end
+	end
+	return ok, result
+end
+
+local function forgetLastChange(player)
+	LunarisAutoLoot.lastChange[player:getGuid()] = nil
+end
+
 local login = CreatureEvent("LunarisAutoLootOptionLogin")
 
 function login.onLogin(player)
 	player:registerEvent("LunarisAutoLootOption")
-	LunarisAutoLoot.sendTo(player)
+	guardedCall(player, "the client's Auto Loot option was not sent", LunarisAutoLoot and LunarisAutoLoot.sendTo, player)
 	return true
 end
 
@@ -64,7 +92,7 @@ login:register()
 local logout = CreatureEvent("LunarisAutoLootOptionLogout")
 
 function logout.onLogout(player)
-	LunarisAutoLoot.lastChange[player:getGuid()] = nil
+	guardedCall(player, "the last Auto Loot change was not forgotten at the logout", forgetLastChange, player)
 	return true
 end
 

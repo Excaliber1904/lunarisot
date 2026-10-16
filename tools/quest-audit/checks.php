@@ -214,7 +214,7 @@ const QA_FINDING = [
     'qlmsg' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)"',
     'talk' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)" (1)', // A5's reviews: own code without a talk check
     'alias' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)" (4)', // aliases made before their answers
-    'login' => 'LAUNCH-PLAN "Findings (P0-G2 Upper Roshamuul ...)" (121)', // a login event that calls its library straight (L70)
+    'login' => 'LAUNCH-PLAN "Findings (P0-G2 Upper Roshamuul ...)" (121), "Findings (the quality backlog chat, 2026-10-15)" (7)', // a login or logout event that calls its library straight (L70)
 ];
 
 function qaRowsPointer(array $rows): string {
@@ -1298,25 +1298,54 @@ const QA_ENGINE_ROOTS = ['Game', 'Player', 'Creature', 'Monster', 'Npc', 'Item',
     'GlobalEvent', 'MoveEvent', 'Action', 'TalkAction', 'Weapon', 'Raid', 'Mount', 'Familiar', 'Bosstiary', 'Imbuement', 'Loot',
     'Shop', 'Account', 'Achievements', 'Graphics', 'Spdlog'];
 
+// (Widened by the second quality backlog chat, 2026-10-15; finding (7) and its adversarial review: every script folder,
+// not only the quests'; the logout events too, since a Lua error in one refuses the logout the same way
+// (CreatureEvents::playerLogout, called by ProtocolGame::logout and the ping timeout's kick; their keys end in
+// " (logout)"); `x.onLogin = function` as well as `function x.onLogin`; every straight use of a function, not only its
+// first: a field read, an index (`Lib[...]`) or a call (`Lib(...)`, `Fn(...)`) on a capitalised global of ours; a call
+// right after `Lib and` (`Lib and Lib.f(player)`) is straight too, only the lookup is fine, as is a lookup after a nil guard
+// (`if Lib then Lib[id] = nil end`). The bodies of functions made
+// inside the event (an addEvent's closure runs later, in a timer) are left out. Not seen: methods our libraries add to
+// Canary's classes (`player:checkVipOnLogin()`), and a global taken into a local (`local MH = MoonHunts`).)
 function qaCheckLoginGuard(array $D, array &$P): void {
     foreach ($D['src'] as $p => $src) {
-        if (!str_starts_with($p, 'data-otservbr-global/scripts/quests/') || !preg_match('/[.:]onLogin\s*\(/', $src)) continue;
+        if (!(str_starts_with($p, 'data/scripts/') || str_starts_with($p, 'data-otservbr-global/scripts/')) || !preg_match('/[.:]onLog(?:in|out)\b/', $src)) continue;
         preg_match_all('/^\s*local\s+(?:function\s+)?([A-Za-z_]\w*)/m', $src, $lm);
         $locals = array_flip($lm[1]);
-        if (!preg_match_all('/\bfunction\s+[\w.:]+[.:]onLogin\s*\(/', $src, $fm, PREG_OFFSET_CAPTURE)) continue;
-        foreach ($fm[0] as [$head, $at]) {
+        if (!preg_match_all('/\bfunction\s+[\w.:]+[.:]onLog(in|out)\s*\(|[\w.:]+[.:]onLog(in|out)\s*=\s*(function)\s*\(/', $src, $fm, PREG_OFFSET_CAPTURE)) continue;
+        foreach ($fm[0] as $k => [$head, $at]) {
+            $kind = ($fm[1][$k][0] ?? '') !== '' && $fm[1][$k][1] >= 0 ? $fm[1][$k][0] : $fm[2][$k][0];
+            $event = $kind === 'in' ? 'login' : 'logout';
+            if (($fm[3][$k][1] ?? -1) >= 0) $at = $fm[3][$k][1]; // (`x.onLogin = function`: the body starts at its `function`)
             $body = qaFunctionBody($src, $at);
-            // (the strings out: a word in a message is no call)
-            $code = preg_replace(['/"(?:\\\\.|[^"\\\\])*"/', "/'(?:\\\\.|[^'\\\\])*'/"], '""', $body);
-            if (!preg_match_all('/(?<![\w.:])([A-Z]\w*)((?:[.:]\w+)+)/', $code, $cm, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) continue;
+            // (the strings out: a word in a message is no call; then the functions made inside, blanked to keep offsets)
+            $code = preg_replace_callback(['/"(?:\\\\.|[^"\\\\])*"/', "/'(?:\\\\.|[^'\\\\])*'/"], fn($m) => str_repeat(' ', strlen($m[0])), $body);
+            $first = true;
+            foreach (qaLuaTokens($code) as [$w, $o]) {
+                if ($w !== 'function') continue;
+                if ($first) { $first = false; continue; }
+                if (trim(substr($code, $o, 1)) === '') continue; // (already blanked)
+                $inner = qaFunctionBody($code, $o);
+                $code = substr_replace($code, preg_replace('/[^\n]/', ' ', $inner), $o, strlen($inner));
+            }
+            if (!preg_match_all('/(?<![\w.:])([A-Z]\w*)((?:[.:]\w+)+|\s*\[|\s*\()/', $code, $cm, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) continue;
+            $seen = [];
             foreach ($cm as $c) {
                 $root = $c[1][0];
                 if (in_array($root, QA_ENGINE_ROOTS, true) || isset($locals[$root])) continue;
-                if (preg_match('/\b' . preg_quote($root, '/') . '\s+and\s+$/', substr($code, 0, $c[0][1]))) continue;
-                $use = $root . $c[2][0];
+                $end = $c[0][1] + strlen($c[0][0]);
+                $tail = trim($c[2][0]);
+                $called = $tail === '(' || preg_match('/^\s*[(:{"\']/', substr($code, $end, 8));
+                $before = substr($code, 0, $c[0][1]);
+                if (!$called && preg_match('/\b' . preg_quote($root, '/') . '\s+and\s+$/', $before)) continue;
+                // (a lookup after a nil guard, `if Lib then ... Lib[id] = nil`, cannot throw; a call can)
+                if (!$called && preg_match('/\bif\s+(?:not\s+)?' . preg_quote($root, '/') . '\b/', $before)) continue;
+                if ($tail === '(' && preg_match('/\bfunction\s+$/', substr($code, 0, $c[0][1]))) continue;
+                $use = $root . ($tail === '(' || $tail === '[' ? $tail : $c[2][0]);
+                if (isset($seen[$use])) continue;
+                $seen[$use] = true;
                 $line = qaLine($src, $at + $c[0][1]);
-                qaAdd($P, 'pitfall-login-unguarded', "$p | $use", "line $line: the login event uses $use straight: a Lua error there refuses every login; look the library up when the event runs and call it under pcall (lesson L70)", qaFilePointer($D, $p) ?? QA_FINDING['login']);
-                break;
+                qaAdd($P, 'pitfall-login-unguarded', "$p | $use" . ($event === 'logout' ? ' (logout)' : ''), "line $line: the $event event uses $use straight: a Lua error there refuses every $event; look the library up when the event runs and call it under pcall (lesson L70)", qaFilePointer($D, $p) ?? QA_FINDING['login']);
             }
         }
     }

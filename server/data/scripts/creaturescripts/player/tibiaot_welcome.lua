@@ -158,13 +158,36 @@ local welcome = CreatureEvent("TibiaOTWelcome")
 -- starts its own); each entry goes when its timer runs
 local welcomeEvents = {}
 
-function welcome.onLogin(player)
+-- (the second quality backlog chat, 2026-10-15; finding (7), lesson L70: a Lua error in any login event refuses the
+-- login, CreatureEvents::playerLogin; so the welcome's login runs under pcall, with TibiaOTWelcome looked up when it
+-- runs, and each distinct failure is logged once a start or reload (at most 20), with what was left undone)
+local loggedErrors, loggedCount = {}, 0
+
+local function guardedCall(player, undone, fn, ...)
+	local ok, result = false, "its library is not loaded"
+	if type(fn) == "function" then
+		ok, result = pcall(fn, ...)
+	end
+	local text = undone .. ": " .. tostring(result)
+	if not ok and not loggedErrors[text] and loggedCount <= 20 then
+		loggedErrors[text] = true
+		loggedCount = loggedCount + 1
+		if loggedCount > 20 then
+			logger.error("[TibiaOTWelcome] more errors of these events are not logged until the next start or reload")
+		else
+			logger.error("[TibiaOTWelcome] {} for {}: {} (each distinct error is logged once until the next start or reload)", undone, player:getName(), tostring(result))
+		end
+	end
+	return ok, result
+end
+
+local function welcomeAtLogin(player)
 	if player:getGroup():getAccess() then
-		return true
+		return
 	end
 	local first = player:getLastLoginSaved() == 0
 	if not first and not TibiaOTWelcome.pending(player) then
-		return true
+		return
 	end
 	if first then
 		player:kv():scoped(TibiaOTWelcome.KV_SCOPE):set("pending", true)
@@ -188,6 +211,19 @@ function welcome.onLogin(player)
 			TibiaOTWelcome.finish(p)
 		end
 	end, 1000, playerId)
+end
+
+-- the outfit window when the welcome failed at a first login (login.lua leaves it to the welcome then)
+local function outfitWindowInstead(player)
+	if player:getLastLoginSaved() == 0 and not player:getGroup():getAccess() then
+		player:sendOutfitWindow()
+	end
+end
+
+function welcome.onLogin(player)
+	if not guardedCall(player, "the welcome was not shown", welcomeAtLogin, player) then
+		guardedCall(player, "the outfit window was not opened instead of the welcome", outfitWindowInstead, player)
+	end
 	return true
 end
 

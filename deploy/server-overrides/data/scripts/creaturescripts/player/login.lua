@@ -4,6 +4,40 @@ end
 
 local playerLoginGlobal = CreatureEvent("PlayerLoginGlobal")
 
+-- LunarisOT (the second quality backlog chat, 2026-10-15; finding (7), lesson L70): a Lua error in any login event
+-- refuses the login (CreatureEvents::playerLogin), so the parts below that call our systems (the welcome, the events
+-- calendar, free premium, VIP, Founder packs, the Store inbox, the experience display, the daily reward, loyalty) look
+-- them up when the login runs and call them under pcall; each distinct failure is logged once a start or reload (at
+-- most 20, then one line that more are not logged), with what was left undone. Canary's own helpers of
+-- data/libs/functions (loaded before any script) are called as before.
+local loggedErrors, loggedCount = {}, 0
+
+local function logLoginError(player, undone, err)
+	local text = undone .. ": " .. tostring(err)
+	if loggedErrors[text] or loggedCount > 20 then
+		return
+	end
+	loggedErrors[text] = true
+	loggedCount = loggedCount + 1
+	if loggedCount > 20 then
+		logger.error("[PlayerLoginGlobal] more errors of this login event are not logged until the next start or reload")
+	else
+		logger.error("[PlayerLoginGlobal] {} for {}: {} (each distinct error is logged once until the next start or reload)", undone, player:getName(), tostring(err))
+	end
+end
+
+-- calls fn(...) under pcall; a missing fn (its library not loaded) fails too. Returns ok and fn's first result
+local function guardedCall(player, undone, fn, ...)
+	local ok, result = false, "its library is not loaded"
+	if type(fn) == "function" then
+		ok, result = pcall(fn, ...)
+	end
+	if not ok then
+		logLoginError(player, undone, result)
+	end
+	return ok, result
+end
+
 function playerLoginGlobal.onLogin(player)
 	-- Welcome
 	local loginStr
@@ -11,8 +45,13 @@ function playerLoginGlobal.onLogin(player)
 		loginStr = "Please choose your outfit."
 		-- TibiaOT: a player's first login opens our welcome first and Customise Character when it is closed
 		-- (tibiaot_welcome.lua); a staff character, which gets no welcome, gets the outfit window here, as before (and
-		-- so does everyone when the welcome's script is not loaded, or an older one is)
-		if not (TibiaOTWelcome and TibiaOTWelcome.takesOutfitWindow and TibiaOTWelcome.takesOutfitWindow(player)) then
+		-- so does everyone when the welcome's script is not loaded, or an older one is, or its question fails)
+		local takesOutfitWindow = TibiaOTWelcome and TibiaOTWelcome.takesOutfitWindow
+		local asked, welcomeTakesIt = false, false
+		if type(takesOutfitWindow) == "function" then
+			asked, welcomeTakesIt = guardedCall(player, "the welcome's outfit question failed (the outfit window opens at once)", takesOutfitWindow, player)
+		end
+		if not (asked and welcomeTakesIt) then
 			player:sendOutfitWindow()
 		end
 		local startStreakLevel = configManager.getNumber(configKeys.START_STREAK_LEVEL)
@@ -50,7 +89,10 @@ function playerLoginGlobal.onLogin(player)
 
 	-- TibiaOT: one line per event on now, from the calendar (name, what it does, until when; talkactions/player/events.lua).
 	-- Canary's generic "Event! Exp Rate is increased" lines stay only as a fallback when the calendar cannot be read.
-	local eventLines = TibiaOTEventsLoginLines and TibiaOTEventsLoginLines() or {}
+	local eventLinesRead, eventLines = guardedCall(player, "the events calendar's lines were not sent (Canary's own lines instead)", TibiaOTEventsLoginLines)
+	if not eventLinesRead or type(eventLines) ~= "table" then
+		eventLines = {}
+	end
 	for _, line in ipairs(eventLines) do
 		player:sendTextMessage(MESSAGE_BOOSTED_CREATURE, line)
 	end
@@ -97,14 +139,16 @@ function playerLoginGlobal.onLogin(player)
 
 	-- TibiaOT: a year of free premium on the account (so the client shows it) and LunarisOT VIP, which is kept apart
 	-- from premium (data/libs/systems/vip.lua). Before the exp display, which includes the VIP bonus.
-	player:keepFreePremium()
-	player:checkVipOnLogin()
-	player:checkFounderOnLogin() -- TibiaOT: Founder packs bought on the website (data/libs/systems/founder.lua)
-	player:syncStoreInboxCapacity() -- TibiaOT: the Store inbox weighs nothing (data/libs/functions/player.lua)
+	guardedCall(player, "the free premium was not topped up", player.keepFreePremium, player)
+	guardedCall(player, "the VIP status was not checked (the minute's VIP sync does it)", player.checkVipOnLogin, player)
+	-- TibiaOT: Founder packs bought on the website (data/libs/systems/founder.lua)
+	guardedCall(player, "the Founder packs were not checked (what was not delivered comes at the next login)", player.checkFounderOnLogin, player)
+	-- TibiaOT: the Store inbox weighs nothing (data/libs/functions/player.lua)
+	guardedCall(player, "the Store inbox's capacity was not set", player.syncStoreInboxCapacity, player)
 
 	-- Send Client Exp Display (TibiaOT: shared with the level-up update, rounded; stages may be decimals)
-	local vipBonusExp = player:updateBaseXpGain()
-	if vipBonusExp > 0 then
+	local xpShown, vipBonusExp = guardedCall(player, "the experience rate was not sent to the client", player.updateBaseXpGain, player)
+	if xpShown and (tonumber(vipBonusExp) or 0) > 0 then
 		player:sendTextMessage(MESSAGE_BOOSTED_CREATURE, string.format("Your base experience rate includes the VIP bonus of %d%%.", vipBonusExp))
 	end
 
@@ -134,7 +178,8 @@ function playerLoginGlobal.onLogin(player)
 	_G.NextUseStaminaTime[playerId] = 1
 	_G.NextUseXpStamina[playerId] = 1
 	_G.NextUseConcoctionTime[playerId] = 1
-	DailyReward.init(playerId)
+	-- (LunarisOT: the daily reward's jokers and expiries are ours, D98; under pcall, see above)
+	guardedCall(player, "the daily reward was not set up (its jokers, icon and bonuses)", DailyReward and DailyReward.init, playerId)
 
 	local stats = player:inBossFight()
 	if stats then
@@ -142,7 +187,8 @@ function playerLoginGlobal.onLogin(player)
 	end
 
 	-- Remove Boss Time
-	if GetDailyRewardLastServerSave() >= player:getLastLoginSaved() then
+	local lastSaveRead, lastSave = guardedCall(player, "the boss cooldowns' reset was not checked", GetDailyRewardLastServerSave)
+	if lastSaveRead and (tonumber(lastSave) or 0) >= player:getLastLoginSaved() then
 		player:setRemoveBossTime(1)
 	end
 
@@ -154,11 +200,14 @@ function playerLoginGlobal.onLogin(player)
 		player:setOutfit(playerOutfit)
 	end
 
-	player:initializeLoyaltySystem()
+	guardedCall(player, "the loyalty title and bonus were not set", player.initializeLoyaltySystem, player)
 	player:registerEvent("PlayerDeath")
 	player:registerEvent("DropLoot")
 	player:registerEvent("BossParticipation")
 	player:registerEvent("UpdatePlayerOnAdvancedLevel")
+
+	-- (LunarisOT: the tracker's delays as data/libs/functions/quests.lua sets them, or its defaults when it did not load)
+	local trackerConfig = QuestTrackerServerConfig or {}
 
 	-- Load the server-side quest tracker after the client has finished entering the game.
 	-- The tracker is persisted in player KV and no longer depends only on client cache.
@@ -175,7 +224,7 @@ function playerLoginGlobal.onLogin(player)
 		if loginPlayer.updateQuestTrackerKnownQuests then
 			loginPlayer:updateQuestTrackerKnownQuests(false)
 		end
-	end, QuestTrackerServerConfig.loginLoadDelay, playerId)
+	end, trackerConfig.loginLoadDelay or 500, playerId)
 
 	-- Safety fallback: keep a short window where empty client cache packets
 	-- cannot wipe the server-side tracker loaded from KV.
@@ -187,7 +236,7 @@ function playerLoginGlobal.onLogin(player)
 		if loginPlayer.finishQuestTrackerInitialSync then
 			loginPlayer:finishQuestTrackerInitialSync()
 		end
-	end, QuestTrackerServerConfig.initialSyncWindow, playerId)
+	end, trackerConfig.initialSyncWindow or 3000, playerId)
 
 	-- LunarisOT (P0-B, 2026-10-05, D-WM1): Canary gave every monk the basic-attack bonus of ten shrines here; as in 15.11
 	-- it is what the monk's Way of the Monk shrines gave (data-otservbr-global/scripts/quests/the_way_of_the_monk/login.lua)

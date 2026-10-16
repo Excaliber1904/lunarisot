@@ -75,6 +75,8 @@ $standalone = @(
 	@{ Name = 'qb_field_decay'; File = 'qb_field_decay.php' },
 	@{ Name = 'qb_bounded_tables'; File = 'qb_bounded_tables.php' },
 	@{ Name = 'qb_decay_to_overlap'; File = 'qb_decay_to_overlap.php' },
+	# (the second quality backlog chat, 2026-10-15: login and logout events outside the quests, finding (7))
+	@{ Name = 'qb2_login_guards'; File = 'qb2_login_guards.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {

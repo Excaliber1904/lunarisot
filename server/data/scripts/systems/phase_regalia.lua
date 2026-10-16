@@ -2,15 +2,35 @@
 -- data/libs/systems/phase_regalia.lua (deploy/quests/phase-regalia.md); here only the registrations. Each hook leaves at
 -- once for a player who wears no piece (one table lookup).
 
+-- never in the way of a login or a logout (a false, or a Lua error, refuses it): the library is looked up when the
+-- event runs and called under pcall, and each distinct failure is logged once a start or reload (at most 20), with what
+-- was left undone (the second quality backlog chat, 2026-10-15; finding (7), lesson L70:
+-- `pcall(PhaseRegalia.refresh, ...)` read the library before pcall, and the logout had no guard)
+local loggedErrors, loggedCount = {}, 0
+
+local function guardedCall(player, undone, fn, ...)
+	local ok, result = false, "its library is not loaded"
+	if type(fn) == "function" then
+		ok, result = pcall(fn, ...)
+	end
+	local text = undone .. ": " .. tostring(result)
+	if not ok and not loggedErrors[text] and loggedCount <= 20 then
+		loggedErrors[text] = true
+		loggedCount = loggedCount + 1
+		if loggedCount > 20 then
+			logger.error("[PhaseRegalia] more errors of these events are not logged until the next start or reload")
+		else
+			logger.error("[PhaseRegalia] {} for {}: {} (each distinct error is logged once until the next start or reload)", undone, player:getName(), tostring(result))
+		end
+	end
+	return ok, result
+end
+
 local login = CreatureEvent("PhaseRegaliaLogin")
 
 function login.onLogin(player)
 	player:registerEvent("PhaseRegaliaAdvance")
-	-- never in the way of a login: an error here is logged, and the login goes on (a false would remove the player)
-	local ok, err = pcall(PhaseRegalia.refresh, player, true)
-	if not ok then
-		logger.error("[PhaseRegalia] the login refresh of {} failed: {}", player:getName(), tostring(err))
-	end
+	guardedCall(player, "the worn pieces' perks were not refreshed at the login", PhaseRegalia and PhaseRegalia.refresh, player, true)
 	return true
 end
 
@@ -19,7 +39,7 @@ login:register()
 local logout = CreatureEvent("PhaseRegaliaLogout")
 
 function logout.onLogout(player)
-	PhaseRegalia.onLogout(player)
+	guardedCall(player, "the wearer's entry was not cleared at the logout", PhaseRegalia and PhaseRegalia.onLogout, player)
 	return true
 end
 
