@@ -78,7 +78,9 @@ check($in, "a bot logs in with the server's key" . ($in ? '' : ': ' . $a->refusa
 if ($in) {
 	// 2. what a recorded login shows: nothing with the OTServ key, everything with ours
 	openssl_private_decrypt((string)$a->lastRsaCipher, $withOt, $otKey, OPENSSL_NO_PADDING);
-	check(is_string($withOt) && substr($withOt, 1, 16) !== substr((string)$a->lastRsaPlain, 1, 16), 'the recorded login block does not decrypt with the OTServ key (the XTEA key and the session stay hidden)');
+	// (R1, 2026-10-16: with no padding OpenSSL refuses a block whose number is larger than the OTServ key's modulus;
+	// that refusal is a pass too, and the check counted it as a failure: our modulus is larger, so about one login in five)
+	check(!is_string($withOt) || substr($withOt, 1, 16) !== substr((string)$a->lastRsaPlain, 1, 16), 'the recorded login block does not decrypt with the OTServ key (the XTEA key and the session stay hidden)');
 	$ourPrivate = openssl_pkey_get_private((string)@file_get_contents("$root/server/key.pem"));
 	$withOurs = null;
 	if ($ourPrivate) {
@@ -115,8 +117,15 @@ if ($in) {
 	check($alive, 'the bot stays connected (f01: no disconnect before the login is checked)' . $why);
 
 	// 4. f03: the refused login in Canary's log: the address and a short key, never the e-mail or the password
-	usleep(300000);
-	$text = $newLog();
+	// (R1, 2026-10-16: the line waited for, up to 3 s, instead of one read after 0.3 s; in one of about 18 runs that night
+	// it never came at all, cause not found: finding (4) of "Findings (R1, the beta readiness chat, 2026-10-16)")
+	for ($i = 0; $i < 10; $i++) {
+		usleep(300000);
+		$text = $newLog();
+		if (str_contains($text, "Couldn't load account (login from IP [127.0.0.1], key ")) {
+			break;
+		}
+	}
 	check(!str_contains($text, 'intruder@lunarisot.invalid') && !str_contains($text, 'not-the-password'), "Canary's log holds neither the e-mail nor the password of the refused login (f03)");
 	check(str_contains($text, "Couldn't load account (login from IP [127.0.0.1], key "), 'Canary logs the refused login by address and a short key (f03)');
 	if ($alive) {

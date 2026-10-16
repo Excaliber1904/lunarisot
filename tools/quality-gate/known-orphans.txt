@@ -11,7 +11,6 @@ a5_staff_commands.lua | test
 a6_transfer_names.lua | test
 bb0_load_lines.lua | test
 bots_home.lua | test
-branding-check.ps1 | test
 bs1_raceless_cooldown.lua | test
 cmd1_bless.lua | test
 cmd2_bank_answers.lua | test
@@ -22,7 +21,6 @@ d3_livestream.lua | test
 d3_livestream.ps1 | test
 dj_n3_efreet.lua | test
 dj_n3_marid.lua | test
-gamekey-check.php | test
 hor_wings.lua | test
 j01_transaction_lock.lua | test
 j03_bestiary_classes.lua | test
@@ -43,7 +41,6 @@ j04_resting_status.lua | test
 j04_resting_status.ps1 | test
 j04_resting_status_check.php | test
 lib_party_participants.lua | helper
-login-premium-check.ps1 | test
 looks1_npcs.lua | test
 looks2_npcs.lua | test
 looks3_npc_items.lua | test
@@ -152,14 +149,12 @@ p3_double_xp.lua | test
 p3_economy_command.lua | test
 p3_economy_snapshot.lua | test
 p3_economy_transfers.lua | test
-p3_event_calendar.ps1 | test
 p3_events_active.lua | test
 p3_events_active.ps1 | test
 p3_events_cmd.lua | test
 p3_full_moon.lua | test
 p3_gm_digest.lua | test
 p3_hof_record.lua | test
-p3_login_screen.php | test
 p3_moon_hunts.lua | test
 p3_moon_hunts_gm.lua | test
 p3_moon_hunts_npc.lua | test
@@ -194,7 +189,6 @@ pr12_bow_shot.ps1 | test
 pr12_tester.php | test
 pr9_trade.lua | test
 pr9_trade.ps1 | test
-premium-display-check.ps1 | test
 q0_custom_map.lua | test
 q1001_ferumbras_elements.lua | test
 q1002_dark_trails_rooms.lua | test

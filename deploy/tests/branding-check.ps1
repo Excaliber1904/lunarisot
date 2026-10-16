@@ -47,7 +47,10 @@ Check ($page.Content -match "<title>[^<]*$([regex]::Escape($name))[^<]*</title>"
 Check ($page.Content -notmatch 'TibiaOT|OTServBR') "website home page has no 'TibiaOT'/'OTServBR' text"
 $downloads = Invoke-WebRequest -UseBasicParsing 'http://localhost:8080/downloads'
 # the theme writes links from the site root (MyAAC's <base href>): "files/..." as well as "/files/..."
-Check ($downloads.Content -match ('["/]files/' + [regex]::Escape($name) + '-client\.zip')) "Downloads page links files/$name-client.zip"
+# (R1, 2026-10-16: D104, e2c18a19: the Lunaris Client's zip is the only client offered; the check asked for the Standard
+# Client's "<name>-client.zip", which the page never lists since)
+Check ($downloads.Content -match '["/]files/LunarisClient-[\d.]+-windows\.zip') "Downloads page links the Lunaris Client (files/LunarisClient-<version>-windows.zip)"
+Check ($downloads.Content -notmatch ('["/]files/' + [regex]::Escape($name) + '-client\.zip')) "Downloads page does not link the Standard Client's files/$name-client.zip (D104)"
 Check (Test-Path "$R\website\files\$name-client.zip") "local client zip website\files\$name-client.zip exists"
 
 # Game login with that character (checks the game server accepts logins after the rename). The password goes in over
