@@ -1,5 +1,5 @@
 # The quality gate's baseline for its check "luacheck" (tools/quality-gate/gate.php): today's warnings, one key a line
-# (the file, the code, the line's text). Written by: scripts\quality-gate.ps1 -All -WriteBaseline (2026-10-15 21:25).
+# (the file, the code, the line's text). Written by: scripts\quality-gate.ps1 -All -WriteBaseline (2026-10-15 22:15).
 # A warning in here is known; a new one fails the gate. It only shrinks: a fixed warning is reported "gone";
 # write the baseline again in the fix's commit. Never add a line by hand to let a new warning through.
 deploy/server-overrides/data-otservbr-global/lib/quests/dangerous_depths.lua :: W211 :: local ending, why = DD.finishTask(player, task)
@@ -796,18 +796,6 @@ deploy/server-overrides/data/scripts/actions/items/potions.lua :: W113 :: berser
 deploy/server-overrides/data/scripts/actions/items/potions.lua :: W113 :: bullseye:setParameter(CONDITION_PARAM_SUBID, JeanPierreDistance)
 deploy/server-overrides/data/scripts/actions/items/potions.lua :: W113 :: mastermind:setParameter(CONDITION_PARAM_SUBID, JeanPierreMagicLevel)
 deploy/server-overrides/data/scripts/creaturescripts/monster/boss_lever_death.lua :: W432 :: onDeathForDamagingPlayers(creature, function(creature, player)
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: checkAndUpdateGuildWarScore(warId, playerGuildId, killerGuildId, player:getName(), killerName, mostDamageName)
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: endGuildWarIfLimitReached(guild1Kills, guild2Kills, fragsLimit, warId, killerGuild, targetGuild)
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: local killerGuild = killer:getGuild()
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: local targetGuild = player:getGuild()
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: local warId = checkForGuildWar(playerGuildId, killerGuildId)
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: recordGuildWarKill(killer, player, killerGuildId, playerGuildId, warId)
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W113 :: updateGuildWarScore(killerGuild, targetGuild, playerName, killerName, guild1Kills, guild2Kills, fragsLimit)
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W211 :: local function checkAndUpdateGuildWarScore(warId, targetGuildId, killerGuildId, playerName, killerName, mostDamageName)
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W211 :: local function checkForGuildWar(targetGuildId, killerGuildId)
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W211 :: local function endGuildWarIfLimitReached(guild1Kills, guild2Kills, fragsLimit, warId, killerGuild, targetGuild)
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W211 :: local function recordGuildWarKill(killer, player, killerGuildId, targetGuildId, warId)
-deploy/server-overrides/data/scripts/creaturescripts/player/death.lua :: W211 :: local function updateGuildWarScore(killerGuild, targetGuild, playerName, killerName, guild1Kills, guild2Kills, fragsLimit)
 deploy/server-overrides/data/scripts/creaturescripts/player/login.lua :: W431 :: addEvent(function(playerId)
 deploy/server-overrides/data/scripts/creaturescripts/player/login.lua :: W431 :: addEvent(function(playerId)
 deploy/server-overrides/data/scripts/globalevents/global_server_save.lua :: W113 :: Webhook.sendMessage("Server save", message, WEBHOOK_COLOR_WARNING)

@@ -134,6 +134,12 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 For a datapack file, restore both copies (`server/` and `deploy/server-overrides/`), and remember that a running server
 keeps the old code until it reloads.
 
+A tool other chats run (`run.ps1`, the suites, `/test`, `bot_snapshot.php`, `copy-to-overrides.ps1`, the gate) is
+different: the working tree's file is live for every chat the moment it is saved. Change it in a scratch copy, run its
+test on the copy through the test's path override (`QG_RUN_PS1`, `QG_SNAPSHOT_SCRIPT`, ...), run the old version from a
+copy too (never a checkout over the shared file), and write it into the working tree only at its announced commit
+(L83). A mutation check breaks a copy, never the shared file.
+
 A symptom that depends on a timer's phase (pings, creature thinks, saves, respawns) can pass many runs on the old
 code. Prove such a fix with a test that drives the mechanism itself: send the exact input and read the exact answer,
 as `deploy/tests/ls2_viewer_ping.php` does with a livestream viewer's ping bytes. Clean runs of the symptom prove
