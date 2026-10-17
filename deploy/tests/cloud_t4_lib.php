@@ -5,15 +5,14 @@
 // Each test takes the path of the file it checks (an argument or an environment variable), so it runs on the base
 // copy (`git show <base>:<path>`), on the fix and on main later.
 
-if (!extension_loaded('pdo_sqlite')) {
-	fwrite(STDERR, "these tests need PHP's pdo_sqlite (php.ini: extension=pdo_sqlite)\n");
-	exit(2);
-}
-
 final class CloudT4Db extends PDO
 {
 	public function __construct()
 	{
+		if (!extension_loaded('pdo_sqlite')) {
+			fwrite(STDERR, "this test needs PHP's pdo_sqlite (php.ini: extension=pdo_sqlite)\n");
+			exit(2);
+		}
 		parent::__construct('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
 		$this->sqliteCreateFunction('UNIX_TIMESTAMP', static fn() => time(), 0);
 		$this->sqliteCreateFunction('GREATEST', static fn(...$a) => max($a));
