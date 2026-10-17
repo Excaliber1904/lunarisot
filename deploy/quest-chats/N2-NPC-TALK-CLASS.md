@@ -122,3 +122,12 @@ mark it where it stands (`CLAUDE.md` section 2):
 - `Findings (P0-G Roshamuul repair, quest lane 1, 2026-10-07/08)` (106): 323 NPCs' transcripts sit in s2ward sub-folders (Low).
 - `Findings (P0-F Kilmaresh + Grave Danger, quest lane 2, 2026-10-08 to 2026-10-14)` (111): Gail greets with OTServBR's template; the frayed plants (Low).
 - `Findings (P0-F Kilmaresh + Grave Danger, quest lane 2, 2026-10-08 to 2026-10-14)` (139): Issavi's sheep rule is not checked (Low).
+
+## Added 2026-10-16 by chat G (NPC talk at once)
+
+- **(4) Seven NPC lines still join CipSoft's messages with no transcript to split them by:** the quest audit's
+  `pitfall-joined-parts` (chat G, G2) keeps them in its baseline: `lib/quests/almanac.lua` ("The slip and both
+  pieces..."), `roshamuul_lines.lua` ("Ah, ah! ... I ca..."), `venore_daily_tasks.lua` ("Well, look wh..."),
+  `npc/a_confused_frog.lua`, `bozo.lua` ("Uh, oh! ... I am seeing stars!"), `inigo.lua` (Woblin) and
+  `servant_sentry.lua`. When a transcript shows CipSoft's messages (TibiaWiki's `<NPC>/Transcripts`, s2ward's
+  `data/npcs/text`), split the line into a table of parts and take its baseline row out.

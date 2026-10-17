@@ -105,3 +105,18 @@ aid (the window and/or an optional reveal), and OTServBR's lines that join CipSo
 ```text
 You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/G-NPC-TALK-AT-ONCE.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, messages to the chats it names, the reading list, then my two questions while I'm here), then do parts G1 to G4 in order. I'm needed again at G3 to try the reading aid, and at the end. Check every mapped fact against the code and the sources before you build on it, prove each change with a test that fails on the old code, commit each part with its tests before the next, and agree every server window and shared file with the chats that hold them. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
 ```
+
+
+## After chat G: prompt H, when the owner chooses (added by chat G, 2026-10-16)
+
+At G3 the owner kept today's trade window beside the new NPC dialog window and asked for a prompt for a later max chat
+that builds CipSoft's redesigned trade window "when I choose to have it done". Prompt `H-NPC-TRADE-WINDOW.md`: start it
+only on the owner's word. It builds on chat G's G3 commit (the window module `game_npc_dialog`, `talk-npc-window.diff`,
+the server's window gate). It moves gold and items, so its trades are tested for real on server 2 with the database
+checked before and after, and get an adversarial review before the commit.
+
+**H** (Opus 5.5, max effort):
+
+```text
+You are continuing LunarisOT (local repo C:\Users\svega\TibiaOT). Read deploy/playtest-fixes/H-NPC-TRADE-WINDOW.md in full and follow it exactly: everything below the "---" line is your prompt. Start with its "At the start" section (my open to-dos, ListAgents, the team board and your row, the reading list, then my questions with the pictures while I'm here), then do parts H1 to H4 in order. Check every mapped fact against the code and the sources before you build on it, prove each change with a test that fails on the old build, test every trade for real on a test server with the database checked before and after, get an adversarial review before the commit, and agree every server window and shared file with the chats that hold them. When you finish, tell me the next chats with their model, effort and prompt (CLAUDE.md). Quality over speed.
+```

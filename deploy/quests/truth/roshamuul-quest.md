@@ -194,7 +194,7 @@ hands A Retched Beginning in, "yes" Face Your Fears; "no" gets its answer and an
 stays open (s2ward's transcript: "no", then "yes" still answers). After a hand-in, "fears" offers the task again once the
 3 hours are over: only "again" takes it ("no" ends the offer), and a "yes" after it hands it in at once (as s2ward
 recorded). Kills in the Soul Pit count too (the same creature types carry the death event); no source says whether
-real Tibia counts them. Each retching horror or choking fear counts for
+real Tibia counts them. *2026-10-16 (chat G, L82's sweep B21): contradicted: TibiaWiki's Soulpit says its creatures "do not count towards kill counters or kill statistics". Chat G's finding (6): the quest lanes.* Each retching horror or choking fear counts for
 each player who hurt it (the death event, as the terrorsleeps); the Quest Log's "A Retched Beginning" and "Face Your
 Fears" (59105, 59106) show the count; Ending the Horror (345) with the first hand-in of A Retched Beginning. "mission" ->
 "Oh! You are here to help, help, help?", "help" -> the list of its four tasks (BR).

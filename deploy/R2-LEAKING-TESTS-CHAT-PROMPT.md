@@ -129,3 +129,19 @@ hold `bot_snapshot.php`, weigh this with the owner before you build it:
   on a change; the regressions inherit it;
 - proven by `tools_run_ps1.php` with a stand-in snapshot that reports a change (`QG_SNAPSHOT_SCRIPT`): `run.ps1` must
   fail; changed in a scratch copy and written back at its commit (L83); the time it adds per run measured first.
+
+## Added 2026-10-16 by chat G (NPC talk at once)
+
+Chat G's findings for this chat (`deploy/LAUNCH-PLAN.md` "Findings (chat G: NPC talk at once, 2026-10-16)"):
+
+- **(3) `bot_snapshot.php compare` counts a duplicated row but prints nothing:** a table that is a list is compared with
+  `array_diff`, which treats it as a set, so a third copy of a row (Bot Tester 1's third empty cask after chat G's full
+  quest regression, 2026-10-16) adds 1 to "CHANGED: 7 difference(s)" with only 6 lines printed. Print a row whose count
+  changed (`array_count_values`). A test that fails on today's script first.
+- **(7) `wotm_full`'s Pema "healing" check assumes a bot at full health:** once (server 1, 2026-10-16 21:02, run alone
+  after `af1_start` and `cs1_start`) the bot came in hurt and the check failed. Set the bot's health before the check
+  (and find which test left it hurt).
+- The full quest regression of 2026-10-16 (server 1, 14:34-21:00) left on Bot Tester 1: a third empty cask (33917),
+  shielding tries +60, kill counters 61305094, 61305119, 61306963, 61306964, and the 7773 weapon proficiency (the known
+  leak): put back by chat G by SQL with the server stopped (all but the proficiency); playtest chat A's (19) names the
+  likely cask source (`al3n_npcs`).

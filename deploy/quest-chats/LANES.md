@@ -68,3 +68,10 @@ mark it where it stands (`CLAUDE.md` section 2):
 - `Findings (P0-F Kilmaresh + Grave Danger, quest lane 2, 2026-10-08 to 2026-10-14)` (143): the Cobra Bastion's basement gates are not real Tibia's (Medium).
 - `Findings (P0-H1 Gnome chain, quest lane 1, 2026-10-14)` (160): Warzone 1's raid restarts after 30 minutes (TibiaWiki: 10) (Low).
 - `Findings (A: NPC talk, Quest Log, Curse Spreads)` (16): Menesto has no spawn on our map (Low).
+
+## Added 2026-10-16 by chat G (NPC talk at once): lesson L82's sweep
+
+- **(6) B21, contradicted:** `deploy/quests/truth/roshamuul-quest.md` (the Dream Butterfly's tasks) counts kills in the
+  Soul Pit (`creaturescripts_lower_roshamuul.lua`); TibiaWiki's Soulpit page says its creatures "do not count towards
+  kill counters or kill statistics". The Roshamuul lane: check and fix, with a test. The sweep's other results:
+  `deploy/L82-SWEEP-2026-10.md`.

@@ -124,7 +124,7 @@ Template:
 | L79 | 2026-10-15 | Engine, tests | Engine m04 changed where a new item goes in a full backpack; a quest test written against the old engine (km8's "does not fit") failed for a day unseen, and the 06:00 daily save then cut the run that would have shown it | An engine change to where items go runs the quest groups that fill a backpack (`quest-regression.ps1 -Only km`); long runs avoid 06:00 on both servers (`globalServerSaveShutdown` stops them; nothing starts server 1 again) | Closed (bd4e8746) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): the 06:00 note is in memory `canary-engine-pitfalls`, not `quest-bot-testing`; "-Only km before the commit" is in no runner, rule or prompt (`scripts\quality-gate.ps1 -Suggest` names it for engine diffs since D118).* |
 | L80 | 2026-10-15 | NPC Lua, quests, tests | The owner's playtest of The Curse Spreads, a quest all of whose bot tests passed: an NPC's long answer came all at once, no word was highlighted, "Your questlog has been updated." came before the NPC's line, no real client could cleanse the totems, a plant was missing; the tests compared the server with our own lines and design, never with what a player sees or with real Tibia, and the NPC library's refusals and open questions let gold go | The quest audit's five checks (`pitfall-npc-no-highlight`, `pitfall-handin-kept`, `pitfall-kv-progress-no-log`, `pitfall-npc-no-talk-check`, `pitfall-alias-before-answers`) and `n3-apply`'s refusal block it; client-side tests in `npc-regression.ps1`; money in a talk tested on the real NPC files in LuaJIT (`pa5_npc_files`); BATCH-RULES "Test like a player", QUALITY-STANDARDS 2.2; memory `tibia-quest-mechanics` | Open (sweep: the five quests built before the lane process go to chats V1 and V2, the talk class to chat N2) |
 | L81 | 2026-10-15 | Lunaris Client, tests | A window rebuilt to CipSoft's pictures (the Forge) matched them in an offline probe and broke in the real window: HTML flex rows laid out once (the words at the box's left, the icon at its right edge) and an icon placed by eye over a longer count; the window's own suite found both before the commit | The window's suite holds CipSoft's places (`checkCip` in `forge_suite.lua`) and runs before the commit; the probe opens the window a second time with other numbers; no flex row for parts sized by their words (box layouts with measured widths; memory `otclient-ltc`) | Closed (fixed before the Forge's commit; the sweep found no other) |
-| L82 | 2026-10-15 | Research, NPC Lua | Playtest chat A's research wrote "No source gives CipSoft's pause" for NPC answers in parts, and a 2 s pause was built on it (D107); the owner still found the talk wrong, and TibiaWiki's update page 10.36 (2014) says real Tibia sends every part at once. The research read the topic pages and forums, never CipSoft's own change history | A "no source" line about how the game behaves names what was searched, and the search takes in TibiaWiki's `Updates/` pages and tibia.com news (BATCH-RULES "How to work on one quest" step 1; memory `npc-audit-sources`) | Open (the sweep of our other "no source" lines about how the game behaves: chat G, part G4) |
+| L82 | 2026-10-15 | Research, NPC Lua | Playtest chat A's research wrote "No source gives CipSoft's pause" for NPC answers in parts, and a 2 s pause was built on it (D107); the owner still found the talk wrong, and TibiaWiki's update page 10.36 (2014) says real Tibia sends every part at once. The research read the topic pages and forums, never CipSoft's own change history | A "no source" line about how the game behaves names what was searched, and the search takes in TibiaWiki's `Updates/` pages and tibia.com news (BATCH-RULES "How to work on one quest" step 1; memory `npc-audit-sources`) | ~~Open (the sweep of our other "no source" lines about how the game behaves: chat G, part G4)~~ Closed (chat G's sweep, 2026-10-16: `deploy/L82-SWEEP-2026-10.md`; its contradicted B21 to the quest lanes) |
 | L83 | 2026-10-15 | Tooling, tests | A shared test tool changed in the working tree while other chats ran it: a mutation check broke the gate in place (another chat's gate run read it), `run.ps1` edited in place during a booked window | A shared tool is changed in a scratch copy and tested through its test's path override; mutations and old-code runs use copies; QUALITY-STANDARDS 3.1; memory | Closed (20ddb92b, 740e897d; sweep: three mutation checks) Seen again 2026-10-16 (the improvement loop chat: its own tool, edited in place once after 26bf1dfd put it in `tools-suite.ps1`; its test passed after the edit; the rest went through scratch copies, be869d55). |
 | L84 | 2026-10-15 | Lua, houses, saves | The first fix of house rent saved the server a second after the start, but a lost house's items reach the owner's inbox at once: a crash in that second (or a later step of the start) still duplicated them | A crash window runs from the first durable write to the last: the closing save happens in the same step (inside the start), proven by a kill at the first moment after it | Closed (fixed before the commit, found by its adversarial review; `qb_rent_crash.ps1`'s "kill now") |
 | L85 | 2026-10-15 | Lua, performance, tests | The VIP sync's query-count fix and its test covered a cold start only: in the steady state every `isVip()` on a hot path still read its own account the moment its entry was 60 s old | A query-count test runs the steady state: logins at other seconds, the hot paths' calls between ticks, ticks at the engine's real spacing (59-61 s); QUALITY-STANDARDS 3.2 | Closed (fixed before the commit, found by its adversarial review; `qb_vip_sync.php`) |
@@ -136,6 +136,8 @@ Template:
 | L91 | 2026-10-16 | Process, secrets | A reviewer subagent printed the session's environment, a token in it, into its own tool output (a PowerShell quoting mistake in a probe) | Reviewer prompts forbid printing the environment and run probes from files | Closed (the owner rotated the token, 2026-10-16) |
 | L92 | 2026-10-16 | Engine, saves | A player's save forgot its storage changes before its commit: a later failure rolled them back and no save wrote them again, while the items were written (Sol T1-01) | A save step marks what it wrote as saved only after the outer commit, and writing the same queue again is harmless; its test fails the step after it and saves the same player again; `QUALITY-STANDARDS.md` 2.6 | Open (engine chat N fixes it; a rule, by hand: no check blocks it) |
 | L93 | 2026-10-16 | Lua, items, time, process | Two findings listed their cases from a read: the Lua copies of the daily-save time named two functions, the sweep found a third (the anti-bot's day); the worn items handed out named six, the sweep of every creature against items.xml and every script found five more (the death ring at two creatures, the sword ring, the ring of healing, the music box's soft boots) | Fix by the class, not the list: a check over the whole class (`lf_active_items` in the gate: every creature's loot against every timed worn form); the date arithmetic: `lf_daily_clock` (the gate) and a pattern check proposed to the checks chat | Closed for the worn forms (9549683b, a check that blocks); the date arithmetic's pattern check proposed |
+| L94 | 2026-10-16 | Tests, NPCs | A test placed its bot by one NPC that walks and needed two others to hear it: hours into the NPC regression the King had walked off and his guards could not hear the bot (finding (97)); chat G's window test walked a fixed 5 squares off an NPC that walks too | A test that needs NPCs to hear the bot places it within 3 squares of every one of them, measured from where they stand at that moment (or holds them with `setMasterPos` and puts them back); a walk out of reach walks until it is out (`QUALITY-STANDARDS.md` 3.3) | Closed (59206696, `pp1_royal_guards`; a rule, by hand: no check blocks it) |
+| L95 | 2026-10-16 | Process, records | An edits file for `git-stage-rows.php` built from a PowerShell array had a "pair" of four strings (the comma binds before the +); the tool took the first two as [old, new] and replaced a heading of PATCHES.md with a line break, staged and in the working file, exit 0; only an unrelated gate failure stopped the commit | `git-stage-rows.php` refuses an edit that is not two strings [old, new], nothing written (`tools_git_stage_rows`); edits files built in PHP (`json_encode`); a shared record's staged change checked with `git diff --cached --numstat` before the commit | Closed (chat G's records commit, 2026-10-17; a check that blocks: the tool refuses, its test in `tools-suite.ps1`) |
 
 ## The lessons
 
@@ -2296,6 +2298,13 @@ Template:
 - **Sweep:** "no source gives/says/records/shows/names" occurs 206 times in 134 files of `deploy/`, `server/data*` and
   `tools/` (2026-10-15; about half are the datapack's two copies), most about quest lines nobody recorded. The ones that
   state how the game behaves go to chat G, part G4, to be checked against the update pages; G4 writes the result here.
+  *2026-10-16 (chat G, G4): done (`deploy/L82-SWEEP-2026-10.md`). 218 occurrences, 150 different texts; the 50 about how
+  the game behaves make 36 claims, each searched in all 817 of TibiaWiki's `Updates/` pages (saved through the API)
+  and about 90 topic pages. 3 contradicted: B1 (D107's pause: D113, built by chat G), B5 in part (the Grave Danger
+  bosses are Premium only, Updates/12.31: moot by D5) and B21 (Soul Pit kills count for the Dream Butterfly's tasks:
+  chat G's finding (6), the quest lanes). 10 found in full or in part: dated lines where they stand (the Owner to-do's
+  P0-E2, engine chat J, P0-C1 and P0-F items; the overnight chat's findings row; B1b, the library's own comment). 23
+  still without a source: listed in the report with what was searched. tibia.com was not used (its bot check).*
 
 ### L83: A shared test tool changed in the working tree while other chats ran it (2026-10-15, tooling)
 
@@ -2498,3 +2507,57 @@ Template:
 - **Sweep:** `os.date("*t"` in both datapacks and the overrides (13 sites: the three fixed, the rest read only today's
   date or use the calendar already); every creature's loot (1,671 files) and every script's literal of the 40 timed worn
   ids (the music box found; the rest are unique ids, positions or the elixir's plain-to-worn map).
+
+### L94: A test placed its bot by one walking NPC and needed others to hear it (2026-10-16, tests, NPCs)
+
+- **What happened:** `pp1_royal_guards` (2026-10-01) put Bot Tester 1 beside King Tibianus, wherever he stood, and
+  checked that his guards Stutch and Harsky answer the royal greeting and punish swearing. The King walks up to 2
+  squares around his spawn (`walkInterval` 2000, `walkRadius` 2); his guards stand still 2 squares north of it. Fresh
+  after a start the King stands at his spawn and the test passed; hours into the full NPC regression he had walked off,
+  the bot stood up to 5 squares from a guard (an NPC hears within 4: Canary's `npc:isInTalkRange`), the guards never
+  heard it, and 9 checks failed (finding (97), 2026-10-07; seen again on 2026-10-16 in chat G's run).
+- **Why it got through:** the test was written and run on a freshly started server, and by itself; a test that needs
+  several NPCs placed the bot by one of them, and nobody asked whether that NPC walks.
+- **Fixed:** 59206696: the bot stands on a square within 3 squares of the ruler and of every guard, measured from where
+  they stand; with the King moved 2 squares off (as his walking does) the old placement fails 9 checks, the
+  regression's 9, and the new one passes 24 of 24 (`pp1_royal_guards`, server 2, 2026-10-16; 23 of 23 with the King
+  at his spawn; 23 of 23 inside the full NPC regression of 2026-10-16 22:05). Chat G's own G3 scene holds the NPCs it
+  needs around their squares (`setMasterPos`, put back at the end).
+- **Seen again** (2026-10-16, before its commit): chat G's window test walked the bot 5 squares off Daniel Steelsoul and
+  waited for the talk to end; Daniel walks 2 squares around his spawn, so five steps can leave him within 4 squares,
+  and in one of six runs the talk did not end (the distance was not logged then). It now walks until it is more than 4
+  squares from where Daniel stands, at most the scene's six free squares (`walkAway`), and logs the distance; and the
+  scene holds Daniel still for its run (`setMoveLocked`, freed at its end), since in the runner's run of 2026-10-17
+  02:55 he stepped into the way off and the walk stopped after one step.
+- **Prevention:** a rule in `deploy/QUALITY-STANDARDS.md` 3.3 ("NPCs that walk"): a test that needs NPCs to hear the
+  bot places it within 3 squares of every one of them, measured from where they stand at that moment (or holds them
+  with `setMasterPos` and puts them back); a test that walks out of an NPC's reach walks until it is out. A rule, not a
+  check.
+- **Sweep:** `deploy/tests/*.lua` searched for a placement beside one NPC followed by checks on others (`guards = {`,
+  two `Npc("...")` in one test): `pp1_royal_guards` (fixed), `n1_shop_fixes` (the two rocks never walk:
+  `walkInterval` 0), `pa3_questlog` (Daniel Steelsoul and Milos, talked to one at a time, each placed by itself:
+  fine), chat G's `g3_window_scene` (fixed before its first run). The N3 city tests place the bot by each NPC before
+  its lines (n3_lib.lua `beside`), one NPC at a time: fine.
+
+### L95: An edits file built from a PowerShell array replaced a heading of PATCHES.md (2026-10-16, process, records)
+
+- **What happened:** chat G built G2's edits file for `tools/git-stage-rows.php` in PowerShell:
+  `@{ 'deploy/PATCHES.md' = @(, @($anchor, "`n" + $row + $anchor)) } | ConvertTo-Json`. The comma binds before the +,
+  so the "pair" was four strings (the anchor, a line break, the row, the anchor). The tool took the first two as
+  [old, new] and replaced the "## Login server" heading with a line break, in the staged blob and in the working file,
+  and exited 0. The quality gate reads no record's content; only a luacheck failure in the same commit stopped it, and
+  the working file's diff then showed one line deleted. Nothing was committed; HEAD's PATCHES.md was put back (the
+  working file differed from it by that line only).
+- **Why it got through:** the tool trusted the shape of its input; the staging step checked only the tool's exit code;
+  PowerShell's precedence (`a, b + c` is `(a, b) + c`). Memory `tibiaot-project-basics` named this very trap twice
+  (the release build chat: build the JSON with PHP; playtest chat B: "`@($a, $b + $c)` binds the comma before the
+  `+`"): a note read at the start of a chat was not enough at the moment it mattered.
+- **Fixed:** chat G's records commit (2026-10-17): `git-stage-rows.php` refuses an edit that is not two strings [old, new] (old not empty) before it
+  writes anything; `tools_git_stage_rows` feeds it a four-string edit (the tool before accepts it: exit 0, the file
+  changed; now refused, the working file and the index as they were). Chat G's later edits files were built in PHP
+  (`json_encode`), and each staging checked `git diff --cached --numstat` of PATCHES.md (only its added rows).
+- **Prevention:** a check that blocks: the tool's own refusal, tested in `tools-suite.ps1` (the gate runs it). Memory
+  `tibiaot-project-basics`: build edits files in PHP, and check a shared record's staged change before the commit.
+- **Sweep:** no script in the repository builds this tool's input (`git-stage-rows` is named only by the tool, its test
+  and `tools-suite.ps1`); chats write edits files by hand or in their scratch folders, and the tool's refusal now
+  covers all of them.

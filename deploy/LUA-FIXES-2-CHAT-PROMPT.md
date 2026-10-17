@@ -139,3 +139,22 @@ engine; enabling it, then sending reports to `lunaris_player_reports`, is engine
 Records: each finding struck where it is ("fixed by the Lua fixes chat 2 in <commit>, test <name>, <date>"), a lesson
 for anything that slipped (CLAUDE.md section 6), the board row to "Finished", the session-log row, and the next chats
 named with their model, effort and prompt (CLAUDE.md, D103).
+
+## Added 2026-10-16 by chat G (NPC talk at once)
+
+Chat G's findings for this chat (`deploy/LAUNCH-PLAN.md` "Findings (chat G: NPC talk at once, 2026-10-16)"):
+
+- **(1) Gnomission's trade window lists the claw of 'The Noxious Spawn' twice as 9393, and 9392 is gone**
+  (`tools\npc-shops.php --received` in chat G's NPC regression, server 2, 2026-10-16 14:40-18:48: the shop windows' only
+  2 differences against CipSoft's data, after 9549683b). Check what CipSoft's Gnomission lists (the client's NPC data
+  names 9392) and take out the double; your part (1) asks for this regression anyway. Chat G's second NPC regression
+  (server 2, 2026-10-16 22:05 to 2026-10-17 02:17, on a tree with your five commits) shows the same 2 differences and
+  nothing else: 71 rows, 4,562 checks, 0 failed.
+- **(2) The Way of the Monk's shrine reward is lost on a full backpack:** `the_way_of_the_monk.lua:148`
+  (`lib/quests/`, both copies) gives the item with `player:addItem(shrine.item, 1)` and no check, and the shrine still
+  counts as honoured, so a player with a full backpack never gets that item. Found when `wotm_full` failed on server 1:
+  Bot Tester 1 carried a third empty cask (a leak, playtest chat A's (19)), its 20-slot backpack was full at the
+  Serenity shrine, the robe was not given; with the bot put back it passes 88/0. Give it as the quest's other rewards
+  do when there is no room (the store inbox or a message, as CipSoft: check TibiaWiki), with a test that fills the
+  backpack. The same class: playtest chat A's (13) (Santiago's `addItem` at line 160). Sweep the quest rewards given by
+  a bare `addItem`. Medium (an item lost for good).

@@ -27,6 +27,19 @@ function git(string $gitExe, string $cwd, array $args, ?string $outFile = null):
 
 $edits = json_decode(file_get_contents($argv[1]), true);
 if (!is_array($edits)) { fwrite(STDERR, "bad json\n"); exit(1); }
+// each file's edits are a list of [old, new] pairs of two strings, old not empty (chat G, 2026-10-16): an edits file
+// built from the PowerShell array @($old, "`n" + $text) had an edit of four strings (the comma binds before the +),
+// the loop below took its first two as [old, new], and a heading of PATCHES.md was replaced by a line break instead of
+// a row being inserted (lesson L95)
+foreach ($edits as $path => $list) {
+	if (!is_string($path) || !is_array($list) || !array_is_list($list) || $list === []) { fwrite(STDERR, "bad edits for $path: a list of [old, new] pairs\n"); exit(1); }
+	foreach ($list as $k => $pair) {
+		if (!is_array($pair) || !array_is_list($pair) || count($pair) !== 2 || !is_string($pair[0]) || !is_string($pair[1]) || $pair[0] === '') {
+			fwrite(STDERR, "bad edit $k of $path: each edit is [old, new], two strings, old not empty (" . substr(json_encode($pair), 0, 80) . ")\n");
+			exit(1);
+		}
+	}
+}
 $dry = in_array('--dry', $argv);
 chdir($repo);
 $fail = false; $plan = [];

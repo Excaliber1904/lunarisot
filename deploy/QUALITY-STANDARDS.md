@@ -177,6 +177,12 @@ name its cause (L71).
   Tester 1"]`, and check it with `compare` at the end: exit 1 means something changed that shouldn't have.
 - **The rules:** `deploy/quest-chats/BATCH-RULES.md` (sharing the server, the bot, restarts) and memory
   `quest-bot-testing`.
+- **NPCs that walk** (lesson L94): an NPC with a `walkInterval` walks up to its `walkRadius` around its spawn, so
+  hours into a regression it stands somewhere else than right after a start. A test that needs NPCs to hear the bot
+  places it within 3 squares of every one of them, measured from where they stand at that moment (`pp1_royal_guards`'
+  `besideCourt`), or holds them with `setMasterPos` and puts them back at the end (`g3_window_scene`). A test that walks
+  the bot out of an NPC's reach walks until it is out, measured from where the NPC stands (`npc_window_test`'s
+  `walkAway`), not a fixed number of steps.
 
 ### 3.4 Races on the website
 

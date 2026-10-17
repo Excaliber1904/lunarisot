@@ -3,7 +3,8 @@
 // in a scratch git repository, a file with CRLF lines and one with LF lines are committed; another chat's line is added
 // to the CRLF one and left unsaved; then the tool stages one edit to each file (the CRLF one's text holds its CR), with
 // git's core.autocrlf on. The staged blobs must be HEAD plus the edits exactly (every CR kept, the other chat's line not
-// staged) and the working files HEAD plus the edits plus that line.
+// staged) and the working files HEAD plus the edits plus that line. A malformed edits file (an edit of four strings, not
+// [old, new]) is refused with nothing written (chat G, 2026-10-16).
 // Usage: tools\php\php.exe deploy\tests\tools_git_stage_rows.php [<the tool to test, default tools\git-stage-rows.php>]
 // A tool from before GIT_STAGE_ROWS_REPO (an older commit's) is run from a copy whose repository line points here.
 // Run by deploy/tests/tools-suite.ps1. Exit code 1 on a failure.
@@ -97,6 +98,18 @@ try {
 	$stagedAgain = blob($git, $scratch, ':crlf.md');
 	check($code === 0 && $stagedAgain === "line one\r\nline two\r\nline three, again\r\n",
 		'an edit without a CR: the CRLF file is staged as HEAD plus that edit, every CR kept (' . json_encode($stagedAgain) . ')');
+
+	// a malformed edits file: an edit of four strings, as the PowerShell array @($old, "`n" + $text) makes (the comma
+	// binds before the +). The tool took its first two as [old, new] and replaced the anchor with a line break (chat G,
+	// 2026-10-16: a heading of PATCHES.md lost instead of a row inserted; lesson L95): refused now, the working file and
+	// the index as they were
+	$work = file_get_contents("$scratch/lf.md");
+	$index = blob($git, $scratch, ':lf.md');
+	file_put_contents($edits, json_encode(['lf.md' => [["gamma\n", "\n", "a new row\n", "gamma\n"]]]));
+	[$code, $out, $err] = run([PHP_BINARY, $runTool, $edits], $scratch, ['GIT_STAGE_ROWS_REPO' => $scratch]);
+	echo '  tool: ' . str_replace("\n", "\n  tool: ", trim($out . $err)) . "\n";
+	check($code !== 0 && file_get_contents("$scratch/lf.md") === $work && blob($git, $scratch, ':lf.md') === $index,
+		"an edit of four strings (not [old, new]) is refused: the working file and the index as they were (exit $code)");
 } catch (Throwable $e) {
 	check(false, 'the test stopped: ' . $e->getMessage());
 } finally {
