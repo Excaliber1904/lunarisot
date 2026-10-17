@@ -171,8 +171,11 @@ function playerLoginGlobal.onLogin(player)
 	if player.beginQuestTrackerInitialSync then
 		player:beginQuestTrackerInitialSync()
 	end
+	-- LunarisOT (cloud T2-08): under pcall as the calls above: the tracked missions' texts come from our Quest Log
+	-- catalog (its description functions, Moon Hunts' among them), and an error there refused every login of a
+	-- character tracking that mission (the tracker is kept in its keys). The delayed load below tries again.
 	if player.loadTrackedMissions then
-		player:loadTrackedMissions(false)
+		guardedCall(player, "the tracked quest missions were not loaded (the load half a second later tries again)", player.loadTrackedMissions, player, false)
 	end
 
 	_G.NextUseStaminaTime[playerId] = 1

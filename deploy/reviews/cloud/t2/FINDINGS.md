@@ -311,21 +311,52 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 - Confidence: High (the code path); a server test: a bot enters at state 11, is killed with `/hit kill` by GOD, and
   stands in the temple 5 minutes later.
 
+### T2-08 · Low · The login loads the tracked quest missions outside its pcall: an error in a mission's text refuses every login
+- Status: fixed on the branch (commit: the one that adds this entry)
+- File: `data/scripts/creaturescripts/player/login.lua:171-176` (`playerLoginGlobal.onLogin`), calling
+  `data/libs/functions/quests.lua:370` (`Player.loadTrackedMissions`) -> `getTrackedMissionDataByIds` ->
+  `getMissionDescription` (`:1150`) -> `evaluateText(mission.description, player)`: our Quest Log catalog
+  (`data-otservbr-global/lib/core/quests/catalog/*.lua`, 14 files with `description = function`, e.g.
+  `052_moon_hunts.lua` -> `MoonHunts.questDescription`, `031_tibia_tales.lua` -> `RavenousMadness.questLog`).
+- Class: lesson L70 (a login event calls a library straight: one Lua error refuses the login,
+  `CreatureEvents::playerLogin`). The second quality backlog chat (779a8de1) guarded every other library call of this
+  event and left these as "Canary's own helpers of data/libs/functions"; this one runs our catalog's code.
+- Problem: `player:loadTrackedMissions(false)` runs bare in the login event. The tracked missions are kept in the
+  player's keys (`getQuestTrackerKV`), so a mission whose text raises an error (a description function meeting a state
+  it does not expect, a library it calls not loaded) refuses that character's every login until the code is fixed.
+- Trigger: none found in today's description functions (each checked: they read storages, or `MH.questDescription`,
+  which copes with a state not yet loaded); any later error in one of the 14 catalog files, or in a library one calls,
+  would be it. Hence Low: hardening of a known class.
+- Proof: `deploy/tests/cloud_t2_login_tracker.php` (runs `cloud_t2_login_tracker.lua`: the real `onLogin` with the
+  stand-ins of `cloud_t2_kv_misses.lua` and a tracker that throws). Base (1ce50bcf): "FAIL [fault] a tracked mission's
+  text that raises an error refuses no login (...: attempt to index a nil value (a mission's description))", "FAIL
+  [fault] the error is logged once, with what was left undone ()". With the fix: both PASS; the runner "15 passed, 0
+  failed / VERDICT PASS". The existing `qb2_login_guards` on the changed file: its 235 "now" checks PASS (its "before"
+  half needs 21589f9c, not in this shallow clone).
+- Fix: the call goes through the event's own `guardedCall` (logged once a start with what was left undone); the
+  delayed load 0.5 s later (an `addEvent`, whose error refuses nothing) loads it again. `beginQuestTrackerInitialSync`
+  only sets a table entry: left as it is.
+- Held by: -. A shared hot path (L09): the login group's regression.
+- For the records: a PATCHES row: "`data/scripts/creaturescripts/player/login.lua` | The tracked quest missions were
+  loaded outside the login's pcall; their texts come from our Quest Log catalog, so an error there refused every login
+  of a character tracking that mission. Under pcall as the other calls (cloud T2-08; test
+  `cloud_t2_login_tracker.php`)." Lesson L70 "seen again" (a helper of `data/libs/functions` that calls our code is not
+  "Canary's own"). The quest audit's `pitfall-login-unguarded` could count a method call on `player` whose method is
+  defined in a file we changed (the second quality backlog chat's (11) records what it cannot see).
+- Confidence: High (the path); Low that it is hit today.
+
 ## Candidates
 
 From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each is checked by hand before it moves up.
 
 - `data/libs/systems/hireling.lua:81-91` (`checkHouseAccess`): `Game.getOfflinePlayer` not nil-checked at start-up.
 - `data/scripts/eventcallbacks/player/tibiaot_resting_bonuses.lua:47`: the streak read every second (part of T2-01).
-- `data/scripts/creaturescripts/player/login.lua:171-176`: `beginQuestTrackerInitialSync`, `loadTrackedMissions(false)`
-  unguarded in the login event (L70).
 - `data/events/scripts/player.lua:310-325` (two-handed block): `parent:getSize()` on a Player parent.
 - `data/scripts/globalevents/tibiaot_house_upkeep.lua:195-197`: any change of owner starts a paid week (rent avoided by
   passing a house back and forth): a design question.
 - `data/scripts/globalevents/tibiaot_house_upkeep.lua:322-331`, `:156`: KV misses once per login / per house per start.
 - `data/libs/systems/economy.lua:570-581`: `running = false` before the chained writes land.
 - `data/libs/systems/hall_of_fame.lua:570-587` (`HOF.sweep`), `tibiaot_vip_sync.lua:17`: no pcall per player / outside it.
-- `data-otservbr-global/scripts/globalevents/tibiaot_map_fixes.lua:275-283` (`rescueLogin`): `getTown()` not nil-checked.
 - `data-otservbr-global/scripts/quests/dangerous_depth/creaturescripts_bosses_mission_depths.lua:26`: `closeWay` timer
   with no token closes the next team's way.
 - `data-otservbr-global/lib/quests/grimvale.lua:105`: `addEvent(teleportPlayer, 1, 60 * 1000, ...)` arguments shifted.
@@ -341,6 +372,10 @@ From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each i
   function.
 
 ## Rejected
+
+- `data-otservbr-global/scripts/globalevents/tibiaot_map_fixes.lua:275-283` (`rescueLogin`, `getTown()` unchecked): a
+  player that logs in always has a town: `IOLoginDataLoad::loadPlayerBasicInfo` puts Thais (or the first town) in for
+  an invalid town id (`iologindata_load_player.cpp:189-205`).
 
 - The daily reward's grace key (`DailyReward.onServerStop`, a global key): set by `g_globalEvents().shutdown()` before
   `saveAll` at a clean stop (`game.cpp:881-892`); a crash has no clean stop to record by design. Fine.
