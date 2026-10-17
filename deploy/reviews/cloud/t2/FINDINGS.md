@@ -5,7 +5,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 ## Findings
 
 ### T2-02 · High · Moon Hunts takes the Marks in the database at once, while what they bought waits for the player's save
-- Status: fixed on the branch (commit: the one that adds this entry)
+- Status: fixed on the branch (commit c7fe206)
 - File: `data/libs/systems/moon_hunts.lua:849-870` (`MH.buy`); the same root cause in `:605-650` (`MH.claim`, the claim's
   experience) and `:652-666` (`MH.claimAll`). The caller, `data-otservbr-global/npc/orion.lua:142, 169, 245` (an NPC
   file, not changed), saves nothing.
@@ -50,7 +50,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 - Confidence: High.
 
 ### T2-03 · High · A hireling's row is written only at a clean shutdown: a crash loses a paid hireling or gives its lamp again
-- Status: fixed on the branch (commit: the one that adds this entry)
+- Status: fixed on the branch (commit 51139f6, then ab666b7 (the review))
 - File: `data/libs/systems/hireling.lua:327` (`Hireling:spawn`), `:381-395` (`Hireling:returnToLamp`), `:100-115`
   (`checkHouseAccess`). The only writers of the row were `Hireling:save` from `SaveHirelings`
   (`data/scripts/globalevents/hireling_save.lua`, onShutdown; `/save`, `/reload`), the purchase (`PersistHireling`) and
@@ -75,7 +75,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   (0 at 0,0,0)", "FAIL [fault] a crash right after the recall loses nothing: the row says active or the lamp is saved
   (row 0, lamps saved 0)", "FAIL [fault] a crash after the owner's save keeps the lamp and the hireling (row 0, lamps
   saved 1)", "FAIL [fault] its row says inactive at once (1)", "FAIL [fault] the next start gives no second lamp (2
-  lamps)". With the fix: the five PASS; the runner (after the review's change below) "VERDICT PASS".
+  lamps)". With the fix: the five PASS; the runner (after the review's change below) "32 passed, 0 failed / VERDICT PASS".
 - Fix: `Hireling:spawn` ends with `self:save()` (the row now says active at the square; at the start it rewrites the
   same values, one UPDATE per placed hireling); the house check, which already saved the owner, saves the row after
   (a kill between the two: the lamp saved and the row still active, nothing lost). The recall writes nothing: the row
@@ -107,7 +107,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   method, would show it on the base).
 
 ### T2-01 · Medium · Keys our code leaves missing in the key-value store are read from the database on hot paths
-- Status: fixed on the branch (commit: the one that adds this entry)
+- Status: fixed on the branch (commit c73e162)
 - File: every place the same root cause shows up:
   - `data/scripts/creaturescripts/player/login.lua:182` (the daily reward streak, never set for a character that never
     claimed; read by the engine's `ConditionRegeneration::executeCondition`, `condition.cpp:1484`, every second for
@@ -171,7 +171,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 
 
 ### T2-04 · Medium · A crash in the hour after the daily start resets the boosted boss's cooldowns again (fought twice a day)
-- Status: fixed on the branch (commit: the one that adds this entry)
+- Status: fixed on the branch (commit e0a053e, then 9d27574 (the review))
 - File: `data/libs/systems/daily_boosts.lua:226-249` (`DailyBoosts.onStartup`, called by
   `data/scripts/globalevents/tibiaot_daily_boosts.lua` at every start).
 - Class: `CLAUDE.md` section 3, "Money and the flag ... change together ... Canary's global key-value store reaches the
@@ -193,7 +193,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   key-value store's memory wiped by a "crash", the database's rows kept). Base (1ce50bcf): "FAIL [fault] the start
   after a crash the same server day resets nothing again (2 resets, 4 slot updates)", "FAIL [fault] the cooldown of
   the kill since the start stays: the boss is not fought twice the same day". With the fix: both PASS ("(1 resets, 2
-  slot updates)"); the runner "20 passed, 0 failed / VERDICT PASS". The existing `p3_daily_boosts_rules.php` (its
+  slot updates)"); the runner "20 passed, 0 failed / VERDICT PASS" (22 with the review's history check). The existing `p3_daily_boosts_rules.php` (its
   Linux copy in `.cloud-scratch/`) still passes: "23 passed, 0 failed".
 - Fix: the pair is also written to Canary's `global_storage` (`key` 'lunaris_boosts_recorded', an upsert by
   `db.query`) right after the reset, and read when the memory has no "recorded"; the key-value store's "recorded"
@@ -220,7 +220,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   `player.<guid>.boss.cooldown.<race>` row: gone on the base, kept with the fix).
 
 ### T2-05 · Medium · The guild leader's !outfit saves a member's disguise (a monster's or an item's look) as their outfit
-- Status: fixed on the branch (commit: the one that adds this entry)
+- Status: fixed on the branch (commit 719bfe8)
 - File: `data/scripts/talkactions/player/tibiaot_commands.lua:103-112` (`guildOutfit.onSay`, ours: the tracker's
   "Player commands" row, 8b91f1e).
 - Class: a lookup that is not what its name says (lesson L61: "four Canary Lua functions did not do what their names
@@ -258,7 +258,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 - Confidence: High.
 
 ### T2-06 · Medium · Any player can make the game thread load a whole offline character again and again (!transfer)
-- Status: fixed on the branch (commit: the one that adds this entry)
+- Status: fixed on the branch (commit 77e0c54)
 - File: `data/libs/functions/game.lua:190-205` (`Game.getExistingPlayerName`, ours, A6); its callers
   `data/scripts/talkactions/player/bank.lua:109` (`!transfer`, before the balance check at `:123`),
   `data/npclib/npc_system/bank_system.lua:241, 294` (the bank NPCs: an NPC-library file, not changed, it gains the same),
@@ -303,7 +303,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 - Confidence: High.
 
 ### T2-07 · Medium · The Rookie Guard's Kraknaknork timer takes a rookie who died there from the temple back into the fortress
-- Status: fixed on the branch (commit: the one that adds this entry)
+- Status: fixed on the branch (commit 7c2f109)
 - File: `data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua:516-536`
   (`finishBossFight`), armed at `:578`, stopped only at `:564` (the boss's death) and `:596` (the exit teleport).
   Upstream code in a file we override (our changes there are at `:327` and `:467`).
@@ -336,7 +336,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   stands in the temple 5 minutes later.
 
 ### T2-08 · Low · The login loads the tracked quest missions outside its pcall: an error in a mission's text refuses every login
-- Status: fixed on the branch (commit: the one that adds this entry)
+- Status: fixed on the branch (commit 1782096)
 - File: `data/scripts/creaturescripts/player/login.lua:171-176` (`playerLoginGlobal.onLogin`), calling
   `data/libs/functions/quests.lua:370` (`Player.loadTrackedMissions`) -> `getTrackedMissionDataByIds` ->
   `getMissionDescription` (`:1150`) -> `evaluateText(mission.description, player)`: our Quest Log catalog
@@ -370,7 +370,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 - Confidence: High (the path); Low that it is hit today.
 
 ### T2-09 · Low · Turning the magic gold converter off and on piles up 300 ms loops, each searching everything the player carries
-- Status: fixed on the branch (commit: the one that adds this entry)
+- Status: fixed on the branch (commit c21903d)
 - File: `data/scripts/actions/items/magic_gold_converter.lua:36-56` (`startConverter`), `:60-65` (`onUse`). The loop is
   upstream's; our change (the backpack walk, PATCHES "magic gold converter") made each pass heavier.
 - Class: `CLAUDE.md` section 3, "No database query on a hot path" in its wider sense (work per tick that a player can
@@ -397,7 +397,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 - Confidence: High.
 
 ### T2-10 · Low · One hireling whose owner cannot be loaded stops the hirelings after it from being placed at the start
-- Status: fixed on the branch (commit: the one that adds this entry)
+- Status: fixed on the branch (commit 6640035)
 - File: `data/libs/systems/hireling.lua:81-95` (`checkHouseAccess`), from `spawnNPCs` (`:117-125`), from `HirelingsInit`
   (Canary's `globalevents/server_initialization.lua`).
 - Class: `CLAUDE.md` section 3, "Nil-check every lookup before you use it: ... `Game.getOfflinePlayer`" / L18.

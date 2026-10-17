@@ -95,3 +95,6 @@
   no player" fails on 51139f6's file, passes now); T2-06's unloadable receiver recorded (an engine binding's answer).
   `p3_daily_boosts_rules` still "23 passed, 0 failed"; the three runners "VERDICT PASS"; `luajit -bl`, luacheck (exit
   0) and the copies (identical) on both files.
+- 05:10 hand-over: the real commit hashes in each finding's status; `SUMMARY.md` written. Final checks (the same as
+  23:45-23:48): luacheck over `deploy/server-overrides`, the same 6 warnings; the storage check, "missing references:
+  0"; the 2,647 overrides against `server/`, 0 differences; the ten runners, "VERDICT PASS".
