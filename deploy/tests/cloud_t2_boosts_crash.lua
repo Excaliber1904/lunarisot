@@ -109,6 +109,8 @@ kvMemory = {}
 local again = DailyBoosts.onStartup(at(6, 42))
 check(again == false and deletes == 1 and slotResets == 2, "[fault] the start after a crash the same server day resets nothing again (" .. deletes .. " resets, " .. slotResets .. " slot updates)")
 check(savedCooldowns["player.8.boss.cooldown.1234"] == true, "[fault] the cooldown of the kill since the start stays: the boss is not fought twice the same day")
+local creatures, bosses = DailyBoosts.history("creature"), DailyBoosts.history("boss")
+check(#creatures == 1 and creatures[1] == "Dragon" and #bosses == 1 and bosses[1] == "Old Boss", "the 30-day history lost with the crash has today's pair again, once (" .. table.concat(creatures, ",") .. " / " .. table.concat(bosses, ",") .. ")")
 
 -- the next server day's first start resets them again
 local before = deletes

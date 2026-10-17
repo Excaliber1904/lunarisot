@@ -239,6 +239,14 @@ function DailyBoosts.onStartup(time)
 		local recorded = Result.getString(resultId, "value")
 		Result.free(resultId)
 		if recorded == pair then
+			-- (the history is a global key too: a crash lost today's names, which the reset's run had added)
+			local creatures, bosses = history("creature"), history("boss")
+			if creature ~= "" and creatures[#creatures] ~= creature then
+				remember("creature", creature)
+			end
+			if boss ~= "" and MonsterType(boss) and bosses[#bosses] ~= boss then
+				remember("boss", boss)
+			end
 			kv():set("recorded", pair)
 			return false
 		end
