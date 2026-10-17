@@ -72,13 +72,22 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 - Proof: `deploy/tests/cloud_t2_hireling_row.php` (runs `cloud_t2_hireling_row.lua`: the real `Hireling:spawn`,
   `returnToLamp` and `Hireling.checkHouseAccess` against a stand-in database of the rows and the owners' saved lamps).
   Base (1ce50bcf): "FAIL [fault] after the lamp's use, a crash keeps the hireling in the database, active in the house
-  (0 at 0,0,0)", "FAIL [fault] after the recall, a crash keeps the lamp saved and the row inactive (row 0, lamps saved
-  0)", "FAIL [fault] its row says inactive at once (1)", "FAIL [fault] the next start gives no second lamp (2 lamps)".
-  With the fix: the four PASS; the runner "28 passed, 0 failed / VERDICT PASS".
+  (0 at 0,0,0)", "FAIL [fault] a crash right after the recall loses nothing: the row says active or the lamp is saved
+  (row 0, lamps saved 0)", "FAIL [fault] a crash after the owner's save keeps the lamp and the hireling (row 0, lamps
+  saved 1)", "FAIL [fault] its row says inactive at once (1)", "FAIL [fault] the next start gives no second lamp (2
+  lamps)". With the fix: the five PASS; the runner (after the review's change below) "VERDICT PASS".
 - Fix: `Hireling:spawn` ends with `self:save()` (the row now says active at the square; at the start it rewrites the
-  same values, one UPDATE per placed hireling); the recall saves the owner (the lamp) and then the row; the house
-  check, which already saved the owner, saves the row after. Each order leaves the safe side if a kill falls between
-  the two writes: the lamp saved and the row still active (nothing lost; a second NPC at most until a restart).
+  same values, one UPDATE per placed hireling); the house check, which already saved the owner, saves the row after
+  (a kill between the two: the lamp saved and the row still active, nothing lost). The recall writes nothing: the row
+  still says active, so a crash before the owner's next save places the hireling again and one after it leaves the
+  lamp as well (a second NPC at most until a restart, as on the base); the shutdown's `SaveHirelings` writes it.
+- Review (2026-10-18, the independent reviewer, read only): the first version also saved the owner and the row at
+  every recall (commit 51139f6): a full synchronous player save a player could repeat at will (lamp, recall, lamp...;
+  `leave_house.lua` recalls every hireling of a house at once), and not needed for safety once `spawn` writes the row.
+  Taken out in the follow-up commit; the test now checks "the recall saves no player" (it fails on 51139f6's file). Its
+  second point stays as a note: a crash after the lamp's use and before the owner's next save now leaves the hireling
+  standing and its lamp in the saved inbox (the base lost nothing there but lost the hireling in the reverse order):
+  cosmetic, closed by the lamp refusal proposed below (Improvements 5).
 - Tried to break: a crash between the lamp's use and the owner's save: the row says active, the lamp is still in the
   saved inbox (two ways to the same hireling, nothing lost). An offline owner at the start: `Game.getOfflinePlayer`'s
   save is synchronous (`save_manager.cpp:174-180`). The recall with a full inbox: refused before any write (as before).
@@ -188,7 +197,15 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   Linux copy in `.cloud-scratch/`) still passes: "23 passed, 0 failed".
 - Fix: the pair is also written to Canary's `global_storage` (`key` 'lunaris_boosts_recorded', an upsert by
   `db.query`) right after the reset, and read when the memory has no "recorded"; the key-value store's "recorded"
-  stays the first check (no query at a normal restart). A kill between the reset and the INSERT at the start: no one is
+  stays the first check (no query at a normal restart). The 30-day history (a global key too, lost with the same
+  crash) gets today's pair back on that path when its last entry is not it.
+- Review (2026-10-18, the independent reviewer): the first version (e0a053e) returned on the `global_storage` match
+  before `remember`, so after a crash today's creature and boss were missing from the 30-day history for good and
+  could be boosted again the next day (the base re-ran `remember`). Fixed in the follow-up commit; the test's check
+  "the 30-day history lost with the crash has today's pair again, once" fails on e0a053e's file ("( / )") and passes
+  now. The reviewer also notes that `RetrieveGlobalStorage`/`getGlobalStorage` compare `key` with a number
+  (`WHERE key = 14110`), so the first non-numeric row in `global_storage` makes those SELECTs warn "Truncated incorrect
+  DOUBLE value" (harmless for a SELECT; an UPDATE or DELETE written that way would fail in strict mode: none exists). A kill between the reset and the INSERT at the start: no one is
   online during the start-up step, so nothing is lost by doing the reset again.
 - Held by: -.
 - For the records: a PATCHES row: "`data/libs/systems/daily_boosts.lua` (`DailyBoosts.onStartup`) | The once-a-day
@@ -267,6 +284,13 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 - Fix: the function reads `name` from the same row (`SELECT name ... LIMIT 1`): the spelling as it is stored, which is
   what the full load returned (`player->getName()` comes from that column; the comparison is the same `WHERE name =`).
   An online character's name is the same row's.
+- Review (2026-10-18, the independent reviewer): one behaviour change, Low: a receiver that cannot be loaded (its
+  vocation or group gone, the T2-10 case) was "does not exist" with the old full load; now the name passes, and
+  `Bank.transfer` finds no destination (`bank_functions.cpp:89-93`: a Lua script error logged, no value pushed, so
+  `transferMoneyTo` reads the amount argument as its answer): the player is told "You have transferred N gold coins"
+  and `Economy.logTransfer` writes a transfer that did not happen. No gold moves. The proper fix is in the engine's
+  binding (push false) or `Player.transferMoneyTo` (`data/libs/functions/player.lua:109`) checking the answer's type:
+  recorded for engine chat N, not changed here.
 - Left as it is: a `!transfer` with enough gold still loads (and saves) an offline receiver in `Bank.transfer`, as any
   transfer must; each such say moves at least 1 gold. A cooldown on `!transfer` would close that too, but it is a
   player-visible rule (a message, a wait): proposed for the owner, not built.

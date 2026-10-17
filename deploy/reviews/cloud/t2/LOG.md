@@ -89,3 +89,9 @@
   decision), the rest rejected with a reason. The async writes of our files swept again (`rg db.asyncQuery`): each an
   insert, an additive upsert or a chained statement. An adversarial reviewer (a helper agent, read only) is reading the
   branch's diff.
+- 04:35-05:05 the independent adversarial review (a helper agent, read only, of `git diff 1ce50bcf..HEAD`): T2-01,
+  T2-02, T2-05, T2-07, T2-08, T2-09, T2-10 hold; three Low side effects. Acted on: T2-04's history (follow-up commit;
+  the new check fails on e0a053e's file, passes now), T2-03's recall save taken out (follow-up commit; "the recall saves
+  no player" fails on 51139f6's file, passes now); T2-06's unloadable receiver recorded (an engine binding's answer).
+  `p3_daily_boosts_rules` still "23 passed, 0 failed"; the three runners "VERDICT PASS"; `luajit -bl`, luacheck (exit
+  0) and the copies (identical) on both files.

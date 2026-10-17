@@ -4,9 +4,10 @@
 --   the lamp used in the house (data/scripts/actions/items/hireling_lamp.lua: the lamp removed, Hireling:spawn), the
 --     owner saved (a logout, the hourly save), then a crash: the row still says inactive at 0,0,0 and the lamp is gone:
 --     the hireling the Store sold is lost (it is never placed again, and still counts against the ten);
+--   (the recall writes nothing: the row stays active until the shutdown, so no crash loses the hireling);
 --   the start-up's house check (checkHouseAccess: the owner lost the house) gives a lamp and saves the owner, the row
 --     still says active: a crash before the shutdown gives one more lamp at every start.
--- Now Hireling:spawn, the recall (Hireling:returnToLamp) and the house check write the row too. The stand-in database
+-- Now Hireling:spawn and the house check write the row too. The stand-in database
 -- keeps the rows and each owner's saved lamps; "a crash" is what the database holds. Checks whose text starts with
 -- "[fault]" fail on the file before the fix; the others pass on both. Outside the server, with LuaJIT:
 --   luajit cloud_t2_hireling_row.lua <data/libs/systems/hireling.lua>
@@ -153,10 +154,15 @@ end
 do
 	local owner = OWNERS[7]
 	local h = getHirelingById(1)
+	local saves = owner.saves
 	h:returnToLamp(7)
 	runEvents()
 	check(owner.lamps == 1 and h.active == 0, "the recall puts a lamp in the Store inbox and the hireling away (as before)")
-	check(rows[1].active == 0 and owner.savedLamps == 1, "[fault] after the recall, a crash keeps the lamp saved and the row inactive (row " .. rows[1].active .. ", lamps saved " .. owner.savedLamps .. ")")
+	check(owner.saves == saves, "the recall saves no player (a full save a player could repeat at will)")
+	-- a crash before the owner's next save: the hireling must still be somewhere
+	check(rows[1].active == 1 or owner.savedLamps == 1, "[fault] a crash right after the recall loses nothing: the row says active or the lamp is saved (row " .. rows[1].active .. ", lamps saved " .. owner.savedLamps .. ")")
+	owner:save() -- a logout, then a crash: both ways to the same hireling, nothing lost
+	check(rows[1].active == 1 and owner.savedLamps == 1, "[fault] a crash after the owner's save keeps the lamp and the hireling (row " .. rows[1].active .. ", lamps saved " .. owner.savedLamps .. ")")
 end
 
 -- 3. the start-up's house check: the owner (offline) lost the house; a crash later the same day, then a start

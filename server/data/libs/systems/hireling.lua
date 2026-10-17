@@ -406,10 +406,10 @@ function Hireling:returnToLamp(player_id)
 		npc:remove() --remove hireling
 		hireling.active = 0
 		hireling:setPosition({ x = 0, y = 0, z = 0 })
-		-- LunarisOT (cloud T2-03): the lamp and the row now, the lamp first (a crash between the two keeps both: the
-		-- hireling stands in the house and its lamp is in the inbox, nothing lost)
-		owner:save()
-		hireling:save()
+		-- LunarisOT (cloud T2-03): nothing written here: the row still says active (Hireling:spawn wrote it), so a crash
+		-- before the owner's next save places the hireling again, and one after it leaves the lamp too: nothing is lost.
+		-- (Writing the row alone would lose the hireling with an unsaved lamp; a save of the owner at every recall is a
+		-- full save a player could repeat at will.) The shutdown's SaveHirelings writes it.
 	end, 1000, self.cid, player:getGuid(), self.id)
 end
 
