@@ -16,6 +16,10 @@ function getPlayerLink(string $name, bool $generate = true): string
 {
 	return '/characters/' . rawurlencode($name);
 }
+function getLink($page, $action = null): string
+{
+	return '/' . $page;
+}
 function tibiaot_outfit_url(int $type, int $addons = 0, int $head = 0, int $body = 0, int $legs = 0, int $feet = 0): string
 {
 	return '/outfit?id=' . $type;
