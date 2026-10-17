@@ -155,45 +155,274 @@ needs PHP's `pdo_sqlite`, see SUMMARY's questions). Each test takes the path of 
   `cloud_t4_highscores_failure.php`."
 - Confidence: High (paths); Medium (how often MariaDB errors happen there)
 
+### T4-06 · Low · The public Bans list is a blank 500 for a decimal or huge page number
+- Status: fixed on the branch (commit 95c3d0c)
+- File: `website/system/pages/bans.php`:15-21 (base); also reached by the route `bans/{page:int}` (`system/routes.php`:24)
+- Class: CLAUDE.md section 3 PHP, input with type checks
+- Problem: `is_numeric()` let "1.01", "1e18" and 9223372036854775807 through; the offset became `0.2` or `1.8E+20` in
+  `LIMIT 21 OFFSET ...`, which MariaDB refuses (a syntax error); production has no exception page, so a blank 500.
+- Trigger: `/bans?page=1.01`, `/bans/9223372036854775807`. Any visitor, any time; a log line each.
+- Impact: Low (one page, no data).
+- Proof: `deploy/tests/cloud_t4_bans_page.php` (the real page on the SQLite stand-in, which also refuses a non-integer
+  OFFSET). Base: "FAIL page "1.01": error: SQLSTATE[HY000]: General error: 20 datatype mismatch" (7 passed, 3 failed).
+  Fixed: 10 passed, 0 failed.
+- Fix: whole page numbers of up to 6 digits (`is_string`, `ctype_digit`), else page 1; the offset is an integer.
+- For the records: PATCHES row: "`system/pages/bans.php` | **The Bans list answers any page number** (cloud T4-06):
+  whole numbers only; "1.01" or a huge number made a float OFFSET, a blank 500. Test `cloud_t4_bans_page.php`."
+- Confidence: High
+
+### T4-07 · Low · The Houses list loads every owner again: one query per rented house
+- Status: fixed on the branch (commit f443df0)
+- File: `website/system/pages/houses.php`:215 (base)
+- Class: CLAUDE.md section 3 PHP "No query per row in a list"; Astra 03 B-04 (the same fix on the online list, 5ebfa4f2)
+- Problem: the owners' names come from one query (`$players_info`), then each "Rented by" link came from
+  `getPlayerLink($name)`, which loads the character by name (`functions.php`:105).
+- Trigger: every view of `/houses`, which lists Thais at once (132 of the map's 993 houses,
+  `otservbr-house.xml` townid 8); after the launch most are rented.
+- Impact: about 130 extra queries per view of the default list. Low (cost at scale).
+- Proof: `deploy/tests/cloud_t4_houses_list.php` (the real page; a counting `getPlayerLink` stand-in that queries like
+  MyAAC's). Base: "FAIL no character loaded again per rented house (40 lookups)" (3 passed, 1 failed). Fixed: 4
+  passed; the link's address and words are the same ("Rented by <a href=".../characters/Owner+Ba">Owner Ba</a>").
+- Fix: `generateLink(getLink('characters/' . urlencode($name)), escapeHtml($name))`, as `online.php` does.
+- For the records: PATCHES row: "`system/pages/houses.php` | **The Houses list makes no query per rented house** (cloud
+  T4-07; the B-04 class): the owner's link from the name the query has. Test `cloud_t4_houses_list.php`."
+- Confidence: High
+
+### T4-08 · Low · A guild page is a blank 500 for a field sent as an array, without logging in
+- Status: fixed on the branch (commit 5c324e5)
+- File: `website/index.php`:33-46 (base; the guard of plain-text fields); every `website/system/pages/guilds/*.php`
+  that runs `urldecode($_REQUEST['guild'])` (19 files), `pass_leadership.php`:16 (`player`), `add_rank.php`:16
+  (`rank_name`), `change_nick.php`:31 (`nick`), `change_description.php`:46, `change_motd.php`:49
+- Class: the Phase 5 security pass's "Fields sent as arrays never crash a public page" (PATCHES row 877), seen again
+- Problem: the guard drops array values only for a fixed list of names; the guild pages' own fields were not on it.
+- Trigger: `/?subtopic=guilds&action=show&guild[]=x` (or any guild action): `urldecode()` of an array is a TypeError.
+- Impact: a blank 500 and a log line per request, no login needed. Low.
+- Proof: `deploy/tests/cloud_t4_guild_arrays.php` runs index.php's own guard block (read from the file) and checks every
+  field the guild pages hand to a string function. Base: "FAIL "guild[]=x" never reaches accept_invite.php, ...,
+  show.php" (4 passed, 6 failed). Fixed: 10 passed, 0 failed.
+- Fix: `guild`, `player`, `rank_name`, `nick`, `description`, `motd` added to the list (`nick` also guards the
+  lost-account pages' `$_REQUEST['nick'] ?? ''`, which are out of T4's scope: a pure guard, no change in what they do).
+- For the records: PATCHES row: "`index.php` | **Guild pages never crash on a field sent as an array** (cloud T4-08):
+  the guild pages' fields join the guard's list. Test `cloud_t4_guild_arrays.php`."
+- Confidence: High
+
+### T4-09 · Low · The guild invite page is a fatal error for a visitor who is not logged in
+- Status: fixed on the branch (commit fe14936)
+- File: `website/system/pages/guilds/invite.php`:123-130 (base)
+- Class: CLAUDE.md section 3 (nil-check every lookup; here a PHP null)
+- Problem: after its error ("You are not logged in. You can't invite players.") the page still built the invite form
+  from `$guild`, which it reads only when there is no error: `getName()` on null; for a guild name that does not exist,
+  `getName()` on an unloaded guild throws `E_OTS_NotLoaded`.
+- Trigger: `/?subtopic=guilds&action=invite&guild=<any name>` while logged out.
+- Impact: a blank 500 after the error box, a log line. Low.
+- Proof: `deploy/tests/cloud_t4_guild_invite.php` (the real page; the real `Validator`; stand-ins for the database and
+  templates). Base: "FAIL a visitor who is not logged in gets a page, not an error (Error: Call to a member function
+  getName() on null)" (2 passed, 1 failed). Fixed: 3 passed.
+- Fix: the form shows only `if ($show && isset($guild) && $guild->isLoaded())`.
+- For the records: PATCHES row: "`system/pages/guilds/invite.php` | **The invite page answers a visitor who is not
+  logged in** (cloud T4-09). Test `cloud_t4_guild_invite.php`."
+- Confidence: High
+
+### T4-10 · Low · The guild cleanups run on a plain link (a GET)
+- Status: fixed on the branch (commit 2fe378d)
+- File: `website/system/pages/guilds/cleanup_guilds.php`, `cleanup_players.php` (whole files, base); the links in
+  `website/templates/tibiacom/guilds.list.html.twig`:36
+- Class: CLAUDE.md section 3 "CSRF on every POST; no state change from a GET"; Astra 03 A-05 and A-09 (the same class)
+- Problem: both pages act on any request; `csrfProtect()` (`functions.php`:1148) checks POSTs only. A-10 limited what
+  a player's cleanup touches, but not how it is started.
+- Trigger: a logged-in Super Admin opens a link (the session cookie is SameSite=Lax, which a top-level link from
+  another site carries): every guild whose leader is not in it is deleted with `delete_guild()`, its bank `balance`
+  with it (see T4-15); an Admin's `cleanup_players` goes through every character on the server
+  (`OTS_Players_List::init()`).
+- Impact: Low (needs an admin to open a crafted link, and a leaderless guild to exist).
+- Proof: `deploy/tests/cloud_t4_guild_cleanup_get.php` (both real pages; stand-ins for the guild and player objects).
+  Base: "FAIL a link (GET) to Cleanup Guilds as Super Admin deletes nothing (guild 7 deleted)" (2 passed, 4 failed).
+  Fixed: 6 passed.
+- Fix: as Log Out (`account/logout.php`, D-W22): a GET shows the same button (the existing labels "Cleanup Guilds",
+  "Cleanup Players", and "Back"); only its POST with the page's token cleans up. The template is unchanged.
+- For the owner: the GET page shows the label as a heading and a button; no new sentence.
+- For the records: PATCHES row: "`system/pages/guilds/cleanup_guilds.php`, `cleanup_players.php` | **The guild cleanups
+  run only from their button** (cloud T4-10): a POST with the page's token; a link shows the button. Test
+  `cloud_t4_guild_cleanup_get.php`."
+- Confidence: High
+
+### T4-11 · Low · Discord skips a first boss kill read between the game's two inserts
+- Status: fixed on the branch (commit 8d3f9ba)
+- File: `website/plugins/lunaris-discord/lib/Feeds.php` `hallOfFame()` 380 and 439-441, `hofTeams()` 484-502 (base);
+  the game: `deploy/server-overrides/data/libs/systems/hall_of_fame.lua` 632 (kill) and 639 (members), two autocommit
+  statements
+- Class: new (a reader that takes "no rows yet" for "all rows hidden")
+- Problem: `hofTeams()` drops hidden members, so a kill with no member rows yet looked like a staff kill; the feed then
+  wrote a final `skipped` ("a staff or test character").
+- Trigger: the once-a-minute run reads between the two statements (milliseconds), or the members insert fails.
+- Impact: that boss's first kill is never posted, and the log gives a wrong reason. Low (rare).
+- Proof: `deploy/tests/cloud_t4_discord_hof_team.php` (dry run, the tables from `hall_of_fame.lua`). Base: "FAIL the
+  next run posts the first kill of The Pale Worm with its team (0 posted)" (2 passed, 1 failed). Fixed: 3 passed.
+- Fix: `hofTeams()` also says which kills have member rows at all; a kill with none waits (no ledger row) for a later
+  run; a team all hidden is still skipped.
+- For the records: PATCHES row: "`plugins/lunaris-discord/lib/Feeds.php` (`hallOfFame`, `hofTeams`) | **Discord posts
+  a first boss kill read before its team** (cloud T4-11). Test `cloud_t4_discord_hof_team.php`."
+- Confidence: High (window), the frequency is low
+
+### T4-12 · Medium · PHP-FPM keeps Ubuntu's default pool of 5 workers (report only, for the VPS deploy chat)
+- Status: report only (`deploy/linux/install.sh` is T3's file: hosting)
+- File: `deploy/linux/install.sh`: it installs `php-fpm` (line 118) and restarts it (995), but never sets the pool:
+  no `pm.max_children`, `pm.*` or `request_terminate_timeout` anywhere in `deploy/` (grep)
+- Class: cost at scale, stability (a website stall)
+- Problem: Ubuntu's `php8.3-fpm` ships `/etc/php/8.3/fpm/pool.d/www.conf` with `pm = dynamic`, `pm.max_children = 5`
+  (from Debian's packaging; I could not read the file here: no network for packages). Five PHP requests at a time on a
+  6-8 core, 32 GB VPS (`deploy/DEPLOY.md` line 14). Slow requests hold a worker: `/outfit` waits up to 5 s for its
+  drawing lock (`Outfit.php` 136-145) and a page of new looks sends about 6 at once; a highscores rebuild; a new
+  client's checksum (T4-13); the robot check. With five held, every other page waits in nginx's queue, then 502/504.
+- Trigger: launch evening: a highscores or online page full of new looks, plus normal traffic.
+- Impact: the website (sign-up, downloads, shop) slow or down at the launch. Medium.
+- Proof: a trace (above); the steward or VPS chat: `grep -E '^(pm|pm\.max_children|pm\.start_servers|request_terminate_timeout)' /etc/php/8.3/fpm/pool.d/www.conf`
+  on the VPS, and a load test of 50 parallel page views (e.g. `ab -n 500 -c 50 https://<site>/`) before and after.
+- Fix (proposed, for install.sh): set the pool idempotently before the restart at line 995, e.g. `pm = dynamic`,
+  `pm.max_children = 40` (about 50 MB each: 2 GB), `pm.start_servers = 8`, `pm.min_spare_servers = 4`,
+  `pm.max_spare_servers = 12`, `pm.max_requests = 1000`, `request_terminate_timeout = 120s`; with a check in
+  `install-settings-check.ps1`. The exact numbers are the VPS chat's call (MariaDB's `max_connections` must stay above
+  the pool plus the game's connections).
+- Held by: - (T3's area; the VPS deploy chat)
+- Confidence: Medium (the Ubuntu default from memory of Debian's packaging: check on the VPS)
+
+### T4-13 · Low · Every view hashes a new client file at once
+- Status: fixed on the branch (commit 0b01bd2)
+- File: `website/plugins/lunaris-client/lib/Downloads.php` `all()` 32-57 (base)
+- Class: cost at scale (a cache stampede); a cache written in place (Astra 03 B-10's class)
+- Problem: each request that found the cache out of date ran `hash_file('sha256')` on the client zip (235 MB, a few
+  seconds), and `file_put_contents()` wrote the cache in place (a reader could read half of it as empty and hash again).
+- Trigger: the first minutes after a new client is uploaded: every visitor of `/downloads`.
+- Impact: N workers hashing the same file at once (with T4-12's five workers, the whole site waits). Low.
+- Proof: `deploy/tests/cloud_t4_downloads_hash.php` starts two PHP processes at once on a scratch site folder; a
+  stand-in `hash_file()` in the class's namespace counts and takes a second. Base: "FAIL two visitors at once: the
+  file is hashed once (2 times)" (3 passed, 1 failed; three runs). Fixed: 4 passed (three runs).
+- Fix: an exclusive `flock` on `system/cache/lunaris-downloads.lock` around the re-check and the hash (the others wait,
+  then read the cache); the cache written to a temp file and renamed.
+- Not fixed (deploy): uploading the zip in place makes the page link a half-uploaded file meanwhile: upload under
+  another name, then rename (the release chat's runbook).
+- For the records: PATCHES row: "`plugins/lunaris-client/lib/Downloads.php` | **A new client's checksum is worked out
+  once** (cloud T4-13): one request hashes under a lock, the cache is written whole. Test `cloud_t4_downloads_hash.php`."
+- Confidence: High
+
+### T4-14 · Low · /outfit and /suggest-name answered addresses nginx's limits do not count
+- Status: fixed on the branch (commit a005f71)
+- File: `website/plugins/lunaris-site/hooks/outfit.php`:8, `hooks/suggest-name.php`:7 (base); nginx's keys:
+  `deploy/linux/install.sh` 856-862
+- Class: new (a limit keyed on an address the application reads differently: draft lesson "an endpoint answers only
+  the addresses its rate limit counts; a test checks the two against each other")
+- Problem: nginx keys `$request_uri` with `~^/outfit` and `~^/(index\.php/)?suggest-name`; the hooks accepted
+  `^/+(index\.php/+)?...`. `/index.php/outfit` reaches PHP through `location /`'s `try_files` with no key: unlimited.
+- Trigger: `GET /index.php/outfit?id=128&head=<n>...` in a loop (also fills the picture folder: T4-03);
+  `/index.php//suggest-name` (up to 30 tries of about 6 queries each per request).
+- Impact: Low (CPU and queries on demand).
+- Proof: `deploy/tests/cloud_t4_endpoint_limits.php` runs both real hooks and checks each address they answer against
+  the keys read from install.sh. Base: "FAIL /index.php/outfit?id=128: answered, not counted by nginx" (11 passed, 3
+  failed). Fixed: 14 passed.
+- Fix: the hooks answer only the addresses the site builds (`/outfit`, `/suggest-name`, `/index.php/suggest-name`).
+- For the records: PATCHES row: "`plugins/lunaris-site/hooks/outfit.php`, `suggest-name.php` | **/outfit and
+  /suggest-name answer only what nginx limits** (cloud T4-14). Test `cloud_t4_endpoint_limits.php`."
+- Confidence: High
+
+### T4-15 · Low · Deleting a guild deletes its bank balance with no record (report only, owner decision)
+- Status: report only (a design question: money, D rows)
+- File: `website/system/functions.php` `delete_guild()` 429-474 (upstream MyAAC), called by `guilds/delete_guild.php`
+  (the leader), `delete_by_admin.php`, `cleanup_guilds.php`
+- Class: CLAUDE.md section 3, the Critical class (money)
+- Problem: `guilds.balance` (Canary's guild bank; the game's economy counts it: `economy.lua` 323) is deleted with the
+  row; nothing refunds it or records it. Canary keeps a loaded guild in memory while members are online, so the
+  in-game balance can still be withdrawn until they log out (not verified on the engine: check `Guild` saving in
+  `src/io/ioguild.cpp`).
+- Trigger: a leader deletes the guild on the website with gold in its bank (or T4-10's cleanup before its fix).
+- Impact: the members' deposited gold is gone; Admin > Economy's "guild banks" drops. Low as written (the leader's
+  own act), but money.
+- Fix (proposed, owner's call): refuse to delete a guild whose `balance` > 0 ("Withdraw the guild's gold first."), in
+  `delete_guild()` itself so every caller is covered; or move it to the leader's bank in the same statement.
+- Confidence: Medium (the game side not read: the engine source is not in this checkout)
+
+### T4-16 · Low · The public guild page runs about 3-4 queries per member (report only, a proposal)
+- Status: report only (upstream MyAAC code and the theme's template; Twig cannot run here, no `vendor/`)
+- File: `website/system/pages/guilds/show.php` 99-127 (one query per rank, `OTS_Player::load()` per member),
+  `website/templates/tibiacom/guilds.view.html.twig` 52 (`getGuildNick()` -> `loadRank()`, a query per member) and 58
+  (`getPlayerLink(playerName, true)`: a query per member), 92 (each invitation the same); `guilds/list.php` 24-37
+  (about 3 queries per guild)
+- Class: CLAUDE.md section 3 PHP "No query per row in a list"
+- Problem / impact: a 200-member guild's page is about 600-800 queries per view, uncached, for any visitor.
+- Fix (proposed): one query for all members (`players` JOIN `guild_membership` with `nick` and `rank_id`, the fields
+  the template reads), the links built as T4-07 does, the nick from that row; a test that counts queries (as
+  `p5_astra03.php` does with MyAAC's `Queries done`). A website chat with the website suite.
+- Confidence: High (read); the counts are from the code, not measured
+
+### T4-17 · Low · A top player's character page scans every record of each mark it holds (report only)
+- Status: report only (the table is the game's: `hall_of_fame.lua` 83-101, T2's area; an index from the bootstrap is
+  the website's)
+- File: `website/plugins/lunaris-rankings/lib/HallOfFame.php` `ofCharacter()` 183, 190 (via `hooks/character.php`, on
+  every character page view, uncached)
+- Problem: `NOT EXISTS (SELECT 1 FROM lunaris_hof_marks o WHERE o.subject = m.subject AND o.voided_at = 0 AND o.id <
+  m.id)`: the only index starting with `subject` is `subject_player (subject, player_id)`, so for the character who IS
+  the first, MariaDB reads every entry of that subject (one per character that ever reached it).
+- Impact: the most-viewed character pages get slower as the server grows (thousands of index entries per mark, tens
+  of marks). Low today.
+- Fix (proposed): `ALTER TABLE lunaris_hof_marks ADD INDEX subject_first (subject, voided_at, id)` (and
+  `(subject, vocation_base, voided_at, id)` for the vocation query) from `setup/myaac-bootstrap.php`, idempotent, as
+  the bootstrap's other game-table indexes; the steward checks with `EXPLAIN` on the query above before and after.
+- Confidence: Medium (not measured: needs MariaDB)
+
 ## Candidates
 
-Each to be checked against the code before it becomes a finding (sources: my own reading and five read-only reviewer
-subagents, 2026-10-17; their claims are leads, not proofs).
-
-- `plugins/lunaris-discord/lib/Feeds.php`:277: the news cursor `news:after` never moves: after 50 visible news the feed posts nothing more (Medium).
-- `plugins/lunaris-discord/lib/Feeds.php`:599, :806: deaths (LIMIT 500) and review flags (LIMIT 200) count rows already sent: newer ones wait or age out (Low).
-- `plugins/lunaris-discord/lib/Feeds.php`:362, :439: a first boss kill read between the game's two INSERTs (`hall_of_fame.lua` 632/639) has no team, is taken as hidden and skipped for good (Low).
-- `plugins/lunaris-discord/lib/Store.php`:4, `deploy/DISCORD.md`: "nothing posts twice" is at-least-once after a timeout or crash (docs, Low).
-- `plugins/lunaris-discord/lib/Feeds.php`:77: `notice:pause:<time>` state keys never deleted (Low).
-- `system/functions.php` `delete_guild()` (429-474): a deleted guild's bank `balance` is gone with no record (Critical class: money; owner decision).
-- `system/pages/guilds/cleanup_guilds.php`, `cleanup_players.php`: state changes on a GET (a link opened by an admin deletes leaderless guilds) (A-05/A-09 class).
-- `system/pages/guilds/*.php`: `urldecode($_REQUEST['guild'])` / `stripslashes($_REQUEST['player'])` with an array: TypeError, blank 500, no login (Low).
-- `system/pages/guilds/invite.php`:251: `$guild->getName()` on null when logged out: blank 500 (Low).
-- `system/pages/guilds/change_rank.php`:216: `getRank()->getGuild()->getName()` on a guildless target throws (Low).
-- `system/src/Validator.php`:436/463/496: guild name, nick, rank name patterns not anchored: no server-side length limit (Low).
-- `system/pages/guilds/create.php`, `pass_leadership.php`: check-then-act across separate writes (two tabs) (Low).
-- `system/pages/guilds/show.php`, `list.php`: about 4 queries per member, 3 per guild, no cache (cost).
-- `system/pages/bans.php`:15-30: `?page=1.01` or a huge page: a float OFFSET, SQL error, blank 500 (Low).
-- `system/pages/houses.php`:215: `getPlayerLink()` loads each owner again: one query per rented house (cost, the B-04 class).
-- `system/pages/bans.php`:179-214: about 5 queries per ban row (cost).
-- `system/status.php`:117 and `templates/tibiacom/boxes/highscores.php` -> `Highscores::box()`: every page view fetches every online player's id (cost).
-- `system/router.php`:367: the forum/gallery "Page Not Found" check misses `/%66orum`, `//gallery`, `?subtopic=/forum` (Low).
-- `system/status.php`:111: the status probe has no lock (stampede) (Low).
-- `system/pages/monsters.php`:124-145: thousands of file checks per view (cost).
-- `plugins/lunaris-rankings/lib/Highscores.php`:88-92: `serverDay()` subtracts 6 h of seconds: wrong day for an hour at each DST change (the game's finding (205) class) (Low).
-- `plugins/lunaris-rankings/lib/Highscores.php`:176-180: any failed source query reads as an empty list and wipes the snapshot for 10 minutes (Low).
-- `plugins/lunaris-rankings/lib/Highscores.php`:246-276, `box()`: a rebuild that throws (or runs out of memory) inside any page view's right box is a blank 500 on every page until it succeeds (Low/Medium).
-- `plugins/lunaris-rankings/lib/HallOfFame.php`:183/190: first-place NOT EXISTS scans every row of a mark on character pages (cost).
-- `plugins/lunaris-rankings/lib/Highscores.php`:136: staff accounts (type 4+) and test accounts not filtered, though the page says staff are not listed (owner question).
-- `plugins/lunaris-site/lib/Outfit.php`:249/358: the outfit picture folder fills at 50,000 and is never pruned: anyone can fill it, then no new look is drawn (Medium?).
-- `plugins/lunaris-site/hooks/outfit.php`:8, `suggest-name.php`:7: PHP accepts `/index.php/outfit`, nginx's limit key only `^/outfit` (rate limit bypass; T3's install.sh) (Low).
-- `plugins/lunaris-site/lib/Outfit.php`:362-374: up to 5 s lock wait per picture request ties up PHP workers (Low).
-- `plugins/lunaris-client/lib/Downloads.php`:32-56: concurrent hashing of the 235 MB client, non-atomic cache write (Low).
-- `plugins/lunaris-security/lib/Security.php`:106-113: the CSP report log's rotation overwrites `.old`: anyone can push real reports out (L13 class, Low).
-- `plugins/lunaris-security/hooks/headers.php`:9-13: the fallback still requires `payments.local.php` (Low).
-- `plugins/lunaris-security/lib/Captcha.php`:110: CREATE TABLE on every check (Low).
-- `plugins/lunaris-gm/admin-pages/halloffame.php`:55-61: void/restore read then write (two GMs) (Low).
+None left unchecked. Each lead (my reading and five read-only reviewer subagents' reports, 2026-10-17) is a finding
+above, or in Rejected or Improvements below.
 
 ## Rejected
 
+- `characters.php`:506: the name typed goes into the error box: escaped there (`safe_message` escapes first, then
+  allows `<b>` back).
+- `characters.php`:488 `comment|raw`: the comment is escaped when saved (`change-comment.php`:27).
+- Production error pages showing a path or SQL: `system/exception.php` (Whoops, file, line, trace) loads only when
+  `env` is `dev` (`init.php`:30); the bootstrap writes `'env' => 'prod'` (`setup/myaac-bootstrap.php`:162). A blank 500.
+- Admin > Hall of Fame void/restore read-then-write (two GMs at once): the second reason wins, both are in the GM audit
+  log; no money or progress.
+- Admin > Economy alert reviews: the game only inserts alerts (`economy.lua` 219-223), never rewrites a reviewed one.
+- `pass_leadership.php`, `create.php` check-then-act (two tabs of one leader): a second leader-rank member or a
+  leaderless guild, both from the player's own two clicks; no money moves (`OTS_Guild::save` never writes `balance`).
+- `change_rank.php`:216 throws for a target in no guild: a vice leader's own crafted request, a 500 only.
+- `Validator` guild name / nick / rank name patterns not anchored (no length limit server-side): the columns' lengths
+  (Canary's schema) are not in this checkout; see SUMMARY's questions.
+- Discord: mentions, markdown, masked links in names: `allowed_mentions` `parse: []` on every call
+  (`Discord.php`:140), `Text::defuse`/`md` (the reviewer checked; I read `call()`).
+- Discord duplicates after a timeout or a crash (`Store.php`:4 says "nothing posts twice"): true at-least-once
+  delivery; Discord gives no idempotency key for webhooks, so only the comment overclaims (see Improvements).
+- Highscores: privacy switches on rankings: the podium and box show only the outfit worn, which D96/Privacy.php keep
+  public.
+- `headline.php` `t[]=`: a warning, no 500; the file is not linked any more.
+- Events month links (`?month=` any YYYY-MM): pages of an empty month; cheap.
+- `faq.php`, `news.php` warnings on admin-authored data: admin only.
+
 ## Improvements
+
+1. **Rebuild the highscores snapshots from cron, not in a visitor's request** (T4-05's residue): a list's rebuild
+   holds every character three times in PHP (the reviewer's estimate: about 57 MB at 50,000 characters), and a fatal
+   error there can't be caught. Cost: a CLI script and a cron line (VPS chat). Bends nothing.
+2. **The online count without the list of every online id on each page**: `status.php`:117 and the theme's top strip
+   (`index.php`:79) take `count(tibiaot_public_online_ids())` (a 3-table join fetching every online player's id, about
+   1,500 rows at launch scale, on every page view); a `COUNT(*)` cached 15 s, and `Highscores::box()` asking only its
+   5 ids, would leave the full list to the pages that show online marks. Small cost.
+3. **A rate limit on `/csp-report`** (nginx; `Security.php`:106-113): the 1 MB log rotates over one `.old`, so about
+   130 forged 16 KB reports push the real ones out (L13 "logs are kept"); disk stays bounded. VPS chat.
+4. **The forum/gallery "Page Not Found" by the resolved file** (`router.php`:367): `/%66orum/...`, `//gallery/1`,
+   `?subtopic=/forum` still load them (the forum says "disabled"; the gallery renders). Test the `$file` path instead
+   of `$page`. Small.
+5. **Ban list rows**: about 5 queries per row (`bans.php`:179-214, `getPlayerNameByAccount`, `getPlayerLink`); a page
+   of 20 is about 100 queries. One JOIN. Small.
+6. **Creatures page**: up to about 10,000 `is_file` calls per view (`monsters.php`:124-145, `tibiaot_creature_image`);
+   cache the built cards with the rows. Small.
+7. **`/outfit` waits up to 5 s for the drawing lock** (`Outfit.php`:136-145): answer the 1x1 picture with
+   `Cache-Control: no-store` at once when another drawing runs (with T4-12's small pool, waiting workers stall the
+   site).
+8. **`headers.php`'s fallback still requires `payments.local.php`** (`Security.php`:55, 77): a syntax error in that
+   file breaks every page, the admin panel included; skip the payment origins in the fallback.
+9. **`Captcha.php`:110 runs `CREATE TABLE IF NOT EXISTS lunaris_captcha_used` on every check**: move it to the
+   bootstrap (CLAUDE.md "schema in the bootstrap").
+10. **Discord**: correct `Store.php`:4 and `deploy/DISCORD.md`'s "nothing posts twice" to at-least-once; delete
+    `notice:pause:<time>` state keys older than a week (`Feeds.php`:77, `Bridge.php`:202); `--once` runs can pass 60 s
+    (a 10 s curl after a 50 s budget): the next run's "busy" line is not throttled.

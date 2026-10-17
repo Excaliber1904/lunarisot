@@ -17,3 +17,14 @@
 - T4-04 (server day, DST): `cloud_t4_server_day.php` base exit 1 "10 passed, 4 failed", fixed "14 passed". `php -l` functions_custom.php, Highscores.php, antibot.php, economy.php clean. Commit 5a24e61.
 - T4-05 (highscores rebuild failure): `cloud_t4_highscores_failure.php` base exit 1 "4 passed, 5 failed", fixed exit 0 "9 passed". Commit 0081214. All earlier cloud_t4 tests re-run: pass.
 - Line endings: every changed file is LF (`file`), `git diff --stat` shows only the intended lines.
+- T4-06 (Bans page number): `cloud_t4_bans_page.php` base exit 1 "7 passed, 3 failed", fixed exit 0 "10 passed". Commit 95c3d0c.
+- T4-07 (Houses per-row query): `cloud_t4_houses_list.php` base "3 passed, 1 failed" (40 lookups), fixed "4 passed" (0). Commit f443df0. Thais: 132 of 993 houses (`otservbr-house.xml`, townid 8).
+- T4-08 (guild fields as arrays): `cloud_t4_guild_arrays.php` base "4 passed, 6 failed", fixed "10 passed". Commit 5c324e5.
+- T4-09 (invite page logged out): `cloud_t4_guild_invite.php` base "2 passed, 1 failed" (Error: Call to a member function getName() on null), fixed "3 passed". Commit fe14936.
+- T4-10 (guild cleanups on GET): `cloud_t4_guild_cleanup_get.php` base "2 passed, 4 failed", fixed "6 passed". Commit 2fe378d.
+- T4-11 (Discord HoF kill before its team): `cloud_t4_discord_hof_team.php` base "2 passed, 1 failed", fixed "3 passed". Commit 8d3f9ba.
+- T4-13 (Downloads hashing): `cloud_t4_downloads_hash.php` base "3 passed, 1 failed" three runs, fixed "4 passed" three runs. Commit 0b01bd2.
+- T4-14 (endpoint limits): `cloud_t4_endpoint_limits.php` base "11 passed, 3 failed", fixed "14 passed". Commit a005f71.
+- Report only: T4-12 (PHP-FPM pool, install.sh: grep finds no pool settings in deploy/), T4-15 (guild bank on delete), T4-16 (guild page queries), T4-17 (Hall of Fame index). No network was used for Ubuntu's www.conf (the brief allows installs of PHP extensions only).
+- Not done on purpose: `php -l` is the only static check that applies (no Lua, no shell changed; shellcheck not installed and not needed). `php -l` clean on all 14 changed website files and the 15 test files.
+- An adversarial reviewer subagent (read-only) was started on `git diff 1ce50bcf..HEAD -- website/`.
