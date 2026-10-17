@@ -365,7 +365,8 @@ final class Feeds
 
 		$posted = $this->store->ledgerOf('hof', ['sent', 'voided', 'corrected']);
 		$killIds = array_merge(array_map(static fn(array $k): int => (int)$k['id'], $kills), array_map(fn(array $p): int => $this->hofRef((string)$p['ref'])['type'] === 'k' ? $this->hofRef((string)$p['ref'])['id'] : 0, $posted));
-		$teams = $this->hofTeams($killIds);
+		$withTeam = [];
+		$teams = $this->hofTeams($killIds, $withTeam);
 
 		$current = [];
 		foreach ($overall as $r) {
@@ -378,7 +379,8 @@ final class Feeds
 		}
 		foreach ($kills as $k) {
 			$team = $teams[(int)$k['id']] ?? [];
-			$current['hof:k:' . $k['id'] . ':' . $k['killed_at']] = ['type' => 'k', 'row' => $k, 'team' => $team, 'time' => (int)$k['killed_at'], 'beta' => (int)$k['beta'] === 1, 'hidden' => $team === []];
+			// (LunarisOT, cloud T4-11: a kill whose team the game has not written yet waits; only a team all hidden is hidden)
+			$current['hof:k:' . $k['id'] . ':' . $k['killed_at']] = ['type' => 'k', 'row' => $k, 'team' => $team, 'time' => (int)$k['killed_at'], 'beta' => (int)$k['beta'] === 1, 'hidden' => $team === [], 'waiting' => !isset($withTeam[(int)$k['id']])];
 		}
 		$this->firstRun('halloffame', function () use ($current): string {
 			$refs = array_keys(array_filter($current, static fn(array $i): bool => !$i['beta']));
@@ -455,6 +457,11 @@ final class Feeds
 			if ($item['beta'] || $item['time'] > $this->now + 300 || !$this->due($ledger[$ref] ?? null, 'halloffame', $ref)) {
 				continue;
 			}
+			if (!empty($item['waiting'])) {
+				// LunarisOT (cloud T4-11): the game writes a kill, then its team, in two statements (hall_of_fame.lua);
+				// read in between, the kill had no team, was taken for a staff kill and skipped for good
+				continue;
+			}
 			if ($item['hidden']) {
 				$this->store->skip('hof', [$ref], $this->now, 'a staff or test character');
 				continue;
@@ -481,8 +488,10 @@ final class Feeds
 	 * The teams of these kills (staff and test characters left out), the biggest share first.
 	 * @return array<int, list<array>>
 	 */
-	private function hofTeams(array $killIds): array
+	/** @param array<int, true>|null $withTeam filled with the kills that have team rows at all (hidden ones included) */
+	private function hofTeams(array $killIds, ?array &$withTeam = null): array
 	{
+		$withTeam = [];
 		$killIds = array_values(array_unique(array_filter(array_map('intval', $killIds))));
 		$teams = [];
 		if (!$killIds || !$this->store->hasTable('lunaris_hof_kill_members')) {
@@ -493,6 +502,7 @@ final class Feeds
 				FROM `lunaris_hof_kill_members` m LEFT JOIN `players` p ON p.`id` = m.`player_id` LEFT JOIN `accounts` a ON a.`id` = p.`account_id`
 				WHERE m.`kill_id` IN (' . implode(',', $chunk) . ') ORDER BY m.`kill_id`, m.`share` DESC, m.`name`');
 			foreach ($rows as $m) {
+				$withTeam[(int)$m['kill_id']] = true;
 				if ((int)$m['hidden'] !== 1) {
 					$teams[(int)$m['kill_id']][] = $m;
 				}
