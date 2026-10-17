@@ -47,8 +47,22 @@ $title = 'Anti-Bot';
 					$messages[] = ['danger', 'Unknown flag or review.'];
 					break;
 				}
-				$db->prepare('UPDATE `lunaris_bot_flags` SET `status` = ?, `reviewed_by` = ?, `reviewed_at` = ?, `reviewed_level` = `level`, `note` = ? WHERE `id` = ?')
-					->execute([$status, $adminId, $now, $note, $flagId]);
+				// LunarisOT (cloud T4-01): the review counts only for the level the GM saw. The game raises a flag while the
+				// page is open (AntiBot.raise), and a false alarm reopens only above its reviewed level: a "watch" reviewed
+				// after it became "review" closed the review unseen. The form sends the level it showed (a request without
+				// it: the level read here); the update waits for that level, and refuses when the game raised it meanwhile.
+				$seenLevel = isset($_POST['level']) && is_string($_POST['level']) && ctype_digit($_POST['level']) ? (int)$_POST['level'] : (int)$flag['level'];
+				$stmt = $db->prepare('UPDATE `lunaris_bot_flags` SET `status` = ?, `reviewed_by` = ?, `reviewed_at` = ?, `reviewed_level` = `level`, `note` = ? WHERE `id` = ? AND `level` = ?');
+				$stmt->execute([$status, $adminId, $now, $note, $flagId, $seenLevel]);
+				if ($stmt->rowCount() === 0 && (int)$db->query('SELECT `level` FROM `lunaris_bot_flags` WHERE `id` = ' . $flagId)->fetchColumn() !== $seenLevel) {
+					$messages[] = ['warning', 'This flag was raised again since the page was shown: look at it again, then save your review.'];
+					if ((int)$flag['player_id'] > 0) {
+						$_GET['player'] = (int)$flag['player_id'];
+					} else {
+						$_GET['ip'] = (int)$flag['ip_key'];
+					}
+					break;
+				}
 				// the history (website chat 2): the note and review are overwritten in the flag, the audit log keeps them
 				Gm::audit($adminId, 'antibot', 'review flag', ($kindNames[$flag['kind']] ?? $flag['kind']) . ' flag ' . $flagId . ((int)$flag['player_id'] > 0 ? ' (player ' . (int)$flag['player_id'] . ')' : ' (' . Gm::ip((int)$flag['ip_key']) . ')'),
 					['status' => $flag['status'], 'note' => $flag['note'], 'reviewed_by' => (int)$flag['reviewed_by'], 'reviewed_at' => (int)$flag['reviewed_at']],
@@ -114,7 +128,7 @@ $title = 'Anti-Bot';
 			}
 		}
 		return '<form method="post" action="' . $self . '" class="form-inline mt-2">' . $csrf
-			. '<input type="hidden" name="action" value="review"/><input type="hidden" name="flag" value="' . (int)$flag['id'] . '"/>'
+			. '<input type="hidden" name="action" value="review"/><input type="hidden" name="flag" value="' . (int)$flag['id'] . '"/><input type="hidden" name="level" value="' . (int)$flag['level'] . '"/>'
 			. '<select class="form-control form-control-sm mr-2" name="status" required>' . $options . '</select>'
 			. '<input class="form-control form-control-sm mr-2" style="width: 420px;" name="note" maxlength="1000" placeholder="Note (what you saw, why)" value="' . $e($flag['note']) . '"/>'
 			. '<button class="btn btn-sm btn-primary" type="submit">Save review</button></form>';
