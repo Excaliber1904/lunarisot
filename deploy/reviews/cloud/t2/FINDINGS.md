@@ -202,13 +202,49 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   server 2, kill the boosted boss with a bot, log it out, kill `canary.exe` within the hour, start, and read the bot's
   `player.<guid>.boss.cooldown.<race>` row: gone on the base, kept with the fix).
 
+### T2-05 · Medium · The guild leader's !outfit saves a member's disguise (a monster's or an item's look) as their outfit
+- Status: fixed on the branch (commit: the one that adds this entry)
+- File: `data/scripts/talkactions/player/tibiaot_commands.lua:103-112` (`guildOutfit.onSay`, ours: the tracker's
+  "Player commands" row, 8b91f1e).
+- Class: a lookup that is not what its name says (lesson L61: "four Canary Lua functions did not do what their names
+  say"): `creature:getOutfit()` is the outfit shown, `creature:setOutfit()` writes the saved one.
+- Problem: for every member online the command reads `member:getOutfit()` (`luaCreatureGetOutfit` pushes
+  `getCurrentOutfit()`, `creature_functions.cpp:717-726`), changes the colours and calls `member:setOutfit()`, which
+  sets `defaultOutfit` (`:728-744`) with no check that the player may wear it. A member under an outfit condition
+  (the illusion spell, a costume item, a quest's disguise) gets the disguise as their default outfit; when the
+  condition ends `ConditionOutfit::endCondition` goes back to the default (`condition.cpp:2711-2713`), now the
+  disguise, and it is saved (`iologindata_save_player.cpp`) and loaded at every login with no ownership check.
+- Trigger: a guild leader says `!outfit` (every 5 minutes) while a member is disguised. A member can arrange it on
+  purpose (cast the illusion on a demon, ask the leader) and keep a monster's look for ever; an item illusion leaves a
+  look type 0 saved (the character shown as an item). The login only corrects the three staff look types (75, 266,
+  302, `login.lua`), whose comment says such outfits crash the client's outfit window.
+- Impact: players notice; an exploit to keep any creature's look; the outfit window with a look the client does not
+  list may misbehave (not checked: the cloud has no client). Medium.
+- Proof: `deploy/tests/cloud_t2_guild_outfit.php` (runs `cloud_t2_guild_outfit.lua`: the real command on stand-in
+  members whose shown and saved outfits differ as in Canary). Base (1ce50bcf): "FAIL [fault] a member under an
+  illusion is back in their own outfit when it ends, not the demon's look (35)", "FAIL [fault] a member disguised as an
+  item is back in their own outfit when it ends (0)". With the fix: both PASS "(128)"; the runner "16 passed, 0 failed
+  / VERDICT PASS".
+- Fix: a member is dressed only with no outfit condition (`hasCondition(CONDITION_OUTFIT)`, the illusion's sub id 0)
+  and wearing an outfit they own (`hasOutfit(lookType, lookAddons)`: `Player::canWear`, false for a monster's or an
+  item's look and for another sex's outfit, `player.cpp:6732-6762`); the second also covers disguises with another
+  sub id. Words and the cooldown unchanged; the leader's message counts only the members dressed (as it did).
+- Held by: -.
+- For the records: a PATCHES row: "`data/scripts/talkactions/player/tibiaot_commands.lua` (`!outfit`) | The guild
+  colours read the outfit shown (a disguise) and wrote it as the saved outfit: a member under an illusion kept the
+  monster's look for good. Only members in an outfit of their own, with no outfit condition, are dressed (cloud T2-05;
+  test `cloud_t2_guild_outfit.php`)." Sweep: `rg ':getOutfit\(\)' -A4` for a `setOutfit` of the same creature in our
+  files: `login.lua:196-201` (a staff look type at login: no condition at login) and `vip.lua`'s `removeVipOutfits`
+  (only when the shown look is the VIP outfit: a disguise is not), `founder.lua:192-197` (only when the shown look is a
+  Founder outfit taken away) and upstream's `globalevents/others/check_mount.lua:16-19` (only when the shown look rides
+  a rented horse; an illusion carries no mount): fine. The steward's server test: `p1_commands`.
+- Confidence: High.
+
 ## Candidates
 
 From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each is checked by hand before it moves up.
 
 - `data/libs/systems/hireling.lua:81-91` (`checkHouseAccess`): `Game.getOfflinePlayer` not nil-checked at start-up.
-- `data/scripts/talkactions/player/tibiaot_commands.lua:103-110` (`!outfit`): `getOutfit` (current, an illusion) written
-  back with `setOutfit` (the default outfit): a disguise becomes the saved outfit.
 - `data/scripts/talkactions/player/bank.lua:109-150` (`!transfer`): an offline name loads a whole offline player before
   the balance check, with no cooldown.
 - `data/scripts/eventcallbacks/player/tibiaot_resting_bonuses.lua:47`: the streak read every second (part of T2-01).

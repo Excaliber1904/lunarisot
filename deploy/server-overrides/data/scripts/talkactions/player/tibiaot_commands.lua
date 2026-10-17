@@ -103,9 +103,12 @@ function guildOutfit.onSay(player, words, param)
 	local colours = player:getOutfit()
 	local changed = 0
 	for _, member in ipairs(guild:getMembersOnline()) do
-		if member:getId() ~= player:getId() and not member:isInGhostMode() then
+		-- LunarisOT (cloud T2-05): getOutfit is the outfit shown now and setOutfit writes the saved one, so a member under
+		-- a disguise (an illusion, a costume, a quest's look) kept it for good as a monster's or an item's look: only a
+		-- member wearing an outfit of their own, with no outfit condition, is dressed
+		local outfit = member:getOutfit()
+		if member:getId() ~= player:getId() and not member:isInGhostMode() and not member:hasCondition(CONDITION_OUTFIT) and member:hasOutfit(outfit.lookType, outfit.lookAddons) then
 			-- only the colours: each member keeps their own outfit, addons and mount
-			local outfit = member:getOutfit()
 			outfit.lookHead, outfit.lookBody, outfit.lookLegs, outfit.lookFeet = colours.lookHead, colours.lookBody, colours.lookLegs, colours.lookFeet
 			member:setOutfit(outfit)
 			member:sendTextMessage(MESSAGE_EVENT_ADVANCE, player:getName() .. " dressed the guild in its colours. Change them back any time.")

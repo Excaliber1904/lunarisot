@@ -58,3 +58,7 @@
   `global_storage` schema. Test `cloud_t2_boosts_crash.lua`: base, exactly the two `[fault]` checks fail; fix, 8 PASS.
   Runner: "20 passed, 0 failed / VERDICT PASS". The existing `p3_daily_boosts_rules.php` (a scratch copy with Linux
   paths): "23 passed, 0 failed". `luajit -bl`: ok; luacheck: exit 0; the two copies identical.
+- 02:05-02:25 T2-05 (`!outfit` saved a disguise): checked `creature_functions.cpp:717-818` (getOutfit, setOutfit,
+  hasCondition), `condition.cpp:2711`, `player.cpp:6732` (`canWear`). Test `cloud_t2_guild_outfit.lua`: base, exactly
+  the two `[fault]` checks fail; fix, 6 PASS. Runner: "16 passed, 0 failed / VERDICT PASS". `luajit -bl`: ok;
+  luacheck: exit 0; the two copies identical. Sweep of `getOutfit()` then `setOutfit` in our files: 4 other places, fine.
