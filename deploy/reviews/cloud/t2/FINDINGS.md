@@ -372,18 +372,41 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   T2-09; test `cloud_t2_gold_converter.php`)."
 - Confidence: High.
 
+### T2-10 · Low · One hireling whose owner cannot be loaded stops the hirelings after it from being placed at the start
+- Status: fixed on the branch (commit: the one that adds this entry)
+- File: `data/libs/systems/hireling.lua:81-95` (`checkHouseAccess`), from `spawnNPCs` (`:117-125`), from `HirelingsInit`
+  (Canary's `globalevents/server_initialization.lua`).
+- Class: `CLAUDE.md` section 3, "Nil-check every lookup before you use it: ... `Game.getOfflinePlayer`" / L18.
+- Problem: for a hireling in a house its owner no longer has, the owner is loaded with `Game.getOfflinePlayer`, which is
+  nil when `IOLoginData::loadPlayer` refuses the row (`loadPlayerBasicInfo`: a vocation id or a group id that no longer
+  exists, `iologindata_load_player.cpp:135-151`). `player:getName()` (in `logger.debug`'s arguments, evaluated even with
+  debug off) then raises an error: `spawnNPCs` stops, and every hireling after that one in `HIRELINGS` stays unplaced
+  for that start.
+- Trigger: one such owner (a character left with a removed vocation or group, after a data change) whose hireling's
+  house changed hands. A deleted character is not it (`player_hirelings` cascades).
+- Impact: other players' hirelings missing until the next start without that row; a Lua error at every start. Low.
+- Proof: `deploy/tests/cloud_t2_hireling_owner.php` (runs `cloud_t2_hireling_owner.lua`: three hirelings, the first's
+  owner unloadable). Base (1ce50bcf): "FAIL [fault] an owner that cannot be loaded raises no error at the start
+  (...hireling.lua:94: attempt to index local 'player' (a nil value))", "FAIL [fault] the hirelings after it are still
+  placed ()". With the fix: both PASS ("(12, 13)"); the runner "12 passed, 0 failed / VERDICT PASS"; T2-03's test still
+  "28 passed, 0 failed".
+- Fix: no owner, a warning and `false` (the hireling is not placed and nothing changes; the next start tries again).
+- Held by: -.
+- For the records: a PATCHES row: "`data/libs/systems/hireling.lua` (`checkHouseAccess`) | An owner that cannot be
+  loaded (Game.getOfflinePlayer nil) raised an error at the start and no hireling after it was placed: skipped with a
+  warning (cloud T2-10; test `cloud_t2_hireling_owner.php`)."
+- Confidence: High.
+
 ## Candidates
 
 From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each is checked by hand before it moves up.
 
-- `data/libs/systems/hireling.lua:81-91` (`checkHouseAccess`): `Game.getOfflinePlayer` not nil-checked at start-up.
 - `data/scripts/eventcallbacks/player/tibiaot_resting_bonuses.lua:47`: the streak read every second (part of T2-01).
 - `data/events/scripts/player.lua:310-325` (two-handed block): `parent:getSize()` on a Player parent.
 - `data/scripts/globalevents/tibiaot_house_upkeep.lua:195-197`: any change of owner starts a paid week (rent avoided by
   passing a house back and forth): a design question.
 - `data/scripts/globalevents/tibiaot_house_upkeep.lua:322-331`, `:156`: KV misses once per login / per house per start.
 - `data/libs/systems/economy.lua:570-581`: `running = false` before the chained writes land.
-- `data/libs/systems/hall_of_fame.lua:570-587` (`HOF.sweep`), `tibiaot_vip_sync.lua:17`: no pcall per player / outside it.
 - `data-otservbr-global/scripts/quests/dangerous_depth/creaturescripts_bosses_mission_depths.lua:26`: `closeWay` timer
   with no token closes the next team's way.
 - `data-otservbr-global/lib/quests/grimvale.lua:105`: `addEvent(teleportPlayer, 1, 60 * 1000, ...)` arguments shifted.
@@ -398,6 +421,11 @@ From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each i
   function.
 
 ## Rejected
+
+- `data/libs/systems/hall_of_fame.lua:570-587` (`HOF.sweep` has no pcall per player): its cursor moves past a player
+  before the check, so one that raises an error is skipped at the next call and the rest are checked; no realistic
+  error found in `HOF.checkBestiary` either. `tibiaot_vip_sync.lua:17` (`VipPerks.refreshAccounts` outside the pcall):
+  it only reads `getAccountId()` of players `Game.getPlayers()` returned, and one query. Neither is worth a change.
 
 - `data-otservbr-global/scripts/globalevents/tibiaot_map_fixes.lua:275-283` (`rescueLogin`, `getTown()` unchecked): a
   player that logs in always has a town: `IOLoginDataLoad::loadPlayerBasicInfo` puts Thais (or the first town) in for

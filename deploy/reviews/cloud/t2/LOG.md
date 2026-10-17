@@ -79,3 +79,7 @@
   ours). Test `cloud_t2_gold_converter.lua`: base, exactly the two `[fault]` checks fail ("8 loops", "80"); fix, 10 PASS.
   Runner: "22 passed, 0 failed / VERDICT PASS". `luajit -bl`: ok; luacheck: exit 0; the two copies identical.
   Corrected T2-06's and T2-08's runner counts in FINDINGS.md and LOG.md (18 and 14, as run).
+- 03:55-04:10 T2-10 (`checkHouseAccess`'s unchecked owner): `game_functions.cpp:816`, `iologindata_load_player.cpp:129-151`.
+  Test `cloud_t2_hireling_owner.lua`: base, exactly the two `[fault]` checks fail. Runner: "12 passed, 0 failed /
+  VERDICT PASS"; T2-03's runner on the same file still "28 passed, 0 failed". `luajit -bl`: ok; luacheck: exit 0; the
+  two copies identical. Rejected: `HOF.sweep`, `refreshAccounts` (see "Rejected").
