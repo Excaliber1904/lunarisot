@@ -211,8 +211,10 @@ if(isset($_POST['town']) && isset($_POST['state']) && isset($_POST['order']) && 
 		}
 		else
 		{
+			// LunarisOT (cloud T4-07): the link from the name the owners' query already has, as online.php does (B-04);
+			// getPlayerLink() loaded every owner again by name, one query per rented house on every view of the list
 			if(!empty($owner['name']))
-				$houseRent = 'Rented by ' . getPlayerLink($owner['name']);
+				$houseRent = 'Rented by ' . generateLink(getLink('characters/' . urlencode($owner['name'])), escapeHtml($owner['name']));
 			else
 				$houseRent = 'Free';
 		}
