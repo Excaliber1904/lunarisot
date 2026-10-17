@@ -5,7 +5,9 @@
 defined('MYAAC') or die('Direct access not allowed!');
 
 $lunarisOutfitPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '';
-if (preg_match('#^/+(index\.php/+)?outfit/?$#', $lunarisOutfitPath)) {
+// LunarisOT (cloud T4-14): only the address the site builds (Outfit::url(), core.outfit_images_url '/outfit'), the one
+// nginx's limit counts ("~^/outfit"): /index.php/outfit and //outfit were drawn here unlimited
+if (preg_match('#^/outfit/?$#', $lunarisOutfitPath)) {
 	require_once PLUGINS . 'lunaris-site/lib/Outfit.php';
 	\LunarisSite\Outfit::serve();
 }
