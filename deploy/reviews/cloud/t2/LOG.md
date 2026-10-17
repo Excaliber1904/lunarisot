@@ -62,3 +62,7 @@
   hasCondition), `condition.cpp:2711`, `player.cpp:6732` (`canWear`). Test `cloud_t2_guild_outfit.lua`: base, exactly
   the two `[fault]` checks fail; fix, 6 PASS. Runner: "16 passed, 0 failed / VERDICT PASS". `luajit -bl`: ok;
   luacheck: exit 0; the two copies identical. Sweep of `getOutfit()` then `setOutfit` in our files: 4 other places, fine.
+- 02:30-02:45 T2-06 (`Game.getExistingPlayerName` loaded the whole offline character): checked
+  `game_functions.cpp:840`, `game.cpp:1279-1302`, `iologindata.cpp:86-200`. Test `cloud_t2_existing_name.lua`: base,
+  only the `[fault]` check fails; fix, 7 PASS. Runner: "17 passed, 0 failed / VERDICT PASS". `luajit -bl`: ok;
+  luacheck: exit 0; the two copies identical.

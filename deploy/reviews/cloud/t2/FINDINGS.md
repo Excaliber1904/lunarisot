@@ -240,13 +240,49 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   a rented horse; an illusion carries no mount): fine. The steward's server test: `p1_commands`.
 - Confidence: High.
 
+### T2-06 · Medium · Any player can make the game thread load a whole offline character again and again (!transfer)
+- Status: fixed on the branch (commit: the one that adds this entry)
+- File: `data/libs/functions/game.lua:190-205` (`Game.getExistingPlayerName`, ours, A6); its callers
+  `data/scripts/talkactions/player/bank.lua:109` (`!transfer`, before the balance check at `:123`),
+  `data/npclib/npc_system/bank_system.lua:241, 294` (the bank NPCs: an NPC-library file, not changed, it gains the same),
+  `talkactions/god/add_money.lua:20`.
+- Class: `CLAUDE.md` section 3, "No database query on a hot path" / lesson L14 (a player-repeatable action that costs a
+  burst of queries); L61 (a binding that does more than its name says).
+- Problem: after one indexed `SELECT id`, the function calls `Game.getNormalizedPlayerName(name)` for the name's
+  spelling. Its binding (`game_functions.cpp:840-851`) calls `Game::getPlayerByName(name, true)`, which for a character
+  not online builds a player and runs `IOLoginData::loadPlayerByName` (`game.cpp:1279-1302`): the row, then the
+  inventory, Store inbox, depot items, inbox, storages, VIP list, prey, hunting tasks, spells, forge history
+  (`iologindata.cpp:100-200`), all synchronous on the game thread. `!transfer` does it for any existing name before it
+  looks at the balance (a character with 0 gold too) and has no cooldown (`talkaction.cpp`).
+- Trigger: a player says `!transfer <a big offline character>, 1` over and over (the client lets about 25 packets a
+  second through, `maxPacketsPerSecond`): each say is a full load of that character, depot and all; several players at
+  once multiply it. The same for each line of a bank NPC's transfer talk.
+- Impact: one player can lag the game thread for everyone (cost at scale, an abuse within reach of anyone). Medium.
+  Not measured (no server here): the steward can time `Game.getExistingPlayerName` on a character with a full depot
+  (`os.clock()` around it, QUALITY-STANDARDS 3.8) on the old and the new file.
+- Proof: `deploy/tests/cloud_t2_existing_name.php` (runs `cloud_t2_existing_name.lua`: the function alone with
+  stand-ins that count the full loads). Base (1ce50bcf): "FAIL [fault] 25 name checks of an offline character in one
+  second load no character (25 full loads)". With the fix: "PASS ... (0 full loads)"; the runner "17 passed, 0 failed
+  / VERDICT PASS".
+- Fix: the function reads `name` from the same row (`SELECT name ... LIMIT 1`): the spelling as it is stored, which is
+  what the full load returned (`player->getName()` comes from that column; the comparison is the same `WHERE name =`).
+  An online character's name is the same row's.
+- Left as it is: a `!transfer` with enough gold still loads (and saves) an offline receiver in `Bank.transfer`, as any
+  transfer must; each such say moves at least 1 gold. A cooldown on `!transfer` would close that too, but it is a
+  player-visible rule (a message, a wait): proposed for the owner, not built.
+- Held by: -. `bank_system.lua` (the NPC library) is not changed.
+- For the records: a PATCHES row: "`data/libs/functions/game.lua` (`Game.getExistingPlayerName`) | The name check of
+  !transfer and the bank NPCs loaded the whole offline character (Game.getNormalizedPlayerName) for its spelling, before
+  any balance check: a player could repeat it many times a second. The spelling comes from the same row (cloud T2-06;
+  test `cloud_t2_existing_name.php`)." The steward's server test: `a6_transfer_names` (the same answers, no log
+  lines). An Owner to-do: "a cooldown for !transfer (2 s, 'You can transfer gold again in a moment.')?".
+- Confidence: High.
+
 ## Candidates
 
 From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each is checked by hand before it moves up.
 
 - `data/libs/systems/hireling.lua:81-91` (`checkHouseAccess`): `Game.getOfflinePlayer` not nil-checked at start-up.
-- `data/scripts/talkactions/player/bank.lua:109-150` (`!transfer`): an offline name loads a whole offline player before
-  the balance check, with no cooldown.
 - `data/scripts/eventcallbacks/player/tibiaot_resting_bonuses.lua:47`: the streak read every second (part of T2-01).
 - `data/scripts/creaturescripts/player/login.lua:171-176`: `beginQuestTrackerInitialSync`, `loadTrackedMissions(false)`
   unguarded in the login event (L70).
