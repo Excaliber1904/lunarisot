@@ -8,8 +8,7 @@
 //      charged rings; the Great Dragon Hunt's treasure gives the plain life ring 3052; the surprise music box the plain
 //      pair of soft boots 6529 (the sweep of the scripts for the 40 timed worn ids found it);
 //   3. the claw of 'The Noxious Spawn' (no timer, but six forms): The Noxious Spawn drops 9393 (TibiaWiki's look text,
-//      "It's like a glove ..."), the form a worn claw turns back into, and Gnomission buys 9393 (it bought only 9392,
-//      the worn form, so a claw once worn could not be sold).
+//      "It's like a glove ..."), the form a worn claw turns back into; Gnomission buys each of its six forms once.
 // Runs on the files as they are (all must pass) and on the files of 379c2c8c, before the fix (the "[worn]" checks must
 // fail there); both datapack copies must hold the same text. No server needed.
 //   tools\php\php.exe deploy\tests\lf_active_items.php
@@ -120,7 +119,12 @@ foreach ([null, BEFORE] as $commit) {
 	$spawn = readAt($commit, 'server/data-otservbr-global/monster/quests/killing_in_the_name_of/the_noxious_spawn.lua');
 	$gnomission = readAt($commit, 'server/data-otservbr-global/npc/gnomission.lua');
 	$result(str_contains($spawn, "{ id = 9393, chance = 43590 }, -- claw of 'The Noxious Spawn'"), "[worn] The Noxious Spawn drops the claw as 9393 (its look: \"It's like a glove ...\")");
-	$result(str_contains($gnomission, "{ itemName = \"claw of 'the noxious spawn'\", clientId = 9393, sell = 15000 }"), '[worn] Gnomission buys the claw as 9393 (the form a worn claw turns back into), for 15000 as before');
+	// (2026-10-17, chat G's NPC regression: Gnomission already bought 9393-9398 under the name with capitals; 9549683b
+	// turned its 9392 line into a second 9393 and dropped 9392) every form of the claw once, 15000 each
+	preg_match_all("/claw of 'the noxious spawn'\", clientId = (\d+), sell = 15000 \}/i", $gnomission, $claws);
+	$forms = array_map('intval', $claws[1]);
+	sort($forms);
+	$result($forms === [9392, 9393, 9394, 9395, 9397, 9398], 'Gnomission buys each form of the claw once, 15000 each (' . implode(', ', $forms) . ')');
 }
 
 // both copies hold the same text
