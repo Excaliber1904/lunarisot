@@ -4,14 +4,118 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 
 ## Findings
 
-(none proven yet)
+### T2-01 · Medium · Keys our code leaves missing in the key-value store are read from the database on hot paths
+- Status: fixed on the branch (commit: the one that adds this entry)
+- File: every place the same root cause shows up:
+  - `data/scripts/creaturescripts/player/login.lua:182` (the daily reward streak, never set for a character that never
+    claimed; read by the engine's `ConditionRegeneration::executeCondition`, `condition.cpp:1484`, every second for
+    every fed player, by `ProtocolGame::sendRestingStatus`, and by `tibiaot_resting_bonuses.lua:47` every second on a
+    Resting Area);
+  - `data/libs/functions/player.lua:400` (`Player.syncStoreInboxCapacity`: "store-inbox-allowance", never set while
+    the inbox weighs 0; every 2 s for every such character, `globalevents/tibiaot_store_inbox_weight.lua`);
+  - `data/libs/systems/vip.lua:294` (`Player.syncVip`: "account.vip-system", never set for a character that was never
+    VIP; every minute for each of them, `globalevents/tibiaot_vip_sync.lua`);
+  - `data-otservbr-global/lib/quests/the_way_of_the_monk.lua:131` (`T.syncAttackBonus`: "monk-basic-atk-bonus" left
+    unset when the bonus is 0; the engine reads it at every basic attack of a monk, `combat.cpp:750`).
+- Class: `CLAUDE.md` section 3, "No database query on a hot path ... no query per player in a tick over every player"
+  / lesson L14 (the VIP sync), L85 (the steady state). The engine side is the class engine chat M recorded as "a key
+  never set is read from the database every time" (the tracker's engine chat M row, (2), struck for the potion only):
+  these four reads were not in it.
+- Problem: `KVStore::get` (`src/kv/kv.cpp:190-236`) loads a key that is not in memory with
+  `SELECT ... FROM kv_store WHERE key_name = ...` (`kv_sql.cpp:21-24`) and keeps only a value it found
+  (`if (value) { setLocked(...) }`); a key never set is never kept, so every read of it is a synchronous query under
+  the database lock on the game thread. A removed key stays in memory as removed (no query). Each of the four keys
+  above stays missing for a large share of the players, for good.
+- Trigger: nothing special. A character that never claimed a daily reward (every new character at launch) costs one
+  query a second while fed (food is eaten by nearly everyone), wherever it stands; a character whose Store inbox never
+  held anything costs one every 2 s; a character never VIP one a minute; a monk with no attack shrine one per basic
+  attack. At 500-1,500 online, mostly new characters at the launch, that is several hundred synchronous queries a
+  second, sharing the one connection with saves and logins.
+- Impact: cost at scale on the game thread (the server lags for everyone as the queries queue on the database lock).
+  Medium, not Low: it is not "one query too many per login" but hundreds a second in the steady state at launch scale.
+  Not measured on a server (the cloud has none): the steward can count them with the general log or
+  `SHOW GLOBAL STATUS LIKE 'Com_select'` on server 2 with one fed bot standing still for a minute.
+- Proof: `deploy/tests/cloud_t2_kv_misses.php` (runs `cloud_t2_kv_misses.lua`, a stand-in key-value store that loads as
+  `KVStore::get` does and counts the loads that found nothing). Base (1ce50bcf):
+  "FAIL [fault] after the login, 60 s of food regeneration read the missing streak from the database 0 times (60)",
+  "FAIL [fault] 30 ticks of the Store inbox's weight read the missing allowance from the database at most once (30)",
+  "FAIL [fault] ten minutes of the VIP sync read the missing VIP flag from the database at most once (10)",
+  "FAIL [fault] 100 basic attacks of a monk with no attack shrine read the missing bonus from the database 0 times
+  (100)". With the fix: the same four lines PASS with (0), (1), (1), (0); the runner: "47 passed, 0 failed / VERDICT
+  PASS".
+- Fix: each place writes the value it already takes for "missing" (streak 0, allowance 0, VIP false, bonus 0), once,
+  so the key is in memory from then on (and in `kv_store` after the player's next save, j02). Every reader treats the
+  written value as it treated the missing key: `getStreakLevel() or 0`, `checkLoginStreak` (`>= amount`),
+  `sendRestingStatus` (`< 2`), the regeneration (`dailyStreak` 0), `tonumber(stored) or 0`, `get(...) or false`,
+  combat's `1.0 + 0.05 * 0`. One `kv_store` row more per character for each key.
+- Tried to break: a character with a streak of 5 keeps 5 (checked); VIP bought on the website is still given at the
+  next sync (checked: the stored `false` reads as "had no VIP"); a non-monk gets no key (checked); the inbox's 12.5 oz
+  still adds 13 oz and goes back to 0 (checked). Relog: the key is kept, so the next login reads it from `kv_store`
+  once (one query per login, as before for keys found). A failed save keeps the key changed for the next save (m10).
+- Held by: - (nobody holds a file today, per the cloud brief). `login.lua`, `data/libs/functions/player.lua` and
+  `data/libs/systems/vip.lua` are shared hot paths (L09): the steward runs the login group and the systems suite;
+  `the_way_of_the_monk.lua` needs the quest regression's Way of the Monk rows (`wotm_*`).
+- For the records: a PATCHES row under "Launch changes": "`data/scripts/creaturescripts/player/login.lua`,
+  `data/libs/functions/player.lua` (`Player.syncStoreInboxCapacity`), `data/libs/systems/vip.lua` (`Player.syncVip`),
+  `data-otservbr-global/lib/quests/the_way_of_the_monk.lua` (`syncAttackBonus`) | Keys left missing in the key-value
+  store were read from the database at every read (Canary keeps no "missing"): the daily reward streak (the engine's
+  food regeneration, every second per fed player), the Store inbox allowance (every 2 s), the VIP flag (every minute),
+  a monk's basic-attack bonus (every basic attack). Each now writes the value it took for missing, once (cloud T2-01;
+  test `cloud_t2_kv_misses.php`)." A tracker line in the engine chat M row's (2) area: the four reads fixed in Lua;
+  the class stays open in the engine for keys no script can seed (the Bosstiary's). Lesson: L14's "seen again" (a key
+  missing for good is a query per read), with the prevention "a hot-path read of a key that can stay missing writes its
+  default once" as a rule in QUALITY-STANDARDS 2.2 "Hot paths".
+- Confidence: High (the engine's code and the stand-in agree; the server count above confirms the size).
+
 
 ## Candidates
 
-(the survey is under way)
+From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each is checked by hand before it moves up.
+
+- `data/libs/systems/moon_hunts.lua:819-848` (`MH.buy`), `:605-637` (`MH.claim`): the Marks are written at once, the
+  mount, outfit, item, wildcards or the claim's experience wait for the player's save (money and its delivery split, L05).
+- `data/libs/systems/hireling.lua:327` (`Hireling:spawn`), `:381-395` (`returnToLamp`), `:100-115`
+  (`checkHouseAccess`): the hireling's row (`active`, position) is written only at a clean shutdown; the lamp moves with
+  the player's save: a crash loses a paid hireling or doubles its lamp.
+- `data/libs/systems/hireling.lua:81-91` (`checkHouseAccess`): `Game.getOfflinePlayer` not nil-checked at start-up.
+- `data/libs/systems/daily_boosts.lua:226-249` (`DailyBoosts.onStartup`): the global KV "recorded" flag is saved at the
+  hourly save, the boss cooldown DELETE at once: a crash in the first hour deletes the cooldowns again (L05).
+- `data/scripts/talkactions/player/tibiaot_commands.lua:103-110` (`!outfit`): `getOutfit` (current, an illusion) written
+  back with `setOutfit` (the default outfit): a disguise becomes the saved outfit.
+- `data/scripts/talkactions/player/bank.lua:109-150` (`!transfer`): an offline name loads a whole offline player before
+  the balance check, with no cooldown.
+- `data/scripts/eventcallbacks/player/tibiaot_resting_bonuses.lua:47`: the streak read every second (part of T2-01).
+- `data/scripts/creaturescripts/player/login.lua:171-176`: `beginQuestTrackerInitialSync`, `loadTrackedMissions(false)`
+  unguarded in the login event (L70).
+- `data/events/scripts/player.lua:310-325` (two-handed block): `parent:getSize()` on a Player parent.
+- `data/scripts/globalevents/tibiaot_house_upkeep.lua:195-197`: any change of owner starts a paid week (rent avoided by
+  passing a house back and forth): a design question.
+- `data/scripts/globalevents/tibiaot_house_upkeep.lua:322-331`, `:156`: KV misses once per login / per house per start.
+- `data/libs/systems/economy.lua:570-581`: `running = false` before the chained writes land.
+- `data/libs/systems/hall_of_fame.lua:570-587` (`HOF.sweep`), `tibiaot_vip_sync.lua:17`: no pcall per player / outside it.
+- `data-otservbr-global/scripts/globalevents/tibiaot_map_fixes.lua:275-283` (`rescueLogin`): `getTown()` not nil-checked.
+- `data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua:516-578`: the Kraknaknork timer
+  teleports the player wherever it is (after a death, back into the fortress).
+- `data-otservbr-global/scripts/quests/dangerous_depth/creaturescripts_bosses_mission_depths.lua:26`: `closeWay` timer
+  with no token closes the next team's way.
+- `data-otservbr-global/lib/quests/grimvale.lua:105`: `addEvent(teleportPlayer, 1, 60 * 1000, ...)` arguments shifted.
+- `data-otservbr-global/scripts/quests/killing_in_the_name_of/movements_boss.lua:471-472`: chance spent before an
+  unchecked `teleportTo`.
+- `data-otservbr-global/scripts/quests/the_new_frontier/action_arena.lua:72-96`: `getTopCreature()` used as a Player.
+- `data-otservbr-global/scripts/creaturescripts/monster/shargon_growth_check.lua:142-153`, `the_pale_count_kill.lua`,
+  `creaturescripts_think_the_ravager_heal.lua:5`, `their_masters_voice.lua:51`, `soul_war.lua:1262-1293`: tables keyed
+  by creature or player never emptied.
+- `data/scripts/talkactions/player/livestream_system.lua:201-375`: synchronous upserts per say, no cooldown.
+- `data/scripts/actions/items/magic_gold_converter.lua:74-103`: toggling leaves several 300 ms chains alive.
+- `data-otservbr-global/scripts/quests/the_queen_of_the_banshees/action-1-first_seal_lever.lua:27`: `stopEvent` of a
+  function.
 
 ## Rejected
 
+- `data/libs/systems/moon_hunts.lua:401-447` (`MH.load` takes a failed read for a new character): `Database::storeQuery`
+  retries a lost connection for ever (`database.cpp:301-315`, `isRecoverableError`), and a plain indexed SELECT outside
+  a transaction has no other realistic error (no lock wait for a consistent read); a schema fault fails every login,
+  not one. Not a realistic trigger.
 - Event names registered twice (CreatureEvent, GlobalEvent, EventCallback, TalkAction) over `server/data` and
   `server/data-otservbr-global`: none (`rg --no-ignore -o` of each constructor's name, `uniq -d`; the only repeat is
   `UniqueCallbackName` in `eventcallbacks/README.md`, not a script).

@@ -397,8 +397,14 @@ function Player.syncStoreInboxCapacity(self, reserve)
 	local inbox = self:getStoreInbox()
 	local weight = (inbox and inbox:getWeight() or 0) + (reserve or 0)
 	local allowance = math.ceil(weight / 100) * 100
-	local current = tonumber(self:kv():get(STORE_INBOX_ALLOWANCE_KEY)) or 0
+	local stored = self:kv():get(STORE_INBOX_ALLOWANCE_KEY)
+	local current = tonumber(stored) or 0
 	if allowance == current then
+		-- LunarisOT (cloud T2-01): an inbox that never weighed anything left no key, and Canary keeps no "missing" in
+		-- memory: every 2 s each such character read the database (tibiaot_store_inbox_weight.lua). The 0 is kept.
+		if stored == nil then
+			self:kv():set(STORE_INBOX_ALLOWANCE_KEY, 0)
+		end
 		return
 	end
 	-- setCapacity sets the base capacity; getCapacity adds imbuements, conditions and the wheel on top

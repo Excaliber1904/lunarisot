@@ -34,3 +34,13 @@
   creature scripts, event callbacks and `data/events`; the money libraries and the Store; marked upstream lines,
   spells, talkactions, actions, movements), each told to list candidates with lines and evidence. Every candidate
   they list is checked again by hand before it becomes a finding.
+- 00:20 surveys back (five helpers): about 30 candidates, listed in `FINDINGS.md`. One I checked first and rejected
+  (`MH.load`'s failed read: see "Rejected").
+- 00:25-00:50 T2-01 (keys left missing in the key-value store, read on hot paths): checked in
+  `.cloud-scratch/canary-ours/src/kv/kv.cpp:190-236`, `kv_sql.cpp:21-24`, `condition.cpp:1484`, `combat.cpp:750`,
+  `protocolgame.cpp:7169`, `player_title.cpp:339`. Fixed in `login.lua`, `data/libs/functions/player.lua`,
+  `data/libs/systems/vip.lua`, `the_way_of_the_monk.lua` (both copies). Test `deploy/tests/cloud_t2_kv_misses.lua`:
+  on the base (copies of `git show 1ce50bcf:server/<file>`) exactly the four `[fault]` checks fail; on the fix 20 PASS,
+  0 FAIL. Its runner `cloud_t2_kv_misses.php` through the scratch `qb_lib.php`: "47 passed, 0 failed / VERDICT PASS".
+  `luajit -bl` on the four files: exit 0. luacheck (the brief's flags) on the four overrides and the test: exit 0, no
+  warning. `cmp` of each override against its `server/` twin: identical.
