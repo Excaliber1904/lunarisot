@@ -274,7 +274,17 @@ final class Feeds
 				$this->log->line('news: backfill: the newest ' . count($ids) . ' visible news (from number ' . min($ids) . ')');
 			}
 		}
-		$rows = $this->store->rows('SELECT `id`, `title`, `body`, `date` FROM `myaac_news` WHERE `type` = 1 AND `hide` = 0 AND `id` > ? ORDER BY `id` LIMIT 50', [$this->store->int('news:after')]);
+		// LunarisOT (cloud T4-02): the news already done (sent, failed, skipped) are left out here.
+		// `news:after` moves only at the first run and with --backfill-news, so the 50 read were the same 50 every
+		// minute once 50 news had been posted, and nothing newer was ever posted. (A news published later from hidden
+		// still comes: no cursor moves past it.)
+		$done = '';
+		$args = [$this->store->int('news:after')];
+		if ($this->store->hasTable('lunaris_discord_sent')) {
+			$done = " AND NOT EXISTS (SELECT 1 FROM `lunaris_discord_sent` s WHERE s.`ref` = CONCAT('news:', n.`id`) AND s.`status` IN (" . implode(', ', array_fill(0, count(Store::FINAL), '?')) . '))';
+			$args = array_merge($args, Store::FINAL);
+		}
+		$rows = $this->store->rows('SELECT n.`id`, n.`title`, n.`body`, n.`date` FROM `myaac_news` n WHERE n.`type` = 1 AND n.`hide` = 0 AND n.`id` > ?' . $done . ' ORDER BY n.`id` LIMIT 50', $args);
 		$ledger = $this->store->ledger(array_map(static fn(array $r): string => 'news:' . $r['id'], $rows));
 		$sent = 0;
 		foreach ($rows as $row) {

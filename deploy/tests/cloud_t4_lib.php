@@ -65,6 +65,8 @@ final class CloudT4Db extends PDO
 	{
 		if (str_contains($query, '`information_schema`.`tables`')) {
 			$query = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?";
+		} elseif (str_contains($query, '`information_schema`.`columns`')) {
+			$query = 'SELECT COUNT(*) FROM pragma_table_info(?) WHERE name = ?';
 		}
 		return parent::prepare($query, $options);
 	}
