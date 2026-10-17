@@ -112,6 +112,9 @@ local function checkHouseAccess(hireling)
 	hireling.active = 0
 	hireling.cid = -1
 	hireling:setPosition({ x = 0, y = 0, z = 0 })
+	-- LunarisOT (cloud T2-03): the row as well, after the lamp's save (it waited for a clean shutdown's SaveHirelings: a
+	-- crash before it gave the owner one more lamp at every start)
+	hireling:save()
 end
 
 local function spawnNPCs()
@@ -336,6 +339,10 @@ function Hireling:spawn()
 	npc:place(self:getPosition())
 	creature:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 	self:setCreature(npc:getId())
+	-- LunarisOT (cloud T2-03): the row says at once that the hireling stands in the house. It was written only by a clean
+	-- shutdown (SaveHirelings, globalevents/hireling_save.lua), while the lamp used up left with the owner's next save:
+	-- a crash in between lost the hireling (inactive, no lamp) that the Store had sold
+	self:save()
 end
 
 -- TibiaOT (Astra 02 A-20): the hireling turns inactive only once its lamp is in the Store inbox. It was set inactive
@@ -393,6 +400,10 @@ function Hireling:returnToLamp(player_id)
 		npc:remove() --remove hireling
 		hireling.active = 0
 		hireling:setPosition({ x = 0, y = 0, z = 0 })
+		-- LunarisOT (cloud T2-03): the lamp and the row now, the lamp first (a crash between the two keeps both: the
+		-- hireling stands in the house and its lamp is in the inbox, nothing lost)
+		owner:save()
+		hireling:save()
 	end, 1000, self.cid, player:getGuid(), self.id)
 end
 

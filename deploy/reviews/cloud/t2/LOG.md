@@ -48,3 +48,8 @@
   (`toggleSaveAsync` false: a synchronous save), `player_functions.cpp:3643` (`player:save`), the Store's fix in
   `parsers.lua:406-414`. Test `cloud_t2_moon_hunts_save.lua`: base, exactly the seven `[fault]` checks fail; fix, 29 PASS.
   Runner: "62 passed, 0 failed / VERDICT PASS". `luajit -bl`: ok; luacheck: exit 0; the two copies identical.
+- 01:15-01:35 T2-03 (the hireling's row written only at a clean shutdown): checked the writers of `player_hirelings`
+  (`rg` over the datapack: `Hireling:save` from `SaveHirelings`, `PersistHireling`, `saveHirelingChange`), Canary's
+  `hireling_lamp.lua` and `hireling_save.lua`, `luaPlayerCreate` (a guid works). Test `cloud_t2_hireling_row.lua`:
+  base, exactly the four `[fault]` checks fail; fix, 12 PASS. Runner: "28 passed, 0 failed / VERDICT PASS".
+  `luajit -bl`: ok; luacheck: exit 0; the two copies identical.

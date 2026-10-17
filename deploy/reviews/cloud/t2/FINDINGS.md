@@ -113,13 +113,58 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   compare: the bot's purchases are now saved at once, so their put-back must be saved too).
 - Confidence: High.
 
+### T2-03 · High · A hireling's row is written only at a clean shutdown: a crash loses a paid hireling or gives its lamp again
+- Status: fixed on the branch (commit: the one that adds this entry)
+- File: `data/libs/systems/hireling.lua:327` (`Hireling:spawn`), `:381-395` (`Hireling:returnToLamp`), `:100-115`
+  (`checkHouseAccess`). The only writers of the row were `Hireling:save` from `SaveHirelings`
+  (`data/scripts/globalevents/hireling_save.lua`, onShutdown; `/save`, `/reload`), the purchase (`PersistHireling`) and
+  the paid name and sex changes. The lamp's action is upstream's `data/scripts/actions/items/hireling_lamp.lua:27-35`
+  (not an override: unchanged).
+- Class: `CLAUDE.md` section 3, money and its "done" flag in two steps / lesson L05 (the lamp moves with the player's
+  save, the hireling's state with the shutdown); L84 (a crash at or after the start).
+- Problem: using the lamp removes it (in memory, saved with the owner) and sets the hireling active at its square only
+  in memory; the row says `active = 0` at 0,0,0 until a clean shutdown. A recall and the start-up's house check give a
+  lamp (saved with the owner) and set `active = 0` only in memory.
+- Trigger: a player buys a hireling in the Store (coins), uses the lamp in the house, logs out (or the hourly save runs),
+  and the server crashes before the next clean stop (up to a day: the daily restart is the clean stop). At the start the
+  row is inactive (`checkHouseAccess` returns false for `active == 0`) and there is no lamp: the hireling is gone, and
+  still counts against the ten per character; only staff can bring it back. The reverse: the owner lost the house, the
+  start's check gives a lamp and saves the owner, then a crash: every such start gives one more lamp (each spawns the
+  same hireling again).
+- Impact: a hireling bought with Store coins lost for good by a crash (High, as engine chat M's (187) for the Store's
+  goods); the doubled lamps are cosmetic (one hireling, several NPCs of it until a restart).
+- Proof: `deploy/tests/cloud_t2_hireling_row.php` (runs `cloud_t2_hireling_row.lua`: the real `Hireling:spawn`,
+  `returnToLamp` and `Hireling.checkHouseAccess` against a stand-in database of the rows and the owners' saved lamps).
+  Base (1ce50bcf): "FAIL [fault] after the lamp's use, a crash keeps the hireling in the database, active in the house
+  (0 at 0,0,0)", "FAIL [fault] after the recall, a crash keeps the lamp saved and the row inactive (row 0, lamps saved
+  0)", "FAIL [fault] its row says inactive at once (1)", "FAIL [fault] the next start gives no second lamp (2 lamps)".
+  With the fix: the four PASS; the runner "28 passed, 0 failed / VERDICT PASS".
+- Fix: `Hireling:spawn` ends with `self:save()` (the row now says active at the square; at the start it rewrites the
+  same values, one UPDATE per placed hireling); the recall saves the owner (the lamp) and then the row; the house
+  check, which already saved the owner, saves the row after. Each order leaves the safe side if a kill falls between
+  the two writes: the lamp saved and the row still active (nothing lost; a second NPC at most until a restart).
+- Tried to break: a crash between the lamp's use and the owner's save: the row says active, the lamp is still in the
+  saved inbox (two ways to the same hireling, nothing lost). An offline owner at the start: `Game.getOfflinePlayer`'s
+  save is synchronous (`save_manager.cpp:174-180`). The recall with a full inbox: refused before any write (as before).
+  Two recalls in one second: `self.recalling` (as before). A failed UPDATE: `db.query` false, the row stays as it
+  was and the next write or the shutdown's `SaveHirelings` writes it.
+- Left as it is (upstream, not ours): `hireling_lamp.lua` does not refuse a lamp whose hireling is already active (the
+  doubled-lamp case then places a second NPC and overwrites `hireling.cid`). A one-line check there
+  (`if hireling.active == 1 then ... end`) would close it; it is upstream's file, not an override: proposed only.
+- Held by: -.
+- For the records: a PATCHES row: "`data/libs/systems/hireling.lua` (`Hireling:spawn`, `returnToLamp`,
+  `checkHouseAccess`) | A hireling's row (active, square) was written only by a clean shutdown while its lamp moved with
+  the owner's save: a crash lost a Store-bought hireling or gave its lamp again at every start. The row is written when
+  it is placed, recalled or sent back (cloud T2-03; test `cloud_t2_hireling_row.php`)." Lesson L05 "seen again" (a
+  state kept apart from the item it belongs to, saved at another time). The steward's server tests: the Store suites
+  that buy and use a hireling (`p2_store*`), then a recall and a relog.
+- Confidence: High (the code path; a server test with a kill between the lamp's use and the shutdown, `j02_crash.ps1`'s
+  method, would show it on the base).
+
 ## Candidates
 
 From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each is checked by hand before it moves up.
 
-- `data/libs/systems/hireling.lua:327` (`Hireling:spawn`), `:381-395` (`returnToLamp`), `:100-115`
-  (`checkHouseAccess`): the hireling's row (`active`, position) is written only at a clean shutdown; the lamp moves with
-  the player's save: a crash loses a paid hireling or doubles its lamp.
 - `data/libs/systems/hireling.lua:81-91` (`checkHouseAccess`): `Game.getOfflinePlayer` not nil-checked at start-up.
 - `data/libs/systems/daily_boosts.lua:226-249` (`DailyBoosts.onStartup`): the global KV "recorded" flag is saved at the
   hourly save, the boss cooldown DELETE at once: a crash in the first hour deletes the cooldowns again (L05).
