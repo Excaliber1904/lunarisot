@@ -459,7 +459,11 @@ final class Feeds
 			}
 			if (!empty($item['waiting'])) {
 				// LunarisOT (cloud T4-11): the game writes a kill, then its team, in two statements (hall_of_fame.lua);
-				// read in between, the kill had no team, was taken for a staff kill and skipped for good
+				// read in between, the kill had no team, was taken for a staff kill and skipped for good. A kill whose
+				// team never came (its insert failed) is named in the log, every 6 hours
+				if ($this->now - $item['time'] > 600) {
+					$this->notice('hofwait:' . $ref, "halloffame: $ref has no team in lunaris_hof_kill_members after 10 minutes; it is not posted until it has one");
+				}
 				continue;
 			}
 			if ($item['hidden']) {

@@ -64,4 +64,14 @@ $posts = $run();
 cloud_t4_check(count($posts) === 1 && str_contains($posts[0], 'The Pale Worm') && str_contains($posts[0], 'Aldo'), 'the next run posts the first kill of The Pale Worm with its team (' . count($posts) . ' posted)');
 cloud_t4_check(!str_contains(implode("\n", $posts), 'Staff Test Boss'), 'the staff character\'s kill is still never posted');
 
+// a kill whose team never came (its insert failed) is named in the log once it has waited 10 minutes
+$db->exec("INSERT INTO `lunaris_hof_kills` (`id`, `race_id`, `boss`, `class`, `killed_at`, `beta`) VALUES (3, 902, 'Ferumbras', 'Nemesis', $now - 1200, 0)");
+$log = new Log();
+$health = new Health($store, $log);
+ob_start();
+(new Feeds($config, $store, new Discord($config, $store, $log, $health, true, 'DiscordBot (https://lunarisot.example, 1.0)'), $health, $log))->hallOfFame();
+ob_end_clean();
+$lines = implode("\n", $log->lines);
+cloud_t4_check(str_contains($lines, 'hof:k:3:') && str_contains($lines, 'no team') && !str_contains($lines, 'dry run: POST'), 'a kill without a team after 10 minutes is named in the log, not posted');
+
 cloud_t4_done('cloud_t4_discord_hof_team');
