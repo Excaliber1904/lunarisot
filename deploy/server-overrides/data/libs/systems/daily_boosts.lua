@@ -230,6 +230,19 @@ function DailyBoosts.onStartup(time)
 	if kv():get("recorded") == pair then
 		return false
 	end
+	-- LunarisOT (cloud T2-04): "recorded" is a global key, written to the database only at the next server save (hourly):
+	-- a crash before it, while the cooldowns of the day's kills were already saved with their players, deleted them again
+	-- at the next start (the boosted boss fought twice the same day). So the pair is also kept in `global_storage`, by
+	-- SQL right after the reset, and read here.
+	local resultId = db.storeQuery("SELECT `value` FROM `global_storage` WHERE `key` = 'lunaris_boosts_recorded'")
+	if resultId then
+		local recorded = Result.getString(resultId, "value")
+		Result.free(resultId)
+		if recorded == pair then
+			kv():set("recorded", pair)
+			return false
+		end
+	end
 	local planned = tostring(kv():get("planned") or "")
 	if planned ~= pair then
 		logger.info("[DailyBoosts] today's boosts ({}, {}) were not picked by us: Canary picked them (the start-up step did not run)", creature, boss)
@@ -245,6 +258,7 @@ function DailyBoosts.onStartup(time)
 		db.query(string.format("UPDATE `player_bosstiary` SET `bossIdSlotOne` = 0 WHERE `bossIdSlotOne` = %d", raceId))
 		db.query(string.format("UPDATE `player_bosstiary` SET `bossIdSlotTwo` = 0 WHERE `bossIdSlotTwo` = %d", raceId))
 	end
+	db.query(string.format("INSERT INTO `global_storage` (`key`, `value`) VALUES ('lunaris_boosts_recorded', %s) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", db.escapeString(pair)))
 	kv():set("recorded", pair)
 	return true
 end

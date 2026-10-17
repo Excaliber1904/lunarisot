@@ -161,13 +161,52 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 - Confidence: High (the code path; a server test with a kill between the lamp's use and the shutdown, `j02_crash.ps1`'s
   method, would show it on the base).
 
+### T2-04 · Medium · A crash in the hour after the daily start resets the boosted boss's cooldowns again (fought twice a day)
+- Status: fixed on the branch (commit: the one that adds this entry)
+- File: `data/libs/systems/daily_boosts.lua:226-249` (`DailyBoosts.onStartup`, called by
+  `data/scripts/globalevents/tibiaot_daily_boosts.lua` at every start).
+- Class: `CLAUDE.md` section 3, "Money and the flag ... change together ... Canary's global key-value store reaches the
+  database only at the hourly save" / lesson L05 (the same shape as the house rent's "paid until"), L84 (a crash after
+  the start).
+- Problem: the step deletes every character's cooldown for the day's boosted boss in `kv_store` and its bosstiary
+  slots by SQL at once, guarded by `KV.scoped("daily-boosts"):set("recorded", pair)`. "daily-boosts" is a global scope
+  (no `player.`/`account.` owner), so `IOLoginData::savePlayer`'s `saveOwnerKeys` never writes it; only
+  `SaveManager::saveAll`'s `saveKV` (the hourly `saveServer`, the shutdown) does. The cooldowns themselves are the
+  players' keys, written at each player's save since j02.
+- Trigger: after the 06:05 restart a player kills the boosted boss (its cooldown, 20 h, is written at the player's
+  logout or at the next hourly save of the player); the server crashes before the first hourly save (the boss's
+  busiest hour). The next start finds no "recorded", deletes the cooldowns again (the killer's among them) and clears
+  the bosstiary slots again: the boss can be fought, and looted, a second time that day; the 30-day history gets the
+  names twice.
+- Impact: boss loot gained twice by everyone who killed the boosted boss in that hour, plus bosstiary slots cleared a
+  second time. Needs a crash in a one-hour window a day: Medium.
+- Proof: `deploy/tests/cloud_t2_boosts_crash.php` (runs `cloud_t2_boosts_crash.lua`: the real `onStartup`, the
+  key-value store's memory wiped by a "crash", the database's rows kept). Base (1ce50bcf): "FAIL [fault] the start
+  after a crash the same server day resets nothing again (2 resets, 4 slot updates)", "FAIL [fault] the cooldown of
+  the kill since the start stays: the boss is not fought twice the same day". With the fix: both PASS ("(1 resets, 2
+  slot updates)"); the runner "20 passed, 0 failed / VERDICT PASS". The existing `p3_daily_boosts_rules.php` (its
+  Linux copy in `.cloud-scratch/`) still passes: "23 passed, 0 failed".
+- Fix: the pair is also written to Canary's `global_storage` (`key` 'lunaris_boosts_recorded', an upsert by
+  `db.query`) right after the reset, and read when the memory has no "recorded"; the key-value store's "recorded"
+  stays the first check (no query at a normal restart). A kill between the reset and the INSERT at the start: no one is
+  online during the start-up step, so nothing is lost by doing the reset again.
+- Held by: -.
+- For the records: a PATCHES row: "`data/libs/systems/daily_boosts.lua` (`DailyBoosts.onStartup`) | The once-a-day
+  reset of the boosted boss's cooldowns was guarded by a global key, written only at the next hourly save: a crash
+  before it reset them again (the boss fought twice the same day). The guard is also kept in `global_storage` by SQL
+  (cloud T2-04; test `cloud_t2_boosts_crash.php`)." Lesson L05 "seen again" (a global key as the guard of a SQL
+  action); its sweep: `rg 'KV.scoped|kv.scoped' data/libs/systems data/scripts/globalevents` for a global key guarding
+  a `db.query` (the house upkeep's `oldRentKV` is a carry-over read, not a guard; the daily reward's grace key is set
+  before `saveAll` at the shutdown: both checked, see "Rejected").
+- Confidence: High (the save path in `iologindata.cpp:219-229` and `save_manager.cpp:85-95` read; a server test: start
+  server 2, kill the boosted boss with a bot, log it out, kill `canary.exe` within the hour, start, and read the bot's
+  `player.<guid>.boss.cooldown.<race>` row: gone on the base, kept with the fix).
+
 ## Candidates
 
 From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each is checked by hand before it moves up.
 
 - `data/libs/systems/hireling.lua:81-91` (`checkHouseAccess`): `Game.getOfflinePlayer` not nil-checked at start-up.
-- `data/libs/systems/daily_boosts.lua:226-249` (`DailyBoosts.onStartup`): the global KV "recorded" flag is saved at the
-  hourly save, the boss cooldown DELETE at once: a crash in the first hour deletes the cooldowns again (L05).
 - `data/scripts/talkactions/player/tibiaot_commands.lua:103-110` (`!outfit`): `getOutfit` (current, an illusion) written
   back with `setOutfit` (the default outfit): a disguise becomes the saved outfit.
 - `data/scripts/talkactions/player/bank.lua:109-150` (`!transfer`): an offline name loads a whole offline player before
@@ -199,6 +238,9 @@ From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each i
   function.
 
 ## Rejected
+
+- The daily reward's grace key (`DailyReward.onServerStop`, a global key): set by `g_globalEvents().shutdown()` before
+  `saveAll` at a clean stop (`game.cpp:881-892`); a crash has no clean stop to record by design. Fine.
 
 - `data/libs/systems/moon_hunts.lua:401-447` (`MH.load` takes a failed read for a new character): `Database::storeQuery`
   retries a lost connection for ever (`database.cpp:301-315`, `isRecoverableError`), and a plain indexed SELECT outside

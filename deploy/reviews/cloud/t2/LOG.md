@@ -53,3 +53,8 @@
   `hireling_lamp.lua` and `hireling_save.lua`, `luaPlayerCreate` (a guid works). Test `cloud_t2_hireling_row.lua`:
   base, exactly the four `[fault]` checks fail; fix, 12 PASS. Runner: "28 passed, 0 failed / VERDICT PASS".
   `luajit -bl`: ok; luacheck: exit 0; the two copies identical.
+- 01:40-02:00 T2-04 (the boosted boss's cooldown reset guarded by a global key): checked `kv.cpp` owners
+  (`ownerOf`: only `player.`/`account.` keys are saved with a player), `kv_sql.cpp:72` (timestamps), Canary's
+  `global_storage` schema. Test `cloud_t2_boosts_crash.lua`: base, exactly the two `[fault]` checks fail; fix, 8 PASS.
+  Runner: "20 passed, 0 failed / VERDICT PASS". The existing `p3_daily_boosts_rules.php` (a scratch copy with Linux
+  paths): "23 passed, 0 failed". `luajit -bl`: ok; luacheck: exit 0; the two copies identical.
