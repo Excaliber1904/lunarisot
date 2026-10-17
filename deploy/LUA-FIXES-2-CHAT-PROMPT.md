@@ -149,7 +149,7 @@ Chat G's findings for this chat (`deploy/LAUNCH-PLAN.md` "Findings (chat G: NPC 
   2 differences against CipSoft's data, after 9549683b). Check what CipSoft's Gnomission lists (the client's NPC data
   names 9392) and take out the double; your part (1) asks for this regression anyway. Chat G's second NPC regression
   (server 2, 2026-10-16 22:05 to 2026-10-17 02:17, on a tree with your five commits) shows the same 2 differences and
-  nothing else: 71 rows, 4,562 checks, 0 failed.
+  nothing else: 71 rows, 4,562 checks, 0 failed. *(Fixed by the Lua fixes chat in 285afb03, 2026-10-17: Gnomission's 9392 line is back as before 9549683b, its other forms were already there; `lf_active_items` checks each form once. Run `npc-shops --received` again in part A to confirm.)*
 - **(2) The Way of the Monk's shrine reward is lost on a full backpack:** `the_way_of_the_monk.lua:148`
   (`lib/quests/`, both copies) gives the item with `player:addItem(shrine.item, 1)` and no check, and the shrine still
   counts as honoured, so a player with a full backpack never gets that item. Found when `wotm_full` failed on server 1:

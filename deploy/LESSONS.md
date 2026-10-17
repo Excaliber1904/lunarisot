@@ -2507,6 +2507,10 @@ Template:
 - **Sweep:** `os.date("*t"` in both datapacks and the overrides (13 sites: the three fixed, the rest read only today's
   date or use the calendar already); every creature's loot (1,671 files) and every script's literal of the 40 timed worn
   ids (the music box found; the rest are unique ids, positions or the elixir's plain-to-worn map).
+- **Seen again:** 2026-10-17, the same chat: the claim that Gnomission bought only the worn claw (9392) came from a
+  search for one spelling of the item's name; the shop listed its other five forms with capitals. The change made a
+  double 9393 line (9549683b); chat G's NPC regression (`npc-shops --received`) caught it, fixed in 285afb03. Search a
+  list by its ids, not a name, and read the whole list before changing one line of it.
 
 ### L94: A test placed its bot by one walking NPC and needed others to hear it (2026-10-16, tests, NPCs)
 
