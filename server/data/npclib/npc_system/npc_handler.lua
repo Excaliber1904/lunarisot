@@ -1,15 +1,27 @@
 -- Advanced NPC System by Jiddo
 
--- LunarisOT (playtest chat A, part A1; the owner's playtest of 2026-10-14: NPC answers "should be just like real tibia
--- not show up every dialogue at once"): the pause before each part of a long answer after its first part. Outside the
--- block below, so `/reload npcs` (which runs this file again) or a test can change it on a running server: every answer
--- reads it when it is said. No source gives CipSoft's pause (research of 2026-10-14: TibiaWiki, CipSoft and OTLand say
--- nothing); upstream Canary waits 300 ms, TFS 6 s (forgottenserver npchandler.lua, NpcHandler:say). The owner tried
--- 2 s, 3 s and a pause by length on Daniel Steelsoul in the Lunaris Client and chose a fixed 2 s (D107, 2026-10-14).
---   mode "fixed": `gap` ms after the part before;
+-- LunarisOT (chat G, the owner's D113 of 2026-10-15, which replaces playtest chat A's D107): how the parts of a long NPC
+-- answer come. Real Tibia since update 10.36 (2014-03-06): "NPCs will now say all their dialog regarding a keyword at
+-- once" (TibiaWiki "Updates/10.36", CipSoft's news 2694). CipSoft's server sends every part in one moment, the first with
+-- the NPC's place and the others as message mode 11 (npc.lua, Npc:sayNpcFrom); CipSoft's client shows them all in the
+-- console and one by one over the NPC's head. Before 2014 the server paced them (the 7.7 rebuild Nostalrius: about 1 s
+-- after the player's line, then about 10 s apart). D107's 2 s rested on "No source gives CipSoft's pause", which missed
+-- that update page (lesson L82); it is kept as the mode "fixed", a step back with one line here. Outside the block below,
+-- so `/reload npcs` (which runs this file again) or a test can change it on a running server: every answer reads it.
+--   mode "together" (D113, and any mode that is not "fixed" or "length"): every part 1 s after the player's line, from
+--     one timer (NpcHandler:doNPCTalkALot);
+--   mode "fixed": `gap` ms after the part before (D107: 2 s);
 --   mode "length": `base` ms plus `perChar` ms for each letter of the part before, at least `min`, at most `max`.
+-- The pauses callers pass (npcHandler:say's `delay`, setMessage's, sendMessages') count in "fixed" and "length" only. In
+-- "together" none is taken: the 10.36 rule covers every NPC, and no source shows CipSoft pausing in any of these answers
+-- (chat G, 2026-10-16): OTServBR's 10 ms and 100 ms, its way of saying "at once" (Inigo, Barazbaz, Chavis, Menesto,
+-- Paulie, Plunderpurse, the Beggar King, Wentworth, A Beggar, Gregor, Trisha, Walter Jaeger, Zoltan); Jack's 1 s (an
+-- 8.70 quest, paced before 10.36; TibiaWiki has no transcript of him); the bankers' 3 s (OTServBR's); the Flickering
+-- Soul's 2-5 s ("Flickering Soul/Transcripts" records each answer's parts as one); Lynda's 10 s (OTServBR's own wedding
+-- lines: CipSoft's ceremony is a talk whose last answer has two parts, said together: TibiaWiki "Marriage"). A pause
+-- CipSoft really makes inside an answer needs its source and its own way here.
 NpcTalkPace = {
-	mode = "fixed",
+	mode = "together",
 	gap = 2000,
 	base = 1000,
 	perChar = 15,
@@ -216,6 +228,7 @@ if NpcHandler == nil then
 		obj.modules = {}
 		obj.npcName = ""
 		obj.eventSay = {}
+		obj.eventSayAt = {} -- LunarisOT (chat G): the moment (systemTime) each one-line answer was scheduled (onWalkAway)
 		obj.eventDelayedSay = {}
 		obj.topic = {}
 		obj.talkStart = {}
@@ -343,6 +356,9 @@ if NpcHandler == nil then
 
 		self:setEventDelayedSay(playerId, nil)
 		self:setEventSay(playerId, nil)
+		if self.eventSayAt then
+			self.eventSayAt[playerId] = nil
+		end
 		self:setTalkStart(playerId, nil)
 		self:setTopic(playerId, nil)
 
@@ -449,7 +465,7 @@ if NpcHandler == nil then
 
 	-- Changes the default response message with the specified id to newMessage
 	-- LunarisOT (A1): a `delay` is this NPC's own pause between the parts of its answers, taken when longer than
-	-- NpcTalkPace's (upstream changed talkDelay, which is also the walk-away line's delay)
+	-- NpcTalkPace's in its modes "fixed" and "length" (upstream changed talkDelay, which is also the walk-away line's delay)
 	function NpcHandler:setMessage(id, newMessage, delay)
 		if self.messages ~= nil then
 			self.messages[id] = newMessage
@@ -584,6 +600,9 @@ if NpcHandler == nil then
 		end
 		self.eventDelayedSay[playerId] = nil
 		self.eventSay[playerId] = nil
+		if self.eventSayAt then
+			self.eventSayAt[playerId] = nil
+		end
 		self.talkStart[playerId] = nil
 		self.topic[playerId] = nil
 		if self.keywordHandler then
@@ -738,6 +757,17 @@ if NpcHandler == nil then
 		local callback = self:getCallback(CALLBACK_ON_DISAPPEAR)
 		if callback == nil or callback() then
 			if self:processModuleCallback(CALLBACK_ON_DISAPPEAR, npc, player) then
+				-- LunarisOT (chat G; finding (128) of P0-G2): an answer of one line not said yet goes with the talk, as an
+				-- answer's parts do (removeInteraction cancels those); it came after the walk-away line. Only here: a
+				-- farewell, or an NPC's line before its code ends the talk (Carlos), is said after removeInteraction. And
+				-- not for a line said in this same moment: an NPC that says a line and teleports the player (the riddler,
+				-- Captain Waverider, the Gate Guardian) ends the talk through this walk-away (Npc::onCreatureMove, then
+				-- onCloseChannel) in the same callback, and its line must still come
+				local playerId = player:getId()
+				if self.eventSay[playerId] and not (self.eventSayAt and self.eventSayAt[playerId] == systemTime()) then
+					stopEvent(self.eventSay[playerId])
+					self.eventSay[playerId] = nil
+				end
 				local msg = self:getMessage(MESSAGE_WALKAWAY)
 				local playerName = player and player:getName() or -1
 				local playerSex = player and player:getSex() or 0
@@ -790,8 +820,18 @@ if NpcHandler == nil then
 		events = nil
 	end
 
-	-- LunarisOT (A1): NpcTalkPace's pause after the part `previousText`, its values read with care (a test or a reload
-	-- may set anything): a number from 100 ms to 10 s, else 2 s
+	-- LunarisOT (A1; chat G, D113): NpcTalkPace's mode, read with care (a test or a reload may set anything): "fixed",
+	-- "length", else "together"
+	local function paceMode()
+		local mode = type(NpcTalkPace) == "table" and NpcTalkPace.mode
+		if mode == "fixed" or mode == "length" then
+			return mode
+		end
+		return "together"
+	end
+
+	-- LunarisOT (A1): NpcTalkPace's pause after the part `previousText` in its modes "fixed" and "length", its values read
+	-- with care: a number from 100 ms to 10 s, else 2 s
 	local function paceGap(previousText)
 		local pace = type(NpcTalkPace) == "table" and NpcTalkPace or {}
 		local gap
@@ -812,11 +852,15 @@ if NpcHandler == nil then
 		return gap
 	end
 
-	-- LunarisOT (A1): the pause in ms before the part of an answer that follows `previousText`: NpcTalkPace's, or a
+	-- LunarisOT (A1; chat G, D113): the pause in ms before the part of an answer that follows `previousText`. In the mode
+	-- "together" none (NpcTalkPace's comment: no caller's pause is taken). In "fixed" and "length" NpcTalkPace's, or a
 	-- longer one of the NPC's own (setMessage) or of the caller's for this answer only (Lynda's wedding, 10 s; the
-	-- bankers' 3 s). A shorter one is not taken: OTServBR's NPC files pass 10 ms or 100 ms to many answers (Inigo's),
-	-- which came all at once; and upstream kept a caller's delay for every later answer of the NPC, to every player.
+	-- bankers' 3 s); a shorter one is not taken there (OTServBR's 10 ms and 100 ms), and upstream kept a caller's delay
+	-- for every later answer of the NPC, to every player. Carlos ends his talk by it (carlos.lua, releaseAfter).
 	function NpcHandler:talkGap(previousText, delay)
+		if paceMode() == "together" then
+			return 0
+		end
 		local gap = paceGap(previousText)
 		if type(self.partGap) == "number" and self.partGap > gap then
 			gap = self.partGap
@@ -851,19 +895,30 @@ if NpcHandler == nil then
 			[TAG_PLAYERNAME] = player:getName(),
 		}
 
-		-- LunarisOT (A1): the first part "self.talkDelayTimeForOutgoingMessages * 1000" after the player's line, each next
-		-- part talkGap after the part before it (upstream: 300 ms apart, all at once to the reader)
-		local at, before = self.talkDelayTimeForOutgoingMessages * 1000, nil
+		-- LunarisOT (A1; chat G, D113): the first part "self.talkDelayTimeForOutgoingMessages * 1000" after the player's
+		-- line, each next part talkGap after the part before it (in NpcTalkPace's mode "together" none: every part then).
+		-- The parts due at one time are said by one timer, in their order: Canary's timers due at the same time have no
+		-- promised order (the dispatcher's btree orders them by time only), and the first part of the moment goes with the
+		-- NPC's place, every further one as CipSoft's NPC_FROM (npc.lua). Upstream: 300 ms apart, a timer each.
+		local at, before, moment = self.talkDelayTimeForOutgoingMessages * 1000, nil, nil
 		for messagesTable = 1, #msgs do
 			local messageString = msgs[messagesTable]
-			self.eventDelayedSay[playerId][messagesTable] = {}
 			local parsedMessage = self:parseMessage(messageString, parseInfo, player, messageString)
 			if messagesTable > 1 then
 				at = at + self:talkGap(before, delay)
 			end
-			npc:sayWithDelay(npcUniqueId, parsedMessage, TALKTYPE_PRIVATE_NP, at, self.eventDelayedSay[playerId][messagesTable], playerUniqueId)
-			ret[#ret + 1] = self.eventDelayedSay[playerId][messagesTable]
+			if not moment or moment.at ~= at then
+				moment = { at = at, parts = {} }
+				ret[#ret + 1] = moment
+			end
+			moment.parts[#moment.parts + 1] = parsedMessage
 			before = parsedMessage
+		end
+		for i, m in ipairs(ret) do
+			local event = {}
+			self.eventDelayedSay[playerId][i] = event
+			npc:sayWithDelay(npcUniqueId, m.parts, TALKTYPE_PRIVATE_NP, m.at, event, playerUniqueId)
+			ret[i] = event
 		end
 		NpcTalk.answered(playerId, at) -- LunarisOT (A3): when the last part is said
 		return ret
@@ -888,6 +943,9 @@ if NpcHandler == nil then
 		stopEvent(self.eventSay[playerId])
 		NpcTalk.cut(playerId) -- LunarisOT (A3): this line replaces an earlier answer; its quest log message goes now
 		self.eventSay[playerId] = addEvent(SayEvent, self.talkDelayTimeForOutgoingMessages * 1000, npc:getId(), player:getId(), message, self, textType)
+		if self.eventSayAt then
+			self.eventSayAt[playerId] = systemTime() -- LunarisOT (chat G): onWalkAway keeps a line of this moment
+		end
 		NpcTalk.answered(playerId, self.talkDelayTimeForOutgoingMessages * 1000) -- LunarisOT (A3): when it is said
 	end
 

@@ -84,11 +84,14 @@ local dialogue = dofile(os.getenv("TIBIAOT_TEST_DIR") .. "/n3_lib.lua")({
 			messages.clear()
 			return one(L.DQ)(answers, bot)
 		end },
-		-- (the questlog message waits for the last part of his answer, seconds away with the parts paced: part A3; the
-		-- next line cuts the answer short, so the message comes then)
+		-- (the questlog message comes 100 ms after the last part of his answer, part A3. Since D113 every part comes in one
+		-- moment 1 s after the line, so the message is due 1.1 s after it, about when this line's check runs, 1.2 s after
+		-- it: none or one here, exactly one by the next line's check. Its order after the parts is pa3_questlog's, at the
+		-- client: chat G, 2026-10-16)
 		{ "yes", one(L.DY, function(bot)
-			local ok, got = CST.messagesAre(messages, {})
-			return CS.stage(bot) == CS.STAGE.MILOS and bot:getStorageValue(CS.STARTED) == 1 and ok, "stage 1, the Grimvale Quest started, no questlog message before his answer ends " .. got
+			local none, got = CST.messagesAre(messages, {})
+			local single = CST.messagesAre(messages, { CST.QUESTLOG })
+			return CS.stage(bot) == CS.STAGE.MILOS and bot:getStorageValue(CS.STARTED) == 1 and (none or single), "stage 1, the Grimvale Quest started, at most the questlog message with his answer " .. got
 		end) },
 		{ "were", one(L.DY[3], function()
 			local ok, got = CST.messagesAre(messages, { CST.QUESTLOG })

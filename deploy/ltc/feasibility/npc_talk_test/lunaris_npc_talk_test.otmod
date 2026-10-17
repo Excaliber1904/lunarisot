@@ -1,0 +1,10 @@
+Module
+  name: lunaris_npc_talk_test
+  description: The Lunaris Client's NPC talk test (test only, never shipped; deploy/ltc/feasibility/npc-talk-run.ps1)
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ npc_talk_test ]
+  @onLoad: NpcTalkTest.init()
+  @onUnload: NpcTalkTest.terminate()

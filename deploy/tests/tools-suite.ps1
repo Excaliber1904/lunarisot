@@ -27,10 +27,13 @@ $tests = @(
 	# Canary's npclib never says a farewell or walk-away line set as a table: the quest audit's pitfall-npc-table-end
 	# rests on it (quest lane 2, P0-F, 2026-10-08; lesson L64)
 	'deploy\tests\tools_npc_end_lines.php'
-	# the NPC library's pacing (playtest chat A, part A1; owner D107): when each part of an answer is said, a caller's own
-	# delay for that answer only, two players at one NPC, "bye" or walking away mid-answer, a part for a player who logged
-	# out said to nobody (LuaJIT, the real npclib, a simulated clock; the live side: npc-regression.ps1's pa1_talk)
+	# the NPC library's pacing (playtest chat A, part A1; owner D107; chat G, D113): every part of an answer in one moment,
+	# from one timer, the first with the NPC's place and the others as CipSoft's NPC_FROM; the callers' pauses; two players
+	# at one NPC, "bye" or walking away before the parts, a player gone; the modes kept for a step back; Inigo's and the
+	# Flickering Soul's real files (LuaJIT, the real npclib, a simulated clock; the live side: npc-regression.ps1's pa1_talk)
 	'deploy\tests\pa1_npc_pacing.php'
+	# the bots' talk recorder reads an answer's further parts, mode 11 with no place (chat G, D113; setup/bot.php)
+	'deploy\tests\g1_bot_talk_parse.php'
 	# "Your questlog has been updated." after the NPC's answer that moved the quest, at once when that answer is cut short
 	# or no NPC talks (playtest chat A, part A3; LuaJIT, the real npclib and quests.lua's updateStorage; the live side:
 	# npc-regression.ps1's pa3_questlog)

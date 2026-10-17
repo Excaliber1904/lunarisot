@@ -14,7 +14,10 @@
 //     after the parts that are never said;
 //   - one NPC's handling inside another's (a callback that makes the player speak): the outer one's step still waits for
 //     the outer answer; a handling that errors leaves nothing that holds back a later message;
-//   - the player gone when it is due: nothing; nothing is kept once the messages are out.
+//   - the player gone when it is due: nothing; nothing is kept once the messages are out;
+//   - D113 (chat G, 2026-10-16), the library's mode "together": every part of the answer in one moment (the first by
+//     Npc.say, the others as CipSoft's NPC_FROM packets), the message 100 ms after it; "bye" before the parts: the
+//     message at the cut. The other cases run in the mode "fixed" (D107's 2 s), which the library keeps.
 //   tools\php\php.exe deploy\tests\pa3_questlog_logic.php            (in deploy/tests/tools-suite.ps1)
 declare(strict_types=1);
 
@@ -85,6 +88,7 @@ local function newPlayer(id, name)
 	function p:getSex() return PLAYERSEX_MALE end
 	function p:getPosition() return {} end
 	function p:sendTextMessage(kind, text) events[#events + 1] = { at = now, what = "msg", text = text } end
+	function p:getClient() return { version = 1511, os = 11 } end
 	function p:refreshTrackedMissions() end
 	function p:processAutomaticQuestTracker() end
 	players[id] = p
@@ -106,6 +110,16 @@ function npc:turnToCreature() return true end
 function npc:isMerchant() return false end
 function npc:isInTalkRange() return true end
 function npc:say(text, kind, ghost, target) events[#events + 1] = { at = now, what = "line", text = text } end
+-- an answer's further parts as CipSoft's NPC_FROM (npc.lua builds the packet itself): a line too, its text the last string
+NetworkMessage = function()
+	local m = { strings = {} }
+	function m:addByte() end
+	function m:addU16() end
+	function m:addU32() end
+	function m:addString(v) self.strings[#self.strings + 1] = v end
+	function m:sendToPlayer() events[#events + 1] = { at = now, what = "line", text = self.strings[#self.strings] } end
+	return m
+end
 
 dofile("$lib/npc.lua")
 dofile("$lib/npc_system/keyword_handler.lua")
@@ -226,6 +240,15 @@ players[100] = anna
 local gone = 0
 for _, e in ipairs(events) do if e.what == "msg" then gone = gone + 1 end end
 print("GONE=" .. gone)
+-- D113: the library's mode "together" (every part in one moment)
+NpcTalkPace = { mode = "together" }
+run("TOGETHER", function(h, n, p) step(p); h:say(FIVE, n, p) end)
+run("TOGETHER_BYE", function(h, n, p) step(p); h:say(FIVE, n, p) end, function(h)
+	h:setMessage(MESSAGE_FAREWELL, "Good bye.")
+	advance(1500)
+	h:unGreet(npc, anna)
+end)
+NpcTalkPace = { mode = "fixed", gap = 2000 }
 -- nothing kept
 local frames, waiting = 0, 0
 if NpcTalk then
@@ -265,6 +288,8 @@ $check($g('TWO_LINES_FAST') === 'MSG@50,L@1050,L@3050', 'a second line 50 ms aft
 $check($g('NESTED') === 'L@1000,L@3000,L@5000,MSG@5100', 'one NPC\'s handling inside another\'s: the outer step still waits for the outer answer (' . $g('NESTED') . ')');
 $check($g('AFTER_ERROR') === 'error:MSG@500,L@2000,L@4000,MSG@4100', 'a handling that errors: a later step at once, the next handling as usual (' . $g('AFTER_ERROR') . ')');
 $check($g('GONE') === '0', 'the player gone when the message is due: nothing sent (' . $g('GONE') . ')');
+$check($g('TOGETHER') === 'L@1000,L@1000,L@1000,L@1000,L@1000,MSG@1100', 'D113\'s "together": the five parts in one moment, the message 100 ms after it (' . $g('TOGETHER') . ')');
+$check($g('TOGETHER_BYE') === 'MSG@500,L@1500', 'D113\'s "together", "bye" before the parts are said: the message at the cut, then the farewell (' . $g('TOGETHER_BYE') . ')');
 $check($g('KEPT') === '0,0', 'nothing kept once the messages are out (frames, waiting messages: ' . $g('KEPT') . ')');
 echo $fail === 0 ? "pa3_questlog_logic: PASS\n" : "pa3_questlog_logic: FAIL ($fail)\n";
 exit($fail === 0 ? 0 : 1);

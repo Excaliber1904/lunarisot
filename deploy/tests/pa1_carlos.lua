@@ -1,9 +1,11 @@
--- A1 (playtest chat A, 2026-10-14; owner D107): an NPC that ends the talk after a long answer waits for its last part.
--- Carlos (the Rookgaard tutorial island, safe) ended it 1 s after his three-part "outfit" answer (one part said; ending
--- the talk cancels the parts not yet said), at once in another branch and 5 s on in his "ready" branch, the moment the
--- third part was due with 2 s between parts. Bot Tester 1 on the tutorial's step 1 (CarlosNpcGreetStorage 1) says
--- "hi" and "outfit": the server must send all three parts, 2 s apart, and the talk must end only after the third.
--- The tutorial's two storages and the bot's place are put back. Needs 1 bot (run.ps1 -Bots 1 -Seconds 45 pa1_carlos).
+-- A1 (playtest chat A, 2026-10-14; owner D107), D113 (chat G, 2026-10-16): an NPC that ends the talk after a long
+-- answer waits for its last part. Carlos (the Rookgaard tutorial island, safe) ended it 1 s after his three-part
+-- "outfit" answer (one part said; ending the talk cancels the parts not yet said), at once in another branch and 5 s on
+-- in his "ready" branch, the moment the third part was due with 2 s between parts. Bot Tester 1 on the tutorial's step 1
+-- (CarlosNpcGreetStorage 1) says "hi" and "outfit": the server must send all three parts in one moment, 1 s after the
+-- word (his first part by Npc.say, the others by Npc.sayNpcFrom, CipSoft's NPC_FROM), and the talk must end only after
+-- the third. The tutorial's two storages and the bot's place are put back. Needs 1 bot (run.ps1 -Bots 1 -Seconds 45
+-- pa1_carlos).
 local TBQ = Storage.Quest.U8_2.TheBeginningQuest
 
 local function beside(player, npc)
@@ -29,22 +31,32 @@ return function(t)
 	local saved = { greet = bot:getStorageValue(TBQ.CarlosNpcGreetStorage), log = bot:getStorageValue(TBQ.CarlosQuestLog), trade = bot:getStorageValue(TBQ.CarlosNpcTradeStorage) }
 	local sent, spoke, endedAt = {}, nil, nil
 
-	-- what Carlos sends the bot (every call forwarded as it came)
+	-- what Carlos sends the bot (every call forwarded as it came): Npc.say and the library's Npc.sayNpcFrom (npc.lua)
 	local rawSay, sayFn = rawget(Npc, "say"), Npc.say
-	rawset(Npc, "say", function(self, ...)
-		local text, _, _, target = ...
+	local rawFrom = rawget(Npc, "sayNpcFrom")
+	local function record(npc, who, text)
 		pcall(function()
-			local who = type(target) == "number" and target or (type(target) == "userdata" and target:getId())
-			if who == botId and self:getName() == "Carlos" and spoke then
+			if who == botId and npc:getName() == "Carlos" and spoke then
 				sent[#sent + 1] = { at = systemTime() - spoke, text = tostring(text) }
 			end
 		end)
+	end
+	rawset(Npc, "say", function(self, ...)
+		local text, _, _, target = ...
+		record(self, type(target) == "number" and target or (type(target) == "userdata" and target:getId()), text)
 		return sayFn(self, ...)
+	end)
+	rawset(Npc, "sayNpcFrom", function(self, player, text)
+		record(self, player and player:getId(), text)
+		return rawFrom(self, player, text)
 	end)
 	local finish = t.done
 	t.done = function()
 		if rawget(Npc, "say") ~= rawSay then
 			rawset(Npc, "say", rawSay)
+		end
+		if rawget(Npc, "sayNpcFrom") ~= rawFrom then
+			rawset(Npc, "sayNpcFrom", rawFrom)
 		end
 		local b = Player(botId)
 		if b then
@@ -85,12 +97,11 @@ return function(t)
 		for _, s in ipairs(sent) do
 			times[#times + 1] = tostring(s.at)
 		end
-		local gaps = #sent == 3
+		local together = #sent == 3 and sent[1].at >= 900 and sent[1].at <= 1200
 		for i = 2, #sent do
-			local gap = sent[i].at - sent[i - 1].at
-			gaps = gaps and gap >= 1900 and gap <= 2100
+			together = together and sent[i].at == sent[1].at
 		end
-		t.check(#sent == 3 and gaps, string.format("Carlos' three parts to \"outfit\", 2 s apart (%d sent, ms after the word: %s)", #sent, table.concat(times, ", ")))
+		t.check(#sent == 3 and together, string.format("Carlos' three parts to \"outfit\" in one moment, 1 s after the word (D113; %d sent, ms after the word: %s)", #sent, table.concat(times, ", ")))
 		-- (after the third part: with fewer parts sent, the talk ended too early)
 		t.check(endedAt ~= nil and #sent == 3 and endedAt > sent[3].at, string.format("the talk ends only after his third part (ended at %s ms, the third part at %s ms)", tostring(endedAt), #sent >= 3 and tostring(sent[3].at) or "never"))
 		t.done()

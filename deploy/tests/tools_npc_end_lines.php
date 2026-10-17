@@ -32,6 +32,8 @@ function stopEvent(id)
 	end
 end
 logger = { error = function() end, warn = function() end, info = function() end, debug = function() end }
+-- the engine's clock (the library reads it when it says a line: chat G, 2026-10-16)
+function systemTime() return 0 end
 TALKTYPE_SAY, TALKTYPE_PRIVATE_PN, TALKTYPE_PRIVATE_NP = 1, 4, 5
 PLAYERSEX_FEMALE, PLAYERSEX_MALE = 0, 1
 getFormattedWorldTime = function() return "12:00" end

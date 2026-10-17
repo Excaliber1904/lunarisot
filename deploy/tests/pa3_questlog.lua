@@ -45,17 +45,25 @@ return function(t)
 
 	-- what the server sends the bot: the NPCs' lines (Npc.say) and its text messages, every call forwarded as it came
 	-- (the methods as they resolve now, captured before the wrappers: a wrapper calling Player.x would call itself)
+	-- (an answer's further parts go by the library's Npc.sayNpcFrom, CipSoft's NPC_FROM: chat G, D113)
 	local rawSay, rawMessage = rawget(Npc, "say"), rawget(Player, "sendTextMessage")
+	local rawFrom = rawget(Npc, "sayNpcFrom")
 	local sayFn, messageFn = Npc.say, Player.sendTextMessage
-	rawset(Npc, "say", function(self, ...)
-		local text, _, _, target = ...
+	local function line(npc, who, text)
 		pcall(function()
-			local who = type(target) == "number" and target or (type(target) == "userdata" and target:getId())
 			if who == botId then
-				t.log(string.format("LINE %d %s: %s", systemTime(), self:getName(), tostring(text)))
+				t.log(string.format("LINE %d %s: %s", systemTime(), npc:getName(), tostring(text)))
 			end
 		end)
+	end
+	rawset(Npc, "say", function(self, ...)
+		local text, _, _, target = ...
+		line(self, type(target) == "number" and target or (type(target) == "userdata" and target:getId()), text)
 		return sayFn(self, ...)
+	end)
+	rawset(Npc, "sayNpcFrom", function(self, player, text)
+		line(self, player and player:getId(), text)
+		return rawFrom(self, player, text)
 	end)
 	rawset(Player, "sendTextMessage", function(self, ...)
 		local _, text = ...
@@ -69,6 +77,9 @@ return function(t)
 	local function putBack()
 		if rawget(Npc, "say") ~= rawSay then
 			rawset(Npc, "say", rawSay)
+		end
+		if rawget(Npc, "sayNpcFrom") ~= rawFrom then
+			rawset(Npc, "sayNpcFrom", rawFrom)
 		end
 		if rawget(Player, "sendTextMessage") ~= rawMessage then
 			rawset(Player, "sendTextMessage", rawMessage)

@@ -1,10 +1,12 @@
--- A1 (playtest chat A, 2026-10-14; owner D107): the parts of a long NPC answer as the server sends them and as the
--- clients get them. Bot Tester 1 and GOD stand beside Daniel Steelsoul (Edron castle, safe) and ask "curse" (neither
--- holds The Curse Spreads: his five-part question), GOD 2.5 s after the bot; then both say "no" (his question closes, no
--- quest key changes) and "bye". This test records when the server sends each part to each of them (Npc.say, with
--- systemTime) and logs it as "SENT <who> <part> <ms after that player's line> <text>"; the client side is the bots'
--- talk files: deploy/tests/npc-regression.ps1 (part pa1_talk) sets TIBIAOT_BOT_TALK for the run and checks both sides
--- with deploy/tests/pa1_talk_check.php.
+-- A1 (playtest chat A, 2026-10-14; owner D107), D113 (chat G, 2026-10-16): the parts of a long NPC answer as the
+-- server sends them and as the clients get them. Bot Tester 1 and GOD stand beside Daniel Steelsoul (Edron castle,
+-- safe) and ask "curse" (neither holds The Curse Spreads: his five-part question), GOD 2.5 s after the bot; then both
+-- say "no" (his question closes, no quest key changes) and "bye". This test records when the server sends each part to
+-- each of them and how (his first part by Npc.say, mode 10 with his place; every further one by Npc.sayNpcFrom, CipSoft's
+-- NPC_FROM, mode 11: D113), with systemTime, and logs it as "SENT <who> <part> <ms after that player's line> <mode>
+-- <text>": every part 1 s after the line, in one moment. The client side is the bots' talk files:
+-- deploy/tests/npc-regression.ps1 (part pa1_talk) sets TIBIAOT_BOT_TALK for the run and checks both sides with
+-- deploy/tests/pa1_talk_check.php.
 -- Both put back where they stood. Needs 1 bot (run.ps1 -Bots 1 -Seconds 45 pa1_talk).
 local NPC_NAME = "Daniel Steelsoul"
 
@@ -40,25 +42,33 @@ return function(t)
 	local spoke = {} -- when each of them said "curse" (systemTime)
 	local sent = { [botId] = {}, [godId] = {} }
 
-	-- what Daniel sends, as the engine is asked to send it (the last step before the client)
-	local realSay = rawget(Npc, "say")
+	-- what Daniel sends, as the engine is asked to send it (the last step before the client): Npc.say (mode 10) and the
+	-- library's Npc.sayNpcFrom (mode 11, npc.lua)
+	local realSay, realFrom = rawget(Npc, "say"), rawget(Npc, "sayNpcFrom")
 	local function putBack()
 		if rawget(Npc, "say") ~= realSay then
 			rawset(Npc, "say", realSay)
 		end
+		if rawget(Npc, "sayNpcFrom") ~= realFrom then
+			rawset(Npc, "sayNpcFrom", realFrom)
+		end
+	end
+	local function record(npc, who, text, mode)
+		pcall(function()
+			if npc:getName() == NPC_NAME and who and sent[who] then
+				table.insert(sent[who], { at = systemTime(), text = tostring(text), mode = mode })
+			end
+		end)
 	end
 	-- (every call forwarded as it came: the engine reads its defaults from how many arguments there are)
 	rawset(Npc, "say", function(self, ...)
 		local text, _, _, target = ...
-		pcall(function()
-			if self:getName() == NPC_NAME then
-				local who = type(target) == "number" and target or (type(target) == "userdata" and target:getId())
-				if who and sent[who] then
-					table.insert(sent[who], { at = systemTime(), text = tostring(text) })
-				end
-			end
-		end)
+		record(self, type(target) == "number" and target or (type(target) == "userdata" and target:getId()), text, 10)
 		return realSay(self, ...)
+	end)
+	rawset(Npc, "sayNpcFrom", function(self, player, text)
+		record(self, player and player:getId(), text, 11)
+		return realFrom(self, player, text)
 	end)
 	local finish = t.done
 	t.done = function()
@@ -101,7 +111,7 @@ return function(t)
 		spoke[godId] = systemTime()
 		g:say("curse", TALKTYPE_PRIVATE_PN)
 	end)
-	-- the bot's last part at 1.5 + 1 + 4 x 2 = 10.5 s, GOD's at 4 + 9 = 13 s
+	-- the bot's parts at 1.5 + 1 = 2.5 s, GOD's at 4 + 1 = 5 s (D107's 2 s a part: 10.5 s and 13 s)
 	t.after(15000, function(t)
 		local want = CS.LINES.DQ
 		for _, who in ipairs({ { botId, "bot" }, { godId, "god" } }) do
@@ -112,19 +122,20 @@ return function(t)
 					list[#list + 1] = s
 				end
 			end
-			local times, texts = {}, true
+			local times, modes, texts = {}, {}, true
 			for i, s in ipairs(list) do
 				times[#times + 1] = tostring(s.at - spoke[who[1]])
+				modes[#modes + 1] = tostring(s.mode)
 				texts = texts and s.text == want[i]
-				t.log(string.format("SENT %s %d %d %s", who[2], i, s.at - spoke[who[1]], s.text))
+				t.log(string.format("SENT %s %d %d %d %s", who[2], i, s.at - spoke[who[1]], s.mode, s.text))
 			end
-			local gapsOk = #list == 5
+			local together = #list == 5
 			for i = 2, #list do
-				local gap = list[i].at - list[i - 1].at
-				gapsOk = gapsOk and gap >= 1900 and gap <= 2100
+				together = together and list[i].at == list[1].at
 			end
 			t.check(#list == 5 and texts, string.format("the server sent the %s Daniel's five parts in order, word for word (%d sent)", who[2], #list))
-			t.check(gapsOk and #list >= 1 and list[1].at - spoke[who[1]] >= 900 and list[1].at - spoke[who[1]] <= 1200, string.format("the %s's parts: the first 1 s after the line, then 2 s apart (ms after the line: %s)", who[2], table.concat(times, ", ")))
+			t.check(together and list[1].at - spoke[who[1]] >= 900 and list[1].at - spoke[who[1]] <= 1200, string.format("the %s's parts: all in one moment, 1 s after the line (D113; ms after the line: %s)", who[2], table.concat(times, ", ")))
+			t.check(table.concat(modes, ",") == "10,11,11,11,11", string.format("the %s's parts: the first with Daniel's place (mode 10), the others as CipSoft's NPC_FROM (mode 11) (%s)", who[2], table.concat(modes, ",")))
 		end
 		local b, g = Player(botId), Player(godId)
 		if b then

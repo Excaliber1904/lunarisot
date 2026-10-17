@@ -41,7 +41,8 @@ foreach (file($talkFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $json
 		continue;
 	}
 	$ms = (int)round(((float)$row['time']) * 1000);
-	if (($row['kind'] ?? '') === 'speech' && ($row['type'] ?? 0) === 10 && in_array($row['name'] ?? '', ['Daniel Steelsoul', 'Milos'], true)) {
+	// an NPC's line to the player: mode 10, or 11 for an answer's further parts (CipSoft's NPC_FROM; chat G, D113)
+	if (($row['kind'] ?? '') === 'speech' && in_array($row['type'] ?? 0, [10, 11], true) && in_array($row['name'] ?? '', ['Daniel Steelsoul', 'Milos'], true)) {
 		$client[] = [$ms, 'line', $row['text'], $row['name']];
 	} elseif (($row['kind'] ?? '') === 'message') {
 		$client[] = [$ms, 'msg', $row['text'], ''];

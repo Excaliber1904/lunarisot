@@ -141,7 +141,8 @@ $restingSeen = function (string $m) use ($restingFile, $character): void {
 // TIBIAOT_BOT_TALK=<file>: append what this client is told, as it arrives (playtest chat A, 2026-10-14: when each part of
 // an NPC's answer comes, its {keyword} braces, and whether "Your questlog has been updated." comes after the NPC's line):
 //   a creature's speech (0xAA: u32 statement, the speaker's name, u8 traded, u16 level, u8 type, a position for the say
-//   types 1-3 and an NPC's line to the player 10, the text): {"kind": "speech", "name", "type", "text"};
+//   types 1-3 and an NPC's line to the player 10, none for 11, CipSoft's NPC_FROM, an NPC answer's further parts since
+//   chat G's D113, the text): {"kind": "speech", "name", "type", "text"};
 //   a server text message of the plain kind (0xB4: u8 type, the text): {"kind": "message", "type", "text"};
 // each with the character and the time it arrived (Unix seconds, ms). A frame can hold several packets, so both are
 // looked for anywhere in it; the speaker's name, the type and the lengths must fit, the texts hold no control bytes.
@@ -168,8 +169,8 @@ $talkSeen = function (string $m) use ($talkFile, $character): void {
 		$name = substr($m, $i, $nameLen);
 		$i += $nameLen + 3; // the name, the traded byte, the level
 		$type = ord($m[$i]);
-		$i += 6; // the type and the position (x, y: u16; z: u8)
-		if (!preg_match('/^[\x20-\x7E]+$/', $name) || !in_array($type, [1, 2, 3, 10], true) || $i + 2 > $size) {
+		$i += $type === 11 ? 1 : 6; // the type, and the position (x, y: u16; z: u8) but for 11
+		if (!preg_match('/^[\x20-\x7E]+$/', $name) || !in_array($type, [1, 2, 3, 10, 11], true) || $i + 2 > $size) {
 			continue;
 		}
 		$textLen = unpack('v', substr($m, $i, 2))[1];

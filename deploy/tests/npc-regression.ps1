@@ -1,12 +1,13 @@
 # The shared NPC tests every NPC change must keep green (N1-N5, deploy/LAUNCH-PLAN.md "NPC completeness"): the audit's
 # npc001-npc023, the live shop windows against CipSoft's data (n1_shops_live + tools/npc-shops.php --received), the
-# spawns (n2_spawns), the parts of a long answer 2 s apart as the clients get them (pa1_talk, pa1_carlos; D107), the
+# spawns (n2_spawns), the parts of a long answer in one moment as the clients get them (pa1_talk, pa1_carlos; D113), the
 # Quest Log message after the NPC's line (pa3_questlog), a refused greeting and a keyword's question (pa5_greet_gates),
 # Hector, Grizzly Adams and Walter, the royal guards and every N3 city test so far.
 # Bot tests run one per run.ps1 call (they share "Bot Tester 1"). Never pipe this script's output (run.ps1 hangs):
 # start it with Start-Process and output files. Results: logs\npc-regression-<stamp>\, summary on screen.
-#   powershell -ExecutionPolicy Bypass -File deploy\tests\npc-regression.ps1 [-Restart] [-Only npc0xx,n1_shops_live,n2_spawns,...,n3] [-Server 2]
-# -Only runs just the named parts (labels as in the summary; n3 = every N3 city test).
+#   powershell -ExecutionPolicy Bypass -File deploy\tests\npc-regression.ps1 [-Restart] [-Only npc0xx,n1_shops_live,n2_spawns,...,n3,clients] [-Server 2]
+# -Only runs just the named parts (labels as in the summary; n3 = every N3 city test; clients = the Lunaris Client's
+# NPC talk, on server 2 only).
 # -Server 2: on the second test server (each run.ps1 call gets -Server 2; quest lane 2, P0-C2, 2026-10-07)
 param([switch]$Restart, [string[]]$Only = @(), [ValidateSet(1, 2)][int]$Server = 1)
 # (powershell -File passes "a,b" as one word)
@@ -43,8 +44,9 @@ if (Test-Wanted 'n1_shops_live') {
 	& $php "$R\tools\npc-shops.php" $R --received "$out\shops-received.txt" *> "$out\shops-compare.txt"
 	Write-Host ("{0,-22} {1}" -f 'npc-shops --received', ((Get-Content "$out\shops-compare.txt" | Select-Object -Last 3) -join ' / '))
 }
-# A1 (playtest chat A, 2026-10-14; owner D107): the parts of a long answer as the server sends them (the test's own
-# checks) and as two clients get them, 2 s apart (setup/bot.php TIBIAOT_BOT_TALK, deploy/tests/pa1_talk_check.php)
+# A1 (playtest chat A, 2026-10-14; owner D107; chat G, D113): the parts of a long answer as the server sends them (the
+# test's own checks) and as two clients get them, in one moment, the first as mode 10 and the others as mode 11
+# (setup/bot.php TIBIAOT_BOT_TALK, deploy/tests/pa1_talk_check.php)
 if (Test-Wanted 'pa1_talk') {
 	$env:TIBIAOT_BOT_TALK = "$out\pa1-talk.jsonl"
 	Invoke-Test 'pa1_talk' @('-Bots', '1', '-Seconds', '45', 'pa1_talk')
@@ -74,6 +76,23 @@ foreach ($t in 'n2_spawns', 'p3_hector_flow', 'p4_grizzly_data', 'p4_grizzly_flo
 # A2 (2026-10-01): guards, officers and others answering swearing (a2 = all three)
 foreach ($t in @(@('a2_guards', 200), @('a2_officers', 220), @('a2_remarks', 180))) {
 	Invoke-Test $t[0] @('-Bots', '1', '-Seconds', [string]$t[1], $t[0])
+}
+# G1 (chat G, D113, 2026-10-16): the Lunaris Client gets an answer's parts in one moment (deploy\ltc\feasibility\
+# npc-talk-run.ps1: a test build plays "Talk Tester" beside Daniel Steelsoul). The client scripts play on SERVER 2 with
+# test builds of their own (each script's header says how to build one): run with -Server 2, or -Only clients
+if (Test-Wanted 'clients') {
+	if ($Server -ne 2) {
+		Write-Host ("{0,-22} not run: the client scripts play on server 2 (-Server 2, or -Only clients -Server 2)" -f 'clients')
+	} else {
+		foreach ($c in @('npc-talk-run')) {
+			$p = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$R\deploy\ltc\feasibility\$c.ps1" `
+				-RedirectStandardOutput "$out\$c.txt" -RedirectStandardError "$out\$c.err.txt" -WindowStyle Hidden -PassThru
+			$p | Wait-Process
+			$verdict = Get-Content "$out\$c.txt" -ErrorAction SilentlyContinue | Select-String '^VERDICT' | Select-Object -Last 1
+			Write-Host ("{0,-22} {1}" -f $c, $(if ($verdict) { $verdict.Line } else { "no verdict (see $out\$c.txt)" }))
+			Get-Content "$out\$c.txt" -ErrorAction SilentlyContinue | Select-String '^FAIL |\] FAIL ' | ForEach-Object { Write-Host ("  " + $_.Line) }
+		}
+	}
 }
 foreach ($t in Get-ChildItem "$PSScriptRoot\n3_*.lua" | Where-Object { $_.BaseName -ne 'n3_lib' } | ForEach-Object { $_.BaseName }) {
 	# -Seconds is the bot's whole session: ~100 s to log in and start the test, then 1.2 s a line and ~2.4 s to place the

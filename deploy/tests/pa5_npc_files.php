@@ -118,6 +118,9 @@ TOWNS_LIST = setmetatable({}, { __index = function(t, k)
 	return v
 end })
 Town = function(id) return { getId = function() return id end } end
+-- the packets the library builds itself (npc.lua: an answer's further parts as CipSoft's NPC_FROM, chat G, D113): this
+-- test reads what NpcHandler.say got, so they go nowhere
+NetworkMessage = function() return setmetatable({}, { __index = function() return function() return true end end }) end
 
 dofile(DP .. "/lib/core/storages.lua")
 -- the Oracle's lines and her journey (lib/quests/child_of_destiny.lua needs half the datapack): a line is its key
@@ -295,7 +298,7 @@ end
 local function last() return heard[#heard] or "" end
 local function inTalk(npc, p) return npc:isInteractingWithPlayer(p) end
 
--- a line, then the time for every part of its answer (A1's pace: 2 s a part)
+-- a line, then the time for every part of its answer (15 s: at once since D113, 2 s a part in the library's mode "fixed")
 local function talk(npc, t, p, line, kind)
 	heard = {}
 	t.onSay(npc, p, kind or TALKTYPE_PRIVATE_PN, line)
