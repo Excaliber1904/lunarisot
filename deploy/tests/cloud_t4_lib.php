@@ -5,7 +5,7 @@
 // Each test takes the path of the file it checks (an argument or an environment variable), so it runs on the base
 // copy (`git show <base>:<path>`), on the fix and on main later.
 
-final class CloudT4Db extends PDO
+class CloudT4Db extends PDO
 {
 	public function __construct()
 	{
@@ -95,6 +95,17 @@ final class CloudT4Db extends PDO
 			$query = 'SELECT COUNT(*) FROM pragma_table_info(?) WHERE name = ?';
 		}
 		return parent::prepare($query, $options);
+	}
+
+	/** MyAAC's OTS_DB_MySQL::hasTable() and hasColumn(), for website code that asks them. */
+	public function hasTable(string $table): bool
+	{
+		return (int)parent::query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = " . $this->quote($table))->fetchColumn() > 0;
+	}
+
+	public function hasColumn(string $table, string $column): bool
+	{
+		return (int)parent::query('SELECT COUNT(*) FROM pragma_table_info(' . $this->quote($table) . ') WHERE name = ' . $this->quote($column))->fetchColumn() > 0;
 	}
 
 	/** Every CREATE TABLE IF NOT EXISTS in a file (a game Lua library or a website file), run here. */

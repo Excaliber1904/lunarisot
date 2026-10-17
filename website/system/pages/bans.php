@@ -14,9 +14,12 @@ $title = 'Bans';
 $configBansPerPage = setting('core.bans_per_page');
 $_page = $_GET['page'] ?? 1;
 
-if(!is_numeric($_page) || $_page < 1 || $_page > PHP_INT_MAX) {
+// LunarisOT (cloud T4-06): whole page numbers only, and not past what the list could hold. is_numeric() let "1.5",
+// "1e3" and 9223372036854775807 through: the offset became 10.0 or 1.8E+20 in the SQL, a syntax error, a blank 500.
+if(!is_string($_page) || !ctype_digit($_page) || strlen($_page) > 6 || (int)$_page < 1) {
 	$_page = 1;
 }
+$_page = (int)$_page;
 
 $offset = ($_page - 1) * $configBansPerPage;
 
