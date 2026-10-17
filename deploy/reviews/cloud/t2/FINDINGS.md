@@ -262,7 +262,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   (`os.clock()` around it, QUALITY-STANDARDS 3.8) on the old and the new file.
 - Proof: `deploy/tests/cloud_t2_existing_name.php` (runs `cloud_t2_existing_name.lua`: the function alone with
   stand-ins that count the full loads). Base (1ce50bcf): "FAIL [fault] 25 name checks of an offline character in one
-  second load no character (25 full loads)". With the fix: "PASS ... (0 full loads)"; the runner "17 passed, 0 failed
+  second load no character (25 full loads)". With the fix: "PASS ... (0 full loads)"; the runner "18 passed, 0 failed
   / VERDICT PASS".
 - Fix: the function reads `name` from the same row (`SELECT name ... LIMIT 1`): the spelling as it is stored, which is
   what the full load returned (`player->getName()` comes from that column; the comparison is the same `WHERE name =`).
@@ -277,6 +277,39 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   test `cloud_t2_existing_name.php`)." The steward's server test: `a6_transfer_names` (the same answers, no log
   lines). An Owner to-do: "a cooldown for !transfer (2 s, 'You can transfer gold again in a moment.')?".
 - Confidence: High.
+
+### T2-07 · Medium · The Rookie Guard's Kraknaknork timer takes a rookie who died there from the temple back into the fortress
+- Status: fixed on the branch (commit: the one that adds this entry)
+- File: `data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua:516-536`
+  (`finishBossFight`), armed at `:578`, stopped only at `:564` (the boss's death) and `:596` (the exit teleport).
+  Upstream code in a file we override (our changes there are at `:327` and `:467`).
+- Class: `CLAUDE.md` section 3, "Never keep a Player ... across addEvent. Pass the id and fetch the object again
+  inside" done, but without checking the state the event was for (lessons L54, L59: a delayed event acts on whatever
+  is there when it fires); L18 (a bug in upstream code we override: fixed in our path, small).
+- Problem: the 5-minute event teleports `Player(playerUid)` to 31980,32173,10 (the fortress outside the throne room)
+  and heals it, wherever the player is. A player's death or logout does not stop it; player ids are stable across a
+  relog (`player.cpp:208`, 0x10000000 + guid).
+- Trigger: a rookie (Mission 12) enters the throne room and dies to Kraknaknork; they respawn in the Rookgaard temple
+  and up to 5 minutes later are teleported deep into the orc fortress (at level 6-8, among orcs). The same for a
+  rookie who left the room any other way and is anywhere in the world.
+- Impact: players notice; a low level put among monsters may die again (experience lost). Medium.
+- Proof: `deploy/tests/cloud_t2_rookie_boss_timer.php` (runs `cloud_t2_rookie_boss_timer.lua`: the room's block of the
+  file alone with stand-ins). Base (1ce50bcf): "FAIL [fault] a player who died and stands in the temple is not taken
+  back into the fortress (31980,32173,10)". With the fix: "PASS ... (32097,32219,7)"; the runner "14 passed, 0 failed
+  / VERDICT PASS".
+- Fix: the event moves and heals only a player still inside the throne room: the box the entry teleport checks for
+  spectators (`boss.roomCenter`, 8 squares east-west, 5 north-south, the same floor). The boss is removed as before.
+- Left as it is (a quest rule, reported): a player who logs out in the room before Kraknaknork reaches them, and is
+  offline when the timer fires, finds no boss at the next login, so the treasure teleport (`:614-641`, it checks only
+  that no Kraknaknork stands in the room) lets them on to state 13 without a kill. A kill flag set by `KraknaknorkDeath`
+  would close it; the quest's flow is the quest lanes' (Low).
+- Held by: -.
+- For the records: a PATCHES row: "`data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua`
+  (`finishBossFight`) | The Kraknaknork fight's 5-minute end pushed the player out of the throne room wherever they were:
+  a rookie who had died there was taken from the temple into the orc fortress. Only a player still in the room is moved
+  (cloud T2-07; test `cloud_t2_rookie_boss_timer.php`)." A tracker line for the logout case (Low, a quest lane).
+- Confidence: High (the code path); a server test: a bot enters at state 11, is killed with `/hit kill` by GOD, and
+  stands in the temple 5 minutes later.
 
 ## Candidates
 
@@ -293,8 +326,6 @@ From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each i
 - `data/libs/systems/economy.lua:570-581`: `running = false` before the chained writes land.
 - `data/libs/systems/hall_of_fame.lua:570-587` (`HOF.sweep`), `tibiaot_vip_sync.lua:17`: no pcall per player / outside it.
 - `data-otservbr-global/scripts/globalevents/tibiaot_map_fixes.lua:275-283` (`rescueLogin`): `getTown()` not nil-checked.
-- `data-otservbr-global/scripts/quests/the_rookie_guard/mission12_into_fortress.lua:516-578`: the Kraknaknork timer
-  teleports the player wherever it is (after a death, back into the fortress).
 - `data-otservbr-global/scripts/quests/dangerous_depth/creaturescripts_bosses_mission_depths.lua:26`: `closeWay` timer
   with no token closes the next team's way.
 - `data-otservbr-global/lib/quests/grimvale.lua:105`: `addEvent(teleportPlayer, 1, 60 * 1000, ...)` arguments shifted.

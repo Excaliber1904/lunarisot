@@ -64,5 +64,8 @@
   luacheck: exit 0; the two copies identical. Sweep of `getOutfit()` then `setOutfit` in our files: 4 other places, fine.
 - 02:30-02:45 T2-06 (`Game.getExistingPlayerName` loaded the whole offline character): checked
   `game_functions.cpp:840`, `game.cpp:1279-1302`, `iologindata.cpp:86-200`. Test `cloud_t2_existing_name.lua`: base,
-  only the `[fault]` check fails; fix, 7 PASS. Runner: "17 passed, 0 failed / VERDICT PASS". `luajit -bl`: ok;
+  only the `[fault]` check fails; fix, 7 PASS. Runner: "18 passed, 0 failed / VERDICT PASS". `luajit -bl`: ok;
   luacheck: exit 0; the two copies identical.
+- 02:50-03:05 T2-07 (the Kraknaknork timer): diffed the file against upstream (`.cloud-scratch/canary-ours`): the
+  room's code is upstream's. Test `cloud_t2_rookie_boss_timer.lua`: base, only the `[fault]` check fails; fix, 5 PASS.
+  Runner: "14 passed, 0 failed / VERDICT PASS". `luajit -bl`: ok; luacheck: exit 0; the two copies identical.
