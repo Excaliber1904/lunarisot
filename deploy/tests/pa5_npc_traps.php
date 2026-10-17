@@ -16,8 +16,8 @@
 //   The A5 review's cases (2026-10-15): a greeting callback that returns nothing refuses with a warning (a forgotten
 //   return sent everyone away without a trace); only the NPC in the talk closes a question, not another NPC of its kind
 //   in sight (they share one handler; guards the reset itself); the dialog window's list (the real
-//   data/modules/scripts/npc/npc_dialog.lua, or A5_DIALOG) keeps no entry after a farewell (it kept an empty one) and
-//   none at logout after a talk the NPC's own code ended (N1's item 5).
+//   data/modules/scripts/npc/npc_dialog.lua, or A5_DIALOG) keeps no entry after a farewell (it kept an empty one) nor
+//   after a talk the NPC's own code ended (N1's item 5: until chat G's G3, 2026-10-16, it kept that one until the logout).
 //   tools\php\php.exe deploy\tests\pa5_npc_traps.php            (in deploy/tests/tools-suite.ps1)
 declare(strict_types=1);
 
@@ -318,8 +318,8 @@ h2:say("One moment.", npc, gone)
 players[101] = nil
 advance(now + 5000)
 out("GONE", "[" .. table.concat(said, "|") .. "]")
--- the dialog window's list (npc_dialog.lua): nothing left after a farewell, and nothing at logout after a talk the
--- NPC's own code ended (removeInteraction alone keeps the entry)
+-- the dialog window's list (npc_dialog.lua): nothing left after a farewell, nor after a talk the NPC's own code ended
+-- (removeInteraction: since chat G's G3 the talk's end takes the NPC out there; it kept its entry until the logout)
 interacting = {}
 local h3 = greeter(function() return true end)
 h3:onSay(npc, anna, TALKTYPE_SAY, "hi")
@@ -364,7 +364,7 @@ $check(($v['T1_NIL'] ?? '') === '#talk=false#mission=#dialog=0' && str_contains(
 $check(($v['FORGOTTEN'] ?? '') === 'true,true', 'a player in no talk who leaves the game leaves nothing in the NPC\'s tables: a topic, a talk start, a queued line, an open question (before, after: ' . ($v['FORGOTTEN'] ?? '') . ')');
 $check(($v['GONE'] ?? '') === '[]', 'a one-line answer for a player who left unseen is said to no one (' . ($v['GONE'] ?? '') . ')');
 $check(($v['DIALOG_BYE'] ?? '') === 'true,true,false', 'the dialog window\'s list: an entry in the talk, none left after the farewell (listed, gone, talk: ' . ($v['DIALOG_BYE'] ?? '') . ')');
-$check(($v['DIALOG_LOGOUT'] ?? '') === 'true,true', 'the dialog window\'s list: a talk the NPC\'s own code ended keeps its entry until the player leaves the game, then none (kept, gone: ' . ($v['DIALOG_LOGOUT'] ?? '') . ')');
+$check(($v['DIALOG_LOGOUT'] ?? '') === 'false,true', 'the dialog window\'s list: a talk the NPC\'s own code ended leaves no entry, and none at the logout (kept, gone: ' . ($v['DIALOG_LOGOUT'] ?? '') . ')');
 $check(!str_contains($output, 'LOGGER_ERROR') && !preg_match('/\berror\b/i', preg_replace('/^[A-Z0-9_]+=.*$/m', '', $output)), 'no error while the NPCs talk, also for the player who left (L17)' . (str_contains($output, 'LOGGER_ERROR') ? ': ' . trim(implode(' / ', preg_grep('/LOGGER_ERROR/', explode("\n", $output)))) : ''));
 echo $fail === 0 ? "pa5_npc_traps: all passed\n" : "pa5_npc_traps: $fail failed\n";
 exit($fail === 0 ? 0 : 1);

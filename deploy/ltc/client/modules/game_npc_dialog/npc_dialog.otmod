@@ -1,0 +1,11 @@
+Module
+  name: game_npc_dialog
+  description: LunarisOT's NPC Dialog Window - CipSoft's 15.12/15.13 talk window on our 15.11 (chat G, the owner's D113)
+  author: LunarisOT
+  sandboxed: true
+  autoload: true
+  // after the game interface and the console (at 999 a module loads before them)
+  autoload-priority: 1200
+  scripts: [ npc_dialog ]
+  @onLoad: init()
+  @onUnload: terminate()

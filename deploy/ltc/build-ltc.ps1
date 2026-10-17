@@ -473,6 +473,10 @@ if (Test-Path $luajit) {
 	# modaldialog.lua; modaldialog-escape.diff, the owner's choice: Escape on the welcome does what "Let's go!" does)
 	$modalOut = & $luajit "$PSScriptRoot\feasibility\modal_buttons_test.lua" "$stage\modules\game_modaldialog\modaldialog.lua" 2>&1
 	$modalExit = $LASTEXITCODE
+	# (chat G, 2026-10-16: how an NPC's answer shows, the talk block of the built console.lua: the console at once or part
+	# by part, the text over the NPC's head at CipSoft's pace; talk-npc-window.diff, the owner's D113)
+	$talkOut = & $luajit "$PSScriptRoot\feasibility\npc_talk_pacing_test.lua" "$stage\modules\game_console\console.lua" 2>&1
+	$talkExit = $LASTEXITCODE
 	$ErrorActionPreference = 'Stop'
 	if ($testExit -ne 0) { $testOut | Select-Object -Last 15; throw 'the Latest News card test failed (listed above, deploy\ltc\feasibility\news_fill_test.lua)' }
 	"logic tests: news_fill_test.lua, $(@($testOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
@@ -482,6 +486,8 @@ if (Test-Path $luajit) {
 	"logic tests: update_feed_address_test.lua, $(@($feedOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
 	if ($modalExit -ne 0) { $modalOut | Where-Object { "$_" -match '^(FAIL|DONE)|error' }; throw 'the dialog buttons test failed (listed above, deploy\ltc\feasibility\modal_buttons_test.lua)' }
 	"logic tests: modal_buttons_test.lua, $(@($modalOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
+	if ($talkExit -ne 0) { $talkOut | Where-Object { "$_" -match '^(FAIL|DONE)|error' }; throw 'the NPC talk test failed (listed above, deploy\ltc\feasibility\npc_talk_pacing_test.lua)' }
+	"logic tests: npc_talk_pacing_test.lua, $(@($talkOut | Where-Object { "$_" -match '^PASS' }).Count) checks passed"
 } else {
 	Write-Warning "LuaJIT is missing ($luajit): the client's logic tests (step 4e) were skipped"
 }

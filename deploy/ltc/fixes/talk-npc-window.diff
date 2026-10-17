@@ -1,0 +1,460 @@
+diff --git a/modules/client_options/data_options.lua b/modules/client_options/data_options.lua
+index c898d1f..0d0bea6 100644
+--- a/modules/client_options/data_options.lua
++++ b/modules/client_options/data_options.lua
+@@ -196,6 +196,29 @@ return {
+             end
+         end
+     },
++    -- Lunaris Client (talk-npc-window.diff, chat G, the owner's D113): CipSoft's NPC dialog window (on), and the reveal
++    -- of an NPC's answer part by part (0 off, as in Tibia; 1 by its length, CipSoft's pace over the head; 2 or 3 seconds
++    -- a part); game_console and modules/game_npc_dialog read them
++    showNpcDialogWindow               = {
++        value = true,
++        action = function(value, options, controller, panels, extraWidgets)
++            if not value and modules and modules.game_npc_dialog and modules.game_npc_dialog.hide then
++                modules.game_npc_dialog.hide()
++            end
++        end
++    },
++    npcRevealPace                     = {
++        value = 0,
++        action = function(value, options, controller, panels, extraWidgets)
++            local box = panels.interfaceConsole and panels.interfaceConsole:recursiveGetChildById('npcRevealPace')
++            if box then
++                box:setCurrentOptionByData(value, true)
++            end
++            if value == 0 and modules and modules.game_console and modules.game_console.showNpcRevealRest then
++                modules.game_console.showNpcRevealRest()
++            end
++        end
++    },
+     showOutfitsOnList                 = {
+         value = true,
+         action = function(value, options, controller, panels, extraWidgets)
+diff --git a/modules/client_options/options.lua b/modules/client_options/options.lua
+index e6555c0..042ff45 100644
+--- a/modules/client_options/options.lua
++++ b/modules/client_options/options.lua
+@@ -179,6 +179,15 @@ local function setupComboBox()
+         setOption('framesRarity', comboBox:getCurrentOption().data)
+     end
+ 
++    -- Lunaris Client (talk-npc-window.diff, chat G): Interface > Console > Reveal NPC Answers
++    local npcRevealPaceCombobox = panels.interfaceConsole:recursiveGetChildById('npcRevealPace')
++    for _, v in ipairs({ { tr('Off'), 0 }, { tr('Every 2 Seconds'), 2 }, { tr('Every 3 Seconds'), 3 }, { tr('By Length'), 1 } }) do
++        npcRevealPaceCombobox:addOption(v[1], v[2])
++    end
++    npcRevealPaceCombobox.onOptionChange = function(comboBox, option)
++        setOption('npcRevealPace', comboBox:getCurrentOption().data)
++    end
++
+     for _, preset in ipairs(Keybind.presets) do
+         listKeybindsPanel:addOption(preset)
+     end
+diff --git a/modules/client_options/styles/interface/console.otui b/modules/client_options/styles/interface/console.otui
+index 2008da5..5a3e8d9 100644
+--- a/modules/client_options/styles/interface/console.otui
++++ b/modules/client_options/styles/interface/console.otui
+@@ -128,3 +128,50 @@ UIWidget
+         local value = modules.client_options.getOption('consoleMaxLines')
+         self:setText(tr('Chat scrollback: %d lines', value))
+ 
++  // Lunaris Client (talk-npc-window.diff, chat G, the owner's D113): CipSoft's NPC dialog window, and the reveal of an
++  // NPC's answer part by part (off, as in Tibia)
++  SmallReversedQtPanel
++    anchors.left: parent.left
++    anchors.right: parent.right
++    anchors.top: prev.bottom
++    margin-top: 7
++    height: 22
++
++    OptionCheckBoxMarked
++      id: showNpcDialogWindow
++      !text: tr('NPC Dialog Window')
++      !tooltip: tr("On: a talk with an NPC opens a window beside the game with the talk,\nits words to click and its buttons, as in Tibia since 15.12.\nOff: the talk is in the console only.")
++
++  SmallReversedQtPanel
++    id: npcRevealRow
++    anchors.left: parent.left
++    anchors.right: parent.right
++    anchors.top: prev.bottom
++    margin-top: 7
++    height: 32
++
++    Label
++      id: npcRevealLabel
++      !text: tr('Reveal NPC Answers:')
++      anchors.left: parent.left
++      margin-left: 18
++      color: #c0c0c0ff
++      anchors.verticalCenter: parent.verticalCenter
++
++    QtComboBox
++      id: npcRevealPace
++      width: 150
++      margin-left: 10
++      anchors.verticalCenter: prev.verticalCenter
++      anchors.left: prev.right
++      mouse-scroll: false
++
++    UIWidget
++      id: toolTipWidget
++      image-source: /images/icons/show_gui_help_grey
++      size: 12 12
++      anchors.right: parent.right
++      anchors.verticalCenter: parent.verticalCenter
++      margin-right: 3
++      !tooltip: tr("Off: an NPC's answer shows in full at once, as in Tibia.\nOn: its parts show one after another in the console and the\nNPC Dialog Window, as over the NPC's head. Your next line\nto the NPC shows the rest at once.")
++
+diff --git a/modules/game_console/console.lua b/modules/game_console/console.lua
+index a6f1c5f..f809ba1 100644
+--- a/modules/game_console/console.lua
++++ b/modules/game_console/console.lua
+@@ -1592,6 +1592,238 @@ function removeFilter(filter)
+     table.removevalue(filters, filter)
+ end
+ 
++-- Lunaris Client (talk-npc-window.diff, chat G, the owner's D113) ----------------------------------------------------
++-- Since update 10.36 CipSoft's server sends every part of an NPC's answer in one moment: the first part as
++-- NpcFromStartBlock with the NPC's square, the others as NpcFrom without one. CipSoft's client writes them all to the
++-- console at once and shows them over the NPC's head one after another: each one 1 s + 3 s + 4 s for every 256 letters
++-- of the part before it, while the player stays near (CipSoft's 3 squares, its talk range; here 4, Canary's: a player
++-- the NPC answers sees it); a new answer, of any NPC, ends the last one's queue (one answer at a time: OpenTibia-Unity's
++-- MessageBlock and MessageStorage, read 2026-10-16). OTClient 4.1 drew only the first part over the head.
++-- Options > Console > Reveal NPC Answers (off, as in Tibia) also holds back the console's copy and the NPC Dialog
++-- Window's (modules/game_npc_dialog), part by part at the pace chosen, and they agree with the text over the head. The
++-- player's next line to the NPCs, the talk's end or another answer shows the rest at once: no line is ever lost. An
++-- event message (the questlog's line) that comes during a reveal shows after its last part (holdUntilNpcRevealed).
++-- What CipSoft's client also does and this does not: a new answer of the same NPC takes the last one's text off its
++-- head at once (OTClient lets each line run out its own time).
++local NPC_REACH = 4
++-- the answer being shown: speaker, pos (its first part's square), parts {level, mode, text}, shown (in the console),
++-- drawn (over the head, skipped ones counted), nextAt (when the next part is due), event
++local npcBlock
++local npcLineListeners = {}
++local npcRevealHeld = {}
++
++-- the time a part stays alone before the next one: CipSoft's (by its letters), or the reveal's pace (nil: no reveal)
++local function npcPartTime(text)
++    return 4000 + math.floor(4000 * #text / 256)
++end
++
++local function npcRevealPace()
++    local pace = modules.client_options and modules.client_options.getOption('npcRevealPace') or 0
++    if pace == 1 then
++        return npcPartTime
++    elseif pace == 2 or pace == 3 then
++        return function()
++            return pace * 1000
++        end
++    end
++    return nil
++end
++
++-- the NPC's square while it is within reach of the player (CipSoft's IsNpcInReach), else nil
++local function npcInReach(block)
++    local player = g_game.getLocalPlayer()
++    local playerPos = player and player:getPosition()
++    if not playerPos then
++        return nil
++    end
++    for _, creature in ipairs(g_map.getSpectatorsInRange(playerPos, false, NPC_REACH, NPC_REACH) or {}) do
++        if creature:isNpc() and creature:getName() == block.speaker then
++            return creature:getPosition()
++        end
++    end
++    local pos = block.pos
++    if pos and pos.z == playerPos.z and math.abs(pos.x - playerPos.x) <= NPC_REACH and math.abs(pos.y - playerPos.y) <= NPC_REACH then
++        return pos
++    end
++    return nil
++end
++
++local function drawNpcPart(speaker, text, pos)
++    local staticText = StaticText.create()
++    local staticMessage = text
++    -- Lunaris Client (deploy/ltc/fixes/npc-text-keywords.diff): each keyword without its braces ("{sail}" -> "sail"),
++    -- the same word the console highlights (the text before a comma, trimmed). OTClient 4.1 used pieces of the message
++    -- as Lua patterns: "or {Edron}?" showed "or {Edron??" (the piece "?" became "{?}", which matches every "}"), and a
++    -- ")" after a keyword ("{A}) ...") threw an error: the message was lost, also in the console
++    -- (playtest chat B, 2026-10-14: our exe takes the braces off itself and draws each keyword blue, as CipSoft's client
++    -- does over the NPC's head: deploy/ltc/cxx/c14-npc-keyword-colors.diff; this is for an exe without it)
++    if not StaticText.getTextColors then
++        staticMessage = staticMessage:gsub("{([^}]*)}", function(content)
++            local textPart = content:match("([^,]+)") or content
++            return textPart:match("^%s*(.-)%s*$")
++        end)
++    end
++    staticText:setColor(SpeakTypesSettings.privateNpcToPlayer.color)
++    -- every part with the first part's mode: OTClient adds a line to a text of the same speaker, mode and square
++    staticText:addMessage(speaker, MessageModes.NpcFromStartBlock, staticMessage)
++    g_map.addStaticText(staticText, pos)
++end
++
++local function notifyNpcLine(name, mode, text)
++    for _, listener in ipairs(npcLineListeners) do
++        local ok, err = pcall(listener, name, mode, text)
++        if not ok then
++            perror('NPC line listener: ' .. tostring(err))
++        end
++    end
++end
++
++local function addNpcConsoleLine(name, level, mode, text)
++    local speaktype = SpeakTypes[mode]
++    if speaktype and speaktype ~= SpeakTypesSettings.none and not speaktype.hideInConsole then
++        addPrivateText(applyMessagePrefixies(name, level, text), speaktype, name, false, name)
++    end
++    notifyNpcLine(name, mode, text)
++end
++
++local function runNpcRevealHeld()
++    if npcBlock and npcBlock.shown < #npcBlock.parts then
++        return
++    end
++    local held = npcRevealHeld
++    npcRevealHeld = {}
++    for _, fn in ipairs(held) do
++        local ok, err = pcall(fn)
++        if not ok then
++            perror('held message: ' .. tostring(err))
++        end
++    end
++end
++
++-- the answer ends: what the console has not shown yet it shows now; nothing more over the head
++local function endNpcBlock(block)
++    if block.event then
++        removeEvent(block.event)
++        block.event = nil
++    end
++    while block.shown < #block.parts do
++        block.shown = block.shown + 1
++        local part = block.parts[block.shown]
++        addNpcConsoleLine(block.speaker, part.level, part.mode, part.text)
++    end
++    block.drawn = #block.parts
++    if npcBlock == block then
++        npcBlock = nil
++    end
++    runNpcRevealHeld()
++end
++
++local function pumpNpcBlock(block)
++    local pace = npcRevealPace()
++    if not pace then
++        while block.shown < #block.parts do
++            block.shown = block.shown + 1
++            local part = block.parts[block.shown]
++            addNpcConsoleLine(block.speaker, part.level, part.mode, part.text)
++        end
++    end
++    if block.event then
++        -- (the next part over the head waits for its time already)
++        return
++    end
++    while block.drawn < #block.parts do
++        local now = g_clock.millis()
++        if block.drawn > 0 and now < block.nextAt then
++            block.event = scheduleEvent(function()
++                block.event = nil
++                if npcBlock == block then
++                    pumpNpcBlock(block)
++                end
++            end, block.nextAt - now)
++            break
++        end
++        -- (the first part where the NPC said it, as OTClient always drew it; each later one while the player is near)
++        local pos
++        if block.drawn == 0 and block.pos then
++            pos = block.pos
++        else
++            pos = npcInReach(block)
++        end
++        if not pos then
++            -- out of reach: CipSoft's client shows no more over the head; a reveal shows the rest at once
++            endNpcBlock(block)
++            return
++        end
++        block.drawn = block.drawn + 1
++        local part = block.parts[block.drawn]
++        if g_app.isDrawingTexts() then
++            drawNpcPart(block.speaker, part.text, pos)
++        end
++        -- (a part the console has already, the reveal switched on in the middle of the answer, is not written twice)
++        if pace and block.drawn > block.shown then
++            block.shown = block.drawn
++            addNpcConsoleLine(block.speaker, part.level, part.mode, part.text)
++        end
++        block.nextAt = now + (pace or npcPartTime)(part.text)
++    end
++    -- (a block whose parts are all out stays: a part that comes later is CipSoft's NpcFrom of the same answer, shown at
++    -- once when its time has passed; another answer, the talk's end or the game's end replaces it)
++    runNpcRevealHeld()
++end
++
++function npcTalkLine(name, level, mode, message, creaturePos)
++    if mode == MessageModes.NpcFromStartBlock then
++        if npcBlock then
++            endNpcBlock(npcBlock)
++        end
++        npcBlock = { speaker = name, pos = creaturePos, parts = {}, shown = 0, drawn = 0, nextAt = 0 }
++    elseif not npcBlock or npcBlock.speaker ~= name then
++        -- a part of no answer this client began (its first part was not for us): the console only
++        addNpcConsoleLine(name, level, mode, message)
++        return
++    end
++    local block = npcBlock
++    block.parts[#block.parts + 1] = { level = level, mode = mode, text = message }
++    pumpNpcBlock(block)
++end
++
++-- the reveal is still holding back a part of an answer
++function isNpcRevealPending()
++    return npcBlock ~= nil and npcBlock.shown < #npcBlock.parts
++end
++
++-- fn runs after the answer being revealed has shown its last part (true), or not at all when nothing is held (false)
++function holdUntilNpcRevealed(fn)
++    if not isNpcRevealPending() then
++        return false
++    end
++    npcRevealHeld[#npcRevealHeld + 1] = fn
++    return true
++end
++
++-- the player's line to the NPCs, the talk's end (game_npc_dialog) or the game's end: the rest of a revealed answer at
++-- once (with no reveal the text over the NPC's head goes on, as in CipSoft's client)
++function showNpcRevealRest()
++    if isNpcRevealPending() then
++        endNpcBlock(npcBlock)
++    end
++end
++
++-- fn(name, mode, text) for every NPC line the console shows (NpcFromStartBlock, NpcFrom) and every line the player
++-- says to the NPCs (NpcTo), as the console shows it
++function addNpcLineListener(fn)
++    removeNpcLineListener(fn)
++    npcLineListeners[#npcLineListeners + 1] = fn
++end
++
++function removeNpcLineListener(fn)
++    for i = #npcLineListeners, 1, -1 do
++        if npcLineListeners[i] == fn then
++            table.remove(npcLineListeners, i)
++        end
++    end
++end
++
+ function sendMessage(message, tab)
+     local tab = tab or getCurrentTab()
+     if not tab then
+@@ -1732,10 +1964,20 @@ function sendMessage(message, tab)
+ 
+         local speaktype = SpeakTypesSettings[speaktypedesc]
+         local player = g_game.getLocalPlayer()
++        -- Lunaris Client (talk-npc-window.diff): a line to the NPCs shows the rest of a revealed answer first, and goes
++        -- to the NPC Dialog Window too
++        local toNpcs = speaktypedesc == 'privatePlayerToNpc' and not dontAdd
++        if toNpcs then
++            showNpcRevealRest()
++        end
+         g_game.talkPrivate(speaktype.speakType, name, message)
+         if not dontAdd then
++            local said = message
+             message = applyMessagePrefixies(g_game.getCharacterName(), player:getLevel(), message)
+             addPrivateText(message, speaktype, tabname, isPrivateCommand, g_game.getCharacterName())
++            if toNpcs then
++                notifyNpcLine(g_game.getCharacterName(), MessageModes.NpcTo, said)
++            end
+         end
+     end
+ end
+@@ -1831,29 +2073,18 @@ function onTalk(name, level, mode, message, channelId, creaturePos)
+         channelId = violationsChannelId
+     end
+ 
++    -- Lunaris Client (talk-npc-window.diff): an NPC's answer, over its head and in the console, as CipSoft's client
++    -- shows it (npcTalkLine, above)
++    if isNpcMode then
++        npcTalkLine(name, level, mode, message, creaturePos)
++        return
++    end
++
+     if (mode == MessageModes.Say or mode == MessageModes.Whisper or mode == MessageModes.Yell or mode == MessageModes.Spell or
+-        mode == MessageModes.MonsterSay or mode == MessageModes.MonsterYell or mode == MessageModes.NpcFrom or mode ==
+-        MessageModes.BarkLow or mode == MessageModes.BarkLoud or mode == MessageModes.NpcFromStartBlock) and creaturePos then
++        mode == MessageModes.MonsterSay or mode == MessageModes.MonsterYell or
++        mode == MessageModes.BarkLow or mode == MessageModes.BarkLoud) and creaturePos then
+         local staticText = StaticText.create()
+-        local staticMessage = message
+-        if isNpcMode then
+-            -- Lunaris Client (deploy/ltc/fixes/npc-text-keywords.diff): each keyword without its braces ("{sail}" ->
+-            -- "sail"), the same word the console highlights (the text before a comma, trimmed). OTClient 4.1 used pieces
+-            -- of the message as Lua patterns: "or {Edron}?" showed "or {Edron??" (the piece "?" became "{?}", which
+-            -- matches every "}"), and a ")" after a keyword ("{A}) ...") threw an error: the message was lost, also in
+-            -- the console
+-            -- (playtest chat B, 2026-10-14: our exe takes the braces off itself and draws each keyword blue, as CipSoft's
+-            -- client does over the NPC's head: deploy/ltc/cxx/c14-npc-keyword-colors.diff; this is for an exe without it)
+-            if not StaticText.getTextColors then
+-                staticMessage = staticMessage:gsub("{([^}]*)}", function(content)
+-                    local textPart = content:match("([^,]+)") or content
+-                    return textPart:match("^%s*(.-)%s*$")
+-                end)
+-            end
+-            staticText:setColor(speaktype.color)
+-        end
+-
+-        staticText:addMessage(name, mode, staticMessage)
++        staticText:addMessage(name, mode, message)
+         g_map.addStaticText(staticText, creaturePos)
+     end
+ 
+@@ -2393,6 +2624,12 @@ function consoleController:onGameStart()
+ end
+ 
+ function consoleController:onGameEnd()
++    -- Lunaris Client (talk-npc-window.diff): a revealed answer's rest to the console, nothing more over a head
++    if npcBlock then
++        endNpcBlock(npcBlock)
++    end
++    npcBlock = nil
++    npcRevealHeld = {}
+     clear()
+     self:closeWindowExiva()
+ end
+diff --git a/modules/game_npctrade/controllers/npc_dialog.lua b/modules/game_npctrade/controllers/npc_dialog.lua
+index 7d01922..27443ef 100644
+--- a/modules/game_npctrade/controllers/npc_dialog.lua
++++ b/modules/game_npctrade/controllers/npc_dialog.lua
+@@ -163,7 +163,9 @@ end
+ 
+ function onNpcChatWindow(data)
+     if controllerNpcTrader:isLegacyMode() then
+-        controllerNpcTrader:legacy_show()
++        -- Lunaris Client (talk-npc-window.diff, chat G, the owner's D113): on our 15.11 the talk has its own window
++        -- (modules/game_npc_dialog) and the trade window opens when the NPC opens a trade, as before. OTClient showed the
++        -- trade window at every greeting
+         return
+     end
+     if type(data) ~= "table" or type(data.npcIds) ~= "table" or #data.npcIds == 0 then
+diff --git a/modules/game_textmessage/textmessage.lua b/modules/game_textmessage/textmessage.lua
+index 9187d8e..84a1a8a 100644
+--- a/modules/game_textmessage/textmessage.lua
++++ b/modules/game_textmessage/textmessage.lua
+@@ -230,6 +230,14 @@ function displayMessage(mode, text)
+     if not g_game.isOnline() then
+         return
+     end
++    -- Lunaris Client (talk-npc-window.diff, chat G): while an NPC's answer is still being revealed part by part
++    -- (Options > Console > Reveal NPC Answers), an event message (the questlog's line) waits for its last part
++    local console = modules.game_console
++    if mode == MessageModes.Game and console and console.holdUntilNpcRevealed and console.holdUntilNpcRevealed(function()
++        displayMessage(mode, text)
++    end) then
++        return
++    end
+     if g_game.getClientVersion() >= 1300 then
+         MessageTypes[MessageModes.Loot] = MessageSettings.loot
+         MessageTypes[MessageModes.ValuableLoot] = MessageSettings.valuableLoot

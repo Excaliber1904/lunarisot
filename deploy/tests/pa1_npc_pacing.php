@@ -10,8 +10,8 @@
 //     from one timer; the first as message mode 10 with the NPC's place (Npc.say), the others as CipSoft's NPC_FROM, mode
 //     11, the NPC's name and no place (0xAA, a statement id of our own range, the name, 0x00, level 0, 11, the text);
 //   - the pauses callers pass are not taken (OTServBR's 10 ms and 100 ms, Jack's 1 s, the bankers' 3 s, the Flickering
-//     Soul's 4 s, Lynda's 10 s; setMessage's): no source shows CipSoft pausing there (D113's research, the library's
-//     comment), and Carlos' end (talkGap) follows;
+//     Soul's 4 s, Lynda's 10 s; setMessage's): 10.36 covers every NPC and no later update brings a pause back
+//     (L82's sweep of TibiaWiki's Updates pages, the library's comment), and Carlos' end (talkGap) follows;
 //   - a new answer, a farewell or walking away before the parts are said: none of them said; after: all of them; walking
 //     away before a one-line answer is said: nor that one (finding (128) of P0-G2: it came after the walk-away line),
 //     while an NPC's line before its own code ends the talk (Carlos) or before it teleports the player in the same

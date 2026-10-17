@@ -1,0 +1,9 @@
+Module
+  name: npprobe
+  description: chat G's probe (part G3): the NPC Dialog Window offline in the state of TibiaWiki's picture of CipSoft's window
+  author: LunarisOT
+  sandboxed: false
+  autoload: true
+  autoload-priority: 9999
+  scripts: [ npprobe ]
+  @onLoad: NpProbe.init()

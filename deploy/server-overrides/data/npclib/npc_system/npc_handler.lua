@@ -13,8 +13,9 @@
 --   mode "fixed": `gap` ms after the part before (D107: 2 s);
 --   mode "length": `base` ms plus `perChar` ms for each letter of the part before, at least `min`, at most `max`.
 -- The pauses callers pass (npcHandler:say's `delay`, setMessage's, sendMessages') count in "fixed" and "length" only. In
--- "together" none is taken: the 10.36 rule covers every NPC, and no source shows CipSoft pausing in any of these answers
--- (chat G, 2026-10-16): OTServBR's 10 ms and 100 ms, its way of saying "at once" (Inigo, Barazbaz, Chavis, Menesto,
+-- "together" none is taken: the 10.36 rule covers every NPC, and no later update brings a pause back (L82's sweep of
+-- TibiaWiki's Updates pages for each of these names, chat G, 2026-10-16; 13.37 paces only the trade buttons):
+-- OTServBR's 10 ms and 100 ms, its way of saying "at once" (Inigo, Barazbaz, Chavis, Menesto,
 -- Paulie, Plunderpurse, the Beggar King, Wentworth, A Beggar, Gregor, Trisha, Walter Jaeger, Zoltan); Jack's 1 s (an
 -- 8.70 quest, paced before 10.36; TibiaWiki has no transcript of him); the bankers' 3 s (OTServBR's); the Flickering
 -- Soul's 2-5 s ("Flickering Soul/Transcripts" records each answer's parts as one); Lynda's 10 s (OTServBR's own wedding
@@ -372,6 +373,14 @@ if NpcHandler == nil then
 			npc:closeShopWindow(player)
 		end
 		npc:removePlayerInteraction(player)
+		-- LunarisOT (chat G, G3): the talk ends here (a farewell, a walk-away, an NPC's own end of the talk), so the NPC
+		-- leaves the dialog window's list here. It left in resetNpc, which a keyword's `reset` (a "no" to a question) runs
+		-- too: the window shut in the middle of a talk (G3's review). The window is sent only when the NPC was in the list
+		-- (a greeting callback that refuses calls this with no talk)
+		local talker = Player(player)
+		if talker and NpcDialog.remove(talker, npc:getId()) then
+			NpcDialog.sendWindow(talker)
+		end
 	end
 
 	-- Returns the callback function with the specified id or nil if no such callback function exists
@@ -741,9 +750,8 @@ if NpcHandler == nil then
 	-- Simply calls the underlying unGreet function.
 	function NpcHandler:onFarewell(npc, player)
 		if self:checkInteraction(npc, player) then
+			-- (LunarisOT, chat G, G3: unGreet's removeInteraction takes the NPC out of the dialog window's list)
 			self:unGreet(npc, player)
-			NpcDialog.remove(player, npc:getId())
-			NpcDialog.sendWindow(player)
 			return true
 		end
 	end
@@ -751,6 +759,12 @@ if NpcHandler == nil then
 	-- Should be called on this npc's player if the distance to player is greater then talkRadius.
 	function NpcHandler:onWalkAway(npc, player)
 		if not self:checkInteraction(npc, player) then
+			-- LunarisOT (chat G, G3): a talk the engine ended by itself (the NPC moved out of the player's reach or of its
+			-- spawn) runs no removeInteraction: the NPC leaves the dialog window's list here (G3's review)
+			local talker = Player(player)
+			if talker and NpcDialog.remove(talker, npc:getId()) then
+				NpcDialog.sendWindow(talker)
+			end
 			return false
 		end
 
@@ -788,8 +802,7 @@ if NpcHandler == nil then
 				elseif message ~= "" then
 					npc:sayWithDelay(npc:getId(), message, TALKTYPE_SAY, self.talkDelay, self.eventDelayedSay)
 				end
-				NpcDialog.remove(player, npc:getId())
-				NpcDialog.sendWindow(player)
+				-- (LunarisOT, chat G, G3: removeInteraction takes the NPC out of the dialog window's list)
 				self:resetNpc(npc, player)
 				self:removeInteraction(npc, player)
 			end
@@ -803,13 +816,11 @@ if NpcHandler == nil then
 
 	-- Resets the npc into its initial state (in regard of the keywordhandler).
 	--	All modules are also receiving a reset call through their callbackOnModuleReset function.
+	-- (LunarisOT, chat G, G3: a reset starts the keywords over and the talk goes on, so the NPC stays in the dialog
+	-- window's list; removeInteraction takes it out when the talk ends)
 	function NpcHandler:resetNpc(npc, player)
 		if self:processModuleCallback(CALLBACK_MODULE_RESET) then
 			self.keywordHandler:reset(player)
-			if npc then
-				NpcDialog.remove(player, npc:getId())
-				NpcDialog.sendWindow(player)
-			end
 		end
 	end
 

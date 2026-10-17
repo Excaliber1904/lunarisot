@@ -93,9 +93,8 @@ function GreetModule.farewell(npc, player, message, keywords, parameters)
 	local parseInfo = { [TAG_PLAYERNAME] = Player(player):getName() }
 	parameters.npcHandler:say(parameters.npcHandler:parseMessage(parameters.text, parseInfo), npc, player)
 	parameters.npcHandler:resetNpc(npc, player)
+	-- (LunarisOT, chat G, G3: removeInteraction takes the NPC out of the dialog window's list)
 	parameters.npcHandler:removeInteraction(npc, player)
-	NpcDialog.remove(player, npc:getId())
-	NpcDialog.sendWindow(player)
 	return true
 end
 

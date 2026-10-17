@@ -1,0 +1,119 @@
+// LunarisOT (chat G, part G3; the owner's D113): the NPC Dialog Window, CipSoft's talk window of 15.12 and 15.13 as a
+// window of the side panels: the NPC on its podium, the talk with its times and its words to click, the NPC's buttons.
+// Typing stays in the console's NPCs tab (npc_dialog.lua). CipSoft's art from OTClient's game_npctrade (its podium and
+// button pictures)
+
+NpcDialogLine < UITextEdit
+  font: verdana-11px-antialised
+  // (a UITextEdit that starts at height 0 never grows: memory otclient-ltc; npc_dialog.lua wraps the words itself)
+  height: 14
+  color: #dfdfdf
+  text-wrap: false
+  text-auto-resize: true
+  selection-color: #f4f4f4ff
+  selection-background-color: #808080ff
+  change-cursor-image: false
+  cursor-visible: false
+  editable: false
+  draggable: false
+  selectable: false
+  focusable: false
+
+NpcDialogButton < UIButton
+  size: 34 34
+  image-source: /images/ui/button-9grid-idle
+  image-border: 3
+  icon-source: /game_npctrade/assets/images/icons-npcdialog
+  icon-size: 32 32
+  icon-offset: 0 0
+
+  $pressed:
+    image-source: /images/ui/button-9grid-pressed
+    icon-offset: 1 1
+
+MiniWindow
+  id: npcDialogWindow
+  height: 260
+  &save: true
+  @onClose: modules.game_npc_dialog.onWindowClose()
+
+  Label
+    id: miniwindowTitle
+    anchors.top: miniwindowHeader.top
+    anchors.left: miniwindowHeader.left
+    anchors.right: miniwindowHeader.right
+    margin-top: 2
+    margin-left: 6
+    margin-right: 30
+    font: verdana-11px-monochrome
+    height: 13
+    color: #dfdfdf
+
+  // (a plain panel, not MiniWindowContents: the talk scrolls in its own box, the buttons and the line stay put)
+  UIWidget
+    id: contentsPanel
+    anchors.top: miniwindowHeader.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 2
+    margin-left: 3
+    margin-right: 3
+    margin-bottom: 3
+
+    ScrollablePanel
+      id: history
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: historyScroll.left
+      anchors.bottom: buttons.top
+      margin-bottom: 4
+      image-source: /images/ui/3pixel_frame_borderimage
+      image-border: 4
+      padding: 4
+      vertical-scrollbar: historyScroll
+      // (as the console's: the lines sit at the bottom, and the newest stays in sight)
+      inverted-scroll: true
+      always-scroll-maximum: true
+      layout:
+        type: verticalBox
+        align-bottom: true
+
+    VerticalScrollBar
+      id: historyScroll
+      anchors.top: parent.top
+      anchors.bottom: buttons.top
+      anchors.right: parent.right
+      margin-bottom: 4
+      step: 14
+      pixels-scroll: true
+
+    // (after the talk: drawn over its top left corner, as in CipSoft's window, while the talk has room below it:
+    // npc_dialog.lua's fitPortrait)
+    UIWidget
+      id: portrait
+      anchors.top: parent.top
+      anchors.left: parent.left
+      size: 65 67
+      image-source: /game_npctrade/assets/images/backdrop-npcdialog-podestal
+      phantom: true
+
+      UICreature
+        id: outfit
+        size: 64 64
+        anchors.centerIn: parent
+        phantom: true
+
+    Panel
+      id: buttons
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-bottom: 2
+      height: 34
+      layout:
+        type: grid
+        cell-size: 34 34
+        cell-spacing: 2
+        flow: true
+        fit-children: true

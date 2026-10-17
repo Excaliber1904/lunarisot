@@ -37,6 +37,11 @@ $tests = @(
 	# OTServBR's NPC lines that joined several of CipSoft's messages, split as CipSoft sends them, and the quest audit's
 	# pitfall-joined-parts that keeps new ones out (chat G, G2, D113; the real NPC files and npclib in LuaJIT)
 	'deploy\tests\g2_joined_parts.php'
+	# the NPC dialog window (chat G, G3): only a Lunaris Client that said so at its login gets packet 0x1C, never
+	# CipSoft's client (data/modules/scripts/npc/npc_dialog.lua, lunaris_npc_dialog.lua); and when the real library opens
+	# and closes it (a "no" with `reset` keeps it, a talk's end closes it once)
+	'deploy\tests\g3_npc_dialog_gate.php'
+	'deploy\tests\g3_npc_dialog_flow.php'
 	# "Your questlog has been updated." after the NPC's answer that moved the quest, at once when that answer is cut short
 	# or no NPC talks (playtest chat A, part A3; LuaJIT, the real npclib and quests.lua's updateStorage; the live side:
 	# npc-regression.ps1's pa3_questlog)

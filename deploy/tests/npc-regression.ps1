@@ -77,14 +77,15 @@ foreach ($t in 'n2_spawns', 'p3_hector_flow', 'p4_grizzly_data', 'p4_grizzly_flo
 foreach ($t in @(@('a2_guards', 200), @('a2_officers', 220), @('a2_remarks', 180))) {
 	Invoke-Test $t[0] @('-Bots', '1', '-Seconds', [string]$t[1], $t[0])
 }
-# G1 (chat G, D113, 2026-10-16): the Lunaris Client gets an answer's parts in one moment (deploy\ltc\feasibility\
+# G1 and G3 (chat G, D113, 2026-10-16): the Lunaris Client gets an answer's parts in one moment, and its NPC Dialog
+# Window works as a player uses it (npc-window-run.ps1, real keys and clicks; deploy\ltc\feasibility\
 # npc-talk-run.ps1: a test build plays "Talk Tester" beside Daniel Steelsoul). The client scripts play on SERVER 2 with
 # test builds of their own (each script's header says how to build one): run with -Server 2, or -Only clients
 if (Test-Wanted 'clients') {
 	if ($Server -ne 2) {
 		Write-Host ("{0,-22} not run: the client scripts play on server 2 (-Server 2, or -Only clients -Server 2)" -f 'clients')
 	} else {
-		foreach ($c in @('npc-talk-run')) {
+		foreach ($c in @('npc-talk-run', 'npc-window-run')) {
 			$p = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$R\deploy\ltc\feasibility\$c.ps1" `
 				-RedirectStandardOutput "$out\$c.txt" -RedirectStandardError "$out\$c.err.txt" -WindowStyle Hidden -PassThru
 			$p | Wait-Process
