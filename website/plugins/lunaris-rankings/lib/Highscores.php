@@ -174,8 +174,14 @@ final class Highscores
 		$rows = [];
 		try {
 			$result = $pdo->query($sql)->fetchAll(\PDO::FETCH_ASSOC);
-		} catch (\PDOException) {
-			return []; // a table or column the game creates at its next start (lunaris_monster_races, lunaris_activity, accounts.vip_days_bought)
+		} catch (\PDOException $e) {
+			// a table or column the game creates at its next start (lunaris_monster_races, lunaris_activity,
+			// accounts.vip_days_bought): no list yet. LunarisOT (cloud T4-05): only that (MariaDB 1146, 1054); any other
+			// failure (a lost connection, a statement killed) read as an empty list and wiped the snapshot for 10 minutes
+			if (in_array((int)($e->errorInfo[1] ?? 0), [1146, 1054], true)) {
+				return [];
+			}
+			throw $e;
 		}
 		foreach ($result as $r) {
 			$value = (int)$r['v'];
@@ -261,7 +267,19 @@ final class Highscores
 					$stmt->execute([$list]);
 					$built = (int)$stmt->fetchColumn();
 					if ($built <= $now - self::TTL) {
-						self::rebuild($list, $now);
+						try {
+							self::rebuild($list, $now);
+						} catch (\Throwable $e) {
+							// LunarisOT (cloud T4-05): the snapshot shown stays and the next try waits a TTL. The right
+							// column's box asks for this list on every page, so a rebuild that threw (a deadlock, a lost
+							// connection) was a blank page on the whole site, tried again by every request.
+							error_log('LunarisOT highscores: the ' . $list . ' list could not be rebuilt, the last one stays (' . $e->getMessage() . ')');
+							$stmt = $pdo->prepare('UPDATE `lunaris_highscores_meta` SET `built_at` = ? WHERE `list` = ?');
+							$stmt->execute([$now, $list]);
+							if ($stmt->rowCount() === 0) {
+								$pdo->prepare('REPLACE INTO `lunaris_highscores_meta` (`list`, `built_at`, `total`, `ms`) VALUES (?, ?, 0, 0)')->execute([$list, $now]);
+							}
+						}
 					}
 				} finally {
 					$pdo->query('SELECT RELEASE_LOCK(' . $pdo->quote($lock) . ')');

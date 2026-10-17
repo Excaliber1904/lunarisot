@@ -17,6 +17,8 @@ final class CloudT4Db extends PDO
 		$this->sqliteCreateFunction('UNIX_TIMESTAMP', static fn() => time(), 0);
 		$this->sqliteCreateFunction('GREATEST', static fn(...$a) => max($a));
 		$this->sqliteCreateFunction('IF', static fn($c, $a, $b) => $c ? $a : $b, 3);
+		$this->sqliteCreateFunction('GET_LOCK', static fn($name, $wait) => 1, 2);
+		$this->sqliteCreateFunction('RELEASE_LOCK', static fn($name) => 1, 1);
 		$this->sqliteCreateFunction('LEFT', static fn($s, $n) => $s === null ? null : substr((string)$s, 0, (int)$n), 2);
 	}
 
@@ -53,8 +55,31 @@ final class CloudT4Db extends PDO
 		return preg_replace('/,\s*\)\s*$/', "\n)", $sql);
 	}
 
+	/** @var array<string, int> a statement matching the pattern fails with that MariaDB error number */
+	public array $failOn = [];
+	public int $failures = 0;
+
+	private function failIfAsked(string $sql): void
+	{
+		foreach ($this->failOn as $pattern => $number) {
+			if (preg_match($pattern, $sql)) {
+				$this->failures++;
+				$e = new PDOException("SQLSTATE[HY000]: General error: $number (a failure made by the test)");
+				$e->errorInfo = ['HY000', $number, 'a failure made by the test'];
+				throw $e;
+			}
+		}
+	}
+
+	public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): PDOStatement|false
+	{
+		$this->failIfAsked($query);
+		return $fetchMode === null ? parent::query($query) : parent::query($query, $fetchMode, ...$fetchModeArgs);
+	}
+
 	public function exec(string $statement): int|false
 	{
+		$this->failIfAsked($statement);
 		if (preg_match('/^\s*CREATE TABLE/i', $statement)) {
 			$statement = self::sqlite($statement);
 		}
@@ -63,6 +88,7 @@ final class CloudT4Db extends PDO
 
 	public function prepare(string $query, array $options = []): PDOStatement|false
 	{
+		$this->failIfAsked($query);
 		if (str_contains($query, '`information_schema`.`tables`')) {
 			$query = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?";
 		} elseif (str_contains($query, '`information_schema`.`columns`')) {
