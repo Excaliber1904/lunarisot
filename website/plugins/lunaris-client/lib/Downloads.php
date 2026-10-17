@@ -30,7 +30,6 @@ final class Downloads
 		// in MyAAC's cache folder: the web server can always write there (files/ may belong to the uploader)
 		$cacheFile = BASE . 'system/cache/lunaris-downloads.json';
 		$cache = is_file($cacheFile) ? (json_decode((string)file_get_contents($cacheFile), true) ?: []) : [];
-		$changed = false;
 		$result = [];
 		foreach (self::CLIENTS as $key => $client) {
 			$files = glob(self::dir() . $client['pattern']) ?: [];
@@ -45,15 +44,30 @@ final class Downloads
 			$modified = (int)filemtime($path);
 			$entry = $cache[$name] ?? null;
 			if (!$entry || $entry['size'] !== $size || $entry['modified'] !== $modified) {
-				$entry = ['size' => $size, 'modified' => $modified, 'sha256' => (string)hash_file('sha256', $path)];
-				$cache[$name] = $entry;
-				$changed = true;
+				// LunarisOT (cloud T4-13): one request works out a new file's checksum, the others wait for it and read
+				// it from the cache; every view did it at once (a 235 MB file each, on the day a new client is out).
+				// The cache is written whole (a file of its own, then renamed): a half-written one read as empty.
+				$lock = @fopen(BASE . 'system/cache/lunaris-downloads.lock', 'c');
+				if ($lock !== false) {
+					flock($lock, LOCK_EX);
+				}
+				$cache = is_file($cacheFile) ? (json_decode((string)file_get_contents($cacheFile), true) ?: []) : [];
+				$entry = $cache[$name] ?? null;
+				if (!$entry || $entry['size'] !== $size || $entry['modified'] !== $modified) {
+					$entry = ['size' => $size, 'modified' => $modified, 'sha256' => (string)hash_file('sha256', $path)];
+					$cache[$name] = $entry;
+					$tmp = $cacheFile . '.' . bin2hex(random_bytes(6)) . '.tmp';
+					if (@file_put_contents($tmp, json_encode($cache, JSON_PRETTY_PRINT)) !== false) {
+						@rename($tmp, $cacheFile) || @unlink($tmp);
+					}
+				}
+				if ($lock !== false) {
+					flock($lock, LOCK_UN);
+					fclose($lock);
+				}
 			}
 			$version = preg_match('/^LunarisClient-([0-9.]+)-/', $name, $m) ? $m[1] : '15.11';
 			$result[$key] = ['file' => $name, 'url' => 'files/' . rawurlencode($name), 'size' => $size, 'sha256' => $entry['sha256'], 'modified' => $modified, 'version' => $version];
-		}
-		if ($changed) {
-			@file_put_contents($cacheFile, json_encode($cache, JSON_PRETTY_PRINT));
 		}
 		return $result;
 	}
