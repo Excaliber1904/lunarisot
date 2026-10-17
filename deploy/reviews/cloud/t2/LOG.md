@@ -44,3 +44,7 @@
   0 FAIL. Its runner `cloud_t2_kv_misses.php` through the scratch `qb_lib.php`: "47 passed, 0 failed / VERDICT PASS".
   `luajit -bl` on the four files: exit 0. luacheck (the brief's flags) on the four overrides and the test: exit 0, no
   warning. `cmp` of each override against its `server/` twin: identical.
+- 00:55-01:10 T2-02 (Moon Hunts' Marks and goods split across a crash): checked `save_manager.cpp:118-180`
+  (`toggleSaveAsync` false: a synchronous save), `player_functions.cpp:3643` (`player:save`), the Store's fix in
+  `parsers.lua:406-414`. Test `cloud_t2_moon_hunts_save.lua`: base, exactly the seven `[fault]` checks fail; fix, 29 PASS.
+  Runner: "62 passed, 0 failed / VERDICT PASS". `luajit -bl`: ok; luacheck: exit 0; the two copies identical.

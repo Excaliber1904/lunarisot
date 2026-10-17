@@ -602,7 +602,8 @@ function MH.drop(player, huntId)
 end
 
 --- Claims a finished hunt: experience, Moon Marks, the rest time, a rank-up. Returns true/false, the sentence.
-function MH.claim(player, huntId)
+--- (noSave: MH.claimAll saves the player once after its claims)
+function MH.claim(player, huntId, noSave)
 	local s, hunt = MH.state(player), MH.byId[huntId]
 	local e = s and hunt and s.hunts[huntId]
 	if not e or e.slot == 0 then
@@ -636,6 +637,11 @@ function MH.claim(player, huntId)
 	if experience > 0 then
 		player:addExperience(experience, true)
 	end
+	-- LunarisOT (cloud T2-02): the Marks and the hunt's reset are in the database now, the experience only in memory
+	-- until the player's next save (a crash before it lost the claim's experience for good): saved now, as the Store does
+	if not noSave then
+		player:save()
+	end
 	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 	MH.syncQuestLog(player)
 
@@ -655,10 +661,13 @@ function MH.claimAll(player)
 		for slot = 1, MH.settings.slots do
 			local huntId = s.slots[slot]
 			if huntId and MH.isComplete(MH.byId[huntId], s.hunts[huntId]) then
-				local _, text = MH.claim(player, huntId)
+				local _, text = MH.claim(player, huntId, true)
 				lines[#lines + 1] = text
 			end
 		end
+	end
+	if #lines > 0 then
+		player:save() -- LunarisOT (cloud T2-02): once for all the claims (MH.claim)
 	end
 	return lines
 end
@@ -855,6 +864,10 @@ function MH.buy(player, offerId)
 	s.spent = s.spent + offer.price
 	MH.savePlayer(guid)
 	MH.log(guid, "buy", offer.id, -offer.price, 0)
+	-- LunarisOT (cloud T2-02): the Marks left the database at once, while what they bought (the mount, the outfit, the
+	-- wildcards, the backpack in the Store inbox) waited in memory for the player's next save: a crash before it lost
+	-- the goods with the Marks gone. Saved now, after the last of them, as the Store does (engine chat M's (187)).
+	player:save()
 	player:getPosition():sendMagicEffect(CONST_ME_GIFT_WRAPS)
 	local where = offer.item and " It is in your Store inbox." or ""
 	return true, string.format("Here is your %s, for %s Moon Marks. You have %s left.%s", offer.name, number(offer.price), number(s.marks), where)

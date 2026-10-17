@@ -68,12 +68,55 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 - Confidence: High (the engine's code and the stand-in agree; the server count above confirms the size).
 
 
+### T2-02 · High · Moon Hunts takes the Marks in the database at once, while what they bought waits for the player's save
+- Status: fixed on the branch (commit: the one that adds this entry)
+- File: `data/libs/systems/moon_hunts.lua:849-870` (`MH.buy`); the same root cause in `:605-650` (`MH.claim`, the claim's
+  experience) and `:652-666` (`MH.claimAll`). The caller, `data-otservbr-global/npc/orion.lua:142, 169, 245` (an NPC
+  file, not changed), saves nothing.
+- Class: `CLAUDE.md` section 3, "Money and the flag that says paid or done change together: one SQL statement, or the
+  player's own save" / lesson L05; the same as engine chat M's (187) for the Store, fixed there in ed43cd55 (the
+  `player:save()` in `parsers.lua:414`), not here.
+- Problem: `MH.buy` takes the offer's price from `s.marks`/`s.spent` and writes them with `MH.savePlayer` (a
+  synchronous `db.query` upsert, `:392`), while the goods are only in the player's memory: `addMount`, `addOutfit` /
+  `addOutfitAddon`, `addPreyCards`, the Moon Backpack via `addItemStoreInboxEx`. They reach the database at the
+  player's next save (a logout, the hourly `saveServer`, the shutdown). `MH.claim` writes the Marks and the hunt's
+  reset at once (`MH.flush`, `MH.savePlayer`) and gives the experience in memory.
+- Trigger: a player buys the Obstinate Ox (450 Marks) or a Darklight Evoker addon (350) at Orion; the server crashes
+  (or is killed) before that player's next save, up to an hour later. After the start the Marks are spent and the
+  mount is gone; the week's wildcard count is used up with no wildcards. A claim then a crash: the hunt is reset, its
+  Marks kept, its experience (a quarter of the hunt's base experience times the stage) lost.
+- Impact: earned progress currency and what it bought are lost for good (no wipes after the launch); a crash is the
+  trigger, so High as (187) was rated, not Critical: nothing is duplicated and it needs a crash.
+- Proof: `deploy/tests/cloud_t2_moon_hunts_save.php` (runs `cloud_t2_moon_hunts_save.lua`: the real `MH.buy`, `MH.claim`
+  and `MH.claimAll` on a stand-in player that counts what it was given since its last save). Base (1ce50bcf): "FAIL
+  [fault] mount: a crash right after the purchase loses nothing it bought (unsaved: mount 213)", the same for the
+  outfit, addon, wildcards and item, "FAIL [fault] a crash right after the claim loses none of its experience
+  (unsaved: 10000 experience)", "FAIL [fault] claim all: nothing is left unsaved (unsaved: 10000 experience)". With the
+  fix: the seven lines PASS "(unsaved: )"; the runner "62 passed, 0 failed / VERDICT PASS".
+- Fix: `player:save()` after the last grant, as the Store does: at the end of `MH.buy`, after the experience in
+  `MH.claim`; `MH.claimAll` passes `noSave` to each claim and saves once. `toggleSaveAsync` is false (Canary's default;
+  `deploy/config-settings.lua` leaves it), so `SaveManager::savePlayer` saves an online player synchronously
+  (`save_manager.cpp:118-132`): the window between the Marks and the goods shrinks from up to an hour to the same call.
+- Tried to break: a refused purchase (too few Marks) takes nothing and saves nothing (checked); the same hunt claimed
+  twice: refused (checked); claim all with one hunt saves once (checked). A save that fails (`savePlayer` false): the
+  goods stay in memory and the next save writes them (m10 keeps the keys changed), as before. Twice in the same
+  second (two NPC answers): each purchase is checked against `s.marks` on the game thread, one after the other, and each
+  saves. A kill inside the call between `MH.savePlayer` and `player:save()`: the same window the Store keeps (one
+  dispatcher task). Relog: `MH.load` keeps memory when the state is still there (`:405-409`).
+- Held by: -. `orion.lua` (an NPC file) is not changed.
+- For the records: a PATCHES row: "`data/libs/systems/moon_hunts.lua` (`MH.buy`, `MH.claim`, `MH.claimAll`) | A Moon
+  Hunts purchase wrote the Marks at once and left the mount, outfit, wildcards or backpack in memory until the player's
+  next save, and a claim its experience: a crash in between lost them. The player is saved after the last grant, as the
+  Store since ed43cd55 (cloud T2-02; test `cloud_t2_moon_hunts_save.php`)." Lesson L05, "seen again" (a second shop of
+  ours missed the Store's fix: a sweep for `db.query` currency writes next to in-memory grants). The steward's server
+  tests: `p3_moon_hunts`, `p3_moon_hunts_shop`, `p3_moon_hunts_gm`, `p2_store_r3` (each with a `bot_snapshot.php`
+  compare: the bot's purchases are now saved at once, so their put-back must be saved too).
+- Confidence: High.
+
 ## Candidates
 
 From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each is checked by hand before it moves up.
 
-- `data/libs/systems/moon_hunts.lua:819-848` (`MH.buy`), `:605-637` (`MH.claim`): the Marks are written at once, the
-  mount, outfit, item, wildcards or the claim's experience wait for the player's save (money and its delivery split, L05).
 - `data/libs/systems/hireling.lua:327` (`Hireling:spawn`), `:381-395` (`returnToLamp`), `:100-115`
   (`checkHouseAccess`): the hireling's row (`active`, position) is written only at a clean shutdown; the lamp moves with
   the player's save: a crash loses a paid hireling or doubles its lamp.
