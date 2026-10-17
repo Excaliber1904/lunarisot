@@ -71,7 +71,11 @@
   Runner: "14 passed, 0 failed / VERDICT PASS". `luajit -bl`: ok; luacheck: exit 0; the two copies identical.
 - 03:10-03:30 T2-08 (the tracked missions loaded outside the login's pcall): read `quests.lua:226-410, 820-840,
   1150-1170` and the 14 catalog description functions (no live trigger). Test `cloud_t2_login_tracker.lua`: base,
-  exactly the two `[fault]` checks fail. Runner: "15 passed, 0 failed / VERDICT PASS". The existing
+  exactly the two `[fault]` checks fail. Runner: "14 passed, 0 failed / VERDICT PASS". The existing
   `qb2_login_guards.php` (scratch copy): its 235 "now" checks pass; its "before" half fails only because 21589f9c is
   not in this clone (`git rev-parse --is-shallow-repository`: true). `cloud_t2_kv_misses` still "VERDICT PASS".
   `luajit -bl`: ok; luacheck: exit 0; the two copies identical. Rejected: `rescueLogin`'s town (see "Rejected").
+- 03:35-03:50 T2-09 (the gold converter's loops): diffed against upstream (the loop is upstream's, the backpack walk
+  ours). Test `cloud_t2_gold_converter.lua`: base, exactly the two `[fault]` checks fail ("8 loops", "80"); fix, 10 PASS.
+  Runner: "22 passed, 0 failed / VERDICT PASS". `luajit -bl`: ok; luacheck: exit 0; the two copies identical.
+  Corrected T2-06's and T2-08's runner counts in FINDINGS.md and LOG.md (18 and 14, as run).

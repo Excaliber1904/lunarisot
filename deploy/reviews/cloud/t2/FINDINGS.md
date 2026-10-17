@@ -330,7 +330,7 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
 - Proof: `deploy/tests/cloud_t2_login_tracker.php` (runs `cloud_t2_login_tracker.lua`: the real `onLogin` with the
   stand-ins of `cloud_t2_kv_misses.lua` and a tracker that throws). Base (1ce50bcf): "FAIL [fault] a tracked mission's
   text that raises an error refuses no login (...: attempt to index a nil value (a mission's description))", "FAIL
-  [fault] the error is logged once, with what was left undone ()". With the fix: both PASS; the runner "15 passed, 0
+  [fault] the error is logged once, with what was left undone ()". With the fix: both PASS; the runner "14 passed, 0
   failed / VERDICT PASS". The existing `qb2_login_guards` on the changed file: its 235 "now" checks PASS (its "before"
   half needs 21589f9c, not in this shallow clone).
 - Fix: the call goes through the event's own `guardedCall` (logged once a start with what was left undone); the
@@ -344,6 +344,33 @@ Base `1ce50bcf`. Format of `deploy/SOL-STABILITY-PROMPT.md` section 6; IDs `T2-0
   "Canary's own"). The quest audit's `pitfall-login-unguarded` could count a method call on `player` whose method is
   defined in a file we changed (the second quality backlog chat's (11) records what it cannot see).
 - Confidence: High (the path); Low that it is hit today.
+
+### T2-09 · Low · Turning the magic gold converter off and on piles up 300 ms loops, each searching everything the player carries
+- Status: fixed on the branch (commit: the one that adds this entry)
+- File: `data/scripts/actions/items/magic_gold_converter.lua:36-56` (`startConverter`), `:60-65` (`onUse`). The loop is
+  upstream's; our change (the backpack walk, PATCHES "magic gold converter") made each pass heavier.
+- Class: `CLAUDE.md` section 3, "No database query on a hot path" in its wider sense (work per tick that a player can
+  multiply); a table keyed by player, bounded.
+- Problem: every use calls `startConverter`, which reschedules itself every 300 ms while the player carries a converter
+  that is on (28526). A converter turned off and on again within 300 ms leaves the first loop running beside the new
+  one; nothing ties a loop to its use. Each pass: `getItemById(28526, true)` (a deep search), `getItemCount` twice and,
+  with 100 coins of a kind, a recursive walk of the backpack.
+- Trigger: a player with a magic gold converter uses it on, off, on quickly, again and again (one click each): N loops,
+  3N deep searches a second, until the converter is turned off or runs out. No gold is duplicated (each pass converts at
+  most one stack for one charge).
+- Impact: CPU on the game thread a player can raise at will (cost at scale); Low.
+- Proof: `deploy/tests/cloud_t2_gold_converter.php` (runs `cloud_t2_gold_converter.lua`: the real action with an event
+  queue and a stand-in player). Base (1ce50bcf): "FAIL [fault] one loop runs, however often it was turned off and on
+  (8 loops)", "FAIL [fault] 3 seconds cost at most 10 searches of what the player carries (80)". With the fix: "(1
+  loops)", "(10)"; the runner "22 passed, 0 failed / VERDICT PASS".
+- Fix: the loop's next event is kept by player id (`running`), cleared at the start of each pass (so a pass that ends
+  the loop, the player gone, the converter off or out of charges, leaves nothing); a use starts a loop only when none
+  runs. Conversion unchanged (checked: 100 gold coins become a platinum coin for one charge).
+- Held by: -.
+- For the records: a PATCHES row: "`data/scripts/actions/items/magic_gold_converter.lua` | Each use that turned the
+  converter on started a 300 ms loop of its own, and quick toggling kept the old ones: one loop per player now (cloud
+  T2-09; test `cloud_t2_gold_converter.php`)."
+- Confidence: High.
 
 ## Candidates
 
@@ -367,7 +394,6 @@ From the five survey helpers (2026-10-17 23:30-00:20) and my own reading; each i
   `creaturescripts_think_the_ravager_heal.lua:5`, `their_masters_voice.lua:51`, `soul_war.lua:1262-1293`: tables keyed
   by creature or player never emptied.
 - `data/scripts/talkactions/player/livestream_system.lua:201-375`: synchronous upserts per say, no cooldown.
-- `data/scripts/actions/items/magic_gold_converter.lua:74-103`: toggling leaves several 300 ms chains alive.
 - `data-otservbr-global/scripts/quests/the_queen_of_the_banshees/action-1-first_seal_lever.lua:27`: `stopEvent` of a
   function.
 
