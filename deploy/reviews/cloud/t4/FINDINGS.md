@@ -6,38 +6,6 @@ needs PHP's `pdo_sqlite`, see SUMMARY's questions). Each test takes the path of 
 
 ## Findings
 
-### T4-01 · Low · An Anti-Bot review clears a flag level the GM never saw
-- Status: fixed on the branch (commit b3e2420)
-- File: `website/plugins/lunaris-gm/admin-pages/antibot.php`:50 (action `review`) and :117 (`$reviewForm`)
-- Class: `CLAUDE.md` section 3, check-then-act in one step / a write based on what a form showed earlier (the A-07
-  correction's class in `deploy/reviews/astra/03-website-accounts-verdicts-r3.md`: "forms that write back every value
-  they once showed"); a row the game also writes (`lunaris_bot_flags`, `AntiBot.raise`)
-- Problem: the review form did not carry the level it showed. The save wrote `reviewed_level = level` (the level at
-  the moment of the save), and the game reopens a false alarm only above its reviewed level (or after `reopenDays`, 7):
-  `anti_bot.lua` 227 `if status == "cleared" and (level > reviewedLevel or now - reviewedAt >= cfg.reopenDays * 86400)`.
-- Trigger: a GM opens a character with a "watch" flag (level 1). The game raises it to "review" (level 2; the staff
-  online get the alert). The GM, still on the old page, saves "False alarm". The flag is now cleared at level 2: the
-  review-level evidence (e.g. 13 hours without a break) is closed for 7 days without a GM having seen it; other GMs
-  see it under False Alarms.
-- Impact: the anti-bot tool silently drops an escalation; no player, money or item harm. Low (hardening of a GM tool).
-- Proof: `deploy/tests/cloud_t4_antibot_stale_review.php` runs the real page with the PHP CLI (SQLite stand-in made
-  from `anti_bot.lua`'s and `Gm.php`'s own CREATE TABLEs), submits the form as the page rendered it. Base
-  (`git show 1ce50bcf:website/plugins/lunaris-gm/admin-pages/antibot.php`): "FAIL a review from a page shown before
-  the flag was raised is not saved (status cleared, reviewed at level 2)" ... "6 passed, 4 failed"; with the fix:
-  "10 passed, 0 failed".
-- Fix: the form sends `level`; the UPDATE adds `AND level = ?` (the level shown, or the one just read when a request
-  has none, which keeps `deploy/tests/p3_antibot_page.php`'s POST working); on no row changed and a different level now,
-  the page says "This flag was raised again since the page was shown: look at it again, then save your review." and
-  shows the flag again. A row count of 0 with the same level (an identical re-save in the same second) still counts
-  as saved.
-- Held by: -
-- For the records: PATCHES row (MyAAC website): "`plugins/lunaris-gm/admin-pages/antibot.php` | **An Anti-Bot review
-  counts for the level the GM saw** (cloud T4-01): the review form sends the flag's level, and the save waits for it;
-  when the game raised the flag meanwhile the GM is asked to look again (a false alarm reopens only above its reviewed
-  level). Test `cloud_t4_antibot_stale_review.php`." Runner: `deploy/tests/tools-suite.ps1` (offline). The steward may
-  also want `p3_antibot_page.php` to post the form's `level` (it still passes without it).
-- Confidence: High (the reopen rule read in `anti_bot.lua` 199-240; the page's update and form read whole).
-
 ### T4-02 · Medium · The Discord bridge stops posting news after its 50th (and deaths, review flags past a full window)
 - Status: fixed on the branch (commits 2df6573: news; 8fa246f: deaths and review flags, one helper)
 - File: `website/plugins/lunaris-discord/lib/Feeds.php` `news()` 277 (base), `deaths()` 599 (base), `botFlags()` 813-816
@@ -94,12 +62,75 @@ needs PHP's `pdo_sqlite`, see SUMMARY's questions). Each test takes the path of 
 - Fix: under the drawing lock (one at a time), a full folder drops its oldest tenth by file time (`makeRoom()`), then
   draws. A page that shows a removed look again builds `/outfit?...` (`Outfit::url()` checks `is_file`), which draws
   it again in about 0.1 s. The cap still holds.
+- Tried to break (adversarial review): the oldest by file time are the looks drawn first, often the most worn: they
+  are drawn again on their next view, under the one-at-a-time lock; a page rendered just before a removal shows a
+  broken picture until its next view (nginx serves the file path, 404). `makeRoom()` costs about 50,000 stats and a sort
+  once per 5,000 new pictures (about 0.1 s). Drawing only looks a character wears would avoid both (Improvement).
 - Held by: -
 - For the records: PATCHES row: "`plugins/lunaris-site/lib/Outfit.php` (`draw`, `makeRoom`) | **A full outfit
   picture folder makes room** (cloud T4-03): at 50,000 pictures the oldest tenth is removed and the new look drawn;
   it refused every new look for good. Test `cloud_t4_outfit_full.php`." Runner: `tools-suite.ps1`. Improvement for
   the VPS chat: draw only looks a character wears (would also end the made-up-colour requests).
 - Confidence: High
+
+### T4-12 · Medium · PHP-FPM keeps Ubuntu's default pool of 5 workers (report only, for the VPS deploy chat)
+- Status: report only (`deploy/linux/install.sh` is T3's file: hosting)
+- File: `deploy/linux/install.sh`: it installs `php-fpm` (line 118) and restarts it (995), but never sets the pool:
+  no `pm.max_children`, `pm.*` or `request_terminate_timeout` anywhere in `deploy/` (grep)
+- Class: cost at scale, stability (a website stall)
+- Problem: Ubuntu's `php8.3-fpm` ships `/etc/php/8.3/fpm/pool.d/www.conf` with `pm = dynamic`, `pm.max_children = 5`
+  (from Debian's packaging; I could not read the file here: no network for packages). Five PHP requests at a time on a
+  6-8 core, 32 GB VPS (`deploy/DEPLOY.md` line 14). Slow requests hold a worker: `/outfit` waits up to 5 s for its
+  drawing lock (`Outfit.php` 136-145) and a page of new looks sends about 6 at once; a highscores rebuild; a new
+  client's checksum (T4-13); the robot check. With five held, every other page waits in nginx's queue, then 502/504.
+- Trigger: launch evening: a highscores or online page full of new looks, plus normal traffic.
+- Impact: the website (sign-up, downloads, shop) slow or down at the launch. Medium.
+- Proof: a trace (above); the steward or VPS chat: `grep -E '^(pm|pm\.max_children|pm\.start_servers|request_terminate_timeout)' /etc/php/8.3/fpm/pool.d/www.conf`
+  on the VPS, and a load test of 50 parallel page views (e.g. `ab -n 500 -c 50 https://<site>/`) before and after.
+- Fix (proposed, for install.sh): set the pool idempotently before the restart at line 995, e.g. `pm = dynamic`,
+  `pm.max_children = 40` (about 50 MB each: 2 GB), `pm.start_servers = 8`, `pm.min_spare_servers = 4`,
+  `pm.max_spare_servers = 12`, `pm.max_requests = 1000`, `request_terminate_timeout = 120s`; with a check in
+  `install-settings-check.ps1`. The exact numbers are the VPS chat's call (MariaDB's `max_connections` must stay above
+  the pool plus the game's connections).
+- Held by: - (T3's area; the VPS deploy chat)
+- Confidence: Medium (the Ubuntu default from memory of Debian's packaging: check on the VPS)
+
+### T4-01 · Low · An Anti-Bot review clears a flag level the GM never saw
+- Status: fixed on the branch (commits b3e2420; ae6aa16 after the adversarial review: the status too)
+- File: `website/plugins/lunaris-gm/admin-pages/antibot.php`:50 (action `review`) and :117 (`$reviewForm`)
+- Class: `CLAUDE.md` section 3, check-then-act in one step / a write based on what a form showed earlier (the A-07
+  correction's class in `deploy/reviews/astra/03-website-accounts-verdicts-r3.md`: "forms that write back every value
+  they once showed"); a row the game also writes (`lunaris_bot_flags`, `AntiBot.raise`)
+- Problem: the review form did not carry the level it showed. The save wrote `reviewed_level = level` (the level at
+  the moment of the save), and the game reopens a false alarm only above its reviewed level (or after `reopenDays`, 7):
+  `anti_bot.lua` 227 `if status == "cleared" and (level > reviewedLevel or now - reviewedAt >= cfg.reopenDays * 86400)`.
+- Trigger: a GM opens a character with a "watch" flag (level 1). The game raises it to "review" (level 2; the staff
+  online get the alert). The GM, still on the old page, saves "False alarm". The flag is now cleared at level 2: the
+  review-level evidence (e.g. 13 hours without a break) is closed for 7 days without a GM having seen it; other GMs
+  see it under False Alarms.
+- Impact: the anti-bot tool silently drops an escalation; no player, money or item harm. Low (hardening of a GM tool).
+- Proof: `deploy/tests/cloud_t4_antibot_stale_review.php` runs the real page with the PHP CLI (SQLite stand-in made
+  from `anti_bot.lua`'s and `Gm.php`'s own CREATE TABLEs), submits the form as the page rendered it. Base
+  (`git show 1ce50bcf:website/plugins/lunaris-gm/admin-pages/antibot.php`): "FAIL a review from a page shown before
+  the flag was raised is not saved (status cleared, reviewed at level 2)" ... "6 passed, 6 failed" (with the reopened
+  case: "FAIL a flag reopened at the same level since the page was shown is not closed unseen (status banned)"); with
+  the fix: "12 passed, 0 failed".
+- Fix: the form sends the `level` and `seen_status` it showed; the UPDATE adds `AND level = ? AND status = ?` (the
+  values shown, or the ones just read when a request has none, which keeps `deploy/tests/p3_antibot_page.php`'s POST
+  working). On no row changed, a prepared re-read: a flag gone is "Unknown flag or review."; a different level or
+  status is "This flag changed since the page was shown (raised again, or reopened): look at it again, then save your
+  review." and the flag is shown again; the same values (MariaDB counts changed rows: an identical re-save in the same
+  second) count as saved. The status covers the game's other reopen: a false alarm reopened at the same level after
+  `reopenDays` (`anti_bot.lua` 227), found by the adversarial review.
+- Tried to break (the adversarial review subagent and I): a deleted flag (handled), an identical re-save (saved, a
+  second audit line), an array `seen_status` (refused by `is_string` before the lookup), the IP flags (the same form).
+- Held by: -
+- For the records: PATCHES row (MyAAC website): "`plugins/lunaris-gm/admin-pages/antibot.php` | **An Anti-Bot review
+  counts for the level the GM saw** (cloud T4-01): the review form sends the flag's level, and the save waits for it;
+  when the game raised the flag meanwhile the GM is asked to look again (a false alarm reopens only above its reviewed
+  level). Test `cloud_t4_antibot_stale_review.php`." Runner: `deploy/tests/tools-suite.ps1` (offline). The steward may
+  also want `p3_antibot_page.php` to post the form's `level` (it still passes without it).
+- Confidence: High (the reopen rule read in `anti_bot.lua` 199-240; the page's update and form read whole).
 
 ### T4-04 · Low · The website's server day is an hour off on the mornings the clocks change
 - Status: fixed on the branch (commit 5a24e61)
@@ -127,7 +158,7 @@ needs PHP's `pdo_sqlite`, see SUMMARY's questions). Each test takes the path of 
 - Confidence: High
 
 ### T4-05 · Low · A failed highscores rebuild wipes a list, or blanks every page
-- Status: fixed on the branch (commit 0081214)
+- Status: fixed on the branch (commits 0081214; ba0d4b3 after the adversarial review: the fallback's own write guarded)
 - File: `website/plugins/lunaris-rankings/lib/Highscores.php` `source()` 176-180, `meta()` 257-270 (base); the box
   `website/templates/tibiacom/boxes/highscores.php` calls `Highscores::box()` on every page but the highscores
   pages
@@ -144,7 +175,11 @@ needs PHP's `pdo_sqlite`, see SUMMARY's questions). Each test takes the path of 
   "FAIL a rebuild that throws is no error on the page (SQLSTATE[HY000]: General error: 1213 ...)" (4 passed, 5
   failed). Fixed: 9 passed, 0 failed (also: a missing table is still an empty list; the next rebuild works).
 - Fix: `source()` returns `[]` only for MariaDB 1146/1054 and rethrows the rest; `meta()` catches a failed rebuild,
-  logs it with `error_log`, keeps the last snapshot and moves `built_at` (the next try waits a TTL).
+  logs it with `error_log`, keeps the last snapshot and moves `built_at` (the next try waits a TTL); that write has its
+  own guard (a lock wait there no longer escapes). A lost connection still fails the page, as it fails every other
+  query of that request. Catching `Throwable` also turns a code bug in the rebuild into a stale list plus a log line.
+  Base run of the final test: 4 passed, 6 failed; the first version (0081214) fails "a failed rebuild whose fallback
+  write fails too is still no error on the page (... 1205 ...)"; now 10 passed.
 - Not fixed (an improvement, design): a PHP fatal error (memory: every character of a list is held three times, about
   57 MB at 50,000 characters by the reviewer's estimate) cannot be caught; rebuilding the snapshots from cron instead
   of a visitor's request removes that and the request-time cost.
@@ -172,7 +207,7 @@ needs PHP's `pdo_sqlite`, see SUMMARY's questions). Each test takes the path of 
 - Confidence: High
 
 ### T4-07 · Low · The Houses list loads every owner again: one query per rented house
-- Status: fixed on the branch (commit f443df0)
+- Status: fixed on the branch (commits f443df0; 9270220: the same in the Top 5 box, found by the adversarial review)
 - File: `website/system/pages/houses.php`:215 (base)
 - Class: CLAUDE.md section 3 PHP "No query per row in a list"; Astra 03 B-04 (the same fix on the online list, 5ebfa4f2)
 - Problem: the owners' names come from one query (`$players_info`), then each "Rented by" link came from
@@ -184,6 +219,10 @@ needs PHP's `pdo_sqlite`, see SUMMARY's questions). Each test takes the path of 
   MyAAC's). Base: "FAIL no character loaded again per rented house (40 lookups)" (3 passed, 1 failed). Fixed: 4
   passed; the link's address and words are the same ("Rented by <a href=".../characters/Owner+Ba">Owner Ba</a>").
 - Fix: `generateLink(getLink('characters/' . urlencode($name)), escapeHtml($name))`, as `online.php` does.
+- Sweep: `Highscores::box()` (the right column's Top 5, on every page but the highscores pages) called
+  `getPlayerLink($name, false)` for each of its five: five queries per page view. Fixed the same way (9270220); test
+  `cloud_t4_box_links.php`, base "FAIL no character loaded again for its link (5 lookups)" (2 passed, 1 failed), now
+  3 passed. Left: `bans.php` (Improvements 5), the guild pages (T4-16).
 - For the records: PATCHES row: "`system/pages/houses.php` | **The Houses list makes no query per rented house** (cloud
   T4-07; the B-04 class): the owner's link from the name the query has. Test `cloud_t4_houses_list.php`."
 - Confidence: High
@@ -247,7 +286,7 @@ needs PHP's `pdo_sqlite`, see SUMMARY's questions). Each test takes the path of 
 - Confidence: High
 
 ### T4-11 · Low · Discord skips a first boss kill read between the game's two inserts
-- Status: fixed on the branch (commit 8d3f9ba)
+- Status: fixed on the branch (commits 8d3f9ba; 66e2b1e after the adversarial review: a long wait is logged)
 - File: `website/plugins/lunaris-discord/lib/Feeds.php` `hallOfFame()` 380 and 439-441, `hofTeams()` 484-502 (base);
   the game: `deploy/server-overrides/data/libs/systems/hall_of_fame.lua` 632 (kill) and 639 (members), two autocommit
   statements
@@ -259,32 +298,11 @@ needs PHP's `pdo_sqlite`, see SUMMARY's questions). Each test takes the path of 
 - Proof: `deploy/tests/cloud_t4_discord_hof_team.php` (dry run, the tables from `hall_of_fame.lua`). Base: "FAIL the
   next run posts the first kill of The Pale Worm with its team (0 posted)" (2 passed, 1 failed). Fixed: 3 passed.
 - Fix: `hofTeams()` also says which kills have member rows at all; a kill with none waits (no ledger row) for a later
-  run; a team all hidden is still skipped.
+  run; a team all hidden is still skipped. A kill still without a team after 10 minutes (its insert failed) is named in
+  `discord.log` (every 6 hours at most). Test now 4 passed (the log check fails on 8d3f9ba: 3 passed, 1 failed).
 - For the records: PATCHES row: "`plugins/lunaris-discord/lib/Feeds.php` (`hallOfFame`, `hofTeams`) | **Discord posts
   a first boss kill read before its team** (cloud T4-11). Test `cloud_t4_discord_hof_team.php`."
 - Confidence: High (window), the frequency is low
-
-### T4-12 · Medium · PHP-FPM keeps Ubuntu's default pool of 5 workers (report only, for the VPS deploy chat)
-- Status: report only (`deploy/linux/install.sh` is T3's file: hosting)
-- File: `deploy/linux/install.sh`: it installs `php-fpm` (line 118) and restarts it (995), but never sets the pool:
-  no `pm.max_children`, `pm.*` or `request_terminate_timeout` anywhere in `deploy/` (grep)
-- Class: cost at scale, stability (a website stall)
-- Problem: Ubuntu's `php8.3-fpm` ships `/etc/php/8.3/fpm/pool.d/www.conf` with `pm = dynamic`, `pm.max_children = 5`
-  (from Debian's packaging; I could not read the file here: no network for packages). Five PHP requests at a time on a
-  6-8 core, 32 GB VPS (`deploy/DEPLOY.md` line 14). Slow requests hold a worker: `/outfit` waits up to 5 s for its
-  drawing lock (`Outfit.php` 136-145) and a page of new looks sends about 6 at once; a highscores rebuild; a new
-  client's checksum (T4-13); the robot check. With five held, every other page waits in nginx's queue, then 502/504.
-- Trigger: launch evening: a highscores or online page full of new looks, plus normal traffic.
-- Impact: the website (sign-up, downloads, shop) slow or down at the launch. Medium.
-- Proof: a trace (above); the steward or VPS chat: `grep -E '^(pm|pm\.max_children|pm\.start_servers|request_terminate_timeout)' /etc/php/8.3/fpm/pool.d/www.conf`
-  on the VPS, and a load test of 50 parallel page views (e.g. `ab -n 500 -c 50 https://<site>/`) before and after.
-- Fix (proposed, for install.sh): set the pool idempotently before the restart at line 995, e.g. `pm = dynamic`,
-  `pm.max_children = 40` (about 50 MB each: 2 GB), `pm.start_servers = 8`, `pm.min_spare_servers = 4`,
-  `pm.max_spare_servers = 12`, `pm.max_requests = 1000`, `request_terminate_timeout = 120s`; with a check in
-  `install-settings-check.ps1`. The exact numbers are the VPS chat's call (MariaDB's `max_connections` must stay above
-  the pool plus the game's connections).
-- Held by: - (T3's area; the VPS deploy chat)
-- Confidence: Medium (the Ubuntu default from memory of Debian's packaging: check on the VPS)
 
 ### T4-13 · Low · Every view hashes a new client file at once
 - Status: fixed on the branch (commit 0b01bd2)
@@ -299,6 +317,10 @@ needs PHP's `pdo_sqlite`, see SUMMARY's questions). Each test takes the path of 
   file is hashed once (2 times)" (3 passed, 1 failed; three runs). Fixed: 4 passed (three runs).
 - Fix: an exclusive `flock` on `system/cache/lunaris-downloads.lock` around the re-check and the hash (the others wait,
   then read the cache); the cache written to a temp file and renamed.
+- Tried to break (adversarial review): waiters block without a time limit (about 1 s for 235 MB on the VPS's NVMe);
+  on Windows a rename over the cache while another request reads it fails, the temp file is removed and the next view
+  hashes again (as before the fix, never wrong); `setup/myaac-clear-cache.php` during a hash removes the lock file
+  (two hashes once).
 - Not fixed (deploy): uploading the zip in place makes the page link a half-uploaded file meanwhile: upload under
   another name, then rename (the release chat's runbook).
 - For the records: PATCHES row: "`plugins/lunaris-client/lib/Downloads.php` | **A new client's checksum is worked out
