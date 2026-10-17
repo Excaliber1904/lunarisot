@@ -18,6 +18,7 @@ final class CloudT4Db extends PDO
 		$this->sqliteCreateFunction('UNIX_TIMESTAMP', static fn() => time(), 0);
 		$this->sqliteCreateFunction('GREATEST', static fn(...$a) => max($a));
 		$this->sqliteCreateFunction('IF', static fn($c, $a, $b) => $c ? $a : $b, 3);
+		$this->sqliteCreateFunction('LEFT', static fn($s, $n) => $s === null ? null : substr((string)$s, 0, (int)$n), 2);
 	}
 
 	/** MySQL's CREATE TABLE as SQLite understands it (types are kept; SQLite ignores them). */

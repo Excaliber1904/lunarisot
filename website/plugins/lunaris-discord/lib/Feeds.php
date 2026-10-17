@@ -108,6 +108,20 @@ final class Feeds
 		return $this->now - (int)$row['tried_at'] >= self::BACKOFF[min(count(self::BACKOFF) - 1, max(0, $attempts - 1))];
 	}
 
+	/**
+	 * LunarisOT (cloud T4-02): a condition that leaves out the rows whose ref the ledger has finished (sent, failed,
+	 * skipped, ...), for a feed that reads a window with a LIMIT: without it, rows already done filled the window and
+	 * newer ones were never read. $refSql builds the row's ref in SQL, as the feed builds it in PHP.
+	 * @return array{0: string, 1: list<string>}
+	 */
+	private function notDone(string $refSql): array
+	{
+		if (!$this->store->hasTable('lunaris_discord_sent')) {
+			return ['', []];
+		}
+		return [' AND NOT EXISTS (SELECT 1 FROM `lunaris_discord_sent` s WHERE s.`ref` = ' . $refSql . ' AND s.`status` IN (' . implode(', ', array_fill(0, count(Store::FINAL), '?')) . '))', Store::FINAL];
+	}
+
 	/** Stop this feed for this run (the webhook rests, is off, or Discord is not answering). */
 	private function halted(Result $r): bool
 	{
@@ -278,13 +292,8 @@ final class Feeds
 		// `news:after` moves only at the first run and with --backfill-news, so the 50 read were the same 50 every
 		// minute once 50 news had been posted, and nothing newer was ever posted. (A news published later from hidden
 		// still comes: no cursor moves past it.)
-		$done = '';
-		$args = [$this->store->int('news:after')];
-		if ($this->store->hasTable('lunaris_discord_sent')) {
-			$done = " AND NOT EXISTS (SELECT 1 FROM `lunaris_discord_sent` s WHERE s.`ref` = CONCAT('news:', n.`id`) AND s.`status` IN (" . implode(', ', array_fill(0, count(Store::FINAL), '?')) . '))';
-			$args = array_merge($args, Store::FINAL);
-		}
-		$rows = $this->store->rows('SELECT n.`id`, n.`title`, n.`body`, n.`date` FROM `myaac_news` n WHERE n.`type` = 1 AND n.`hide` = 0 AND n.`id` > ?' . $done . ' ORDER BY n.`id` LIMIT 50', $args);
+		[$done, $doneArgs] = $this->notDone("CONCAT('news:', n.`id`)");
+		$rows = $this->store->rows('SELECT n.`id`, n.`title`, n.`body`, n.`date` FROM `myaac_news` n WHERE n.`type` = 1 AND n.`hide` = 0 AND n.`id` > ?' . $done . ' ORDER BY n.`id` LIMIT 50', array_merge([$this->store->int('news:after')], $doneArgs));
 		$ledger = $this->store->ledger(array_map(static fn(array $r): string => 'news:' . $r['id'], $rows));
 		$sent = 0;
 		foreach ($rows as $row) {
@@ -606,7 +615,9 @@ final class Feeds
 				return;
 			}
 		}
-		$rows = $this->deathRows('d.`time` > ? AND d.`time` <= ?', [$from, $this->now + 300], 500); // a future time is a test's
+		// (LunarisOT, cloud T4-02: the deaths already posted are left out, so more than 500 in an hour don't hide the newer ones)
+		[$done, $doneArgs] = $this->notDone("CONCAT('death:', d.`player_id`, ':', d.`time`)");
+		$rows = $this->deathRows('d.`time` > ? AND d.`time` <= ?' . $done, array_merge([$from, $this->now + 300], $doneArgs), 500); // a future time is a test's
 		$ledger = $this->store->ledger(array_map([$this, 'deathRef'], $rows));
 		$todo = [];
 		foreach ($rows as $d) {
@@ -811,14 +822,18 @@ final class Feeds
 		if (!$this->store->hasTable('lunaris_bot_flags')) {
 			return;
 		}
-		$flags = $this->store->rows("SELECT f.`id`, f.`kind`, f.`player_id`, f.`reason`, f.`first_at`, f.`reviewed_at`, p.`name`, p.`level`, p.`vocation`, " . self::HIDDEN . " AS `hidden`
-			FROM `lunaris_bot_flags` f LEFT JOIN `players` p ON p.`id` = f.`player_id` LEFT JOIN `accounts` a ON a.`id` = p.`account_id`
-			WHERE f.`status` = 'open' AND f.`level` >= 2 ORDER BY f.`last_at`, f.`id` LIMIT 200");
 		$ref = static fn(array $f): string => 'bot:' . (int)$f['id'] . ':' . (int)$f['first_at'] . ':' . (int)$f['reviewed_at'];
-		$this->firstRun('botflags', function () use ($flags, $ref): string {
+		$this->firstRun('botflags', function () use ($ref): string {
+			// (every open review flag, not only a window of them: the window below leaves out the skipped ones)
+			$flags = $this->store->rows("SELECT `id`, `first_at`, `reviewed_at` FROM `lunaris_bot_flags` WHERE `status` = 'open' AND `level` >= 2");
 			$this->store->skip('botflag', array_map($ref, $flags), $this->now, 'there at the first run (no backfill)');
 			return count($flags) === 1 ? '1 open review flag already there is not posted (no backfill)' : count($flags) . ' open review flags already there are not posted (no backfill)';
 		});
+		// (LunarisOT, cloud T4-02: the flags already posted are left out, so 200 unreviewed ones don't hide the newer ones)
+		[$done, $doneArgs] = $this->notDone("CONCAT('bot:', f.`id`, ':', f.`first_at`, ':', f.`reviewed_at`)");
+		$flags = $this->store->rows("SELECT f.`id`, f.`kind`, f.`player_id`, f.`reason`, f.`first_at`, f.`reviewed_at`, p.`name`, p.`level`, p.`vocation`, " . self::HIDDEN . " AS `hidden`
+			FROM `lunaris_bot_flags` f LEFT JOIN `players` p ON p.`id` = f.`player_id` LEFT JOIN `accounts` a ON a.`id` = p.`account_id`
+			WHERE f.`status` = 'open' AND f.`level` >= 2" . $done . " ORDER BY f.`last_at`, f.`id` LIMIT 200", $doneArgs);
 		$ledger = $this->store->ledger(array_map($ref, $flags));
 		foreach ($flags as $f) {
 			if (!$this->due($ledger[$ref($f)] ?? null, 'staff', $ref($f))) {
