@@ -22,6 +22,8 @@ before you start, and message only the chats whose area touches yours.
 
 | Chat (session title) | Since | Task (prompt file) | Owns: files and areas | Uses: servers, bots, times | Status |
 |---|---|---|---|---|---|
+| LunarisOT cloud T2: Lua datapack stability (a Claude cloud session; row kept by the cloud setup chat) | 2026-10-17 | Track T2 of `deploy/SOL-STABILITY-PROMPT.md`, run in Claude's cloud on the private GitHub copy (`Excaliber1904/lunarisot`, base 1ce50bcf) | Its own branch only: `deploy/reviews/cloud/t2/`, `deploy/tests/cloud_t2_*`, fixes to datapack files no chat holds (both copies). Nothing reaches main until a local steward checks it. A chat that changes our Lua systems on main meanwhile: tell the owner, so the steward knows | None here: no server, database, bot or port (the cloud can't reach them) | Started 2026-10-17; it reports its branch when done (no message comes back: the owner relays it) |
+| LunarisOT cloud T4: website stability (a Claude cloud session; row kept by the cloud setup chat) | 2026-10-17 | Track T4 of `deploy/SOL-STABILITY-PROMPT.md`, in Claude's cloud as above | Its own branch only: `deploy/reviews/cloud/t4/`, `deploy/tests/cloud_t4_*`, fixes to website pages and our plugins outside accounts, payments and passwords | None here | Started 2026-10-17; as above |
 
 ## Finished (the last 7 days)
 
