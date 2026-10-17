@@ -1,0 +1,36 @@
+# Cloud T2 log: our Lua datapack (the stability classes)
+
+- Track: T2 of `deploy/SOL-STABILITY-PROMPT.md` (section 7), run in a Claude cloud session with the substitutions of
+  its brief (folder = this checkout, scratch = `.cloud-scratch/`, files under `deploy/reviews/cloud/t2/`).
+- Base: `main` as cloned, `1ce50bcf` (`1ce50bc docs(records): chat G's finding (1) fixed by the Lua fixes chat (285afb03)`).
+  Branch: `claude/happy-goldberg-dop4pi`.
+- Started: 2026-10-17 23:13 UTC.
+
+## Phases
+
+- 23:13 setup: `.cloud-scratch/` added to `.git/info/exclude`. `apt-get install luajit lua-check shellcheck`: exit 0
+  (LuaJIT 2.1.0+git20231223, luacheck, shellcheck). PHP 8 was present.
+- 23:15 Canary: `git clone --depth 1 --branch v3.6.1` into `.cloud-scratch/canary-ours` (fe0f932), then
+  `git apply` of the 118 `deploy/canary/fixes/*.diff` in name order: 118 applied, 0 refused.
+- 23:16-23:40 read: `CLAUDE.md`; the T2 brief; `QUALITY-STANDARDS.md` 1-3; `LESSONS.md` index; the tracker rows
+  "Findings (quality review 2026-10-06)", "(the quality backlog chat, 2026-10-15)", "(the second quality backlog
+  chat, 2026-10-15)", "(the Lua fixes chat, 2026-10-16)"; `LUA-FIXES-2-CHAT-PROMPT.md` (its parts B and C are known
+  items, not reported again).
+- Scope note: `phase_regalia.lua` and everything of the Phase Regalia (D93), the Almanac and our custom quests,
+  creatures and bosses (D102), NPC files and the NPC library are out of scope. Moon Hunts (D27, our task system) and
+  the Hall of Fame are in scope.
+- 23:45 both copies: every one of the 2,647 files in `deploy/server-overrides/` has a byte-identical `server/` twin
+  (`cmp`): 0 problems.
+- 23:46 test harness: `deploy/tests/qb_lib.php` has Windows paths, so a scratch copy `.cloud-scratch/qb_lib.php` with
+  `/usr/bin/luajit`, `/usr/bin/git` and the repo root; the runners themselves untouched. `lf_trade_log` through it:
+  "26 passed, 0 failed / VERDICT PASS"; `lf_remove_money_bank`: "34 passed, 0 failed / VERDICT PASS".
+- 23:47 luacheck baseline (the brief's flags, `--no-config ... --ignore 4 211 212 213 311 542`) over
+  `deploy/server-overrides`: exit 1, 6 warnings, the known six (`cobra.lua:70`, `register_actions.lua:1182`,
+  `actions_fire_bug.lua:124`, `actions_oldLock.lua:29`, `creaturescripts_Izcandar.lua:66`, `:69`; the line numbers
+  of two have moved since the brief was written).
+- 23:48 storage check (`php tools/storage-check.php "server/...storages.lua;server/...global_storage.lua"
+  server/data-otservbr-global server/data`): "known storage paths: 2783", "missing references: 0".
+- 23:30 survey: four read-only helper agents, one per file group (global events and their libraries;
+  creature scripts, event callbacks and `data/events`; the money libraries and the Store; marked upstream lines,
+  spells, talkactions, actions, movements), each told to list candidates with lines and evidence. Every candidate
+  they list is checked again by hand before it becomes a finding.
