@@ -361,7 +361,7 @@ npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)
 keywordHandler:addKeyword({ "harkath bloodblade" }, StdModule.say, { npcHandler = npcHandler, text = "He's not as dumb as the average fighter but a warrior nonetheless." })
 keywordHandler:addKeyword({ "explorer society" }, StdModule.say, {
 	npcHandler = npcHandler,
-	text = "I heard that a member of the Explorer Society was in fact searching for the First Dragon. What a foolish endeavour - please excuse this comment. A romantic idea and a brave venture but seriously: the First Dragon. It is just a myth! ... However the explorer found an ancient inscription underneath the city of Thais. Reportedly he discovered it in the small cave where the first time ever a dragon was sighted on Tibia.",
+	text = { "I heard that a member of the Explorer Society was in fact searching for the First Dragon. What a foolish endeavour - please excuse this comment. A romantic idea and a brave venture but seriously: the First Dragon. It is just a myth! ...", "However the explorer found an ancient inscription underneath the city of Thais. Reportedly he discovered it in the small cave where the first time ever a dragon was sighted on Tibia." },
 })
 keywordHandler:addKeyword({ "pits of inferno" }, StdModule.say, { npcHandler = npcHandler, text = "They are rumoured to be hidden somewhere in the Plains of Havoc, far to the east." })
 keywordHandler:addKeyword({ "nightmare pits" }, StdModule.say, { npcHandler = npcHandler, text = "They are rumoured to be hidden somewhere in the Plains of Havoc, far to the east." })
@@ -369,7 +369,7 @@ keywordHandler:addKeyword({ "flaming pits" }, StdModule.say, { npcHandler = npcH
 keywordHandler:addKeyword({ "first dragon" }, StdModule.say, { npcHandler = npcHandler, text = "The dragon was ancient beyond compare. Eventually even he had to succumb to old age and flew to the dragon cemetery to die there. Or so it is told." })
 keywordHandler:addKeyword({ "inscription" }, StdModule.say, {
 	npcHandler = npcHandler,
-	text = "I heard that a member of the Explorer Society was in fact searching for the First Dragon. What a foolish endeavour - please excuse this comment. A romantic idea and a brave venture but seriously: the First Dragon. It is just a myth! ... However the explorer found an ancient inscription underneath the city of Thais. Reportedly he discovered it in the small cave where the first time ever a dragon was sighted on Tibia.",
+	text = { "I heard that a member of the Explorer Society was in fact searching for the First Dragon. What a foolish endeavour - please excuse this comment. A romantic idea and a brave venture but seriously: the First Dragon. It is just a myth! ...", "However the explorer found an ancient inscription underneath the city of Thais. Reportedly he discovered it in the small cave where the first time ever a dragon was sighted on Tibia." },
 })
 keywordHandler:addKeyword({ "ferumbras" }, StdModule.say, { npcHandler = npcHandler, text = "I wonder how he actually got these awesome powers." })
 keywordHandler:addKeyword({ "excalibug" }, StdModule.say, { npcHandler = npcHandler, text = "The enchantments on this weapon must be awesome." })

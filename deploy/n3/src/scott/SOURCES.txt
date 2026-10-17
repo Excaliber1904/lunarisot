@@ -1,0 +1,9 @@
+Sources of this folder (chat G, part G2, 2026-10-16; the owner's D113)
+
+CipSoft's NPC transcript, copied unchanged (byte for byte: its git blob checked against the repository's listing on
+2026-10-16), from github.com/s2ward/tibia (main):
+  data/npcs/text/Carlin/Senja/Scott.txt  -> Scott.txt  (blob c0e18723, 5,727 bytes)
+
+deploy/n3/g2_scott_build.php copies its 19 rumours (each "rumour" the player asked, Scott's messages up to the next
+line of the player's) into server/data-otservbr-global/npc/scott.lua; deploy/tests/g2_joined_parts.php checks the file
+holds them word for word.

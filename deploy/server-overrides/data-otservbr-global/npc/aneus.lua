@@ -153,7 +153,7 @@ keywordHandler:addKeyword({ "fields of glory" }, StdModule.say, { npcHandler = n
 keywordHandler:addKeyword({ "ancestors" }, StdModule.say, { npcHandler = npcHandler, text = "Please forgive me. I forgot his name. I'm getting old." })
 keywordHandler:addKeyword({ "work harder" }, StdModule.say, { npcHandler = npcHandler, text = "The soldiers treated them like slaves." })
 keywordHandler:addKeyword({ "slaves" }, StdModule.say, { npcHandler = npcHandler, text = "You don't know what a slave is? I really hope that you will never have to make this experience." })
-keywordHandler:addKeyword({ "struck" }, StdModule.say, { npcHandler = npcHandler, text = "The soldiers of the Red Legion went to the island by night. The orcs were not prepared and the Red Legion killed hundreds of orcs with nearly no loss. ... Afterwards, they walked back to the castle." })
+keywordHandler:addKeyword({ "struck", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "The soldiers of the Red Legion went to the island by night. The orcs were not prepared and the Red Legion killed hundreds of orcs with nearly no loss. ...", "Afterwards, they walked back to the castle." } })
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 

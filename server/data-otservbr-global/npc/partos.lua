@@ -110,7 +110,7 @@ keywordHandler:addKeyword({ "time" }, StdModule.say, { npcHandler = npcHandler, 
 keywordHandler:addKeyword({ "king" }, StdModule.say, { npcHandler = npcHandler, text = "Yeah, a king is a man that can rob people by law, and not by night like me." })
 keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, text = "My name is Partos, but you can call me Party." })
 keywordHandler:addKeyword({ "key" }, StdModule.say, { npcHandler = npcHandler, text = "I sort of collect them. Broken key rings, that is. You never know. If you wanna trade, you know where to find me." })
-keywordHandler:addKeyword({ "job" }, StdModule.say, { npcHandler = npcHandler, text = "Guess it! I'll give you a hint: I am not in this cell to clean it up! ... I wish I had never left Ankrahmun..." })
+keywordHandler:addKeyword({ "job", callback = FocusModule.messageMatcherDefault }, StdModule.say, { npcHandler = npcHandler, text = { "Guess it! I'll give you a hint: I am not in this cell to clean it up! ...", "I wish I had never left Ankrahmun..." } })
 keywordHandler:addKeyword({ "god" }, StdModule.say, { npcHandler = npcHandler, text = "The gods seldom show up down here, so don't ask me." })
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)

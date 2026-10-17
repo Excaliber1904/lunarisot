@@ -215,6 +215,7 @@ const QA_FINDING = [
     'talk' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)" (1)', // A5's reviews: own code without a talk check
     'alias' => 'LAUNCH-PLAN "Findings (A: NPC talk, Quest Log, Curse Spreads)" (4)', // aliases made before their answers
     'login' => 'LAUNCH-PLAN "Findings (P0-G2 Upper Roshamuul ...)" (121), "Findings (the quality backlog chat, 2026-10-15)" (7)', // a login or logout event that calls its library straight (L70)
+    'joined' => 'deploy/playtest-fixes/G-NPC-TALK-AT-ONCE.md G2 (D113)', // an NPC line that joins CipSoft's messages
 ];
 
 function qaRowsPointer(array $rows): string {
@@ -1143,6 +1144,88 @@ function qaCheckNpcHighlights(array $D, array &$P): void {
     }
 }
 
+// A Lua file's string literals as Lua reads them: [start offset, end offset, text]. Short strings with their escapes
+// (a `\z` and the white space after it dropped, a `\` and a line break kept as the break, decimal escapes), long strings
+// ([[...]], [==[...]==]) as they stand; comments (`--` to the line's end, `--[[ ... ]]`) are not read.
+function qaLuaLiterals(string $src): array {
+    $out = [];
+    $n = strlen($src);
+    $escapes = ['n' => "\n", 't' => "\t", 'r' => "\r", '\\' => '\\', '"' => '"', "'" => "'", 'a' => "\x07", 'b' => "\x08", 'f' => "\f", 'v' => "\v"];
+    for ($i = 0; $i < $n;) {
+        $c = $src[$i];
+        if ($c === '-' && ($src[$i + 1] ?? '') === '-') {
+            if (preg_match('/\G--\[(=*)\[/', $src, $m, 0, $i)) {
+                $e = strpos($src, ']' . $m[1] . ']', $i + strlen($m[0]));
+                $i = $e === false ? $n : $e + strlen($m[1]) + 2;
+            } else {
+                $e = strpos($src, "\n", $i);
+                $i = $e === false ? $n : $e + 1;
+            }
+            continue;
+        }
+        if ($c === '[' && preg_match('/\G\[(=*)\[/', $src, $m, 0, $i)) {
+            $s = $i;
+            $e = strpos($src, ']' . $m[1] . ']', $i + strlen($m[0]));
+            $end = $e === false ? $n : $e;
+            $i = $e === false ? $n : $e + strlen($m[1]) + 2;
+            $out[] = [$s, $i, substr($src, $s + strlen($m[0]), max(0, $end - $s - strlen($m[0])))];
+            continue;
+        }
+        if ($c !== '"' && $c !== "'") {
+            $i++;
+            continue;
+        }
+        $start = $i++;
+        $text = '';
+        while ($i < $n && $src[$i] !== $c && $src[$i] !== "\n") {
+            if ($src[$i] !== '\\') {
+                $text .= $src[$i++];
+                continue;
+            }
+            $e = $src[$i + 1] ?? '';
+            if (isset($escapes[$e])) {
+                $text .= $escapes[$e];
+                $i += 2;
+            } elseif ($e === 'z') {
+                $i += 2;
+                while ($i < $n && ctype_space($src[$i])) $i++;
+            } elseif ($e === "\n") {
+                $text .= "\n";
+                $i += 2;
+            } elseif (preg_match('/\G\\\\(\d{1,3})/', $src, $d, 0, $i)) {
+                $text .= chr((int)$d[1] & 0xFF);
+                $i += strlen($d[0]);
+            } else {
+                $text .= $e;
+                $i += 2;
+            }
+        }
+        if (($src[$i] ?? '') === $c) {
+            $i++;
+            $out[] = [$start, $i, $text];
+        }
+    }
+    return $out;
+}
+
+// An NPC line (an NPC file or a quest library) that holds " ... " and then a new sentence inside one string: since 10.36
+// CipSoft's NPC sends each such part as its own message, every one but the last ending " ..." (D113; s2ward's
+// transcripts, one CipSoft message a line), and OTServBR joined some of them (Rotem Valos' "adventuring" was eleven).
+// Split one into a table of parts (StdModule.say and npcHandler:say take a table: every part at once, G1). Kept on
+// purpose, in the baseline with its source: a line CipSoft sends as one message with the pause inside (a joke, the
+// frog). A line in an N3 block is fixed in its spec (deploy/n3/<city>.json, n3-apply.php). Monster voices are not talk.
+function qaCheckJoinedParts(array $D, array &$P): void {
+    foreach ($D['loaded'] as $p) {
+        if (!preg_match('#^data-otservbr-global/(?:npc|lib/quests)/[^/]+\.lua$#', $p)) continue;
+        $src = (string)file_get_contents("{$D['server']}/$p");
+        foreach (qaLuaLiterals($src) as [$start, , $text]) {
+            if (!preg_match('/[.!?)\]] \.\.\. +[A-Z{\'"]/', $text)) continue;
+            $line = qaLine($src, $start);
+            qaAdd($P, 'pitfall-joined-parts', "$p | " . qaShort($text, 90), "line $line: \"" . qaShort($text, 170) . '": CipSoft sends the parts apart; split it into a table of parts (or, if a transcript shows it as one message, add it to the baseline with that source)', qaFilePointer($D, $p) ?? QA_FINDING['joined']);
+        }
+    }
+}
+
 // (2) Quest code that checks the player's items and moves the quest on or rewards, with none of them taken in that
 // branch (the owner's playtest; memory tibia-quest-mechanics: real Tibia's NPCs take a hand-in). A branch counts when
 // its condition tests that items are there (getItemCount(..) >= n, > n, == n with n > 0, ~= 0, or a has-all helper: a
@@ -1439,6 +1522,7 @@ const QA_CHECKS = [
     'pitfall-npc-no-talk-check' => 'Pitfall: an NPC\'s message callback or own keyword handler never checks the talk (players who never greeted reach it)',
     'pitfall-alias-before-answers' => 'Pitfall: an NPC\'s alias made before its node\'s answers (the alias asks, the answer goes elsewhere)',
     'pitfall-login-unguarded' => 'Pitfall: a quest\'s login event calls its library straight (a Lua error there refuses every login)',
+    'pitfall-joined-parts' => 'Pitfall: an NPC line that joins several of CipSoft\'s messages (" ... " and a new sentence inside one string: CipSoft sends them apart, D113)',
     'lua-load-error' => 'Lua file that fails while loading',
     'startup-log' => 'Startup log warning or error',
 ];
@@ -1460,6 +1544,7 @@ function questAuditMain(string $ROOT, string $TOOL, string $SERVER, string $OUT,
     qaCheckNpcTableEnds($D, $P);
     qaCheckUseTarget($D, $P);
     qaCheckNpcHighlights($D, $P);
+    qaCheckJoinedParts($D, $P);
     qaCheckHandins($D, $P);
     qaCheckQuestLogProgress($D, $P);
     qaCheckNpcTalkGuard($D, $P);

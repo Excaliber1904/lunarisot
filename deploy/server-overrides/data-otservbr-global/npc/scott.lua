@@ -67,10 +67,38 @@ keywordHandler:addKeyword({ "castle" }, StdModule.say, { npcHandler = npcHandler
 keywordHandler:addKeyword({ "carlin" }, StdModule.say, { npcHandler = npcHandler, text = "Sometimes I travel to Carlin and visit the market." })
 keywordHandler:addKeyword({ "thais" }, StdModule.say, { npcHandler = npcHandler, text = "It's a city in the south-west of Tibia." })
 keywordHandler:addKeyword({ "queen" }, StdModule.say, { npcHandler = npcHandler, text = "She is a strong and wise leader. We owe her protection from evil monsters." })
-keywordHandler:addKeyword({ "rumour" }, StdModule.say, {
-	npcHandler = npcHandler,
-	text = "A sailor from Carlin told me that the natives of the Ice Islands pray to different gods. I think 'Chyll' is one of them or was that the name of the northern winds?? Well, doesn't matter! Primitives! ... The only green fish I know is the one you can buy at Permaret in Edron as a 'special offer' and that would be your last meal. Trust me! ... I mean there are barbarians and barbarians, some are good, the others not. One call themselves 'Norsir' the others 'Raiders', but actually they are all the same. ... It seems that this was the reason why nobody has discovered the Ice Islands before. Something must have happened because at a moment's notice they disappeared. ... The wolves and bears protect them and tear their foes into pieces if they order them to. If you ask me, this is just gossip. ... That must be the reason why the Carlin traders are so interested in getting there. They sense gold in selling wood. ... He was writing strange things about suspicious inhabitants and something about a test to become one of them. It was very hard to read the letter, I think he was drunk as hell when he wrote it. ... I heard that they dig for valuable ore which was found in an old mine. I wonder why nobody of them has returned yet. Travellers told me that they recently moved into the caverns beneath the island. There, they are growing fresh grass and even flowers! How is that possible in a frozen cave? Some kind of magic has to be involved. ... I'm just not sure whether it is of the benevolent or the malicious kind.",
-})
+-- LunarisOT (chat G, part G2; D113): Scott tells one rumour a time, in its parts, as CipSoft's Scott does (s2ward's
+-- transcript, deploy/n3/src/scott/Scott.txt: 19 rumours, one for each "rumour"; copied by
+-- deploy/n3/g2_scott_build.php); OTServBR said pieces of nine of them as one line. Which one CipSoft's Scott tells next is
+-- not recorded: one at random.
+local RUMOURS = {
+	{ "A sailor from Carlin told me that the natives of the Ice Islands pray to different gods. I think 'Chyll' is one of them or was that the name of the northern winds?? Well, doesn't matter! Primitives!" },
+	{ "I heard something about the fauna of the Ice Islands. The people tattle about birds that don't fly but swim!!! Isn't that ridiculous?!?!" },
+	{ "I heard it through the grapevine that the people on the Ice Islands eat fish all the time. But not only usual fish, no. They eat red and green fishes! ...", "... The only green fish I know is the one you can buy at Permaret in Edron as a 'special offer' and that would be your last meal. Trust me!" },
+	{ "I heard about one guy, that is living in the capital of the Ice Islands, who has become crazy after searching the mines there. He always mumbles things about ancient demons and the end of the world." },
+	{ "A friend of mine, Captain Ogden Brewboiler, travelled to the forgotten northern sea. He is an ambitious sailor but still I have a bad feeling about it. I hope he's doing well." },
+	{ "The people talk about a huge mountain of ice, several hundreds of metres thick located in the centre of the main Ice Island." },
+	{ "Have you heard about the natives of the Ice Islands? It sounds very confusing to me. ...", "... I mean there are barbarians and barbarians, some are good, the others not. One call themselves 'Norsir' the others 'Raiders', but actually they are all the same." },
+	{ "Some old people tell stories about the creation war and these islands in the North ruled by snow and ice. They say it once was a fertile region. Mighty magicians used a huge crystal of ice to store all the coldness inside." },
+	{ "I heard about dozens of sea serpents terrorising the sea around the islands in the North. ...", "... It seems that this was the reason why nobody has discovered the Ice Islands before. Something must have happened because at a moment's notice they disappeared." },
+	{ "A sailor told me a story about female raiders. He said they can talk to the beasts that live in the wilderness of the north. ...", "... The wolves and bears protect them and tear their foes into pieces if they order them to. If you ask me, this is just gossip." },
+	{ "A week ago an old drunkard mumbled something about hairy elephants!! I wonder who's telling all that weird stuff. I never met someone who was in the North and returned to the main continent." },
+	{ "I heard something about the barbarian tribes, who live on the newly discovered Ice Islands, that are called 'raiders'. The mightiest of them is headed by a shaman witch. There are rumours that she is immortal." },
+	{ "I heard that the town is mostly built out of wood. The inhabitants nearly stubbed all their forests. ...", "... That must be the reason why the Carlin traders are so interested in getting there. They sense gold in selling wood." },
+	{ "I heard something about a civil war going on in the North. It seems that there are different tribes of 'raiders' making the whole area an even rougher place than it is already." },
+	{ "I received a letter from a friend who works on the Ice Islands. ...", "... He was writing strange things about suspicious inhabitants and something about a test to become one of them. It was very hard to read the letter, I think he was drunk as hell when he wrote it." },
+	{ "A guy told me that the Carlin Trading Syndicate sent out an employee to the new market in the North to open up a new branch of their company." },
+	{ "Some citizens from Venore settled on one of the islands in the North. I heard stories about exotic products they are gathering from their hunts." },
+	{ "The Carlin Trading Syndicate is sending expedition after expedition to the new discovered islands in the north. ...", "... I heard that they dig for valuable ore which was found in an old mine. I wonder why nobody of them has returned yet." },
+	{ "I heard about some strange creatures that appeared on one of the smaller ice islands. Reportedly they have a human torso but the lower body of a white-furred goat! Can you imagine that? ...", "Travellers told me that they recently moved into the caverns beneath the island. There, they are growing fresh grass and even flowers! How is that possible in a frozen cave? Some kind of magic has to be involved. ...", "I'm just not sure whether it is of the benevolent or the malicious kind." },
+}
+keywordHandler:addKeyword({ "rumour", callback = FocusModule.messageMatcherDefault }, function(npc, creature)
+	if not npcHandler:checkInteraction(npc, creature) then
+		return false
+	end
+	npcHandler:say(RUMOURS[math.random(#RUMOURS)], npc, creature)
+	return true
+end)
 
 npcHandler:addModule(FocusModule:new(), npcConfig.name, true, true, true)
 

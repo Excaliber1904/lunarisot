@@ -60,7 +60,7 @@ keywordHandler:addKeyword({ "sharon" }, StdModule.say, { npcHandler = npcHandler
 keywordHandler:addKeyword({ "change" }, StdModule.say, { npcHandler = npcHandler, text = "Not my field of expertise. If you want to know more or change to another world, talk to Sharon on the deck below." })
 keywordHandler:addKeyword({ "elgar" }, StdModule.say, {
 	npcHandler = npcHandler,
-	text = "Hm. Didn't really know him. Only time I talked to him was a long time ago, when he came to open up his business on Travora. Never set foot on the island myself, though. ... When the waters swallowed Travora, we found Sharon and that dwarf stranded on a sand bank below. He didn't talk much then, either. Crawled into the belly of my ship to get dry again, and that's the last thing I know.",
+	text = { "Hm. Didn't really know him. Only time I talked to him was a long time ago, when he came to open up his business on Travora. Never set foot on the island myself, though. ...", "When the waters swallowed Travora, we found Sharon and that dwarf stranded on a sand bank below. He didn't talk much then, either. Crawled into the belly of my ship to get dry again, and that's the last thing I know." },
 })
 keywordHandler:addKeyword({ "world" }, StdModule.say, { npcHandler = npcHandler, text = "Not my field of expertise. If you want to know more or change to another world, talk to Sharon on the deck below." })
 keywordHandler:addKeyword({ "dead" }, StdModule.say, { npcHandler = npcHandler, text = "Oh. Well, the sea's a harsh mistress, 'tis true. Break it gently to Sharon, will you? I'm not really the right person for that." })

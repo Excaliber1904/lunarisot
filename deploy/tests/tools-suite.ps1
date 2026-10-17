@@ -34,6 +34,9 @@ $tests = @(
 	'deploy\tests\pa1_npc_pacing.php'
 	# the bots' talk recorder reads an answer's further parts, mode 11 with no place (chat G, D113; setup/bot.php)
 	'deploy\tests\g1_bot_talk_parse.php'
+	# OTServBR's NPC lines that joined several of CipSoft's messages, split as CipSoft sends them, and the quest audit's
+	# pitfall-joined-parts that keeps new ones out (chat G, G2, D113; the real NPC files and npclib in LuaJIT)
+	'deploy\tests\g2_joined_parts.php'
 	# "Your questlog has been updated." after the NPC's answer that moved the quest, at once when that answer is cut short
 	# or no NPC talks (playtest chat A, part A3; LuaJIT, the real npclib and quests.lua's updateStorage; the live side:
 	# npc-regression.ps1's pa3_questlog)

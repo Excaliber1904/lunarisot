@@ -251,7 +251,7 @@ keywordHandler:addKeyword({ "cledwyn" }, StdModule.say, { npcHandler = npcHandle
 keywordHandler:addKeyword(
 	{ "family" },
 	StdModule.say,
-	{ npcHandler = npcHandler, text = "You might find my cousin Cledwyn downstairs on the main floor. We're all interested in rare tokens, always on the move to offer our services in exchange for these treasures. ... There's a kind of a competition on who's the most successful token hunter. If you should have any gold tokens with you, we could make a deal." }
+	{ npcHandler = npcHandler, text = { "You might find my cousin Cledwyn downstairs on the main floor. We're all interested in rare tokens, always on the move to offer our services in exchange for these treasures. ...", "There's a kind of a competition on who's the most successful token hunter. If you should have any gold tokens with you, we could make a deal." } }
 )
 keywordHandler:addKeyword({ "name" }, StdModule.say, { npcHandler = npcHandler, text = "I'm Yana O'Reilly, bespoke smith and a token trader. It's a pleasure to meet you." })
 keywordHandler:addKeyword({ "yana" }, StdModule.say, { npcHandler = npcHandler, text = "Yes, that's my name. My mother chose it, it means prudence or cunningness in some old and almost forgotten Tibian language." })
