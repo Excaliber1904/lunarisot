@@ -32,6 +32,7 @@ function config(string $key)
 {
 	return $key === 'vocations' ? [0 => 'None', 4 => 'Knight'] : null;
 }
+require $root . '/website/system/functions_custom.php'; // the site's shared helpers (tibiaot_server_day)
 class OTS_Account
 {
 	public function __construct(private int $id)

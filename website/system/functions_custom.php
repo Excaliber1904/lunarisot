@@ -27,6 +27,25 @@ function tibiaot_public_player_sql(string $players = 'players', string $accounts
 }
 
 /**
+ * The server day (YYYY-MM-DD) that a time belongs to: a day runs from one server save (config.lua's
+ * globalServerSaveTime, 06:00) to the next, by the clock, as the game counts it (AntiBot.dayOf in
+ * data/libs/systems/anti_bot.lua; the Lua fixes chat's finding (205)). LunarisOT (cloud T4-04): the pages subtracted 6
+ * hours of seconds, which is a day too late from 05:00 to 06:00 on the morning the clocks go back (1 November) and a
+ * day too early from 06:00 to 07:00 when they go forward (March).
+ */
+function tibiaot_server_day(int $time): string
+{
+	$save = explode(':', (string)(configLua('globalServerSaveTime') ?: '06:00'));
+	$start = (int)$save[0] * 3600 + (int)($save[1] ?? 0) * 60;
+	$clock = (int)date('G', $time) * 3600 + (int)date('i', $time) * 60 + (int)date('s', $time);
+	if ($clock < $start) {
+		// the day before by the calendar, taken at its noon
+		return date('Y-m-d', mktime(12, 0, 0, (int)date('n', $time), (int)date('j', $time) - 1, (int)date('Y', $time)));
+	}
+	return date('Y-m-d', $time);
+}
+
+/**
  * The website's clock for what it shows around the launch (the home page, the top strip, the Founder and Today's
  * Boosted boxes): the time, or in a test copy the local config's 'lunaris_preview_now' (a date PHP understands, e.g.
  * "2026-12-13 12:00 America/New_York"), so both sides of the launch can be looked at without touching the computer's

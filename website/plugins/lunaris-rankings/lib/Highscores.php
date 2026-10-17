@@ -87,8 +87,7 @@ final class Highscores
 	/** The server day (from the 06:00 save) as Y-m-d. */
 	public static function serverDay(int $now): string
 	{
-		$save = (int)substr((string)(configLua('globalServerSaveTime') ?? '06:00'), 0, 2) * 3600;
-		return date('Y-m-d', $now - $save);
+		return \tibiaot_server_day($now); // LunarisOT (cloud T4-04): by the clock, as the game counts it (DST)
 	}
 
 	private static function db(): \PDO
