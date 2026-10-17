@@ -8,16 +8,52 @@ local COURTS = {
 	{ ruler = "Queen Eloise", title = "queen", guards = { "Barbara", "Fenbala" } },
 }
 
-local function besideNpc(bot, name)
-	local npc = Npc(name)
+-- A free square near the ruler within 3 squares of the ruler and of every guard (an NPC hears within 4: Canary's
+-- npc:isInTalkRange; 3 leaves a step for the ruler, who walks until the greeting). The ruler walks up to 2 squares from
+-- his spawn while his guards stand still, so a square beside the ruler alone could be 5 squares from a guard: the King's
+-- guards then never heard the greeting, and the test failed inside the full NPC regression after hours of uptime
+-- (finding (97), chat G, 2026-10-16).
+local function besideCourt(bot, court)
+	local npc = Npc(court.ruler)
 	if not npc then
 		return false
 	end
 	local p = npc:getPosition()
-	for _, d in ipairs({ { 0, 1 }, { 1, 1 }, { -1, 1 }, { 0, 2 }, { 1, 0 }, { -1, 0 }, { 1, 2 }, { -1, 2 } }) do
+	local near = { npc }
+	for _, name in ipairs(court.guards) do
+		local guard = Npc(name)
+		if not guard then
+			return false
+		end
+		near[#near + 1] = guard
+	end
+	local squares = {}
+	for dx = -3, 3 do
+		for dy = -3, 3 do
+			if dx ~= 0 or dy ~= 0 then
+				squares[#squares + 1] = { dx, dy }
+			end
+		end
+	end
+	table.sort(squares, function(a, b)
+		local da, db = math.max(math.abs(a[1]), math.abs(a[2])), math.max(math.abs(b[1]), math.abs(b[2]))
+		if da ~= db then
+			return da < db
+		end
+		return a[2] * 10 + a[1] > b[2] * 10 + b[1]
+	end)
+	for _, d in ipairs(squares) do
 		local pos = Position(p.x + d[1], p.y + d[2], p.z)
 		local tile = Tile(pos)
-		if tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:getTopCreature() then
+		local inReach = true
+		for _, creature in ipairs(near) do
+			local c = creature:getPosition()
+			if c.z ~= pos.z or math.max(math.abs(c.x - pos.x), math.abs(c.y - pos.y)) > 3 then
+				inReach = false
+				break
+			end
+		end
+		if inReach and tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) and not tile:getTopCreature() then
 			bot:teleportTo(pos)
 			return bot:getPosition() == pos
 		end
@@ -66,7 +102,7 @@ return function(t)
 
 	for _, court in ipairs(COURTS) do
 		step(function(b)
-			t.check(besideNpc(b, court.ruler), "the bot stands beside " .. court.ruler)
+			t.check(besideCourt(b, court), "the bot stands near " .. court.ruler .. " and both guards")
 			full(b)
 		end)
 		-- not talking to the ruler yet: the guards ignore it (real Tibia: they only listen to their conversation)
