@@ -83,3 +83,9 @@
   Test `cloud_t2_hireling_owner.lua`: base, exactly the two `[fault]` checks fail. Runner: "12 passed, 0 failed /
   VERDICT PASS"; T2-03's runner on the same file still "28 passed, 0 failed". `luajit -bl`: ok; luacheck: exit 0; the
   two copies identical. Rejected: `HOF.sweep`, `refreshAccounts` (see "Rejected").
+- 04:15-04:30 the last candidates: re-read the lines of each (`grimvale.lua:98-107`, the Dangerous Depths boss event,
+  KITN `movements_boss.lua:464-474`, `action_arena.lua:70-80`, the banshee lever, `economy.lua:505-585`, the house
+  upkeep's `:186-200`): T2-11 to T2-18 written as report-only findings (quest rules, upstream behaviour or an owner's
+  decision), the rest rejected with a reason. The async writes of our files swept again (`rg db.asyncQuery`): each an
+  insert, an additive upsert or a chained statement. An adversarial reviewer (a helper agent, read only) is reading the
+  branch's diff.
