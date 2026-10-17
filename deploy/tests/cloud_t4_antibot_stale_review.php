@@ -99,7 +99,7 @@ $html = view($page, [], $form);
 $row = $flag();
 cloud_t4_check($row['status'] === 'open' && (int)$row['reviewed_by'] === 0,
 	'a review from a page shown before the flag was raised is not saved (status ' . $row['status'] . ', reviewed at level ' . $row['reviewed_level'] . ')');
-cloud_t4_check(str_contains($html, 'raised again since'), 'the GM is told to look again');
+cloud_t4_check(str_contains($html, 'changed since the page was shown'), 'the GM is told to look again');
 cloud_t4_check((int)$db->query('SELECT COUNT(*) FROM `myaac_lunaris_gm_audit`')->fetchColumn() === 0
 	&& (int)$db->query("SELECT COUNT(*) FROM `lunaris_bot_flag_log` WHERE `text` LIKE 'Reviewed%'")->fetchColumn() === 0, 'no audit line and no history line for the refused review');
 
@@ -117,8 +117,20 @@ cloud_t4_check((int)$db->query("SELECT COUNT(*) FROM `lunaris_bot_flag_log` WHER
 $html = view($page, [], ['action' => 'review', 'flag' => '1', 'status' => 'watching', 'note' => 'again', 'csrf_token' => 't']);
 cloud_t4_check($flag()['status'] === 'watching' && str_contains($html, 'Saved: Keep watching.'), 'a review without the level shown is saved as before');
 
-// 6. an unknown status or flag is still refused
+// 6. a false alarm the game reopens at the same level (after reopenDays, anti_bot.lua 227) while a page shows it
+$db->exec("UPDATE `lunaris_bot_flags` SET `status` = 'cleared', `level` = 1, `reviewed_level` = 1 WHERE `id` = 1");
+$html = view($page, ['player' => '15'], null);
+$form = reviewForm($html, 1, 'banned', 'from an old page');
+$db->exec("UPDATE `lunaris_bot_flags` SET `status` = 'open', `reason` = '15 hours in a server day', `last_at` = $now WHERE `id` = 1");
+$html = view($page, [], $form);
+cloud_t4_check($flag()['status'] === 'open' && str_contains($html, 'changed since the page was shown'), 'a flag reopened at the same level since the page was shown is not closed unseen (status ' . $flag()['status'] . ')');
+
+// 7. a flag gone meanwhile is unknown, not "changed"
+$html = view($page, [], ['action' => 'review', 'flag' => '99', 'status' => 'cleared', 'level' => '1', 'seen_status' => 'open', 'note' => '', 'csrf_token' => 't']);
+cloud_t4_check(str_contains($html, 'Unknown flag or review.'), 'a flag that is not there is unknown');
+
+// 8. an unknown status or flag is still refused
 $html = view($page, [], ['action' => 'review', 'flag' => '1', 'status' => 'deleted', 'level' => '2', 'note' => '', 'csrf_token' => 't']);
-cloud_t4_check($flag()['status'] === 'watching' && str_contains($html, 'Unknown flag or review.'), 'an unknown review is refused');
+cloud_t4_check($flag()['status'] === 'open' && str_contains($html, 'Unknown flag or review.'), 'an unknown review is refused');
 
 cloud_t4_done('cloud_t4_antibot_stale_review');
