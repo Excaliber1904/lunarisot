@@ -62,6 +62,13 @@ $tries = $db->failures;
 $box();
 cloud_t4_check($db->failures === $tries, 'not tried again by the next page view (' . ($db->failures - $tries) . ' more tries)');
 
+// 2b. due again; the rebuild fails and so does the write that delays the next try (MariaDB 1205, a lock wait)
+$db->failOn = [];
+$age();
+$db->failOn = ['/^INSERT INTO `lunaris_highscores` \(/' => 1213, '/^UPDATE `lunaris_highscores_meta`/' => 1205];
+$r = $box();
+cloud_t4_check($r['error'] === null && $r['top'] === ['Aldo', 'Bera', 'Cyro'], 'a failed rebuild whose fallback write fails too is still no error on the page (' . ($r['error'] ?? implode(', ', $r['top'])) . ')');
+
 // 3. a list whose table the game has not made yet is still simply empty (MariaDB 1146)
 $db->failOn = ['/JOIN `lunaris_hunts_players`/' => 1146];
 try {

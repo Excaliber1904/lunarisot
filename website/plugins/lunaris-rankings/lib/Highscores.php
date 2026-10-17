@@ -274,10 +274,14 @@ final class Highscores
 							// column's box asks for this list on every page, so a rebuild that threw (a deadlock, a lost
 							// connection) was a blank page on the whole site, tried again by every request.
 							error_log('LunarisOT highscores: the ' . $list . ' list could not be rebuilt, the last one stays (' . $e->getMessage() . ')');
-							$stmt = $pdo->prepare('UPDATE `lunaris_highscores_meta` SET `built_at` = ? WHERE `list` = ?');
-							$stmt->execute([$now, $list]);
-							if ($stmt->rowCount() === 0) {
-								$pdo->prepare('REPLACE INTO `lunaris_highscores_meta` (`list`, `built_at`, `total`, `ms`) VALUES (?, ?, 0, 0)')->execute([$list, $now]);
+							try {
+								$stmt = $pdo->prepare('UPDATE `lunaris_highscores_meta` SET `built_at` = ? WHERE `list` = ?');
+								$stmt->execute([$now, $list]);
+								if ($stmt->rowCount() === 0) {
+									$pdo->prepare('REPLACE INTO `lunaris_highscores_meta` (`list`, `built_at`, `total`, `ms`) VALUES (?, ?, 0, 0)')->execute([$list, $now]);
+								}
+							} catch (\Throwable) {
+								// the database is not answering at all: the next request tries again
 							}
 						}
 					}
