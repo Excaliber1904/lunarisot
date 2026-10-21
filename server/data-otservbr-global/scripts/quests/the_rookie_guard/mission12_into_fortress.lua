@@ -515,6 +515,13 @@ local boss = {
 
 local function finishBossFight(playerUid, bossUid)
 	local player = Player(playerUid)
+	-- LunarisOT (cloud T2-07): only a player still in the throne room (the room the entry checks for spectators). It
+	-- moved the player wherever they were: one who died there was taken from the temple back into the fortress
+	local where = player and player:getPosition()
+	local center = boss.roomCenter
+	if where and (where.z ~= center.z or math.abs(where.x - center.x) > 8 or math.abs(where.y - center.y) > 5) then
+		player = nil
+	end
 	-- Kick out the player
 	if player then
 		local roomExitPosition = Position(31980, 32173, 10)

@@ -200,6 +200,8 @@ $standalone = @(
 	@{ Name = 'cloud_t2_guild_outfit'; File = 'cloud_t2_guild_outfit.php' },
 	# (the name check of !transfer and the bank NPCs loads no offline character; cloud T2-06)
 	@{ Name = 'cloud_t2_existing_name'; File = 'cloud_t2_existing_name.php' },
+	# (The Rookie Guard's Kraknaknork timer moves only a player still in the throne room; cloud T2-07)
+	@{ Name = 'cloud_t2_rookie_boss_timer'; File = 'cloud_t2_rookie_boss_timer.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
