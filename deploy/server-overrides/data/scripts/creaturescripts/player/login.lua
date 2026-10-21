@@ -183,6 +183,13 @@ function playerLoginGlobal.onLogin(player)
 	_G.NextUseConcoctionTime[playerId] = 1
 	-- (LunarisOT: the daily reward's jokers and expiries are ours, D98; under pcall, see above)
 	guardedCall(player, "the daily reward was not set up (its jokers, icon and bonuses)", DailyReward and DailyReward.init, playerId)
+	-- LunarisOT (cloud T2-01): a character that never claimed a daily reward has no streak key, and Canary keeps no
+	-- "missing" in memory: the engine's food regeneration (ConditionRegeneration::executeCondition, every second) and the
+	-- Resting Area bonuses read it, each read a query on the game thread. Every reader takes a missing streak as 0.
+	local dailyRewardKV = player:kv():scoped("daily-reward")
+	if dailyRewardKV:get("streak") == nil then
+		dailyRewardKV:set("streak", 0)
+	end
 
 	local stats = player:inBossFight()
 	if stats then

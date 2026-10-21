@@ -291,7 +291,13 @@ function Player.syncVip(self, fresh)
 		return false
 	end
 	local isCurrentlyVip = self:isVip()
-	local hadVipStatus = self:kv():scoped("account"):get("vip-system") or false
+	local storedVipStatus = self:kv():scoped("account"):get("vip-system")
+	local hadVipStatus = storedVipStatus or false
+	-- LunarisOT (cloud T2-01): a character that was never VIP has no key, and Canary keeps no "missing" in memory: the
+	-- minute's sync read the database once for each of them (lesson L14). The "no" is kept (a removed key stays known).
+	if storedVipStatus == nil and not isCurrentlyVip then
+		self:kv():scoped("account"):set("vip-system", false)
+	end
 	if hadVipStatus ~= isCurrentlyVip then
 		if hadVipStatus then
 			self:onRemoveVip()

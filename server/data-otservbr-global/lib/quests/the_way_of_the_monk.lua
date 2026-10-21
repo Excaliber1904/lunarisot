@@ -128,7 +128,9 @@ function T.syncAttackBonus(player)
 	end
 	local want = T.attackShrines(player)
 	local kv = player:kv()
-	if (kv:get(T.ATTACK_KV) or 0) ~= want then
+	-- LunarisOT (cloud T2-01): a monk with no attack shrine had no key, and Canary keeps no "missing" in memory: the
+	-- engine reads it at every basic attack (combat.cpp), each read a query on the game thread. A 0 changes no damage.
+	if kv:get(T.ATTACK_KV) ~= want then
 		kv:set(T.ATTACK_KV, want)
 	end
 end
