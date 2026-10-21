@@ -75,7 +75,14 @@ final class Security
 		// the plugin on every request
 		global $config;
 		$file = ($config['lunaris_payments_config'] ?? '') !== '' ? $config['lunaris_payments_config'] : dirname(BASE) . '/payments.local.php';
-		$keys = is_file($file) ? (static fn(string $f) => require $f)($file) : [];
+		// LunarisOT (the website stability 2 chat, 2026-10-21; cloud T4's improvement 8): a key file that does not load (a
+		// syntax error) leaves the providers' fixed origins; it was a ParseError on every page, the admin panel included
+		try {
+			$keys = is_file($file) ? (static fn(string $f) => require $f)($file) : [];
+		} catch (\Throwable $e) {
+			error_log('LunarisOT security headers: the payments key file does not load (' . $e->getMessage() . ')');
+			$keys = [];
+		}
 		if (is_array($keys) && ($keys['mode'] ?? 'sandbox') !== 'live') {
 			foreach ((array)($keys['api_base'] ?? []) as $url) {
 				$origin = self::origin((string)$url);
