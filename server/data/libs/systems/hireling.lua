@@ -108,10 +108,19 @@ local function checkHouseAccess(hireling)
 	lamp:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, "This mysterious lamp summons your very own personal hireling.\nThis item cannot be traded.\nThis magic lamp is the home of " .. hireling:getName() .. ".")
 	lamp:setCustomAttribute("Hireling", hireling:getId())
 
-	player:save()
+	-- LunarisOT (cloud T2-03, the steward's review): the row is changed only once the lamp is saved: an owner's save that
+	-- failed threw the lamp away with the offline player while the hireling went inactive (lost). It stays as it was,
+	-- not placed this start, and the next start tries again.
+	if not player:save() then
+		logger.error("[checkHouseAccess] - the lamp of hireling {} could not be saved with {}; trying again at the next start", hireling:getName(), player:getName())
+		return false
+	end
 	hireling.active = 0
 	hireling.cid = -1
 	hireling:setPosition({ x = 0, y = 0, z = 0 })
+	-- LunarisOT (cloud T2-03): the row as well, after the lamp's save (it waited for a clean shutdown's SaveHirelings: a
+	-- crash before it gave the owner one more lamp at every start)
+	hireling:save()
 end
 
 local function spawnNPCs()
@@ -336,6 +345,10 @@ function Hireling:spawn()
 	npc:place(self:getPosition())
 	creature:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 	self:setCreature(npc:getId())
+	-- LunarisOT (cloud T2-03): the row says at once that the hireling stands in the house. It was written only by a clean
+	-- shutdown (SaveHirelings, globalevents/hireling_save.lua), while the lamp used up left with the owner's next save:
+	-- a crash in between lost the hireling (inactive, no lamp) that the Store had sold
+	self:save()
 end
 
 -- TibiaOT (Astra 02 A-20): the hireling turns inactive only once its lamp is in the Store inbox. It was set inactive
@@ -393,6 +406,11 @@ function Hireling:returnToLamp(player_id)
 		npc:remove() --remove hireling
 		hireling.active = 0
 		hireling:setPosition({ x = 0, y = 0, z = 0 })
+		-- LunarisOT (cloud T2-03): nothing written here: the row still says active (Hireling:spawn wrote it), so a crash
+		-- before the owner's next save places the hireling again, and one after it leaves the lamp too: nothing is lost.
+		-- (Writing the row alone would lose the hireling with an unsaved lamp; a save of the owner at every recall is a
+		-- full save a player could repeat at will.) SaveHirelings writes it, after the owner's save (lampUnsaved).
+		hireling.lampUnsaved = true
 	end, 1000, self.cid, player:getGuid(), self.id)
 end
 
@@ -403,9 +421,32 @@ end
 function SaveHirelings()
 	local successCount = 0
 	local failedCount = 0
+	local ownerSaved = {}
 
 	for _, hireling in ipairs(HIRELINGS) do
-		local success = hireling:save() or false
+		-- LunarisOT (cloud T2-03, the steward's review): a hireling recalled to its lamp is written inactive only once the
+		-- lamp is saved with its owner. At the shutdown this runs before the players are saved (Game::setGameState: the
+		-- stop events, then the kicks and saveAll), so a stop that died in between, or an owner's save that failed, lost a
+		-- Store-bought hireling: inactive, with no lamp. An owner online is saved first (once), and the row is written
+		-- only when that save worked (at the shutdown the save answers it; at /save and /reload it is only scheduled and
+		-- answers true) and the lamp is in the owner's inbox; else it stays as it was (active), so the next start places
+		-- the hireling again, and the next hireling save tries again.
+		local lampSaved = true
+		if hireling.lampUnsaved and hireling.active == 0 then
+			local owner = Player(hireling:getOwnerId())
+			if owner then
+				local guid = owner:getGuid()
+				if ownerSaved[guid] == nil then
+					ownerSaved[guid] = owner:save() and true or false
+				end
+				lampSaved = ownerSaved[guid] and owner:findHirelingLamp(hireling:getId()) ~= nil
+			end
+		end
+		local success = false
+		if lampSaved then
+			hireling.lampUnsaved = nil
+			success = hireling:save() or false
+		end
 
 		if not success then
 			failedCount = failedCount + 1

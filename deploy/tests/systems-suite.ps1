@@ -210,6 +210,8 @@ $standalone = @(
 	@{ Name = 'cloud_t2_kv_misses'; File = 'cloud_t2_kv_misses.php' },
 	# (a Moon Hunts purchase or claim saves the player at once; Marks the database refused are written again; cloud T2-02)
 	@{ Name = 'cloud_t2_moon_hunts_save'; File = 'cloud_t2_moon_hunts_save.php' },
+	# (a hireling's row follows its lamp: written when placed, inactive only once its lamp is saved; cloud T2-03)
+	@{ Name = 'cloud_t2_hireling_row'; File = 'cloud_t2_hireling_row.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
