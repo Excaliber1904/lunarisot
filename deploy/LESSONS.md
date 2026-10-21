@@ -45,7 +45,7 @@ Template:
 |---|---|---|---|---|---|
 | L01 | 2026-10-06 | Lua, database | Async writes landed out of order (Moon Hunts totals, the economy snapshot) | Rule (CLAUDE.md 3); reverse-order stand-in test; memory | Closed (Moon Hunts 5c1ab393; the economy snapshot 1938ca22 and `players_online` 9b7917de, each with a reverse-order test in `systems-suite.ps1`) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): the body's "Fixed: open" lines (the economy) are older than its fixes; the reverse-order tests `qb_economy_order.php`, `qb_players_online.php` need no server and ran only in `systems-suite.ps1` until the gate took them (D118).* |
 | L02 | 2026-10-05 | Website | A page wrote a whole row back: old bank gold returned | Write only changed columns; row fingerprint; race test | Closed; seen again 2026-10-07 (our own privacy form wrote all its switches: 175d80e1) |
-| L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed; seen again 2026-10-07 (the login server's limiter, L34) |
+| L03 | 2026-10-05 | Website | Read, check, then write in separate steps: five races | Rule; conditional UPDATE or `GET_LOCK`; race tests | Closed; seen again 2026-10-07 (the login server's limiter, L34); 2026-10-21 (cloud T4-01: a GM's review saved for a flag level the page never showed, d6029d47) |
 | L04 | 2026-10-05 | Engine, money | Coins written as an absolute value read earlier | Relative SQL rule; h01 | Closed |
 | L05 | 2026-10-05 | Lua, money | Rent paid in SQL, "paid until" in the hourly-saved store | Money and flags together (rule) | Closed (house rent 04cdba1e; the crash test `qb_rent_crash.ps1` in `systems-suite.ps1`) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): the body's "House rent is open" line is older than 04cdba1e; `qb_rent_crash.ps1` runs in `systems-suite.ps1`, by hand.* |
 | L06 | 2026-10-06 | Tests | Tests changed the shared server (globals, registrations, bots) | Hygiene rules; log check after tests; bot snapshot | Open (old tests); seen again 2026-10-07 (client chat 2: a test's bot used unannounced, a client setting left behind; C4b: an offline save changed Bot Tester 2, which no snapshot compared, and a client's "use" closed a bot's saved-open backpack; client chat 3: test problem reports left in the login server's folder, and session marks a forced stop left in test builds, now cleared by their runners, each with a check); seen again 2026-10-08 (quest lane 1: an older test leaked new counters; a test removed a bot's outfit entry it could not see; finding (109); quest lane 2: a test's teleport left Bot Tester 1 in a monster area, where it died; a reward gave it the other sex's outfit, which no check could see); seen again 2026-10-14 (quest lane 1: a test's second put-back took `Player.getLevel` off server 1 and every login failed for 19 minutes; now a check that blocks it: `/test`'s class guard); seen again 2026-10-14 (playtest chat C: a cleanup that missed GOD's slots, a scripted client's old request file, and throwaway characters' keys written back by the server's cache: finding (158)); 2026-10-15: the gate's orphans check, /test's result line, bot_snapshot's columns, run.ps1's lease (the quality gate chat) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): the 2026-10-15 "check that blocks" (the gate's orphans) only warned (`'level' => 'warn'`) until D118 made a new orphan fail; the all-bot snapshot is in `engine-suite.ps1` and `systems-suite.ps1` only (`quest-regression.ps1` compares Bot Tester 1, `npc-regression.ps1` and `run.ps1` none); the index leaves out nine of the body's cases (15 in all).* |
@@ -56,7 +56,7 @@ Template:
 | L11 | 2026-10-02 | Tooling | Editing flattened mixed line endings: whole-file diff | Check `git diff --stat` | Closed |
 | L12 | 2026-10-05 | Datapack | Datapack changes committed without their `server/` copies | Both copies in one commit; a gate check proposed | Closed; check proposed; a check since 2026-10-15 (the quality gate, 7c3e1f6b) |
 | L13 | 2026-10-06 | Ops | Start-up overwrote three logs: the outage's database side lost | Logs are kept (rule) | Open (start-all.ps1); fixed 2026-10-15 (e2404c93; seen in other runners, recorded) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): still open in `deploy/tests/server2/setup-server2.ps1:126-127`, which overwrites `login-server.out.log` and `.err.log` at every start.* |
-| L14 | 2026-10-06 | Lua, performance | One query per online account every minute (VIP sync) | Hot-path rule; query-count tests | Closed (75ef21a4; `qb_vip_sync.php` counts the queries in the steady state); seen again in that fix's own first version (L85) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): the body's "Fixed: open" line is older than 75ef21a4; `qb_vip_sync.php` needs no server and ran only in `systems-suite.ps1` until the gate took it (D118).* |
+| L14 | 2026-10-06 | Lua, performance | One query per online account every minute (VIP sync) | Hot-path rule; query-count tests | Closed (75ef21a4; `qb_vip_sync.php` counts the queries in the steady state); seen again in that fix's own first version (L85) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): the body's "Fixed: open" line is older than 75ef21a4; `qb_vip_sync.php` needs no server and ran only in `systems-suite.ps1` until the gate took it (D118).* Seen again 2026-10-21 (cloud T4-07 on the website: the Houses list's owners and the Top 5 box, a query per row; fb7339ea). |
 | L15 | 2026-09-30 | Tests, data | A test's made-up day pruned today's real rows | Prune from the real day (rule) | Closed |
 | L16 | 2026-10-04 | Lua | `a and b() or c()` ran `c()` when `b()` returned false | Rule (a luacheck rule proposed 2026-10-06) | Closed; seen again 2026-10-06 (a test's setup; sweep: finding (55)); a check since 2026-10-15 (the gate's luacheck rule, 20ddb92b) *Correction (the improvement loop chat, 2026-10-16; its report's part A.3): the gate's rule reads datapack Lua only (`gate.php` 286-296), not `deploy/tests` or the client, where its return was (`wotm_full.lua`); its pattern misses `cond and A or B or C`.* |
 | L17 | 2026-10-06 | Logs | `[error]` lines on normal actions hide real errors | Rule: `[error]` only for real errors | Open; seen again 2026-10-08 (the login server: a client that left wrote errors, X-06, fixed in 19342bfb); 2026-10-15 (lamps warned at every use: 5750a18a, check `qb_decay_to_overlap.php`; the Store's name check and the bank's refund: findings of the quality backlog chat (1), (2)) |
@@ -135,10 +135,12 @@ Template:
 | L90 | 2026-10-16 | Ops, shell | A file list read through a process substitution hid a failed scan; its first fix stopped on files the live site renames | Read a list whole into a variable and check its status; a scan of a live tree leaves out what the live program rewrites; its test makes a file vanish mid-scan | Closed (b7757fcb; `sol_t3_website_hashes`; sweep: the 9 process substitutions in deploy/linux) |
 | L91 | 2026-10-16 | Process, secrets | A reviewer subagent printed the session's environment, a token in it, into its own tool output (a PowerShell quoting mistake in a probe) | Reviewer prompts forbid printing the environment and run probes from files | Closed (the owner rotated the token, 2026-10-16) |
 | L92 | 2026-10-16 | Engine, saves | A player's save forgot its storage changes before its commit: a later failure rolled them back and no save wrote them again, while the items were written (Sol T1-01) | A save step marks what it wrote as saved only after the outer commit, and writing the same queue again is harmless; its test fails the step after it and saves the same player again; `QUALITY-STANDARDS.md` 2.6 | Open (engine chat N fixes it; a rule, by hand: no check blocks it) |
-| L93 | 2026-10-16 | Lua, items, time, process | Two findings listed their cases from a read: the Lua copies of the daily-save time named two functions, the sweep found a third (the anti-bot's day); the worn items handed out named six, the sweep of every creature against items.xml and every script found five more (the death ring at two creatures, the sword ring, the ring of healing, the music box's soft boots) | Fix by the class, not the list: a check over the whole class (`lf_active_items` in the gate: every creature's loot against every timed worn form); the date arithmetic: `lf_daily_clock` (the gate) and a pattern check proposed to the checks chat | Closed for the worn forms (9549683b, a check that blocks); the date arithmetic's pattern check proposed |
+| L93 | 2026-10-16 | Lua, items, time, process | Two findings listed their cases from a read: the Lua copies of the daily-save time named two functions, the sweep found a third (the anti-bot's day); the worn items handed out named six, the sweep of every creature against items.xml and every script found five more (the death ring at two creatures, the sword ring, the ring of healing, the music box's soft boots) | Fix by the class, not the list: a check over the whole class (`lf_active_items` in the gate: every creature's loot against every timed worn form); the date arithmetic: `lf_daily_clock` (the gate) and a pattern check proposed to the checks chat | Closed for the worn forms (9549683b, a check that blocks); the date arithmetic's pattern check proposed; seen again 2026-10-21 (cloud T4-04: the website's three copies of the save-day arithmetic, 59a86278) |
 | L94 | 2026-10-16 | Tests, NPCs | A test placed its bot by one NPC that walks and needed two others to hear it: hours into the NPC regression the King had walked off and his guards could not hear the bot (finding (97)); chat G's window test walked a fixed 5 squares off an NPC that walks too | A test that needs NPCs to hear the bot places it within 3 squares of every one of them, measured from where they stand at that moment (or holds them with `setMasterPos` and puts them back); a walk out of reach walks until it is out (`QUALITY-STANDARDS.md` 3.3) | Closed (59206696, `pp1_royal_guards`; a rule, by hand: no check blocks it) |
 | L95 | 2026-10-16 | Process, records | An edits file for `git-stage-rows.php` built from a PowerShell array had a "pair" of four strings (the comma binds before the +); the tool took the first two as [old, new] and replaced a heading of PATCHES.md with a line break, staged and in the working file, exit 0; only an unrelated gate failure stopped the commit | `git-stage-rows.php` refuses an edit that is not two strings [old, new], nothing written (`tools_git_stage_rows`); edits files built in PHP (`json_encode`); a shared record's staged change checked with `git diff --cached --numstat` before the commit | Closed (chat G's records commit, 2026-10-17; a check that blocks: the tool refuses, its test in `tools-suite.ps1`) |
 | L96 | 2026-10-21 | Lua, money, saves | Three more systems of ours split a value written by SQL from what it pays for or guards (Moon Hunts' goods, a hireling's lamp, the boosted boss's daily reset), after L05's fixes of the house rent and the Store; the fixes' reviews then found writes whose answer was ignored | `QUALITY-STANDARDS.md` 2.1's new rule; a gate check proposed (the checks chat); tests in `systems-suite.ps1` | Closed (da259c22, 9e311ba5, 9a626b0e); the check proposed |
+| L97 | 2026-10-21 | Website, Discord | A work queue read a window with LIMIT and only then dropped what it had finished: after the 50th news the Discord bridge never posted another (the deaths past 500 in an hour and the review flags past 200 the same) | `QUALITY-STANDARDS.md` 2.3's new rule; `cloud_t4_discord_news`, `cloud_t4_discord_windows` in `tools-suite.ps1` (the gate) | Closed (56d759f8) |
+| L98 | 2026-10-21 | Website, ops | A rate limit counted one spelling of an address the website answers in several: `/index.php/outfit` and `//suggest-name` had no limit; the sweep found the login and sign-up limits miss `//account/manage`, `/Account/Manage` and the like | `cloud_t4_endpoint_limits` in `tools-suite.ps1` (the gate: the hooks against install.sh's own keys); `QUALITY-STANDARDS.md` 2.3's new rule | Closed for /outfit and /suggest-name (bb1111d2); the account pages' keys open (the VPS deploy chat, cloud T4 row (4)) |
 
 ## The lessons
 
@@ -198,6 +200,11 @@ Template:
 - **Seen again** (2026-10-07, in memory): the login server's failed-login limiter checked finished failures, then
   counted after the password check, so overlapping attempts all passed (Astra 04 A-03; 20a0ae57: each attempt holds
   room until counted). The rule covers counters in memory too (lesson L34).
+- **Seen again** (2026-10-21, the cloud T4 round, T4-01): Admin > Anti-Bot saved a GM's review for the flag as it was
+  at the save, not as the page had shown it: the game had raised its level (or reopened it) meanwhile, and the review
+  closed evidence the GM never saw. Fixed d6029d47 (the UPDATE waits for the level and status shown, then re-reads);
+  its adversarial review found the class once more in "mark a home IP" (now `AND status IN ('open', 'watching')`).
+  The game's side, `AntiBot.raise`'s read-then-write, is the tracker's cloud T4 row (8).
 
 ### L04: A balance written as an absolute value (2026-10-05, engine and money)
 
@@ -469,6 +476,11 @@ Template:
   (each written once with its default; `cloud_t2_kv_misses`). Strengthened: `QUALITY-STANDARDS.md` 2.2 (a hot-path read of
   a key that can stay missing writes its default once); a check proposed (the checks chat); the engine-wide fix is
   engine chat N's (the owner, 2026-10-20).
+- **Seen again (2026-10-21, the cloud T4 round, T4-07):** on the website, the Houses list and the right column's Top 5
+  box built each character's link with `getPlayerLink()`, which loads the character again: a query per row (about 130
+  per view of the Houses list once rented, 5 on every page). Fixed fb7339ea (`cloud_t4_houses_list`,
+  `cloud_t4_box_links` in the gate). Left: the guild pages (T4-16) and the Bans list's rows, the website stability 2
+  chat's.
 
 ### L15: A test's made-up day pruned real rows (2026-09-30, tests and data)
 
@@ -2530,6 +2542,10 @@ Template:
   search for one spelling of the item's name; the shop listed its other five forms with capitals. The change made a
   double 9393 line (9549683b); chat G's NPC regression (`npc-shops --received`) caught it, fixed in 285afb03. Search a
   list by its ids, not a name, and read the whole list before changing one line of it.
+  2026-10-21, the cloud T4 round (T4-04): (205)'s sweep searched the Lua; the website kept three copies of the same
+  6-hours-of-seconds arithmetic (`Highscores::serverDay`, Admin > Anti-Bot's 14 days, Admin > Economy's axis), a day
+  off for an hour when the clocks change. Fixed 59a86278 (`tibiaot_server_day()`, `cloud_t4_server_day` in the
+  gate). A class's sweep covers every language that computes it: the website reads the game's day too.
 
 ### L94: A test placed its bot by one walking NPC and needed others to hear it (2026-10-16, tests, NPCs)
 
@@ -2614,3 +2630,43 @@ Template:
   at a login when its key is missing (self-healing); the Store since ed43cd55; the daily reward's history row is the
   Lua fixes chat 2's (its part A (3)); the Almanac's last reading (paused, D102) writes 25 Marks before its stage
   (recorded for the owner: the row's (21)). No other case.
+
+### L97: A work queue read its window before leaving out what it had finished (2026-10-21, website, Discord)
+
+- **What happened:** the Discord bridge's news feed read `... id > news:after ORDER BY id LIMIT 50`, then skipped the
+  ledger's finished refs in PHP. `news:after` moves only at the first run and with `--backfill-news`, so once 50 news
+  had been posted the same 50 came back every minute and the 51st was never posted, with no log line (cloud T4-02).
+  The last hour's deaths (LIMIT 500) and the open review flags (LIMIT 200) filled the same way.
+- **Why it got through:** the bridge's end-to-end test (`p5_discord_bridge.php`, 112 checks) posts each item once and
+  never has more rows than a window: the ledger proved "nothing twice", and nothing tested "the next one after N".
+  No rule said where a queue's finished rows leave the window.
+- **Fixed:** 56d759f8 (each window leaves out the ledger's finished refs in its query; no cursor moves).
+- **Prevention:** a check that blocks, for these three feeds: `cloud_t4_discord_news.php` and
+  `cloud_t4_discord_windows.php` in `tools-suite.ps1` (the gate) fill each window with finished rows first. For new
+  code a rule, not a check (the pattern needs a reading): `QUALITY-STANDARDS.md` 2.3, a list read with a LIMIT and
+  filtered afterwards leaves out what it finished in the query, or moves a cursor past it, and its test fills the
+  window with finished rows first.
+- **Sweep:** every `LIMIT` in `website/plugins/lunaris-*` (about 50): the three feeds were the only work queues; the
+  rest show the newest rows or one row. Not searched: the datapack (the cloud T2 round's area).
+
+### L98: A rate limit counted one spelling of an address the website answers in several (2026-10-21, website, ops)
+
+- **What happened:** nginx limits `/outfit` and `/suggest-name` per address with keys read from `$request_uri`
+  (`install.sh`: `"~^/outfit"`, `"~^/(index\.php/)?suggest-name"`), while the plugin's hooks answered
+  `^/+(index\.php/+)?...`: `/index.php/outfit` reached PHP through `try_files` with no key (unlimited drawing, which
+  also filled the picture folder, T4-03), and `//suggest-name` gave unlimited name ideas (cloud T4-14).
+- **Why it got through:** the limit and the code that answers were written and tested apart: `install-nginx-check.sh`
+  checks nginx's config, the website's tests call the canonical address, and nobody compared what the key counts with
+  what the code answers. nginx's `$request_uri` is the raw address (double slashes and case kept); MyAAC's router is
+  looser.
+- **Fixed:** bb1111d2 (the hooks answer only the addresses the site builds).
+- **Prevention:** a check that blocks, for these two: `cloud_t4_endpoint_limits.php` in `tools-suite.ps1` (the gate)
+  runs the real hooks against install.sh's own keys. A rule: `QUALITY-STANDARDS.md` 2.3, an address with a rate limit
+  is answered only in the spellings its key counts, or the key counts every spelling the code answers, and its test
+  reads the key from install.sh.
+- **Sweep:** every `limit_req_zone` key in `install.sh`. The admin, game login and report zones key on the address
+  alone; the captcha's key and its route take one spelling. The login and sign-up keys
+  (`"~^POST:/(index\.php/)?account/(manage|login|lost)"`, `.../account/create`) miss `//account/manage`,
+  `/index.php//account/manage`, `/account//manage`, `/Account/Manage`, `//account/create` and `/ACCOUNT/create`, which
+  MyAAC answers with the same pages (GETs on the local site, 2026-10-21): the tracker's cloud T4 row (4), Low (MyAAC's
+  own lockout and the captcha still apply), the VPS deploy chat's (its prompt's added section).

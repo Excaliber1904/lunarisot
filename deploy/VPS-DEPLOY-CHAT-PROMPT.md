@@ -284,3 +284,32 @@ mark it where it stands (`CLAUDE.md` section 2):
 - `Findings (launch kit chat)` (7): the pages show "Crypto" in test mode; check the VPS shows only live providers.
 - `Findings (C3 Almanac build chat, 2026-10-05/06)` (7): FACTS.md: 18 source-line warnings.
 - `Findings (P0-H1 Gnome chain, quest lane 1, 2026-10-14)` (159): characters the old task code left half-recruited (Low/Medium).
+
+## Added 2026-10-21 by the cloud steward for T4 (the website's cloud review)
+
+From the tracker's Phase 5 row "Findings (cloud T4, 2026-10-21)" (`deploy/reviews/cloud/t4-verdicts-r1.md`). Each
+proven on the VPS first, as your other steps:
+
+- (1) **T4-12, PHP-FPM keeps Ubuntu's default pool** (Medium): `install.sh` installs and restarts `php8.3-fpm` but sets
+  no `pm.*` or `request_terminate_timeout` (nothing in `deploy/`); Debian's packaging ships `pm = dynamic`,
+  `pm.max_children = 5` (the cloud's memory, not read from the file). Slow requests hold a worker (`/outfit` waits up
+  to 5 s for its drawing lock, a highscores rebuild, a new client's checksum, the robot check): with five held the rest
+  queue, then 502/504. On the VPS: `grep -E '^(pm|pm\.max_children|pm\.start_servers|request_terminate_timeout)'
+  /etc/php/8.3/fpm/pool.d/www.conf`, then a load test of 50 parallel page views before and after. The proposal: set the
+  pool idempotently before the restart (about `pm.max_children = 40`, `start_servers 8`, `min_spare 4`, `max_spare 12`,
+  `max_requests 1000`, `request_terminate_timeout = 120s`; MariaDB's `max_connections` above the pool plus the game's),
+  with a check in the `install-*-check.sh` harnesses. The numbers are yours to measure.
+- (2) **The cloud's improvement 1:** rebuild the highscores snapshots from cron, not in a visitor's request (a list's
+  rebuild holds every character three times in PHP; a fatal error there can't be caught, T4-05's rest). A CLI script
+  from the website stability 2 chat (`deploy/WEBSITE-STABILITY-2-CHAT-PROMPT.md`) if you want it; yours is the cron line.
+- (3) **The cloud's improvement 3:** a rate limit on `/csp-report` in nginx (`Security.php` 106-113): the 1 MB log
+  rotates over one `.old`, so about 130 forged 16 KB reports push the real ones out (L13).
+- (4) **S-05, the account pages' limits miss other spellings of their addresses** (Low; lesson L98's sweep): nginx keys
+  the login and sign-up limits on the raw `$request_uri` with case-sensitive patterns (`install.sh`
+  `"~^POST:/(index\.php/)?account/(manage|login|lost)"`, `.../account/create`), while MyAAC's router answers
+  `//account/manage`, `/index.php//account/manage`, `/account//manage`, `/Account/Manage`, `//account/create` and
+  `/ACCOUNT/create` with the same pages (checked on the local site with GETs, 2026-10-21): a POST there escapes the 20 a
+  minute and 4 a minute. MyAAC's own lockout (5 wrong passwords, 30 minutes) and the sign-up's captcha still apply.
+  The proposal: `~*` and `/+` in those keys (`"~*^POST:/+(index\.php/+)?account/+(manage|login|lost)"`, the same for
+  create and the `?subtopic=` forms), with a case in `install-nginx-check.sh` and a POST to each spelling on the VPS
+  (a made-up account, from an address you can afford to lock for 30 minutes).

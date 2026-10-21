@@ -100,6 +100,12 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 - **Output:** Twig escapes by default; inside an attribute use `|e('html_attr')`; in PHP use `escapeHtml()`.
 - **Lists:** no query per row; what changes rarely goes through `Cache::remember` with a time limit.
 - **Tests on pages:** check the page's text, its status code, and that `logs\website.log` gained no line.
+- **Work queues read in windows** (L97): a list read with a LIMIT and filtered in PHP afterwards (a feed that skips
+  what it already sent) leaves out what it finished in the query, or moves a cursor past it; its test fills the window
+  with finished rows first (`cloud_t4_discord_news.php`).
+- **Rate limits** (L98): an address nginx limits is answered only in the spellings its key counts (the raw
+  `$request_uri`: double slashes and case kept), or the key counts every spelling the code answers; the test reads the
+  key from `install.sh` (`cloud_t4_endpoint_limits.php`).
 
 ### 2.4 Database
 
