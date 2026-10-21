@@ -89,6 +89,12 @@ local function checkHouseAccess(hireling)
 	if house:getOwnerGuid() == hireling:getOwnerId() then
 		return true
 	end
+	-- LunarisOT (cloud T2-10): an owner that cannot be loaded (Game.getOfflinePlayer is nil for a character whose
+	-- vocation or group is gone) raised an error here, and spawnNPCs placed none of the hirelings after this one
+	if not player then
+		logger.warn("[checkHouseAccess] - the owner (id {}) of hireling {} could not be loaded; it is not placed this start", hireling:getOwnerId(), hireling:getName())
+		return false
+	end
 
 	-- Player is not invited anymore, return to lamp
 	logger.debug("Returning Hireling: {} to owner '{}' Inbox", hireling:getName(), player:getName())

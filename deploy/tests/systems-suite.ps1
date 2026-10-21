@@ -214,6 +214,8 @@ $standalone = @(
 	@{ Name = 'cloud_t2_hireling_row'; File = 'cloud_t2_hireling_row.php' },
 	# (the boosted boss's daily reset is recorded in global_storage too: a crash in the first hour does not reset it again; cloud T2-04)
 	@{ Name = 'cloud_t2_boosts_crash'; File = 'cloud_t2_boosts_crash.php' },
+	# (a hireling whose owner cannot be loaded no longer stops the others at the start; cloud T2-10)
+	@{ Name = 'cloud_t2_hireling_owner'; File = 'cloud_t2_hireling_owner.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
