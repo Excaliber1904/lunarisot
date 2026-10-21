@@ -171,6 +171,8 @@ $tests = @(
 	# no query per row: the Houses list's owners and the right column's Top 5 box link from the names they have (T4-07)
 	'deploy\tests\cloud_t4_houses_list.php'
 	'deploy\tests\cloud_t4_box_links.php'
+	# the guild pages' text fields sent as arrays never reach them: index.php's guard (T4-08)
+	'deploy\tests\cloud_t4_guild_arrays.php'
 )
 # the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
 # (the owner, 2026-10-20; its DLL is in tools\php\ext)
