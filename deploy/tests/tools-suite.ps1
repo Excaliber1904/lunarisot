@@ -173,6 +173,8 @@ $tests = @(
 	'deploy\tests\cloud_t4_box_links.php'
 	# the guild pages' text fields sent as arrays never reach them: index.php's guard (T4-08)
 	'deploy\tests\cloud_t4_guild_arrays.php'
+	# the guild invite page answers a visitor who is not logged in with its error, not a blank 500 (T4-09)
+	'deploy\tests\cloud_t4_guild_invite.php'
 )
 # the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
 # (the owner, 2026-10-20; its DLL is in tools\php\ext)

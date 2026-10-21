@@ -122,7 +122,9 @@ else {
 	}
 }
 
-if($show) {
+// LunarisOT (cloud T4-09): the invite form only for a guild that was found. Logged out (no guild read) the page called
+// getName() on nothing, and for a guild that does not exist on one not loaded: a blank 500 after the error box.
+if($show && isset($guild) && $guild->isLoaded()) {
 	$twig->display('success.html.twig', array(
 		'title' => 'Invite a Character',
 		'description' => $twig->render('guilds.invite.html.twig', array(
