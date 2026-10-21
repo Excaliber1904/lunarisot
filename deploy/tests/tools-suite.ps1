@@ -203,6 +203,8 @@ $tests = @(
 	# own Twig; cloud T4-16)
 	'deploy\tests\ws2_guild_page_queries.php'
 	'deploy\tests\ws2_guild_list_queries.php'
+	# the public Bans list makes no queries per row: the same names, links and "(error)" (cloud T4's improvement 5)
+	'deploy\tests\ws2_bans_rows.php'
 )
 # the cloud T4 and website stability 2 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves
 # off: loaded for them only (the owner, 2026-10-20, D119; its DLL is in tools\php\ext)

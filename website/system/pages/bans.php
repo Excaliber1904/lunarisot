@@ -65,6 +65,29 @@ $nextPage = false;
 $i = 0;
 $bans = $bansQuery->fetchAll(PDO::FETCH_ASSOC);
 
+// LunarisOT (the website stability 2 chat, 2026-10-21; cloud T4's improvement 5): the names on the page from two queries
+// (Canary's account_bans): each banned account's character as getPlayerNameByAccount() picks it (the last login first)
+// and each banner's name by id; the links from those names. Every row asked for them one by one: about 5 queries a row.
+$nameOfAccount = null;
+$nameOfPlayer = null;
+if (!$configBans['hasType'] && !$db->hasColumn('bans', 'value') && !$db->hasColumn('bans', 'admin_id')) {
+	$nameOfAccount = [];
+	$nameOfPlayer = [];
+	$accountIds = array_values(array_unique(array_map(static fn($b) => (int)$b['account_id'], $bans)));
+	if ($accountIds) {
+		foreach ($db->query('SELECT `account_id`, `name` FROM `players` WHERE `account_id` IN (' . implode(',', $accountIds) . ') ORDER BY `lastlogin` DESC')->fetchAll(PDO::FETCH_ASSOC) as $row) {
+			$nameOfAccount[(int)$row['account_id']] ??= $row['name'];
+		}
+	}
+	$bannerIds = array_values(array_unique(array_map(static fn($b) => (int)$b['banned_by'], $bans)));
+	if ($bannerIds) {
+		foreach ($db->query('SELECT `id`, `name` FROM `players` WHERE `id` IN (' . implode(',', $bannerIds) . ')')->fetchAll(PDO::FETCH_ASSOC) as $row) {
+			$nameOfPlayer[(int)$row['id']] = $row['name'];
+		}
+	}
+}
+$linkOf = static fn(string $name): string => $name === '' ? getPlayerLink($name) : generateLink(getLink('characters/' . urlencode($name)), escapeHtml($name));
+
 foreach ($bans as $id => &$ban)
 {
 	if(++$i > $configBansPerPage)
@@ -95,10 +118,10 @@ foreach ($bans as $id => &$ban)
 		}
 	}
 	else {
-		$playerName = getPlayerNameByAccount($accountId);
+		$playerName = $nameOfAccount !== null ? ($nameOfAccount[(int)$accountId] ?? '') : getPlayerNameByAccount($accountId);
 	}
 
-	$ban['player'] = getPlayerLink($playerName);
+	$ban['player'] = $nameOfAccount !== null ? $linkOf($playerName) : getPlayerLink($playerName);
 
 	$expiresColumn = 'expires_at';
 	if ($db->hasColumn('bans', 'expires')) {
@@ -130,7 +153,7 @@ foreach ($bans as $id => &$ban)
 		}
 	}
 	else {
-		$addedBy = getPlayerLink(getPlayerNameById($ban['banned_by']));
+		$addedBy = $nameOfPlayer !== null ? $linkOf($nameOfPlayer[(int)$ban['banned_by']] ?? '') : getPlayerLink(getPlayerNameById($ban['banned_by']));
 	}
 
 	if ($db->hasColumn('bans', 'added')) {
