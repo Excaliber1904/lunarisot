@@ -32,6 +32,11 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 | Gold a script pays reaches the player in full: the coins that fit, the rest to the bank; tested with no capacity | `lib/quests/the_explorer_society.lua` `pay` (32d115f9): `player:addMoney`, then `Bank.credit` for the rest with "N gold coins transferred to your bank.", as Canary's NPC sale does (`npc.cpp` `applyGoldSaleProceeds`); `es_gates` pays with no capacity and finds the gold in the bank | the Explorer Society's buy-backs took the item and paid with `player:addMoney`, which in our build adds only the coins that fit (no drop, no bank): with full bags the gold was lost (L45) |
 | A value written by SQL comes before the save that grants what it pays for, and its answer is read: a refused write is retried or the grant refused, never left (L96) | `moon_hunts.lua`: `MH.buy` writes the Marks, then `player:save()`; `MH.savePlayer` answers, and a refused write is written again by the next flush (da259c22); `daily_boosts.lua` records the day only once its reset's DELETE was taken (9a626b0e) | Moon Hunts wrote the Marks and left the goods for the next save; a refused Marks write was never written again; a refused reset was recorded as done (cloud T2-02, T2-04) |
 
+- **The game's state, read on the website** (L99): a decision about money or items that depends on what the game
+  holds in memory (a guild's bank while members play) reads who writes the table it uses and when, on every path
+  (login, logout, death, respawn, Canary's 10-minute rewrite of `players_online`), errs toward refusing, and is
+  tested on the paths that change the table (`ws2_players_online_death.php`).
+
 ### 2.2 Lua (the datapack)
 
 - **Nil checks.** `reward_chest.lua:95` (upstream) calls `Game.getOfflinePlayer(con.guid)` and uses the result
@@ -112,6 +117,9 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 - **Schema:** idempotent (`ADD COLUMN IF NOT EXISTS`, as in `vip.lua:48`), in the bootstrap and in the code that
   needs it. A change that reaches the VPS only by hand will be forgotten.
 - **Indexes:** every WHERE or JOIN on a hot path has one. Check with `EXPLAIN`: no full scan of a table that grows.
+  Measure on data the size and shape of the launch's, on a scratch database: an `EXPLAIN` on an empty table proves
+  nothing, and an index added from a reading can make a query slower (T4-17's two indexes took a first-mark query
+  from about 61 index reads to 100,000; the website stability 2 chat, 2026-10-21).
 - **Retention:** every log or history table has a rule (`economy.lua` keeps holders `keepHolderDays`), pruned counting
   from the real day (L15).
 

@@ -283,3 +283,23 @@ From the cloud T2 round (`deploy/reviews/cloud/t2-verdicts-r1.md`; the tracker's
 - **(18) `Bank.transfer` pushes nothing for a receiver that cannot be loaded** (`bank_functions.cpp` 89-93: a Lua script
   error logged, no value pushed): push `false`. The Lua side (`Player.transferMoneyTo` checking the answer) is the
   third quality backlog chat's (3). Low.
+
+## Added 2026-10-21 by the website stability 2 chat (a guild deleted on the website while the game holds it)
+
+From the tracker's Phase 5 row "Findings (cloud T4, 2026-10-21)" (12) and the adversarial review of 9f4893bc. Since D119
+the website deletes a guild only with an empty bank and no member in `players_online` (one conditional `DELETE`); a
+death no longer takes a character off that table (f965260a). The engine still has moments when a member plays or the
+guild is loaded with no row saying so, and then a deposit is lost at the guild's save (`IOGuild::saveGuild` writes
+`UPDATE guilds SET balance = ... WHERE id = ...` and ignores that no row matched):
+
+- **The logout:** `ProtocolGame::logout` runs the logout events first (`tibiaot_players_online.lua`'s async `DELETE`),
+  then `removeCreature` -> `Player::onRemoveCreature` -> `guild->removeMember` -> `Game::removeGuild` -> `saveGuild`,
+  synchronously: the async delete can commit before the guild's save (milliseconds).
+- **The login:** `iologindata_load_player.cpp` (about 415-418) loads the guild and `addGuild`s it before the login
+  event's async `INSERT` lands (milliseconds).
+- **A transfer into a guild nobody plays in:** `Game::getGuild(id, true)` loads it, the bank credits it, `Bank::~Bank`
+  saves it: a website delete in between loses the transfer.
+- **Proposed:** `saveGuild` logs an `[error]` with the guild id and the balance when its `UPDATE` matches no row (the
+  evidence of every case above survives); the lasting fix is the deletion done by the engine (the website queues a
+  request; the engine deletes a guild only when `Game.getGuild(id)` is nil, on the dispatcher, where logins and bank
+  moves also run). Low (narrow windows; the money case's main path is closed on the website).

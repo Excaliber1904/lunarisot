@@ -313,3 +313,7 @@ proven on the VPS first, as your other steps:
   The proposal: `~*` and `/+` in those keys (`"~*^POST:/+(index\.php/+)?account/+(manage|login|lost)"`, the same for
   create and the `?subtopic=` forms), with a case in `install-nginx-check.sh` and a POST to each spelling on the VPS
   (a made-up account, from an address you can afford to lock for 30 minutes).
+- (5) **The cloud's improvement 7** (added 2026-10-21 by the website stability 2 chat): `/outfit` waits up to 5 s for
+  its drawing lock (`website/plugins/lunaris-site/lib/Outfit.php` 136-145), holding a PHP-FPM worker meanwhile. Measure
+  it with the pool you size for (1): a page of new looks sends about 6 at once. Answering at once while another
+  drawing runs would show a blank picture until the next view, which players see: ask the owner before changing it.

@@ -140,7 +140,8 @@ Template:
 | L95 | 2026-10-16 | Process, records | An edits file for `git-stage-rows.php` built from a PowerShell array had a "pair" of four strings (the comma binds before the +); the tool took the first two as [old, new] and replaced a heading of PATCHES.md with a line break, staged and in the working file, exit 0; only an unrelated gate failure stopped the commit | `git-stage-rows.php` refuses an edit that is not two strings [old, new], nothing written (`tools_git_stage_rows`); edits files built in PHP (`json_encode`); a shared record's staged change checked with `git diff --cached --numstat` before the commit | Closed (chat G's records commit, 2026-10-17; a check that blocks: the tool refuses, its test in `tools-suite.ps1`) |
 | L96 | 2026-10-21 | Lua, money, saves | Three more systems of ours split a value written by SQL from what it pays for or guards (Moon Hunts' goods, a hireling's lamp, the boosted boss's daily reset), after L05's fixes of the house rent and the Store; the fixes' reviews then found writes whose answer was ignored | `QUALITY-STANDARDS.md` 2.1's new rule; a gate check proposed (the checks chat); tests in `systems-suite.ps1` | Closed (da259c22, 9e311ba5, 9a626b0e); the check proposed |
 | L97 | 2026-10-21 | Website, Discord | A work queue read a window with LIMIT and only then dropped what it had finished: after the 50th news the Discord bridge never posted another (the deaths past 500 in an hour and the review flags past 200 the same) | `QUALITY-STANDARDS.md` 2.3's new rule; `cloud_t4_discord_news`, `cloud_t4_discord_windows` in `tools-suite.ps1` (the gate) | Closed (56d759f8) |
-| L98 | 2026-10-21 | Website, ops | A rate limit counted one spelling of an address the website answers in several: `/index.php/outfit` and `//suggest-name` had no limit; the sweep found the login and sign-up limits miss `//account/manage`, `/Account/Manage` and the like | `cloud_t4_endpoint_limits` in `tools-suite.ps1` (the gate: the hooks against install.sh's own keys); `QUALITY-STANDARDS.md` 2.3's new rule | Closed for /outfit and /suggest-name (bb1111d2); the account pages' keys open (the VPS deploy chat, cloud T4 row (4)) |
+| L98 | 2026-10-21 | Website, ops | A rate limit counted one spelling of an address the website answers in several: `/index.php/outfit` and `//suggest-name` had no limit; the sweep found the login and sign-up limits miss `//account/manage`, `/Account/Manage` and the like | `cloud_t4_endpoint_limits` in `tools-suite.ps1` (the gate: the hooks against install.sh's own keys); `QUALITY-STANDARDS.md` 2.3's new rule | Closed for /outfit and /suggest-name (bb1111d2); the account pages' keys open (the VPS deploy chat, cloud T4 row (4)); seen again 2026-10-21 (the router's forum and gallery check read the address as typed, 9d2eff7e) |
+| L99 | 2026-10-21 | Website, engine, money | A website check read a table as the game's state: "a member is online" from `players_online`, which a death empties while the game still holds the guild and its newer bank | `QUALITY-STANDARDS.md` 2.1's new rule; `ws2_players_online_death` (the gate); the engine's moments to engine chat N | Closed for the death (f965260a); the engine's moments open (engine chat N, cloud T4 row (12)) |
 
 ## The lessons
 
@@ -205,6 +206,9 @@ Template:
   closed evidence the GM never saw. Fixed d6029d47 (the UPDATE waits for the level and status shown, then re-reads);
   its adversarial review found the class once more in "mark a home IP" (now `AND status IN ('open', 'watching')`).
   The game's side, `AntiBot.raise`'s read-then-write, is the tracker's cloud T4 row (8).
+- **Seen again** (2026-10-21, the website stability 2 chat): that game side, fixed in d54ebeca (`AND status = <read>`,
+  `ws2_antibot_raise`); and D119's guild deletion was built as one conditional `DELETE` from the start (9f4893bc), its
+  race test on a scratch MariaDB database (`ws2_guild_delete_race`, the game's save holding the row).
 
 ### L04: A balance written as an absolute value (2026-10-05, engine and money)
 
@@ -487,6 +491,10 @@ Template:
   per view of the Houses list once rented, 5 on every page). Fixed fb7339ea (`cloud_t4_houses_list`,
   `cloud_t4_box_links` in the gate). Left: the guild pages (T4-16) and the Bans list's rows, the website stability 2
   chat's.
+- **Seen again (2026-10-21, the website stability 2 chat):** those two: a guild's page about 3 queries per member
+  (95 for 30), the guild list 3 per guild (62 for 20), the Bans list 5 per row (101 for 20); fixed 6b8e8d63, cd6c2a42,
+  each with a test that counts the queries (`ws2_guild_page_queries` renders the real template through the site's
+  Twig). The sweep of MyAAC's list pages for `getPlayerLink()` in a loop found no other public one.
 
 ### L15: A test's made-up day pruned real rows (2026-09-30, tests and data)
 
@@ -2680,3 +2688,28 @@ Template:
   `/index.php//account/manage`, `/account//manage`, `/Account/Manage`, `//account/create` and `/ACCOUNT/create`, which
   MyAAC answers with the same pages (GETs on the local site, 2026-10-21): the tracker's cloud T4 row (4), Low (MyAAC's
   own lockout and the captcha still apply), the VPS deploy chat's (its prompt's added section).
+- **Seen again (2026-10-21, the website stability 2 chat):** the router's refusal of the pages we do not offer (the
+  quality backlog chat's N-2) read the address as typed, while MyAAC resolves `//gallery/1`, `/Gallery` and
+  `?subtopic=/forum` to the same files. Fixed 9d2eff7e: the router also refuses by the resolved file;
+  `ws2_pages_off` (website-suite) tries 14 spellings. A check of an address checks what the address resolves to.
+
+### L99: A website check read a table as the game's state (2026-10-21, website, engine, money)
+
+- **What happened:** D119 (the owner, 2026-10-20) has the website refuse to delete a guild while a member is online,
+  because the game then holds the guild in memory and saves its newer bank later with a plain `UPDATE` of the row.
+  The first version read "online" from `players_online` (9f4893bc). Its adversarial review found the table is not
+  the game's state: our own `tibiaot_players_online.lua` deleted the row at a death, while the character stays
+  connected, respawns with no login event and its guild stays in memory (up to 10 minutes until Canary's rewrite);
+  and the logout's async delete can commit before the guild's save, the login's guild load comes before the insert.
+- **Why it got through:** the prompt (written by the cloud T4 steward, the same chat) mapped "a member online" to
+  the table the website already used for Who Is Online, without reading who writes it and when. The table was
+  built for a display, where a death dropping the row is right.
+- **Fixed:** f965260a (a death keeps the row, the owner's choice of 2026-10-21; `ws2_players_online_death` in the
+  gate); the engine's moments are engine chat N's (its prompt's added section; the cloud T4 row (12)).
+- **Prevention:** a rule in `QUALITY-STANDARDS.md` 2.1: a website decision about money or items that depends on
+  what the game holds reads who writes its table and when (every write, every path: login, logout, death,
+  respawn, the 10-minute rewrite) and errs toward refusing; the test covers the paths that change the table. No
+  check can block the class (it needs a reading).
+- **Sweep:** the website's other uses of `players_online` (`tibiaot_public_online_ids()`, Who Is Online, the
+  header's count, `Today::playersOnline()` with no caller, the Discord bridge's online message, the anti-bot page):
+  all display; none decides about money or items. The guild bank's own reads (`delete_guild()`) are the one.
