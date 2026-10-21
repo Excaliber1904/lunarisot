@@ -202,6 +202,8 @@ $standalone = @(
 	@{ Name = 'cloud_t2_existing_name'; File = 'cloud_t2_existing_name.php' },
 	# (The Rookie Guard's Kraknaknork timer moves only a player still in the throne room; cloud T2-07)
 	@{ Name = 'cloud_t2_rookie_boss_timer'; File = 'cloud_t2_rookie_boss_timer.php' },
+	# (the login loads the tracked quest missions under its pcall; cloud T2-08)
+	@{ Name = 'cloud_t2_login_tracker'; File = 'cloud_t2_login_tracker.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
