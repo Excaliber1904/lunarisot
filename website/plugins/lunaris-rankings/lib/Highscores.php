@@ -346,7 +346,9 @@ final class Highscores
 		$online = function_exists('tibiaot_public_online_ids') ? tibiaot_public_online_ids() : [];
 		$top = [];
 		foreach (array_slice($rows, 0, $limit) as $r) {
-			$top[] = ['rank' => (int)$r['position'], 'name' => $r['name'], 'level' => (int)$r['level'], 'link' => getPlayerLink($r['name'], false), 'online' => isset($online[(int)$r['player_id']]), 'outfit' => self::outfit($r)];
+			// (LunarisOT, cloud T4-07's sweep: the address from the name the snapshot has; getPlayerLink() loaded each of the
+			// five characters again, five queries on every page that shows this box)
+			$top[] = ['rank' => (int)$r['position'], 'name' => $r['name'], 'level' => (int)$r['level'], 'link' => getLink('characters/' . urlencode((string)$r['name'])), 'online' => isset($online[(int)$r['player_id']]), 'outfit' => self::outfit($r)];
 		}
 		return $top;
 	}
