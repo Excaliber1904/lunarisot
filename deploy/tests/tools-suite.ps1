@@ -151,13 +151,22 @@ $tests = @(
 	# the VPS scripts' failure paths, in Git bash with stand-ins (no database, service or network): restore.sh replaces
 	# the database only when nothing else can write (Sol T3, the Sol steward chat for T3, 2026-10-16; about a minute)
 	'deploy\tests\sol-t3-ops-check.ps1'
+	# the website, from the cloud's T4 review (a Claude cloud session; brought in by the cloud steward for T4, 2026-10-20):
+	# the real website code on a SQLite stand-in of the game's and the website's own tables (cloud_t4_lib.php; run with
+	# pdo_sqlite, below). The Discord bridge's windows leave out what they already posted: the news after the 50th, the
+	# deaths past 500 in an hour, the review flags past 200 (T4-02)
+	'deploy\tests\cloud_t4_discord_news.php'
+	'deploy\tests\cloud_t4_discord_windows.php'
 )
+# the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
+# (the owner, 2026-10-20; its DLL is in tools\php\ext)
+$sqlite = @('-d', 'extension=pdo_sqlite')
 $failed = 0
 foreach ($t in $tests) {
 	# (no 2>&1 on a native tool: Windows PowerShell would turn its stderr into a stopping error; a .ps1 check runs in its
 	# own PowerShell, exit 1 on a failure like the PHP ones)
 	if ($t -like '*.ps1') { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$R\$t" }
-	else { & $php "$R\$t" }
+	else { $flags = @(); if ($t -like 'deploy\tests\cloud_t4_*') { $flags = $sqlite }; & $php @flags "$R\$t" }
 	if ($LASTEXITCODE -ne 0) { Write-Host "FAIL $t"; $failed++ } else { Write-Host "PASS $t" }
 }
 if ($failed) { Write-Host "tools-suite: $failed failed"; exit 1 }
