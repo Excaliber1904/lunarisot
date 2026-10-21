@@ -180,6 +180,9 @@ $tests = @(
 	# the Discord bridge posts a first boss kill it read before the game wrote its team; a team that never came is
 	# named in the log (T4-11)
 	'deploy\tests\cloud_t4_discord_hof_team.php'
+	# the Downloads page hashes a new client file once, however many visitors open it at once (two PHP processes;
+	# T4-13)
+	'deploy\tests\cloud_t4_downloads_hash.php'
 )
 # the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
 # (the owner, 2026-10-20; its DLL is in tools\php\ext)
