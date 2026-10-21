@@ -96,7 +96,8 @@ candidates were spot-checked (the `HOF.sweep` cursor, `rescueLogin`'s town, the 
   the row inactive only when that save worked; the house check changes nothing when the owner's save fails (logged).
 - **Review 2:** holds. Found, fixed: at `/save` and `/reload` an online player's save is only scheduled and answers
   true, so the row is also written only with the lamp in the owner's inbox (`findHirelingLamp`), with a test. Recorded:
-  the spare lamp (2).
+  the spare lamp (2). Its other point, that a refused row write "logs nothing", does not hold: Canary logs a refused
+  query itself (`Database::retryQuery`: the query and the MySQL error).
 
 ### T2-04 · The boosted boss's daily reset ran again after a crash in its first hour (Confirmed; Medium; 9a626b0e)
 
@@ -149,7 +150,46 @@ candidates were spot-checked (the `HOF.sweep` cursor, `rescueLogin`'s town, the 
 
 ## Server tests
 
-*(the steward's server window on server 2, 2026-10-21; filled in below when run)*
+Server 2, 2026-10-21 08:49 to 10:02, on HEAD (`server\` held HEAD's datapack: the Lua fixes chat 2's work was only in
+`deploy/server-overrides`), in a window announced to the Lua fixes chat 2 and the cloud steward for T4. Both servers
+had stopped at 01:31:43 (the PC shut down); MariaDB was started again by the Lua fixes chat 2 at about 08:50, so the
+first start at 08:49 failed for want of a database and loaded nothing.
+
+- **The first start on HEAD** (08:59): the day's reset ran with T2-04's code and recorded `20261021|Terror
+  Bird|Plagirath` in `global_storage`; no warning or error in the start's log.
+- **`systems-suite.ps1 -WithRestarts`** (09:10-09:57, `logs\server2\systems-suite-20261021-091043`): VERDICT FAIL
+  (13), none of them from the cloud T2 fixes:
+  - the cloud T2 stand-alone tests: nine pass; `cloud_t2_kv_misses` fails only its check that both copies of
+    `data/libs/functions/player.lua` match (the Lua fixes chat 2's uncommitted lines in the override; its other 46
+    checks pass); the seven `lf_*` failures are the same copy checks;
+  - in the fixes' areas, all pass: `p1_commands` 39/0 (T2-05's `!outfit`), `a6_transfer_names` 16/0 and
+    `cmd2_bank_answers` 14/0 (T2-06), `p2_store_r3` 20/0 (the hirelings' house check in the server, T2-03) and
+    `lf_store_save` 16/0, `p3_moon_hunts_gm` 10/0 (T2-02), `p2_vip` and the VIP checks of `p2_vip_perks` (T2-01's VIP
+    flag), `p3_daily_boosts` 5 of 5 parts (T2-04, with `p3_daily_boosts.lua`'s new put-back), `rw_claim_crash` and
+    `rw_grace_crash` (the login's daily reward, T2-01's streak), `p1_houses`, `p1_premium`, `p1_stamina`,
+    `p1_blessings`, `p3_events_active`;
+  - known, older: `p4_npc_screen_text` 10/15, `p4_helper_data` 32/1, `p4_wheel_data` 31/1 (R1's findings (10) and
+    (11); the same counts in the suite of 2026-10-16 02:28); Bot Tester 4's premium days (R1's (9): a login's
+    free-premium top-up);
+  - **new, not from these fixes:** `p2_vip_perks` 19/1: Henricus quotes 30800 gold and takes 30801. Since 1f5d17e8
+    (2026-10-16) `Player.removeMoneyBank` takes `math.ceil` of the amount, and `blessing.lua` 261 builds the price as
+    5600 * 5 * 1.1 (30800.000000000004); the check passed on 2026-10-15. The Lua fixes chat 2 took it (the tracker
+    row's (23)); lesson L09 seen again;
+  - every error line in the Canary logs from 08:59 on is one the suite expects (`lf_store_save`'s refused save,
+    `p2_store_r3`'s give-backs and lamp); the snapshot compare: Bot Testers 1-3 and 5-10 the same. T2-01's new keys
+    (`account.vip-system`, `store-inbox-allowance`), which the cloud expected as one-time differences, show as
+    `info` lines, not as differences.
+- **`quest-regression.ps1 -Only login -Server 2`** (09:59): `first_login_order` 66/66, `p1_welcome` 28/28; Bot
+  Tester 1 unchanged.
+- **T2-04's crash test**, `cloud_t2_boosts_crash_server.ps1` (new, c77334b0, in the suite's scripts with
+  `-WithRestarts`): on HEAD 6 passed, 0 failed (10:00); on 1ce50bcf's `daily_boosts.lua` (put into `server\` for 40
+  seconds, then HEAD's back by its blob hash and server 2 restarted on it) it fails "the kill's cooldown stays" and
+  "recorded its pair in `global_storage`" (10:01).
+- **Not run** (recorded for the third quality backlog chat, the tracker row's (24)): a crash test of T2-03 with a
+  hireling in a house (the lamp used, the owner logged out, a kill, a start) and the cloud's measurements (T2-01's
+  `Com_select` count with a fed bot standing still, T2-06's `os.clock()` timing); `p3_moon_hunts` and
+  `p3_moon_hunts_shop` stay held out of the suite until they put Bot Tester 1 back (R1's finding (5)).
+- Server 2 handed back at 10:02, running HEAD with `/test`; server 1 not used.
 
 ## The cloud's questions, answered
 

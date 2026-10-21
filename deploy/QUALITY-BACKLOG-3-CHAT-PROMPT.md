@@ -165,3 +165,9 @@ with a test that fails on the old code (`deploy/tests/cloud_t2_*.lua` show the s
 - **(13) The Rookie Guard: a rookie who logs out in Kraknaknork's room passes the treasure teleport without a kill**
   (cloud T2-07's rest): `mission12_into_fortress.lua` 614-641 checks only that no Kraknaknork stands in the room; a
   kill flag set by `KraknaknorkDeath` would close it. Check TibiaWiki's mission 12 first. Low.
+- **(24) The server checks the steward did not run** (the verdicts' "Server tests"): a crash test of cloud T2-03 on
+  server 2 (a hireling placed in a bot's house from its lamp, the bot logged out, `canary.exe` killed, a start: the
+  hireling stands; `p2_store_r3.lua` shows how to make a hireling, `cloud_t2_boosts_crash_server.ps1` how to kill and
+  start server 2), and the cloud's measurements: T2-01's `Com_select` count with a fed bot standing still for a minute
+  (HEAD against 1ce50bcf's four files), T2-06's `Game.getExistingPlayerName` timed with `os.clock()` on an offline
+  character with a full depot. Low (tests).

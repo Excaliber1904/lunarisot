@@ -413,6 +413,12 @@ Template:
   recruiter by the account's id) without the quest regression's login group; `first_login_order`'s stand-in player
   had no `getAccountId`, so its "no errors" checks failed (10 of 66) until e11f028f. `login.lua` is on CLAUDE.md
   section 4's list of shared hot paths: its group is `quest-regression.ps1 -Only login`.
+- **Seen again (2026-10-16, found 2026-10-21 by the cloud steward for T2):** 1f5d17e8 changed `Player.removeMoneyBank`
+  (`data/libs/functions/player.lua`, the money helper of most NPC payments) and ran its own LuaJIT test, not the systems
+  suite's scripts; its `math.ceil` takes a float price's rounding noise up to one more coin (Henricus: 30800 quoted, 30801
+  taken), which `p2_vip_perks` (in the suite since 2026-10-16) shows. Found five days later by the steward's full suite
+  run; the Lua fixes chat 2 fixes it (the cloud T2 row's (23)). `scripts\quality-gate.ps1 -Suggest` names
+  `systems-suite.ps1` for that file: a by-hand run, the rule's weak point.
 
 ### L10: A bug read from the code turned out wrong (2026-10-05, diagnosis)
 
@@ -625,6 +631,10 @@ Template:
   600 s and went to the background, where a time-limit kill could have taken server 2's Canary with it (I stopped the
   wrapper alone). Strengthened: the runner's header says it (`-PassThru | Wait-Process`, never `-Wait`; 864c153b,
   2026-10-14). Rule: after adding a runner row, run the runner's `-List` once.
+- **Seen again (2026-10-21, the cloud steward for T2):** a test runner started from the Claude PowerShell tool with
+  `Start-Process -RedirectStandardOutput` hung the tool call twice for 10 minutes: redirection turns handle inheritance
+  on, so Canary and server 2's login server held the tool's own pipe. The memory note's "Start-Process + files" was
+  not enough; it now says to start the wrapper with no redirection (memory `canary-pitfalls-build-tools-and-tests`).
 
 ### L20: The research's "deprecated" left a live quest out of the register (2026-10-06, quest research)
 
