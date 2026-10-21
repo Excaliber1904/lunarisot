@@ -177,6 +177,9 @@ $tests = @(
 	'deploy\tests\cloud_t4_guild_invite.php'
 	# the guild cleanups run only from their button (a POST with the page's token); a link shows the button (T4-10)
 	'deploy\tests\cloud_t4_guild_cleanup_get.php'
+	# the Discord bridge posts a first boss kill it read before the game wrote its team; a team that never came is
+	# named in the log (T4-11)
+	'deploy\tests\cloud_t4_discord_hof_team.php'
 )
 # the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
 # (the owner, 2026-10-20; its DLL is in tools\php\ext)
