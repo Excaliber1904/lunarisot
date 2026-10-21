@@ -32,7 +32,13 @@ local function findAndConvertCoins(player, container, converter)
 	return false
 end
 
+-- LunarisOT (cloud T2-09): one loop per player. Each use that turned a converter on started a loop of its own, and one
+-- turned off and on again within its 300 ms kept the first going too: a player could pile up loops at will, each
+-- searching every item carried 3 times a second. The loop's next event, by player id; gone when the loop ends.
+local running = {}
+
 local function startConverter(playerId, converterItemId)
+	running[playerId] = nil
 	local player = Player(playerId)
 	if player then
 		local converter = player:getItemById(converterItemId, true)
@@ -46,7 +52,7 @@ local function startConverter(playerId, converterItemId)
 						findAndConvertCoins(player, player:getStoreInbox(), converter)
 					end
 				end
-				addEvent(startConverter, 300, playerId, converterItemId)
+				running[playerId] = addEvent(startConverter, 300, playerId, converterItemId)
 			else
 				converter:remove(1)
 			end
@@ -59,7 +65,9 @@ local magicGoldConverter = Action()
 function magicGoldConverter.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	item:transform(data.converterIds[item.itemid])
 	item:decay()
-	startConverter(player:getId(), 28526)
+	if not running[player:getId()] then
+		startConverter(player:getId(), 28526)
+	end
 	return true
 end
 
