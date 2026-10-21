@@ -87,6 +87,18 @@ return function(t)
 	-- start-up: the boosted boss's cooldowns and bosstiary slots are reset for everyone, once per boosted pair
 	local kv = KV.scoped("daily-boosts")
 	local saved = { kv:get("creature-history"), kv:get("boss-history"), kv:get("recorded") }
+	-- (LunarisOT, the cloud steward for T2, 2026-10-20: cloud T2-04 keeps the day's pair in global_storage too; the
+	-- made-up day's pair is put back like the keys above, or a crash before the next start would skip a real reset)
+	local function recordedRow()
+		local resultId = db.storeQuery("SELECT `value` FROM `global_storage` WHERE `key` = 'lunaris_boosts_recorded'")
+		if not resultId then
+			return nil
+		end
+		local value = Result.getString(resultId, "value")
+		Result.free(resultId)
+		return value
+	end
+	local savedRow = recordedRow()
 	local boss = MonsterType(Game.getBoostedBoss())
 	local bot = Player("Bot Tester 1")
 	local ok, err = pcall(function()
@@ -120,6 +132,12 @@ return function(t)
 			kv:remove(key)
 		end
 	end
+	if savedRow ~= nil then
+		db.query("INSERT INTO `global_storage` (`key`, `value`) VALUES ('lunaris_boosts_recorded', " .. db.escapeString(savedRow) .. ") ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)")
+	else
+		db.query("DELETE FROM `global_storage` WHERE `key` = 'lunaris_boosts_recorded'")
+	end
+	t.check(recordedRow() == savedRow, "the pair kept in global_storage is put back (" .. tostring(savedRow) .. ")")
 	t.check(ok, "start-up check ran: " .. tostring(err or "ok"))
 
 	-- a real next pick, as at the server save

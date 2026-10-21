@@ -212,6 +212,8 @@ $standalone = @(
 	@{ Name = 'cloud_t2_moon_hunts_save'; File = 'cloud_t2_moon_hunts_save.php' },
 	# (a hireling's row follows its lamp: written when placed, inactive only once its lamp is saved; cloud T2-03)
 	@{ Name = 'cloud_t2_hireling_row'; File = 'cloud_t2_hireling_row.php' },
+	# (the boosted boss's daily reset is recorded in global_storage too: a crash in the first hour does not reset it again; cloud T2-04)
+	@{ Name = 'cloud_t2_boosts_crash'; File = 'cloud_t2_boosts_crash.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {

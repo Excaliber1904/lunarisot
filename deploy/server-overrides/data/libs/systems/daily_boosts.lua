@@ -230,20 +230,55 @@ function DailyBoosts.onStartup(time)
 	if kv():get("recorded") == pair then
 		return false
 	end
+	-- LunarisOT (cloud T2-04): "recorded" is a global key, written to the database only at the next server save (hourly):
+	-- a crash before it, while the cooldowns of the day's kills were already saved with their players, deleted them again
+	-- at the next start (the boosted boss fought twice the same day). So the pair is also kept in `global_storage`, by
+	-- SQL right after the reset, and read here.
+	local resultId = db.storeQuery("SELECT `value` FROM `global_storage` WHERE `key` = 'lunaris_boosts_recorded'")
+	if resultId then
+		local recorded = Result.getString(resultId, "value")
+		Result.free(resultId)
+		if recorded == pair then
+			-- (the history is a global key too: a crash lost today's names, which the reset's run had added)
+			local creatures, bosses = history("creature"), history("boss")
+			if creature ~= "" and creatures[#creatures] ~= creature then
+				remember("creature", creature)
+			end
+			if boss ~= "" and MonsterType(boss) and bosses[#bosses] ~= boss then
+				remember("boss", boss)
+			end
+			kv():set("recorded", pair)
+			return false
+		end
+	end
 	local planned = tostring(kv():get("planned") or "")
 	if planned ~= pair then
 		logger.info("[DailyBoosts] today's boosts ({}, {}) were not picked by us: Canary picked them (the start-up step did not run)", creature, boss)
 	end
+	local mType = boss ~= "" and MonsterType(boss)
+	if mType then
+		local raceId = mType:raceId()
+		-- LunarisOT (cloud T2-04, the steward's reviews): a reset the database refused is not recorded as done (it would
+		-- be for good now, in global_storage), and the history waits for it too: the next start tries again. Once the
+		-- cooldowns are reset the day counts as done (a second reset would delete the kills since): a slot left is logged
+		if not db.query(string.format("DELETE FROM `kv_store` WHERE `key_name` LIKE 'player.%%.boss.cooldown.%d'", raceId)) then
+			logger.error("[DailyBoosts] the boosted boss's cooldowns ({}) were not reset; the next start tries again", boss)
+			return false
+		end
+		local slotOne = db.query(string.format("UPDATE `player_bosstiary` SET `bossIdSlotOne` = 0 WHERE `bossIdSlotOne` = %d", raceId))
+		local slotTwo = db.query(string.format("UPDATE `player_bosstiary` SET `bossIdSlotTwo` = 0 WHERE `bossIdSlotTwo` = %d", raceId))
+		if not (slotOne and slotTwo) then
+			logger.error("[DailyBoosts] the bosstiary slots holding the boosted boss ({}) were not all cleared", boss)
+		end
+	end
 	if creature ~= "" then
 		remember("creature", creature)
 	end
-	local mType = boss ~= "" and MonsterType(boss)
 	if mType then
 		remember("boss", boss)
-		local raceId = mType:raceId()
-		db.query(string.format("DELETE FROM `kv_store` WHERE `key_name` LIKE 'player.%%.boss.cooldown.%d'", raceId))
-		db.query(string.format("UPDATE `player_bosstiary` SET `bossIdSlotOne` = 0 WHERE `bossIdSlotOne` = %d", raceId))
-		db.query(string.format("UPDATE `player_bosstiary` SET `bossIdSlotTwo` = 0 WHERE `bossIdSlotTwo` = %d", raceId))
+	end
+	if not db.query(string.format("INSERT INTO `global_storage` (`key`, `value`) VALUES ('lunaris_boosts_recorded', %s) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)", db.escapeString(pair))) then
+		logger.error("[DailyBoosts] today's boosts ({}) were not recorded in global_storage; a crash before the next server save resets the boss's cooldowns again", pair)
 	end
 	kv():set("recorded", pair)
 	return true
