@@ -89,7 +89,11 @@ end
 
 do -- [order] a death and the login after it
 	online, pending = { [8] = true }, {}
-	death.onDeath(player(8))
+	-- (the website stability 2 chat, 2026-10-21: a death takes no one off the list since D119's change, and the file has
+	-- no death event any more; ws2_players_online_death.lua checks that)
+	if death then
+		death.onDeath(player(8))
+	end
 	login.onLogin(player(8))
 	drainNewestFirst()
 	check(online[8] == true, "[order] a death and a login right after it: the character is on the list")

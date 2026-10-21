@@ -1,8 +1,13 @@
 -- TibiaOT: keep the `players_online` table current on every login/logout, so the website's
 -- "Who is online" page is live. Canary itself only rewrites the table every 10 minutes
 -- (Game::updatePlayersOnline), which stays in place as a safety net for missed logouts.
--- A death also takes the character out of the game (the client gets the re-login window) without
--- running logout events, so deaths are handled too.
+-- LunarisOT (the website stability 2 chat, 2026-10-21; the owner's choice of that day, D119): a death no longer takes
+-- the character off the table. It did, because a death takes the character out of the game's list without a logout
+-- event; but the character is still connected (the death window), comes back without a login event when it respawns,
+-- and its guild stays in the game's memory with the bank the game saves later. The website's guild deletion reads this
+-- table as "a member is online" (D119): a death let a leader delete a guild whose newer bank the game still held. The
+-- row now goes at the logout, or, if the client is closed on the death window (no logout event), at Canary's 10-minute
+-- rewrite.
 -- The handlers must return true, or they would block the login/logout.
 --
 -- LunarisOT (the quality backlog chat, 2026-10-15; the quality review's (1c), lesson L01): Canary runs async statements
@@ -36,7 +41,6 @@ local onlineLogin = CreatureEvent("TibiaOTPlayersOnlineLogin")
 
 function onlineLogin.onLogin(player)
 	write(player:getGuid(), "INSERT IGNORE INTO `players_online` (`player_id`) VALUES (" .. player:getGuid() .. ")")
-	player:registerEvent("TibiaOTPlayersOnlineDeath")
 	return true
 end
 
@@ -50,12 +54,3 @@ function onlineLogout.onLogout(player)
 end
 
 onlineLogout:register()
-
-local onlineDeath = CreatureEvent("TibiaOTPlayersOnlineDeath")
-
-function onlineDeath.onDeath(player, corpse, killer, mostDamageKiller, lastHitUnjustified, mostDamageUnjustified)
-	write(player:getGuid(), "DELETE FROM `players_online` WHERE `player_id` = " .. player:getGuid())
-	return true
-end
-
-onlineDeath:register()

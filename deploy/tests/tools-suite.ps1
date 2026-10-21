@@ -189,6 +189,9 @@ $tests = @(
 	# (owner D119; the website stability 2 chat, 2026-10-21; the race with the game's save: website-suite.ps1)
 	'deploy\tests\ws2_guild_delete.php'
 	'deploy\tests\ws2_guild_delete_pages.php'
+	# a death leaves the character on players_online, which the guild deletion reads as "a member is online" (the owner's
+	# choice, 2026-10-21; LuaJIT and stubs, the file before the change fails its [death] check)
+	'deploy\tests\ws2_players_online_death.php'
 )
 # the cloud T4 and website stability 2 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves
 # off: loaded for them only (the owner, 2026-10-20, D119; its DLL is in tools\php\ext)
