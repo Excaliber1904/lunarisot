@@ -161,6 +161,8 @@ $tests = @(
 	'deploy\tests\cloud_t4_outfit_full.php'
 	# the website's server day by the clock, as the game's AntiBot.dayOf, on the mornings the clocks change (T4-04)
 	'deploy\tests\cloud_t4_server_day.php'
+	# a highscores rebuild that fails keeps the last snapshot and waits its 10 minutes, never a blank page (T4-05)
+	'deploy\tests\cloud_t4_highscores_failure.php'
 )
 # the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
 # (the owner, 2026-10-20; its DLL is in tools\php\ext)
