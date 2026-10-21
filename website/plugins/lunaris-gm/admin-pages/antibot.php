@@ -225,8 +225,7 @@ $title = 'Anti-Bot';
 		}
 
 		// the last 14 server days of hunting, every day (a day without a row had no hunting)
-		$save = explode(':', (string)(configLua('globalServerSaveTime') ?: '06:00'));
-		$today = date('Y-m-d', $now - ((int)$save[0] * 3600 + (int)($save[1] ?? 0) * 60));
+		$today = tibiaot_server_day($now); // LunarisOT (cloud T4-04): by the clock, as the game counts it (DST)
 		$stmt = $db->prepare('SELECT `day`, `hunt_minutes`, `longest_stretch`, `experience` FROM `lunaris_activity` WHERE `player_id` = ? AND `day` > ?');
 		$stmt->execute([$playerId, date('Y-m-d', strtotime($today . ' 12:00') - 14 * 86400)]);
 		$byDay = [];

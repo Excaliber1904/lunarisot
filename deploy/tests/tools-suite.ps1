@@ -159,6 +159,8 @@ $tests = @(
 	'deploy\tests\cloud_t4_discord_windows.php'
 	# a full outfit picture folder makes room and the new look is drawn (T4-03; on a copy with a cap of 5,000, about 2 s)
 	'deploy\tests\cloud_t4_outfit_full.php'
+	# the website's server day by the clock, as the game's AntiBot.dayOf, on the mornings the clocks change (T4-04)
+	'deploy\tests\cloud_t4_server_day.php'
 )
 # the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
 # (the owner, 2026-10-20; its DLL is in tools\php\ext)

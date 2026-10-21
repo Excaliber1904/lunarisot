@@ -173,8 +173,7 @@ $title = 'Economy';
 	// a fixed axis of server days ending today (or at the latest snapshot, if that is later): a day without a snapshot
 	// keeps its place, so one snapshot is one column and a gap in the history shows as a gap
 	$range = (int)($_GET['range'] ?? 30) === 90 ? 90 : 30;
-	$saveSeconds = (int)substr((string)(configLua('globalServerSaveTime') ?? '06:00'), 0, 2) * 3600;
-	$serverDay = date('Y-m-d', $now - $saveSeconds);
+	$serverDay = tibiaot_server_day($now); // LunarisOT (cloud T4-04): by the clock, as the game counts it (DST)
 	$endDay = max($serverDay, $day);
 	$chart = GoldChart::build($byDay, $endDay, $range);
 	$firstDay = (string)min(array_keys($byDay));
