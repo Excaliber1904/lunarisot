@@ -18,6 +18,17 @@ if(!$logged) {
 	return;
 }
 
+// LunarisOT (cloud T4-10): only by this button (a POST with the page's token, which base.php checks), as Log Out. A
+// plain link (the guild list's, or one another site sends a logged-in Admin) ran it: an Admin's went through every
+// character on the server.
+if(!isRequestMethod('post')) {
+	echo '<div class="lx-note"><b>Cleanup Players</b></div>'
+		. '<form method="post" action="' . htmlspecialchars(getLink('guilds') . '?action=cleanup_players') . '" class="lx-buttonrow">' . csrf(true)
+		. '<button type="submit" class="lx-btn lx-btn--gold">Cleanup Players</button>'
+		. '<a class="lx-btn" href="' . htmlspecialchars(getLink('guilds')) . '">Back</a></form>';
+	return;
+}
+
 if(admin()) {
 	$players_list = new OTS_Players_List();
 	$players_list->init();

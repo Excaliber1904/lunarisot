@@ -175,6 +175,8 @@ $tests = @(
 	'deploy\tests\cloud_t4_guild_arrays.php'
 	# the guild invite page answers a visitor who is not logged in with its error, not a blank 500 (T4-09)
 	'deploy\tests\cloud_t4_guild_invite.php'
+	# the guild cleanups run only from their button (a POST with the page's token); a link shows the button (T4-10)
+	'deploy\tests\cloud_t4_guild_cleanup_get.php'
 )
 # the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
 # (the owner, 2026-10-20; its DLL is in tools\php\ext)

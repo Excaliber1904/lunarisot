@@ -19,6 +19,17 @@ if(!$logged)
 	return;
 }
 
+// LunarisOT (cloud T4-10): only by this button (a POST with the page's token, which base.php checks), as Log Out. A
+// plain link (the guild list's, or one another site sends a logged-in Admin) ran it: a Super Admin's deleted every
+// guild whose leader was not in it, its bank with it.
+if(!isRequestMethod('post')) {
+	echo '<div class="lx-note"><b>Cleanup Guilds</b></div>'
+		. '<form method="post" action="' . htmlspecialchars(getLink('guilds') . '?action=cleanup_guilds') . '" class="lx-buttonrow">' . csrf(true)
+		. '<button type="submit" class="lx-btn lx-btn--gold">Cleanup Guilds</button>'
+		. '<a class="lx-btn" href="' . htmlspecialchars(getLink('guilds')) . '">Back</a></form>';
+	return;
+}
+
 // TibiaOT (Astra review 03, round 3, A-10): a player cleans up only guilds one of their own characters founded (as
 // cleanup_players does for characters); every guild on the site only the owner (Super Admin). Any logged-in player
 // deleted every guild whose leader was not in it at that moment, one being founded that very second included, and each
