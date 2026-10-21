@@ -118,15 +118,27 @@ final class Outfit
 		return null;
 	}
 
+	/** Removes the oldest tenth of the drawn pictures (by the time each was drawn); called under the drawing lock. */
+	private static function makeRoom(string $dir): void
+	{
+		$drawn = [];
+		foreach (new \FilesystemIterator($dir, \FilesystemIterator::SKIP_DOTS) as $file) {
+			if ($file->isFile() && str_ends_with($file->getFilename(), '.gif')) {
+				$drawn[$file->getPathname()] = $file->getMTime();
+			}
+		}
+		asort($drawn);
+		foreach (array_slice(array_keys($drawn), 0, intdiv(self::MAX_FILES, 10)) as $path) {
+			@unlink($path);
+		}
+	}
+
 	/** @param list<int> $look */
 	private static function draw(array $look, bool $trim): void
 	{
 		$tool = self::tool();
 		$dir = BASE . self::DIR;
 		if ($tool === null || (!is_dir($dir) && !@mkdir($dir, 0775, true))) {
-			return;
-		}
-		if (iterator_count(new \FilesystemIterator($dir, \FilesystemIterator::SKIP_DOTS)) >= self::MAX_FILES) {
 			return;
 		}
 		// one drawing at a time: wait up to 5 s for another one to finish
@@ -148,6 +160,13 @@ final class Outfit
 		try {
 			if (is_file($dir . $name) || (!is_dir($tmp) && !@mkdir($tmp, 0775, true))) {
 				return; // drawn meanwhile by the request we waited for
+			}
+			// LunarisOT (cloud T4-03): a full folder makes room; it refused every new look for good. Nothing removed a
+			// picture, so the looks players wear (every outfit, addon, colour and mount) and anyone asking /outfit for
+			// made-up colours filled it, and from then on no new look was drawn anywhere on the site. The oldest tenth
+			// goes; a page that shows one of them again links /outfit, which draws it again.
+			if (iterator_count(new \FilesystemIterator($dir, \FilesystemIterator::SKIP_DOTS)) >= self::MAX_FILES) {
+				self::makeRoom($dir);
 			}
 			[$id, $addons, $head, $body, $legs, $feet, $mount, $mhead, $mbody, $mlegs, $mfeet] = array_pad($look, 11, 0);
 			$job = ['file' => $name, 'type' => $id, 'addons' => $addons, 'head' => $head, 'body' => $body, 'legs' => $legs, 'feet' => $feet, 'full' => !$trim];
