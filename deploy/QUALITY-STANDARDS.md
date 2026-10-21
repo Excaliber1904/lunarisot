@@ -30,6 +30,7 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 | Async writes only where order doesn't matter | `anti_bot.lua` `AntiBot.flush`: an upsert that adds (`hunt_minutes + VALUES(hunt_minutes)`); `lunaris_gold_transfers`: insert only | `MH.savePlayer` upserted absolute totals async; the economy snapshot runs DELETE, then INSERT, async (L01) |
 | In-memory counters never go backwards | `HOF.nextKillId = math.max(HOF.nextKillId, MAX(id) + 1)` (the fix proposed to C3) | `HOF.load()` reset the counter from the database while a kill's insert was still pending: ids repeat (L01's sweep) |
 | Gold a script pays reaches the player in full: the coins that fit, the rest to the bank; tested with no capacity | `lib/quests/the_explorer_society.lua` `pay` (32d115f9): `player:addMoney`, then `Bank.credit` for the rest with "N gold coins transferred to your bank.", as Canary's NPC sale does (`npc.cpp` `applyGoldSaleProceeds`); `es_gates` pays with no capacity and finds the gold in the bank | the Explorer Society's buy-backs took the item and paid with `player:addMoney`, which in our build adds only the coins that fit (no drop, no bank): with full bags the gold was lost (L45) |
+| A value written by SQL comes before the save that grants what it pays for, and its answer is read: a refused write is retried or the grant refused, never left (L96) | `moon_hunts.lua`: `MH.buy` writes the Marks, then `player:save()`; `MH.savePlayer` answers, and a refused write is written again by the next flush (da259c22); `daily_boosts.lua` records the day only once its reset's DELETE was taken (9a626b0e) | Moon Hunts wrote the Marks and left the goods for the next save; a refused Marks write was never written again; a refused reset was recorded as done (cloud T2-02, T2-04) |
 
 ### 2.2 Lua (the datapack)
 
@@ -47,6 +48,9 @@ Critical and High changes get the adversarial review (section 4.2) before they a
 - **`a and b or c`.** If `b` can be false or nil, `c` runs anyway (L16). Use `if ... then ... else ... end`.
 - **Hot paths.** No query in `onThink`, per step, per kill or per hit. In a tick over every player, one batched query
   (`WHERE id IN (...)`, batches of 500), not one per player (L14: the VIP sync).
+- **Keys that can stay missing.** Canary's key-value store keeps no "missing": each read of a key never set is a query.
+  A key read on a hot path (by a tick, by the engine every second or every hit) is written once with the value its
+  readers take for "missing" (L14 seen again: cloud T2-01, a39093e9).
 - **Ticks over many players.** `pcall` each player's work and log a failure once. One bad player must not stop the pass
   for everyone (the anti-bot tick).
 - **Bounded tables.** A table keyed by player is emptied at logout (a logout event) or limited.

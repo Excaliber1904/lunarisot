@@ -97,3 +97,12 @@ mark it where it stands (`CLAUDE.md` section 2):
 - `Findings (C4 Phase Regalia chat, 2026-10-07)` (13): `af11_boss_kill` gives Bot Tester 1 the kill's proficiency (low).
 - `Findings (C3 Almanac build chat, 2026-10-05/06)` (9): kill tests leak weapon proficiency (`af8_full`, `gm5_kills`, `vdt4_sabotage` ...); R2 takes a part (the tracker says which).
 - `Findings (P0-G Roshamuul repair, quest lane 1, 2026-10-07/08)` (102): older tests raise Bot Tester 1's proficiency (af4, vdt4, cs3, dp1, dp3) (Low); R2 takes a part (the tracker says which).
+
+## Added 2026-10-21 by the cloud steward for T2
+
+- **(20) Grimvale's teleport-out before the map reload never runs** (cloud T2-14, upstream; the tracker's Phase 6 row
+  "Findings (cloud T2, 2026-10-21)"): `lib/quests/grimvale.lua` 105, `addEvent(teleportPlayer, 1, 60 * 1000,
+  spec:getId(), oldpos)` calls `teleportPlayer(60000, id)` after 1 ms (`Player(60000)` is nil), for monsters too, with
+  `oldpos` a module global: on Feroxa's nights the area's items are removed and the map reloaded with players standing
+  there. Real Tibia's behaviour first (TibiaWiki), then e.g. `if spec:isPlayer() then addEvent(teleportPlayer, 60 *
+  1000, spec:getId(), spec:getPosition()) end`. Low.

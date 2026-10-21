@@ -98,3 +98,23 @@ Two checks proposed by lesson L93 and its fixes (each a proposal until it exists
   had sub-id 0) and the candy ball's `condition_i` stayed unseen until those files became overrides. A report-only pass
   of luacheck's undefined-global warning over all of `server\data` and `server\data-otservbr-global`, its baseline
   kept, would show the next one.
+
+## Added 2026-10-21 by the cloud steward for T2
+
+Three checks proposed by the cloud T2 round (`deploy/reviews/cloud/t2-verdicts-r1.md`; the tracker's Phase 6 row
+"Findings (cloud T2, 2026-10-21)" (14)-(16)); each one a lesson's prevention that is only "proposed" until it blocks:
+
+- **(14) L96: a value written by SQL beside a grant left in memory.** A function in `data/libs/systems` or
+  `data/scripts` that writes a value table with `db.query` (`INSERT`/`UPDATE`; Moon Marks, a reset's guard) and gives
+  something in memory (`addItem`, `addItemStoreInboxEx`, `addMount`, `addOutfit`, `addOutfitAddon`, `addExperience`,
+  `addPreyCards`) with no `:save()` after it, or whose `db.query` answer is never read: a warning with file:line.
+  Seen in Moon Hunts (da259c22), the hirelings (9e311ba5) and the boosted boss's reset (9a626b0e). Test it on their
+  files before the fixes (1ce50bcf).
+- **(15) L14 seen again: a hot-path read of a key that can stay missing.** Canary keeps no "missing" (`KVStore::get`), so
+  each read of a key never set is a query. Flag a `kv():get`/`scoped(...):get` of a key read on a hot path (a global
+  event's `onThink`, a `playerOnThink` callback, the keys the engine reads: `daily-reward.streak`,
+  `monk-basic-atk-bonus`, ...) when no code path writes it before it is read (the cloud's Improvements 1). Test it on
+  a39093e9's four files before the fix.
+- **(16) L70 seen again: `pitfall-login-unguarded` and methods of ours.** The quest audit's check cannot see a method
+  call on `player` whose method our files define (cloud T2-08: `player:loadTrackedMissions` builds text from our Quest
+  Log catalog): count a method defined in `data/libs/functions` or `data/libs/systems` files we changed.

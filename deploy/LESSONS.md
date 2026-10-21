@@ -138,6 +138,7 @@ Template:
 | L93 | 2026-10-16 | Lua, items, time, process | Two findings listed their cases from a read: the Lua copies of the daily-save time named two functions, the sweep found a third (the anti-bot's day); the worn items handed out named six, the sweep of every creature against items.xml and every script found five more (the death ring at two creatures, the sword ring, the ring of healing, the music box's soft boots) | Fix by the class, not the list: a check over the whole class (`lf_active_items` in the gate: every creature's loot against every timed worn form); the date arithmetic: `lf_daily_clock` (the gate) and a pattern check proposed to the checks chat | Closed for the worn forms (9549683b, a check that blocks); the date arithmetic's pattern check proposed |
 | L94 | 2026-10-16 | Tests, NPCs | A test placed its bot by one NPC that walks and needed two others to hear it: hours into the NPC regression the King had walked off and his guards could not hear the bot (finding (97)); chat G's window test walked a fixed 5 squares off an NPC that walks too | A test that needs NPCs to hear the bot places it within 3 squares of every one of them, measured from where they stand at that moment (or holds them with `setMasterPos` and puts them back); a walk out of reach walks until it is out (`QUALITY-STANDARDS.md` 3.3) | Closed (59206696, `pp1_royal_guards`; a rule, by hand: no check blocks it) |
 | L95 | 2026-10-16 | Process, records | An edits file for `git-stage-rows.php` built from a PowerShell array had a "pair" of four strings (the comma binds before the +); the tool took the first two as [old, new] and replaced a heading of PATCHES.md with a line break, staged and in the working file, exit 0; only an unrelated gate failure stopped the commit | `git-stage-rows.php` refuses an edit that is not two strings [old, new], nothing written (`tools_git_stage_rows`); edits files built in PHP (`json_encode`); a shared record's staged change checked with `git diff --cached --numstat` before the commit | Closed (chat G's records commit, 2026-10-17; a check that blocks: the tool refuses, its test in `tools-suite.ps1`) |
+| L96 | 2026-10-21 | Lua, money, saves | Three more systems of ours split a value written by SQL from what it pays for or guards (Moon Hunts' goods, a hireling's lamp, the boosted boss's daily reset), after L05's fixes of the house rent and the Store; the fixes' reviews then found writes whose answer was ignored | `QUALITY-STANDARDS.md` 2.1's new rule; a gate check proposed (the checks chat); tests in `systems-suite.ps1` | Closed (da259c22, 9e311ba5, 9a626b0e); the check proposed |
 
 ## The lessons
 
@@ -222,6 +223,8 @@ Template:
   server save wrote a failed save's keys (engine chat K's finding (1); m10, 4b1f0ae5, which also drops them when the
   player is loaded again), and a save went on in autocommit after a lost connection (engine chat J's (46); m12, 7f5dad62).
   Both have crash or cut-connection tests in `em_kv_held.ps1`.
+- **Seen again (2026-10-21, the cloud T2 round):** three more systems of ours (Moon Hunts, hirelings, the boosted
+  boss's reset): lesson L96, which strengthens the rule (the first write's answer is read).
 
 ### L06: Tests changed the shared server (2026-10-06, tests)
 
@@ -460,6 +463,12 @@ Template:
 - **Fixed:** open, Phase 6 row "Findings (quality review 2026-10-06)" (4).
 - **Fixed (2026-10-15, the quality backlog chat):** 75ef21a4: one `WHERE id IN (...)` read of the online accounts a tick, nothing else between ticks; `deploy/tests/qb_vip_sync.php` counts the queries (50 accounts: 1; the old files 50) in a cold start and in the steady state. Its first version passed the cold-start count and missed the steady state (L85).
 - **Prevention:** the hot-path rule; query-count tests with stand-ins (`QUALITY-STANDARDS.md` 3.2).
+- **Seen again (2026-10-21, the cloud T2 round, T2-01):** a key never set is a query at every read (Canary's
+  `KVStore::get` keeps no "missing"): the daily reward streak (read by the engine every second per fed player), the Store
+  inbox allowance (every 2 s), the VIP flag (every minute), a monk's attack bonus (every basic attack). Fixed a39093e9
+  (each written once with its default; `cloud_t2_kv_misses`). Strengthened: `QUALITY-STANDARDS.md` 2.2 (a hot-path read of
+  a key that can stay missing writes its default once); a check proposed (the checks chat); the engine-wide fix is
+  engine chat N's (the owner, 2026-10-20).
 
 ### L15: A test's made-up day pruned real rows (2026-09-30, tests and data)
 
@@ -1529,6 +1538,9 @@ Template:
   Bubble) schedule their kick-out in `onReset`, which `Encounter:reset()` cancels at once (`enterStage` ->
   `cancelEvents`, by reading: finding (119)); the Soul War raids and the Soulpit not checked for this class. The
   Spectators library's box (`setCheckPosition`) is used by these four scripts only (both datapacks searched).
+- **Seen again (2026-10-21, the cloud T2 round):** The Rookie Guard's Kraknaknork timer moved its player wherever they
+  were, a rookie who had died there from the temple into the orc fortress (T2-07, fixed 743922c9: only a player still in
+  the room); Dangerous Depths' "close the way" timer has no token (T2-13, quest lane 1's P0-H3).
 
 ### L55: Website suites went stale unseen (2026-10-07, tests, website)
 
@@ -1713,6 +1725,9 @@ Template:
   folder `server/data-otservbr-global` found the 70.
 - **Seen again (quest lane 1, P0-G2 part B, 2026-10-08):** the finished tea's check used `Item:getContainer()` on an
   item that is no container; `rs9_dream` caught it before the commit (cf34d093).
+- **Seen again (2026-10-21, the cloud T2 round, T2-05):** `creature:getOutfit()` is the outfit shown now (a disguise
+  while one is on) and `setOutfit()` writes the saved default: the guild leader's `!outfit` saved a member's illusion
+  for good. Fixed 73024c65 (`cloud_t2_guild_outfit`).
 
 ### L62: A shared test helper's safety timer was shorter than a test that used it (2026-10-08, tests)
 
@@ -1982,6 +1997,10 @@ Template:
   235 checks, mutations caught). Strengthened: `pitfall-login-unguarded` checks every script folder, the logout events,
   indexes, global calls, the `x.onLogin = function` form and a call right after `Lib and`; QUALITY-STANDARDS 2.2.
   Still not seen by the check: methods our libraries add to Canary's classes (recorded).
+- **Seen again (2026-10-21, the cloud T2 round, T2-08):** `player:loadTrackedMissions(false)` ran bare in
+  `login.lua`: a helper of `data/libs/functions` that builds text from our Quest Log catalog is not "Canary's own".
+  Fixed 92862c98 (`cloud_t2_login_tracker`). The check's blind spot above: proposed to the checks chat (the cloud T2
+  row's (16)).
 
 ### L71: A fix was judged by three clean runs of a symptom that came once in five (2026-10-14, engine, tests)
 
@@ -2565,3 +2584,33 @@ Template:
 - **Sweep:** no script in the repository builds this tool's input (`git-stage-rows` is named only by the tool, its test
   and `tools-suite.ps1`); chats write edits files by hand or in their scratch folders, and the tool's refusal now
   covers all of them.
+
+### L96: Three more systems split a value written by SQL from what it pays for or guards (2026-10-21, Lua, money, saves)
+
+- **What happened:** the cloud T2 round (`deploy/reviews/cloud/t2-verdicts-r1.md`) found L05's class in three systems
+  of ours after its fixes of the house rent (04cdba1e) and the Store ((187), ed43cd55): Moon Hunts wrote the Marks at
+  once while the mount, outfit, wildcards or backpack (and a claim's experience) waited for the player's save
+  (T2-02); a hireling's row was written only at a clean shutdown while its lamp moved with the owner's save (T2-03);
+  the boosted boss's once-a-day cooldown reset was guarded by a global key that reaches the database only at the
+  hourly save (T2-04). A crash in between lost the goods or the hireling, or reset the boss twice the same day. The
+  adversarial reviews of the fixes then found the second half of the class: the value's own write could fail with its
+  answer ignored (a refused Marks write never written again, now with the goods saved at once; a refused cooldown
+  reset recorded as done, now for good), and the shutdown runs `SaveHirelings` before it saves the players.
+- **Why it got through:** each fix's sweep stayed in its own system (the house rent's keys, the Store's purchases); no
+  sweep looked at every place a value goes to the database at once beside a grant held in memory. The rule said "change
+  together" but not "check the answer of the write that comes first", and nobody had read which stop step runs first.
+- **Fixed:** da259c22 (the player saved after the grants; a refused Marks write retried by the flush, the state kept
+  until then), 9e311ba5 (the row written when placed; inactive only after the owner's save and with the lamp in the
+  inbox), 9a626b0e (the guard in `global_storage` by SQL; a refused reset not recorded). Tests:
+  `cloud_t2_moon_hunts_save`, `cloud_t2_hireling_row`, `cloud_t2_boosts_crash` in `systems-suite.ps1`'s stand-alone
+  list (the gate runs them).
+- **Prevention:** `QUALITY-STANDARDS.md` 2.1, a new rule: a value written by SQL comes before the save that grants
+  what it pays for, and its answer is read (a refused write is retried or the grant refused, never left). A gate
+  check is **proposed** (the checks chat, the tracker's cloud T2 row (14)): a `db.query` write and an in-memory grant in
+  one function with no `:save()` after, or a write whose answer is never read. Memory `canary-engine-pitfalls`: the
+  shutdown's order and what an online player's `save()` answers.
+- **Sweep:** every `db.query` write in `data/libs/systems` (36 in 9 files) and the Marks' and coins' writers in both
+  datapacks: Founder packs write the account's part in one statement and give each character's mounts and outfits again
+  at a login when its key is missing (self-healing); the Store since ed43cd55; the daily reward's history row is the
+  Lua fixes chat 2's (its part A (3)); the Almanac's last reading (paused, D102) writes 25 Marks before its stage
+  (recorded for the owner: the row's (21)). No other case.

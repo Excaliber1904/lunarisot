@@ -16,5 +16,5 @@ ends "(Cloud T<n>-NN)", and its body carries `Cloud-Finding:` and `Cloud-Commit:
 
 | Track | What | Branch and base | Cloud done | Checked | Brought in | Handed over | Notes |
 |---|---|---|---|---|---|---|---|
-| T2 | Our Lua datapack | `claude/happy-goldberg-dop4pi`, base 1ce50bcf | 2026-10-18 (2c166676; 18 findings, 10 fixed on the branch) | being checked (from 2026-10-20) | | | |
+| T2 | Our Lua datapack | `claude/happy-goldberg-dop4pi`, base 1ce50bcf | 2026-10-18 (2c166676; 18 findings, 10 fixed on the branch) | 2026-10-21: all 18 confirmed, ratings as the cloud's (`t2-verdicts-r1.md`); T2-02, T2-03, T2-04 changed after two adversarial reviews each | T2-01 a39093e9, T2-02 da259c22, T2-03 9e311ba5, T2-04 9a626b0e, T2-05 73024c65, T2-06 bbbd3038, T2-07 743922c9, T2-08 92862c98, T2-09 b64fd72c, T2-10 ff298cc3 | T2-11 to T2-18 and the reviews' leftovers: the tracker's Phase 6 row "Findings (cloud T2, 2026-10-21)", with owners | The owner's answers of 2026-10-20 (T2-11, T2-06, T2-01's question 3) recorded |
 | T4 | The website's other pages | `claude/cool-ptolemy-r528x9`, base 1ce50bcf | 2026-10-17 (504294a1) | being checked | | | |

@@ -112,3 +112,56 @@ mark it where it stands (`CLAUDE.md` section 2):
 - `Findings (P0-B The Way of the Monk, quest lane 2, 2026-10-06)` (54): 257 Blue Valley objects have no name (low).
 - `Findings (P0-G Roshamuul repair, quest lane 1, 2026-10-07/08)` (108): items scripts make with no decay: calls with an id in a variable (Medium).
 - `Findings (P0-F Kilmaresh + Grave Danger, quest lane 2, 2026-10-08 to 2026-10-14)` (136): junk can cover a small boat's middle parts (typed `teleport`) (Low).
+
+## Added 2026-10-21 by the cloud steward for T2
+
+From the cloud T2 session's findings (`deploy/reviews/cloud/t2-verdicts-r1.md`) and the steward's adversarial reviews;
+the tracker's Phase 6 row "Findings (cloud T2, 2026-10-21)" numbers them. Check each against today's code first, fix it
+with a test that fails on the old code (`deploy/tests/cloud_t2_*.lua` show the stand-ins), or record why not:
+
+- **(1) The owner's decision (2026-10-20): a house passed to another character keeps its paid-until date** (cloud T2-11).
+  `tibiaot_house_upkeep.lua` 195-197 (`upkeepHouse`: any new owner gets `now + period`, so two characters passing a house
+  back and forth never pay rent). Only an auction or a first run starts a paid period: a house whose rent row still
+  exists (it was never freed: `removeState` runs when a house is freed) keeps `paid_until` and its warnings with the
+  new owner. Extend `qb_house_rent.php`; players see nothing new.
+- **(2) The owner's decision (2026-10-20): `!transfer` gets a 2-second cooldown**, the words "You can transfer gold
+  again in a moment." (`data/scripts/talkactions/player/bank.lua`; not the bank NPCs). Cloud T2-06's rest: each
+  transfer of gold to an offline character still loads and saves that character.
+- **(3) `Player.transferMoneyTo` reads a missing answer as success** (`data/libs/functions/player.lua` 109; the Lua fixes
+  chat 2 had uncommitted lines in that file on 2026-10-21: after its commit): when the receiver cannot be loaded (its
+  vocation or group gone), `Bank.transfer` logs a Lua error and pushes nothing, so the amount argument is read as its
+  answer: "You have transferred N gold coins" and an `Economy.logTransfer` row, no gold moved. Check the answer is
+  `true`. (The engine's binding pushing `false` is engine chat N's.) Low.
+- **(4) Two economy snapshots can interleave their writes** (cloud T2-12): `economy.lua` clears `running` when the reads
+  end (572-573), before the async write chain (512-526) has landed; clear it in the last write's callback and on a
+  failed write. Admin data only. Low.
+- **(5) Killing in the Name of...: the boss chance is spent before an unchecked teleport** (cloud T2-15):
+  `killing_in_the_name_of/movements_boss.lua` 471-472: teleport first, check its answer, then the storage (as
+  `kilmaresh.lua`'s `sendTo`). Low.
+- **(6) The New Frontier's arena lever and a creature that is no player** (cloud T2-16): `the_new_frontier/action_arena.lua`
+  72-78, 91-96: `getStorageValue` is registered for Player only, so a summon or a monster on a lever square is a Lua
+  error; check `creature:isPlayer()`. Low.
+- **(7) The Queen of the Banshees' first seal: `stopEvent` is given a function** (cloud T2-17, upstream):
+  `the_queen_of_the_banshees/action-1-first_seal_lever.lua` 27, 32: keep the event id per wall and stop that. Low.
+- **(8) `!livestream` writes at every say** (cloud T2-18): `livestream_system.lua` 118-140, 201-304: skip the upsert
+  when nothing changed (no new words); a cooldown is player-visible: ask the owner first. Low.
+- **(9) A spare hireling lamp after a crash places a second NPC** (the steward's reviews of cloud T2-03): upstream's
+  `data/scripts/actions/items/hireling_lamp.lua` (not an override) does not refuse a lamp whose hireling stands; after a
+  crash a lamp and an active row can both exist, and the spare lamp places a second NPC (the first one orphaned until a
+  restart; nothing of value: the lamp cannot be moved or traded). Remove the old NPC in `Hireling:spawn`, or refuse
+  and remove the spare lamp (an override then: a PATCHES row). Low.
+- **(10) Moon Hunts: a purchase whose Marks write the database refuses still gives the goods** (the steward's review of
+  T2-02, da259c22): the next flush writes the Marks again, so only a crash inside that minute keeps both. Refusing the
+  purchase needs words players see: ask the owner. And pin `toggleSaveAsync = false` in `deploy/config-settings.lua`
+  with a comment: `MH.buy`, `MH.claim`, the Store (ed43cd55) and `SaveHirelings` rely on a synchronous save that
+  answers. Low.
+- **(11) The daily boosts' "kept" path can keep a pair a second day** (the steward's review of T2-04, older):
+  `daily_boosts.lua` `prepareStart` 207-217 re-dates the last save's pair with today's day of the month; a start that
+  then misses the next server save finds the rows "dated today" and keeps that pair another day (against D97's "a
+  missed save picks again"). Take "today" only when `planned`'s day is the server day. Low.
+- **(12) The house upkeep's notice read at every login** (cloud's Improvements 3): `tibiaot_house_upkeep.lua` 322-331
+  reads a key that is missing for nearly everyone: one `kv_store` query per login. Write `false` once, as cloud T2-01
+  did for four hot keys (a39093e9). Low.
+- **(13) The Rookie Guard: a rookie who logs out in Kraknaknork's room passes the treasure teleport without a kill**
+  (cloud T2-07's rest): `mission12_into_fortress.lua` 614-641 checks only that no Kraknaknork stands in the room; a
+  kill flag set by `KraknaknorkDeath` would close it. Check TibiaWiki's mission 12 first. Low.

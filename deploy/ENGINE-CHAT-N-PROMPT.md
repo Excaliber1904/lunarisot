@@ -267,3 +267,19 @@ are done (the owner, 2026-10-16).
   Character Name" is dropped. The Lua side is safe since 1d6e3441 (`Player:onReportRuleViolation` takes only a name of
   letters and spaces). Ask the owner: read 0xF2 (a small diff) and let the Lua side send the report to
   `lunaris_player_reports` (the `!report` list), or leave it off (the Server Rules point to `!report`).
+
+## Added 2026-10-21 by the cloud steward for T2
+
+From the cloud T2 round (`deploy/reviews/cloud/t2-verdicts-r1.md`; the tracker's Phase 6 row "Findings (cloud T2,
+2026-10-21)" (17), (18)):
+
+- **(17) A cached "absent" in `KVStore::get`** (the owner's choice, 2026-10-20; engine chat M's (2), struck for the
+  potion only). `src/kv/kv.cpp` keeps only a value it found, so every read of a key never set is a synchronous `SELECT`
+  on the game thread. Cloud T2-01 (a39093e9) seeded the four keys of ours read on hot paths (the daily reward streak,
+  read every second per fed player by `ConditionRegeneration::executeCondition`; the Store inbox allowance; the VIP flag;
+  the monk's attack bonus), but no script can seed every key the engine reads (the Bosstiary's `boss.cooldown.<race>`,
+  `protocolgame.cpp` 10231). Its care points: k04's removals, j02's evictions, m10's changed keys, a key another
+  thread sets meanwhile (j02). Medium (cost at launch scale).
+- **(18) `Bank.transfer` pushes nothing for a receiver that cannot be loaded** (`bank_functions.cpp` 89-93: a Lua script
+  error logged, no value pushed): push `false`. The Lua side (`Player.transferMoneyTo` checking the answer) is the
+  third quality backlog chat's (3). Low.
