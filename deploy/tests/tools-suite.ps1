@@ -183,6 +183,8 @@ $tests = @(
 	# the Downloads page hashes a new client file once, however many visitors open it at once (two PHP processes;
 	# T4-13)
 	'deploy\tests\cloud_t4_downloads_hash.php'
+	# /outfit and /suggest-name answer only the addresses nginx's limits count (install.sh's own keys; T4-14)
+	'deploy\tests\cloud_t4_endpoint_limits.php'
 )
 # the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
 # (the owner, 2026-10-20; its DLL is in tools\php\ext)
