@@ -365,7 +365,11 @@ $themeMenu = Menu::select(['name'])
 // LunarisOT (the quality backlog chat, 2026-10-15; the website wording review's (2), N-2): pages LunarisOT does not
 // offer (hidden from the menu, D-W) answer "Page Not Found" too, by their address and their old ?subtopic= links
 $lunarisPagesOff = '#^(forum|gallery)(/|$)#';
-if (!$found || $themeMenu->count() >= 1 || preg_match($lunarisPagesOff, (string)$page)) {
+// (the website stability 2 chat, 2026-10-21; cloud T4's improvement 4: and by the file the address resolved to, so
+// `//gallery/1`, `/Gallery` and `?subtopic=/forum` are refused too; the address alone let them through)
+$lunarisFilesOff = '#/pages/(forum|gallery)(\.php$|/)#i';
+if (!$found || $themeMenu->count() >= 1 || preg_match($lunarisPagesOff, (string)$page)
+	|| preg_match($lunarisFilesOff, preg_replace('#[\\\\/]+#', '/', (string)($file ?? '')))) {
 	$page = '404';
 	$file = SYSTEM . 'pages/404.php';
 }
