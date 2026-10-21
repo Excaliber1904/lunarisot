@@ -163,6 +163,8 @@ $tests = @(
 	'deploy\tests\cloud_t4_server_day.php'
 	# a highscores rebuild that fails keeps the last snapshot and waits its 10 minutes, never a blank page (T4-05)
 	'deploy\tests\cloud_t4_highscores_failure.php'
+	# the public Bans list answers any page number: "1.01" or a huge one made a float OFFSET, a blank 500 (T4-06)
+	'deploy\tests\cloud_t4_bans_page.php'
 )
 # the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
 # (the owner, 2026-10-20; its DLL is in tools\php\ext)
