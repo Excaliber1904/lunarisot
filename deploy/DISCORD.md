@@ -541,6 +541,10 @@ A custom address (discord.gg/lunarisot) needs Boost Level 3: later.
 - It reads the website's database settings (website/config.local.php) and only reads game tables.
 - It writes two tables of its own, made by itself: `lunaris_discord_sent` (one row per thing posted, written
   before the call, so nothing posts twice) and `lunaris_discord_state` (cursors, the online message, pauses).
+  *Correction (the website stability 2 chat, 2026-10-21; cloud T4's improvement 10): "nothing posts twice" holds once
+  Discord has answered. A call that gets no answer (the 10 s timeout, `Discord.php`'s RETRY; a crash in between) is
+  tried again in a later run, so a post Discord took without its answer arriving shows twice: delivery is at least
+  once, never lost. Discord's webhooks have no key that would let a retry be recognised.*
 - One run at a time (a database lock); a run stops starting calls after 40 seconds.
 - Sending: `/api/v10/` addresses, `?wait=true`, `allowed_mentions` on every post and edit, 2 s between calls to one
   webhook, small caps per run, Discord's waits respected, 404/401/403 switch a webhook off until its address changes,

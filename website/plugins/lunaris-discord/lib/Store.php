@@ -1,7 +1,10 @@
 <?php
 /**
  * The bridge's database side. It reads the game's and the website's tables and writes only its own two:
- * `lunaris_discord_sent` (the ledger: one row per thing posted, claimed BEFORE the call, so nothing posts twice) and
+ * `lunaris_discord_sent` (the ledger: one row per thing posted, claimed BEFORE the call, so nothing posts twice once
+ * Discord has answered; LunarisOT, the website stability 2 chat, 2026-10-21, cloud T4's improvement 10: a call with no
+ * answer (a 10 s timeout, a crash in between) is tried again in a later run, so a post Discord took without its answer
+ * arriving shows twice: at least once, never lost) and
  * `lunaris_discord_state` (cursors, the online-count message, back-offs, disabled webhooks). One run at a time:
  * GET_LOCK('lunaris_discord_bridge'). With --dry-run nothing is written (missing tables read as empty).
  */
