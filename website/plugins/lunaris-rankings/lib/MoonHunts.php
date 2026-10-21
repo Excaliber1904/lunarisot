@@ -84,7 +84,8 @@ final class MoonHunts
 	/** The characters with the most Marks earned (staff not listed), the older character first on a tie. */
 	public static function top(int $limit = 10): array
 	{
-		$stmt = self::db()->prepare('SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, h.`earned`, h.`finished` FROM `lunaris_hunts_players` h JOIN `players` p ON p.`id` = h.`player_id` WHERE p.`group_id` < 4 AND h.`earned` > 0 ORDER BY h.`earned` DESC, p.`id` ASC LIMIT ' . max(1, $limit));
+		// (LunarisOT, the website stability 2 chat, 2026-10-21: staff accounts left out too, as the highscores, S-02)
+		$stmt = self::db()->prepare('SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, h.`earned`, h.`finished` FROM `lunaris_hunts_players` h JOIN `players` p ON p.`id` = h.`player_id` WHERE p.`group_id` < 4 AND p.`account_id` IN (SELECT `id` FROM `accounts` WHERE `type` < 4) AND h.`earned` > 0 ORDER BY h.`earned` DESC, p.`id` ASC LIMIT ' . max(1, $limit));
 		$stmt->execute();
 		return $stmt->fetchAll(\PDO::FETCH_ASSOC);
 	}

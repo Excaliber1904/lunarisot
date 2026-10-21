@@ -195,6 +195,8 @@ $tests = @(
 	# a guild nick is never longer than Canary's column (guild_membership.nick, read from server/schema.sql): the
 	# Validator and the theme's form (the website stability 2 chat, 2026-10-21; S-03)
 	'deploy\tests\ws2_guild_nick.php'
+	# the rankings leave out staff characters and every character on a staff account (Highscores, Moon Hunts' top; S-02)
+	'deploy\tests\ws2_rankings_staff.php'
 )
 # the cloud T4 and website stability 2 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves
 # off: loaded for them only (the owner, 2026-10-20, D119; its DLL is in tools\php\ext)

@@ -132,7 +132,11 @@ final class Highscores
 	{
 		$pdo = self::db();
 		$staff = self::STAFF_GROUP;
-		$base = "FROM `players` p WHERE p.`group_id` < $staff";
+		// LunarisOT (the website stability 2 chat, 2026-10-21; cloud T4's question 4): staff characters and every character on
+		// a staff account (type 4+), as tibiaot_public_player_sql() says the highscores do and the page's "Not Listed: Staff
+		// characters" tells players; the lists left out staff groups only
+		$public = "p.`group_id` < $staff AND p.`account_id` IN (SELECT `id` FROM `accounts` WHERE `type` < $staff)";
+		$base = "FROM `players` p WHERE $public";
 		$skills = ['fist' => 'skill_fist', 'club' => 'skill_club', 'sword' => 'skill_sword', 'axe' => 'skill_axe', 'distance' => 'skill_dist', 'shielding' => 'skill_shielding', 'fishing' => 'skill_fishing'];
 		if ($list === 'experience') {
 			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, p.`experience` AS `v`, 0 AS `t` $base";
@@ -143,31 +147,31 @@ final class Highscores
 			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, p.`$column` AS `v`, p.`{$column}_tries` AS `t` $base";
 		} elseif ($list === 'moonmarks') {
 			// Moon Hunts (the game's data/libs/systems/moon_hunts.lua): Marks earned for life
-			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, h.`earned` AS `v`, 0 AS `t` FROM `players` p JOIN `lunaris_hunts_players` h ON h.`player_id` = p.`id` WHERE p.`group_id` < $staff AND h.`earned` > 0";
+			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, h.`earned` AS `v`, 0 AS `t` FROM `players` p JOIN `lunaris_hunts_players` h ON h.`player_id` = p.`id` WHERE $public AND h.`earned` > 0";
 		} elseif ($list === 'bosses') {
 			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, p.`boss_points` AS `v`, 0 AS `t` $base AND p.`boss_points` > 0";
 		} elseif ($list === 'charms') {
-			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, c.`max_charm_points` AS `v`, 0 AS `t` FROM `players` p JOIN `player_charms` c ON c.`player_id` = p.`id` WHERE p.`group_id` < $staff AND c.`max_charm_points` > 0";
+			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, c.`max_charm_points` AS `v`, 0 AS `t` FROM `players` p JOIN `player_charms` c ON c.`player_id` = p.`id` WHERE $public AND c.`max_charm_points` > 0";
 		} elseif ($list === 'grizzly') {
-			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, s.`value` AS `v`, 0 AS `t` FROM `players` p JOIN `player_storage` s ON s.`player_id` = p.`id` AND s.`key` = " . self::GRIZZLY_STORAGE . " WHERE p.`group_id` < $staff AND s.`value` > 0";
+			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, s.`value` AS `v`, 0 AS `t` FROM `players` p JOIN `player_storage` s ON s.`player_id` = p.`id` AND s.`key` = " . self::GRIZZLY_STORAGE . " WHERE $public AND s.`value` > 0";
 		} elseif ($list === 'bestiary') {
 			// the storage range is read per character through the primary key (player_id, key)
 			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, COUNT(*) AS `v`, 0 AS `t` FROM `players` p
 				JOIN `player_storage` s ON s.`player_id` = p.`id` AND s.`key` BETWEEN " . (self::BESTIARY_STORAGE + 1) . " AND " . (self::BESTIARY_STORAGE + 65535) . "
 				JOIN `lunaris_monster_races` r ON r.`race_id` = s.`key` - " . self::BESTIARY_STORAGE . " AND r.`boss_class` = '' AND r.`bestiary_class` <> '' AND r.`to_kill` > 0 AND s.`value` >= r.`to_kill`
-				WHERE p.`group_id` < $staff GROUP BY p.`id`, p.`name`, p.`level`, p.`vocation`";
+				WHERE $public GROUP BY p.`id`, p.`name`, p.`level`, p.`vocation`";
 		} elseif ($list === 'today' || $list === 'week') {
 			$today = self::serverDay($now);
 			$from = $list === 'today' ? $today : date('Y-m-d', strtotime($today . ' 12:00') - 6 * 86400);
-			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, SUM(a.`experience`) AS `v`, 0 AS `t` FROM `players` p JOIN `lunaris_activity` a ON a.`player_id` = p.`id` AND a.`day` BETWEEN '$from' AND '$today' WHERE p.`group_id` < $staff GROUP BY p.`id`, p.`name`, p.`level`, p.`vocation` HAVING `v` > 0";
+			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, SUM(a.`experience`) AS `v`, 0 AS `t` FROM `players` p JOIN `lunaris_activity` a ON a.`player_id` = p.`id` AND a.`day` BETWEEN '$from' AND '$today' WHERE $public GROUP BY p.`id`, p.`name`, p.`level`, p.`vocation` HAVING `v` > 0";
 		} elseif ($list === 'loyalty') {
 			// LunarisOT's loyalty (D78) as the game counts it (server/data/libs/systems/loyalty.lua, Loyalty.compute): 1
 			// point for every 30 whole days since the account was created, plus 1 for every 30 days of VIP bought
 			// (accounts.vip_days_bought, which the game adds at its start); accounts without a point are not listed
-			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, FLOOR(FLOOR(($now - a.`creation`) / 86400) / 30) + FLOOR(a.`vip_days_bought` / 30) AS `v`, 0 AS `t` FROM `players` p JOIN `accounts` a ON a.`id` = p.`account_id` WHERE p.`group_id` < $staff AND a.`creation` > 0 AND a.`creation` <= $now HAVING `v` > 0";
+			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, FLOOR(FLOOR(($now - a.`creation`) / 86400) / 30) + FLOOR(a.`vip_days_bought` / 30) AS `v`, 0 AS `t` FROM `players` p JOIN `accounts` a ON a.`id` = p.`account_id` WHERE $public AND a.`creation` > 0 AND a.`creation` <= $now HAVING `v` > 0";
 		} elseif ($list === 'achievements' || $list === 'hunting') {
 			$key = $list === 'achievements' ? 'achievements.points' : 'walter-jaeger.htp-spent';
-			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, " . ($list === 'hunting' ? 'p.`task_points`' : '0') . " AS `v`, k.`value` AS `kv`, 0 AS `t` FROM `players` p LEFT JOIN `kv_store` k ON k.`key_name` = CONCAT('player.', p.`id`, '.$key') WHERE p.`group_id` < $staff";
+			$sql = "SELECT p.`id`, p.`name`, p.`level`, p.`vocation`, " . ($list === 'hunting' ? 'p.`task_points`' : '0') . " AS `v`, k.`value` AS `kv`, 0 AS `t` FROM `players` p LEFT JOIN `kv_store` k ON k.`key_name` = CONCAT('player.', p.`id`, '.$key') WHERE $public";
 		} else {
 			return [];
 		}

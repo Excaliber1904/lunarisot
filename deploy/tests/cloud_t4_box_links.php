@@ -42,6 +42,9 @@ $db->exec('CREATE TABLE `players` (`id` INTEGER PRIMARY KEY, `name` VARCHAR(255)
 for ($i = 1; $i <= 8; $i++) {
 	$db->exec("INSERT INTO `players` (`id`, `name`, `level`, `vocation`, `experience`, `group_id`, `account_id`) VALUES ($i, 'Knight Number " . chr(64 + $i) . "', " . (100 + $i) . ", 8, " . (1000000 * $i) . ", 1, $i)");
 }
+// (the website stability 2 chat, 2026-10-21: the lists leave out staff accounts, S-02: the accounts table, all players')
+$db->exec('CREATE TABLE `accounts` (`id` INTEGER PRIMARY KEY, `type` INT)');
+$db->exec('INSERT INTO `accounts` (`id`, `type`) VALUES (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1)');
 \LunarisRankings\Highscores::box(5); // builds the snapshot
 $lookups = 0;
 $top = \LunarisRankings\Highscores::box(5);

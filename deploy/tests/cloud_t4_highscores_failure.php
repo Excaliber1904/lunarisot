@@ -33,6 +33,9 @@ $db->exec('CREATE TABLE `players` (`id` INTEGER PRIMARY KEY, `name` VARCHAR(255)
 	`looktype` INT DEFAULT 128, `lookhead` INT DEFAULT 0, `lookbody` INT DEFAULT 0, `looklegs` INT DEFAULT 0, `lookfeet` INT DEFAULT 0, `lookaddons` INT DEFAULT 0)');
 $db->exec("INSERT INTO `players` (`id`, `name`, `level`, `vocation`, `experience`, `group_id`, `account_id`) VALUES
 	(1, 'Aldo', 300, 8, 440000000, 1, 1), (2, 'Bera', 250, 5, 255000000, 1, 2), (3, 'Cyro', 200, 6, 130000000, 1, 3)");
+// (the website stability 2 chat, 2026-10-21: the lists leave out staff accounts, S-02: the accounts table, all players')
+$db->exec('CREATE TABLE `accounts` (`id` INTEGER PRIMARY KEY, `type` INT)');
+$db->exec('INSERT INTO `accounts` VALUES (1, 1), (2, 1), (3, 1)');
 $box = static function (): array {
 	try {
 		return ['top' => array_column(Highscores::box(5), 'name'), 'error' => null];
@@ -47,7 +50,7 @@ cloud_t4_check($r['top'] === ['Aldo', 'Bera', 'Cyro'], 'the Top 5 box from a fir
 
 // 1. the snapshot is due again and the source read fails (MariaDB 2006, the server went away)
 $age();
-$db->failOn = ['/AS `t` FROM `players` p WHERE p\.`group_id` < 4$/' => 2006];
+$db->failOn = ['/p\.`experience` AS `v`, 0 AS `t` FROM `players` p WHERE /' => 2006]; // (the website stability 2 chat: the source's own start, its end has the accounts' rule since S-02)
 $r = $box();
 cloud_t4_check($r['error'] === null && $r['top'] === ['Aldo', 'Bera', 'Cyro'], 'a failed source read keeps the last snapshot (box: ' . ($r['error'] ?? implode(', ', $r['top']) ?: 'empty') . ')');
 cloud_t4_check(Highscores::count('experience', null) === 3, 'the list still has its 3 characters (' . Highscores::count('experience', null) . ')');
