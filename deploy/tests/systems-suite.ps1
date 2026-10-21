@@ -152,7 +152,10 @@ $scripts = @(
 	# (they stop and start server 2: the daily boosts' pick and a missed save, three starts; the event calendar's keys on
 	# a copy of server 2's json folder, two starts)
 	@{ Name = 'p3_daily_boosts'; Done = 5 },
-	@{ Name = 'p3_events_active'; Done = 1 }
+	@{ Name = 'p3_events_active'; Done = 1 },
+	# (the cloud steward for T2, 2026-10-21: cloud T2-04's crash test, two kills of server 2 and no bot: the boosted boss's daily
+	# reset is not run again after a crash in its first hour; deploy/reviews/cloud/t2-verdicts-r1.md)
+	@{ Name = 'cloud_t2_boosts_crash_server'; Done = 0 }
 )
 # Needing no running server: a .php check (exit 0 and VERDICT PASS) or a .ps1 script on a throwaway copy (the same)
 $standalone = @(
