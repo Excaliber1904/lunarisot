@@ -345,6 +345,10 @@ local UPSERT_PROGRESS = "INSERT INTO `lunaris_hunts_progress` (`player_id`, `hun
 function MH.flush(guid, sync)
 	local rows, owners = {}, {}
 	local function collect(id, s)
+		-- LunarisOT (cloud T2-02, the steward's review): Marks the database refused are written again (MH.savePlayer)
+		if s.marksUnsaved then
+			MH.savePlayer(id)
+		end
 		for huntId in pairs(s.dirty) do
 			local e = s.hunts[huntId]
 			if e then
@@ -389,8 +393,17 @@ function MH.savePlayer(guid)
 	if not s then
 		return
 	end
-	db.query(string.format("INSERT INTO `lunaris_hunts_players` (`player_id`, `marks`, `earned`, `spent`, `finished`, `first_clears`, `wildcard_week`, `wildcards_bought`, `updated_at`) VALUES (%d, %d, %d, %d, %d, %d, %d, %d, %d) ON DUPLICATE KEY UPDATE `marks` = VALUES(`marks`), `earned` = VALUES(`earned`), `spent` = VALUES(`spent`), `finished` = VALUES(`finished`), `first_clears` = VALUES(`first_clears`), `wildcard_week` = VALUES(`wildcard_week`), `wildcards_bought` = VALUES(`wildcards_bought`), `updated_at` = VALUES(`updated_at`)",
-		guid, s.marks, s.earned, s.spent, s.finished, s.firsts, s.wildcardWeek, s.wildcardsBought, os.time()))
+	-- LunarisOT (cloud T2-02, the steward's review): a write the database refused is kept for the next flush (the
+	-- minute's MH.tick, the logout; the state stays in memory until then). What the Marks paid for is saved with the
+	-- player at once (MH.buy), so Marks left unwritten would come back at the next login with the goods kept.
+	if db.query(string.format("INSERT INTO `lunaris_hunts_players` (`player_id`, `marks`, `earned`, `spent`, `finished`, `first_clears`, `wildcard_week`, `wildcards_bought`, `updated_at`) VALUES (%d, %d, %d, %d, %d, %d, %d, %d, %d) ON DUPLICATE KEY UPDATE `marks` = VALUES(`marks`), `earned` = VALUES(`earned`), `spent` = VALUES(`spent`), `finished` = VALUES(`finished`), `first_clears` = VALUES(`first_clears`), `wildcard_week` = VALUES(`wildcard_week`), `wildcards_bought` = VALUES(`wildcards_bought`), `updated_at` = VALUES(`updated_at`)",
+		guid, s.marks, s.earned, s.spent, s.finished, s.firsts, s.wildcardWeek, s.wildcardsBought, os.time())) then
+		s.marksUnsaved = nil
+		return true
+	end
+	s.marksUnsaved = true
+	logger.error("[MoonHunts] the Moon Marks of player {} were not saved; the next flush writes them again", guid)
+	return false
 end
 
 function MH.log(guid, kind, subject, marks, experience)
@@ -636,6 +649,10 @@ function MH.claim(player, huntId)
 	if experience > 0 then
 		player:addExperience(experience, true)
 	end
+	-- LunarisOT (cloud T2-02): the Marks and the hunt's reset are in the database now, the experience only in memory
+	-- until the player's next save (a crash before it lost the claim's experience for good): saved now, as the Store does
+	-- (each claim of MH.claimAll too: at most one save per slot, and a claim that fails later saves the ones before it)
+	player:save()
 	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 	MH.syncQuestLog(player)
 
@@ -855,6 +872,10 @@ function MH.buy(player, offerId)
 	s.spent = s.spent + offer.price
 	MH.savePlayer(guid)
 	MH.log(guid, "buy", offer.id, -offer.price, 0)
+	-- LunarisOT (cloud T2-02): the Marks left the database at once, while what they bought (the mount, the outfit, the
+	-- wildcards, the backpack in the Store inbox) waited in memory for the player's next save: a crash before it lost
+	-- the goods with the Marks gone. Saved now, after the last of them, as the Store does (engine chat M's (187)).
+	player:save()
 	player:getPosition():sendMagicEffect(CONST_ME_GIFT_WRAPS)
 	local where = offer.item and " It is in your Store inbox." or ""
 	return true, string.format("Here is your %s, for %s Moon Marks. You have %s left.%s", offer.name, number(offer.price), number(s.marks), where)
@@ -1078,8 +1099,10 @@ function MH.tick()
 	for _, player in ipairs(Game.getPlayers()) do
 		online[player:getGuid()] = true
 	end
-	for guid in pairs(MH.players) do
-		if not online[guid] then
+	for guid, s in pairs(MH.players) do
+		-- (LunarisOT, cloud T2-02: Marks or hunts the database refused stay until a flush writes them; a claim's reset
+		-- dropped unwritten would let the hunt be claimed again after a relog)
+		if not online[guid] and not s.marksUnsaved and next(s.dirty) == nil then
 			MH.players[guid] = nil
 		end
 	end

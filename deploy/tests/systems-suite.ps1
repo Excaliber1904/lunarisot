@@ -208,6 +208,8 @@ $standalone = @(
 	@{ Name = 'cloud_t2_gold_converter'; File = 'cloud_t2_gold_converter.php' },
 	# (keys our code left missing in the key-value store are kept: no query per read on hot paths; cloud T2-01)
 	@{ Name = 'cloud_t2_kv_misses'; File = 'cloud_t2_kv_misses.php' },
+	# (a Moon Hunts purchase or claim saves the player at once; Marks the database refused are written again; cloud T2-02)
+	@{ Name = 'cloud_t2_moon_hunts_save'; File = 'cloud_t2_moon_hunts_save.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
