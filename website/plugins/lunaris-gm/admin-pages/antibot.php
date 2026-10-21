@@ -35,11 +35,14 @@ $title = 'Anti-Bot';
 	// ------------------------------------------------------------------------------------------------------------ actions
 	if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 		csrfProtect();
-		$note = mb_substr(trim((string)($_POST['note'] ?? '')), 0, 1000);
+		// (LunarisOT, the cloud steward for T4's adversarial review: a field sent as an array is refused, never cast:
+		// flag[]=5 read as flag 1, and an array note or status raised PHP's "Array to string conversion")
+		$text = static fn(string $field): string => is_string($_POST[$field] ?? null) ? $_POST[$field] : '';
+		$note = mb_substr(trim($text('note')), 0, 1000);
 		switch ($_POST['action']) {
 			case 'review':
-				$status = (string)($_POST['status'] ?? '');
-				$flagId = (int)($_POST['flag'] ?? 0);
+				$status = $text('status');
+				$flagId = ctype_digit($text('flag')) ? (int)$text('flag') : 0;
 				$stmt = $db->prepare('SELECT `id`, `level`, `player_id`, `ip_key`, `kind`, `status`, `note`, `reviewed_by`, `reviewed_at` FROM `lunaris_bot_flags` WHERE `id` = ?');
 				$stmt->execute([$flagId]);
 				$flag = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -47,8 +50,43 @@ $title = 'Anti-Bot';
 					$messages[] = ['danger', 'Unknown flag or review.'];
 					break;
 				}
-				$db->prepare('UPDATE `lunaris_bot_flags` SET `status` = ?, `reviewed_by` = ?, `reviewed_at` = ?, `reviewed_level` = `level`, `note` = ? WHERE `id` = ?')
-					->execute([$status, $adminId, $now, $note, $flagId]);
+				// LunarisOT (cloud T4-01): the review counts only for the flag as the GM saw it. The game raises a flag while
+				// the page is open (AntiBot.raise), and a false alarm reopens only above its reviewed level (or after
+				// reopenDays): a "watch" reviewed after it became "review", or a false alarm reopened meanwhile, was closed
+				// unseen. The form sends the level and status it showed (a request with neither: the ones read here, as
+				// before; one of them malformed: refused); the update waits for both, and refuses when the game changed
+				// them meanwhile.
+				$sentLevel = $_POST['level'] ?? null;
+				$sentStatus = $_POST['seen_status'] ?? null;
+				if (($sentLevel !== null || $sentStatus !== null) && !(is_string($sentLevel) && ctype_digit($sentLevel) && is_string($sentStatus) && isset($statusNames[$sentStatus]))) {
+					$messages[] = ['danger', 'Unknown flag or review.'];
+					break;
+				}
+				$seenLevel = $sentLevel !== null ? (int)$sentLevel : (int)$flag['level'];
+				$seenStatus = $sentStatus !== null ? $sentStatus : (string)$flag['status'];
+				$stmt = $db->prepare('UPDATE `lunaris_bot_flags` SET `status` = ?, `reviewed_by` = ?, `reviewed_at` = ?, `reviewed_level` = `level`, `note` = ? WHERE `id` = ? AND `level` = ? AND `status` = ?');
+				$stmt->execute([$status, $adminId, $now, $note, $flagId, $seenLevel, $seenStatus]);
+				if ($stmt->rowCount() === 0) {
+					// no row changed: the flag holds this review already (a double click, or the same review saved again
+					// in one second: MariaDB counts changed rows), or the game or another GM changed it meanwhile. Saved
+					// only when the row holds what this request wrote, so no second history line either.
+					$read = $db->prepare('SELECT `status`, `reviewed_by`, `note` FROM `lunaris_bot_flags` WHERE `id` = ?');
+					$read->execute([$flagId]);
+					$current = $read->fetch(PDO::FETCH_ASSOC) ?: null;
+					if ($current === null) {
+						$messages[] = ['danger', 'Unknown flag or review.'];
+						break;
+					}
+					$messages[] = (string)$current['status'] === $status && (int)$current['reviewed_by'] === $adminId && (string)$current['note'] === $note
+						? ['success', 'Saved: ' . $statusNames[$status] . '.']
+						: ['warning', 'This flag changed since the page was shown (raised again, or reopened): look at it again, then save your review.'];
+					if ((int)$flag['player_id'] > 0) {
+						$_GET['player'] = (int)$flag['player_id'];
+					} else {
+						$_GET['ip'] = (int)$flag['ip_key'];
+					}
+					break;
+				}
 				// the history (website chat 2): the note and review are overwritten in the flag, the audit log keeps them
 				Gm::audit($adminId, 'antibot', 'review flag', ($kindNames[$flag['kind']] ?? $flag['kind']) . ' flag ' . $flagId . ((int)$flag['player_id'] > 0 ? ' (player ' . (int)$flag['player_id'] . ')' : ' (' . Gm::ip((int)$flag['ip_key']) . ')'),
 					['status' => $flag['status'], 'note' => $flag['note'], 'reviewed_by' => (int)$flag['reviewed_by'], 'reviewed_at' => (int)$flag['reviewed_at']],
@@ -63,7 +101,7 @@ $title = 'Anti-Bot';
 				}
 				break;
 			case 'shared':
-				$ip = Gm::ipNumber((string)($_POST['ip'] ?? ''));
+				$ip = Gm::ipNumber($text('ip'));
 				$max = max(1, min(50, (int)($_POST['max'] ?? 0)));
 				if ($ip === null || $note === '') {
 					$messages[] = ['danger', 'Give an IPv4 address and a note (who plays there).'];
@@ -79,8 +117,13 @@ $title = 'Anti-Bot';
 				$stmt = $db->prepare("SELECT `id`, `level` FROM `lunaris_bot_flags` WHERE `kind` = 'multiclient' AND `ip_key` = ? AND `status` IN ('open', 'watching')");
 				$stmt->execute([$ip]);
 				foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $flag) {
-					$db->prepare("UPDATE `lunaris_bot_flags` SET `status` = 'cleared', `reviewed_by` = ?, `reviewed_at` = ?, `reviewed_level` = `level`, `note` = ? WHERE `id` = ?")
-						->execute([$adminId, $now, 'Known home or cafe (up to ' . $max . '): ' . $note, $flag['id']]);
+					// (LunarisOT, the cloud steward for T4's adversarial review: only while still open or watched; a GM's
+					// "Banned" saved since the read above stays, and gets no history line)
+					$clear = $db->prepare("UPDATE `lunaris_bot_flags` SET `status` = 'cleared', `reviewed_by` = ?, `reviewed_at` = ?, `reviewed_level` = `level`, `note` = ? WHERE `id` = ? AND `status` IN ('open', 'watching')");
+					$clear->execute([$adminId, $now, 'Known home or cafe (up to ' . $max . '): ' . $note, $flag['id']]);
+					if ($clear->rowCount() === 0) {
+						continue;
+					}
 					$db->prepare('INSERT INTO `lunaris_bot_flag_log` (`flag_id`, `level`, `text`, `created_at`) VALUES (?, ?, ?, ?)')
 						->execute([$flag['id'], $flag['level'], mb_substr('Marked by account ' . $adminId . ' as a known home or cafe (up to ' . $max . '): ' . $note, 0, 512), $now]);
 				}
@@ -114,7 +157,7 @@ $title = 'Anti-Bot';
 			}
 		}
 		return '<form method="post" action="' . $self . '" class="form-inline mt-2">' . $csrf
-			. '<input type="hidden" name="action" value="review"/><input type="hidden" name="flag" value="' . (int)$flag['id'] . '"/>'
+			. '<input type="hidden" name="action" value="review"/><input type="hidden" name="flag" value="' . (int)$flag['id'] . '"/><input type="hidden" name="level" value="' . (int)$flag['level'] . '"/><input type="hidden" name="seen_status" value="' . $e($flag['status']) . '"/>'
 			. '<select class="form-control form-control-sm mr-2" name="status" required>' . $options . '</select>'
 			. '<input class="form-control form-control-sm mr-2" style="width: 420px;" name="note" maxlength="1000" placeholder="Note (what you saw, why)" value="' . $e($flag['note']) . '"/>'
 			. '<button class="btn btn-sm btn-primary" type="submit">Save review</button></form>';

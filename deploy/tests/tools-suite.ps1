@@ -165,6 +165,9 @@ $tests = @(
 	'deploy\tests\cloud_t4_highscores_failure.php'
 	# the public Bans list answers any page number: "1.01" or a huge one made a float OFFSET, a blank 500 (T4-06)
 	'deploy\tests\cloud_t4_bans_page.php'
+	# Admin > Anti-Bot: a review counts only for the flag as the GM saw it (its level and status); a double click is
+	# saved once; malformed fields and arrays are refused; a home mark leaves a flag another GM banned meanwhile (T4-01)
+	'deploy\tests\cloud_t4_antibot_stale_review.php'
 )
 # the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
 # (the owner, 2026-10-20; its DLL is in tools\php\ext)
