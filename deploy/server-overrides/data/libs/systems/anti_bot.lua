@@ -236,7 +236,10 @@ function AntiBot.raise(kind, subject, level, reason, details, now)
 			set[#set + 1] = "`reason` = " .. db.escapeString(reason)
 			set[#set + 1] = "`details` = " .. db.escapeString(details)
 		end
-		db.query("UPDATE `lunaris_bot_flags` SET " .. table.concat(set, ", ") .. " WHERE `id` = " .. flagId)
+		-- LunarisOT (the website stability 2 chat, 2026-10-21; S-01): only while the flag still has the status read above.
+		-- A GM's review saved on the website in between ("Banned", "False alarm") was turned back by this write: a ban
+		-- read as "cleared" reopened. The GM's review stands; the next hit reads it.
+		db.query("UPDATE `lunaris_bot_flags` SET " .. table.concat(set, ", ") .. " WHERE `id` = " .. flagId .. " AND `status` = " .. db.escapeString(status))
 	end
 	if flagId > 0 then
 		db.query(string.format("INSERT INTO `lunaris_bot_flag_log` (`flag_id`, `level`, `text`, `created_at`) VALUES (%d, %d, %s, %d)", flagId, level, db.escapeString((reason .. (details ~= "" and (". " .. details) or "")):sub(1, 512)), now))
