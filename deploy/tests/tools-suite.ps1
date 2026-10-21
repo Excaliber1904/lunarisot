@@ -185,16 +185,20 @@ $tests = @(
 	'deploy\tests\cloud_t4_downloads_hash.php'
 	# /outfit and /suggest-name answer only the addresses nginx's limits count (install.sh's own keys; T4-14)
 	'deploy\tests\cloud_t4_endpoint_limits.php'
+	# a guild whose bank holds gold, or with a member online, is not deleted, and the three pages that delete one say why
+	# (owner D119; the website stability 2 chat, 2026-10-21; the race with the game's save: website-suite.ps1)
+	'deploy\tests\ws2_guild_delete.php'
+	'deploy\tests\ws2_guild_delete_pages.php'
 )
-# the cloud T4 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves off: loaded for them only
-# (the owner, 2026-10-20; its DLL is in tools\php\ext)
+# the cloud T4 and website stability 2 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves
+# off: loaded for them only (the owner, 2026-10-20, D119; its DLL is in tools\php\ext)
 $sqlite = @('-d', 'extension=pdo_sqlite')
 $failed = 0
 foreach ($t in $tests) {
 	# (no 2>&1 on a native tool: Windows PowerShell would turn its stderr into a stopping error; a .ps1 check runs in its
 	# own PowerShell, exit 1 on a failure like the PHP ones)
 	if ($t -like '*.ps1') { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$R\$t" }
-	else { $flags = @(); if ($t -like 'deploy\tests\cloud_t4_*') { $flags = $sqlite }; & $php @flags "$R\$t" }
+	else { $flags = @(); if ($t -like 'deploy\tests\cloud_t4_*' -or $t -like 'deploy\tests\ws2_*') { $flags = $sqlite }; & $php @flags "$R\$t" }
 	if ($LASTEXITCODE -ne 0) { Write-Host "FAIL $t"; $failed++ } else { Write-Host "PASS $t" }
 }
 if ($failed) { Write-Host "tools-suite: $failed failed"; exit 1 }

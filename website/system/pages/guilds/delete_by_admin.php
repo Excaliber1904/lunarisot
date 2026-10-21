@@ -30,8 +30,10 @@ if(empty($errors)) {
 		if(admin()) {
 			$saved = false;
 			if(isset($_POST['todo']) && $_POST['todo'] == 'save') {
-				delete_guild($guild->getId());
-				$saved = true;
+				// LunarisOT (D119): refused while the guild's bank holds gold or a member is online
+				$saved = delete_guild($guild->getId(), $refused);
+				if(!$saved)
+					$errors[] = $refused ?? 'Guild with name <b>' . $guild_name . '</b> doesn\'t exist.';
 			}
 
 			if($saved) {
@@ -41,7 +43,7 @@ if(empty($errors)) {
 					'custom_buttons' => $twig->render('guilds.back_button.html.twig')
 				));
 			}
-			else {
+			else if(empty($errors)) {
 				$twig->display('success.html.twig', array(
 					'title' => 'Delete Guild',
 					'description' => 'Are you sure you want delete guild <b>' . $guild_name . '</b>?<br/>

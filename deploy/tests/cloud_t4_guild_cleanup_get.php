@@ -52,11 +52,17 @@ function admin(): bool
 {
 	return true;
 }
-function delete_guild($id): bool
+// (the website stability 2 chat, 2026-10-21: as the real one since D119, the reason of a refusal by reference)
+function delete_guild($id, ?string &$refused = null): bool
 {
 	global $changes;
+	$refused = null;
 	$changes[] = "guild $id deleted";
 	return true;
+}
+function escapeHtml(string $html): string
+{
+	return htmlspecialchars($html, ENT_QUOTES, 'UTF-8');
 }
 /** A guild whose leader is not in it (cleanup_guilds deletes it), and a character whose rank's guild is gone. */
 class CloudT4Loaded

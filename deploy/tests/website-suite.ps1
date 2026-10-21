@@ -39,6 +39,8 @@ $suites = [ordered]@{
 	'p5_bootstrap_indexes' = 'the installer adds the history table''s index (a scratch database it makes and drops)'
 	'p5_payments_logic' = 'the payments plugin: webhooks, every coin, refunds and disputes (a scratch database and its own Stripe stand-in on 8097, refused when busy; a second connection holds row locks)'
 	'p5_discord_bridge' = 'the Discord bridge end to end (a scratch database and its own Discord stand-in on 8098, refused when busy; about a minute)'
+	# (the website stability 2 chat, 2026-10-21; owner D119)
+	'ws2_guild_delete_race' = 'a guild is never deleted while the game saves gold into its bank (a scratch database it makes and drops; a second connection holds the row)'
 }
 if ($WithBots) {
 	$suites['p5_character_page'] = 'the character page and its privacy switches (Bot Tester 3''s account, the admin''s query count; all put back)'

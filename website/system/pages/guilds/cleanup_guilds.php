@@ -93,14 +93,21 @@ if(count($guilds_list) > 0)
 			$error = 1;
 		if($error == 1)
 		{
-			$deleted_guilds[] = $guild->getName();
-			$status = delete_guild($guild->getId());
+			// LunarisOT (D119): listed as deleted only when it was; a guild whose bank holds gold or with a member
+			// online stays, with the reason
+			$refused = null;
+			if(delete_guild($guild->getId(), $refused))
+				$deleted_guilds[] = $guild->getName();
+			else if($refused !== null)
+				$kept_guilds[] = $guild->getName() . ': ' . $refused;
 		}
 	}
 	echo "<b>Deleted guilds (leaders of this guilds are not members of this guild [fix bugged guilds]):</b>";
 	if(!empty($deleted_guilds))
 		foreach($deleted_guilds as $guild)
-			echo "<li>".$guild;
+			echo "<li>".escapeHtml($guild);
+	if(!empty($kept_guilds))
+		$twig->display('error_box.html.twig', array('errors' => $kept_guilds));
 }
 else
 	echo "0 guilds found.";

@@ -426,53 +426,35 @@ function delete_player($name)
 }
 
 //delete guild with id
-function delete_guild($id)
+// LunarisOT (owner D119, 2026-10-20; cloud T4-15): a guild whose bank holds gold, or one with a member online, is
+// not deleted, and $refused says why. The guild's gold (guilds.balance) went with the row, with no record; and while a
+// member is online the game holds the guild in memory and saves its balance later with a plain UPDATE of this row
+// (IOGuild::saveGuild), so a deposit made meanwhile was lost too. One statement checks and deletes (L03): a deposit or
+// a login that lands first is seen by it. Canary's foreign keys remove the guild's ranks, memberships and invites
+// with the row (server/schema.sql: ON DELETE CASCADE), which MyAAC's loop over the ranks did by hand before.
+function delete_guild($id, ?string &$refused = null)
 {
+	$refused = null;
 	$guild = new OTS_Guild();
 	$guild->load($id);
 	if(!$guild->isLoaded())
 		return false;
 
-	$rank_list = $guild->getGuildRanksList();
-	if(count($rank_list) > 0) {
-		$rank_list->orderBy('level');
+	global $db;
+	$id = (int)$guild->getId();
+	$stmt = $db->prepare('DELETE FROM `guilds` WHERE `id` = ? AND `balance` = 0 AND NOT EXISTS (SELECT 1 FROM `players_online` o JOIN `guild_membership` m ON m.`player_id` = o.`player_id` WHERE m.`guild_id` = ?)');
+	$stmt->execute([$id, $id]);
+	if($stmt->rowCount() === 1)
+		return true;
 
-		global $db;
+	$stmt = $db->prepare('SELECT `balance` FROM `guilds` WHERE `id` = ?');
+	$stmt->execute([$id]);
+	$balance = $stmt->fetchColumn();
+	if($balance === false)
+		return false; // deleted meanwhile
 
-		$deletedColumn = 'deleted';
-		if ($db->hasColumn('players', 'deletion')) {
-			$deletedColumn = 'deletion';
-		}
-
-		/**
-		 * @var OTS_GuildRank $rank_in_guild
-		 */
-		foreach($rank_list as $rank_in_guild) {
-			if($db->hasTable('guild_members'))
-				$players_with_rank = $db->query('SELECT `players`.`id` as `id`, `guild_members`.`rank_id` as `rank_id` FROM `players`, `guild_members` WHERE `guild_members`.`rank_id` = ' . $rank_in_guild->getId() . ' AND `players`.`id` = `guild_members`.`player_id` AND `' . $deletedColumn . '` = 0 ORDER BY `name`;');
-			else if($db->hasTable('guild_membership'))
-				$players_with_rank = $db->query('SELECT `players`.`id` as `id`, `guild_membership`.`rank_id` as `rank_id` FROM `players`, `guild_membership` WHERE `guild_membership`.`rank_id` = ' . $rank_in_guild->getId() . ' AND `players`.`id` = `guild_membership`.`player_id` AND `' . $deletedColumn . '` = 0 ORDER BY `name`;');
-			else
-				$players_with_rank = $db->query('SELECT `id`, `rank_id` FROM `players` WHERE `rank_id` = ' . $rank_in_guild->getId() . ' AND `' . $deletedColumn . '` = 0;');
-
-			$players_with_rank_number = $players_with_rank->rowCount();
-			if($players_with_rank_number > 0) {
-				foreach($players_with_rank as $result) {
-					$player = new OTS_Player();
-					$player->load($result['id']);
-					if(!$player->isLoaded())
-						continue;
-
-					$player->setRank();
-					$player->save();
-				}
-			}
-			$rank_in_guild->delete();
-		}
-	}
-
-	$guild->delete();
-	return true;
+	$refused = (int)$balance > 0 ? "Withdraw the guild's gold first." : 'A member is online: try again when all are offline.';
+	return false;
 }
 
 //################### DISPLAY FUNCTIONS #####################
