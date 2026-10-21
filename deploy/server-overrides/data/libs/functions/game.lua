@@ -195,10 +195,17 @@ function Game.getExistingPlayerName(name)
 	if name == "" or #name > 50 then
 		return nil
 	end
-	local resultId = db.storeQuery("SELECT `id` FROM `players` WHERE `name` = " .. db.escapeString(name) .. " LIMIT 1")
+	-- LunarisOT (cloud T2-06): the name as it is written comes from the same row. Game.getNormalizedPlayerName loaded the
+	-- whole offline character for it (IOLoginData::loadPlayerByName: inventory, depot, inbox, storages...), on the game
+	-- thread, at every !transfer anyone said, before the balance check: any player could repeat it many times a second
+	local resultId = db.storeQuery("SELECT `name` FROM `players` WHERE `name` = " .. db.escapeString(name) .. " LIMIT 1")
 	if not resultId then
 		return nil
 	end
+	local existing = Result.getString(resultId, "name")
 	Result.free(resultId)
-	return Game.getNormalizedPlayerName(name)
+	if existing == "" then
+		return nil
+	end
+	return existing
 end

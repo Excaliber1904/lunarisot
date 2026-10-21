@@ -198,6 +198,8 @@ $standalone = @(
 	# (the cloud T2 session's tests, brought in by the cloud steward for T2, 2026-10-21: deploy/reviews/cloud/t2-verdicts-r1.md)
 	# (the guild leader's !outfit dresses only members in an outfit of their own, no disguise; cloud T2-05)
 	@{ Name = 'cloud_t2_guild_outfit'; File = 'cloud_t2_guild_outfit.php' },
+	# (the name check of !transfer and the bank NPCs loads no offline character; cloud T2-06)
+	@{ Name = 'cloud_t2_existing_name'; File = 'cloud_t2_existing_name.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
