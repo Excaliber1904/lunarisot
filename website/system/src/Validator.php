@@ -465,6 +465,14 @@ class Validator
 			return false;
 		}
 
+		// LunarisOT (the website stability 2 chat, 2026-10-21; cloud T4's question 5): no longer than Canary's column
+		// (guild_membership.nick varchar(15)); the pattern above has no end, and MariaDB's strict mode refused a longer
+		// nick with an error, a blank page on Change Nick
+		if(strlen($name) > 15) {
+			self::$lastError = 'Invalid guild nick format.';
+			return false;
+		}
+
 		// TibiaOT: no staff-like or vulgar nicknames (only checked when a nickname is set; admins may)
 		if(!admin() && function_exists('tibiaot_name_filter') && ($tibiaotRefused = tibiaot_name_filter($name)) !== null) {
 			self::$lastError = $tibiaotRefused;

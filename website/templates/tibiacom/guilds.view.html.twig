@@ -57,7 +57,7 @@
 					{{ csrf() }}
 					<b>{{ getPlayerLink(playerName, true)|raw }}</b>
 					{% if logged and player.getId() in players_from_account_ids %}
-					<input type="text" name="nick" value="{{ guildNick }}" maxlength="40" aria-label="Title in the guild" placeholder="Title" /><button type="submit" class="lx-btn lx-btn--small">Change</button>
+					<input type="text" name="nick" value="{{ guildNick }}" maxlength="15" aria-label="Title in the guild" placeholder="Title" /><button type="submit" class="lx-btn lx-btn--small">Change</button>
 					{% elseif guildNick is not empty %}
 					<span class="lx-guild__title">({{ guildNick }})</span>
 					{% endif %}
