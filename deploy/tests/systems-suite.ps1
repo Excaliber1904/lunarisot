@@ -195,6 +195,9 @@ $standalone = @(
 	@{ Name = 'lf_store_name_check'; File = 'lf_store_name_check.php' },
 	# (the buffs' sub-ids by the engine's AttrSubId_ names, one per skill; the quality gate chat's (4))
 	@{ Name = 'lf_condition_subids'; File = 'lf_condition_subids.php' },
+	# (the cloud T2 session's tests, brought in by the cloud steward for T2, 2026-10-21: deploy/reviews/cloud/t2-verdicts-r1.md)
+	# (the guild leader's !outfit dresses only members in an outfit of their own, no disguise; cloud T2-05)
+	@{ Name = 'cloud_t2_guild_outfit'; File = 'cloud_t2_guild_outfit.php' },
 	@{ Name = 'qb_rent_crash'; File = 'qb_rent_crash.ps1' }
 )
 if ($wanted) {
