@@ -13,29 +13,24 @@ defined('MYAAC') or die('Direct access not allowed!');
 
 require __DIR__ . '/base.php';
 
-$guilds_list = new OTS_Guilds_List();
-$guilds_list->orderBy('name');
-
+// LunarisOT (the website stability 2 chat, 2026-10-21; cloud T4-16): every guild's name, logo and description from one
+// query; OTS_Guilds_List loaded each guild again (a query) and getCustomField() read its logo and its description (two
+// more), about 3 queries per guild on every view of the list
 $guilds = array();
-if(count($guilds_list) > 0) {
-	/**
-	 * @var OTS_Guild $guild
-	 */
-	foreach ($guilds_list as $guild) {
-		$guild_logo = $guild->getCustomField('logo_name');
-		if (empty($guild_logo) || !file_exists(GUILD_IMAGES_DIR . $guild_logo)) {
-			$guild_logo = 'default.gif';
-		}
-
-		$description = $guild->getCustomField('description');
-		$description_with_lines = str_replace(array("\r\n", "\n", "\r"), '<br />', $description, $count);
-		if ($count < setting('core.guild_description_lines_limit')) {
-			$description = nl2br($description);
-		}
-
-		$guildName = $guild->getName();
-		$guilds[] = array('name' => $guildName, 'logo' => $guild_logo, 'link' => getGuildLink($guildName, false), 'description' => $description);
+foreach ($db->query('SELECT `name`, `logo_name`, `description` FROM `guilds` ORDER BY `name`')->fetchAll(PDO::FETCH_ASSOC) as $row) {
+	$guild_logo = (string)$row['logo_name'];
+	if (empty($guild_logo) || !file_exists(GUILD_IMAGES_DIR . $guild_logo)) {
+		$guild_logo = 'default.gif';
 	}
+
+	$description = (string)$row['description'];
+	$description_with_lines = str_replace(array("\r\n", "\n", "\r"), '<br />', $description, $count);
+	if ($count < setting('core.guild_description_lines_limit')) {
+		$description = nl2br($description);
+	}
+
+	$guildName = (string)$row['name'];
+	$guilds[] = array('name' => $guildName, 'logo' => $guild_logo, 'link' => getGuildLink($guildName, false), 'description' => $description);
 }
 
 $twig->display('guilds.list.html.twig', array(

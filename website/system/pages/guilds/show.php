@@ -96,9 +96,34 @@ if ($db->hasColumn('players', 'deletion')) {
 	$deletedColumn = 'deletion';
 }
 
+// LunarisOT (the website stability 2 chat, 2026-10-21; cloud T4-16): every member, with its rank and nick, from one query
+// (Canary's guild_membership), not one query per rank and one OTS_Player::load() per member; the nick in the row saves
+// the template's getGuildNick() its own query per member. A 200-member guild was about 600 queries per view.
+$members_by_rank = null;
+if(GUILD_MEMBERS_TABLE === 'guild_membership') {
+	$members_by_rank = [];
+	$stmt = $db->prepare('SELECT `players`.*, `guild_membership`.`rank_id` AS `rank_id`, `guild_membership`.`nick` AS `guildnick` FROM `players` JOIN `guild_membership` ON `guild_membership`.`player_id` = `players`.`id` WHERE `guild_membership`.`guild_id` = ? AND `players`.`' . $deletedColumn . '` = 0 ORDER BY `players`.`name`');
+	$stmt->execute([$guild->getId()]);
+	foreach($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+		$player = new OTS_Player();
+		$player->setData($row);
+		$members_by_rank[(int)$row['rank_id']][] = $player;
+	}
+}
+
 $guild_members = array();
 foreach($rank_list as $rank)
 {
+	if($members_by_rank !== null) {
+		if(!empty($members_by_rank[$rank->getId()]))
+			$guild_members[] = array(
+				'rank_name' => $rank->getName(),
+				'rank_level' => $rank->getLevel(),
+				'members' => $members_by_rank[$rank->getId()]
+			);
+		continue;
+	}
+
 	if($db->hasTable(GUILD_MEMBERS_TABLE))
 		$players_with_rank = $db->query('SELECT `players`.`id` as `id`, `' . GUILD_MEMBERS_TABLE . '`.`rank_id` as `rank_id` FROM `players`, `' . GUILD_MEMBERS_TABLE . '` WHERE `' . GUILD_MEMBERS_TABLE . '`.`rank_id` = ' . $rank->getId() . ' AND `players`.`id` = `' . GUILD_MEMBERS_TABLE . '`.`player_id` AND `' . $deletedColumn . '` = 0 ORDER BY `name`;');
 	else if($db->hasColumn('players', 'rank_id'))

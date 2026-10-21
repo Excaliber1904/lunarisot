@@ -199,6 +199,10 @@ $tests = @(
 	'deploy\tests\ws2_rankings_staff.php'
 	# AntiBot.raise leaves a GM's review saved between its read and its write alone (S-01; LuaJIT and stubs)
 	'deploy\tests\ws2_antibot_raise.php'
+	# a guild's page and the guild list make no query per member or guild (the real page and template through the site's
+	# own Twig; cloud T4-16)
+	'deploy\tests\ws2_guild_page_queries.php'
+	'deploy\tests\ws2_guild_list_queries.php'
 )
 # the cloud T4 and website stability 2 tests' SQLite stand-in needs PHP's pdo_sqlite, which tools\php\php.ini leaves
 # off: loaded for them only (the owner, 2026-10-20, D119; its DLL is in tools\php\ext)

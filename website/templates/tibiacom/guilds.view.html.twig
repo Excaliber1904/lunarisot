@@ -55,7 +55,8 @@
 			<td class="lx-guild__who">
 				<form class="lx-guild__nick" action="{{ getLink('guilds') }}?action=change_nick&amp;name={{ playerName|url_encode }}&amp;guild={{ guild_name|url_encode }}" method="post">
 					{{ csrf() }}
-					<b>{{ getPlayerLink(playerName, true)|raw }}</b>
+					{# LunarisOT (cloud T4-16): the link from the name, as getPlayerLink() builds it, with no query per member #}
+					<b>{{ generateLink(getLink('characters/' ~ playerName|urlencode), playerName|e)|raw }}</b>
 					{% if logged and player.getId() in players_from_account_ids %}
 					<input type="text" name="nick" value="{{ guildNick }}" maxlength="15" aria-label="Title in the guild" placeholder="Title" /><button type="submit" class="lx-btn lx-btn--small">Change</button>
 					{% elseif guildNick is not empty %}
@@ -89,7 +90,7 @@
 <ul class="lx-guild__invited">
 	{% for invited_player in invited %}
 	<li>
-		<b>{{ getPlayerLink(invited_player.getName(), true)|raw }}</b>
+		<b>{{ generateLink(getLink('characters/' ~ invited_player.getName()|urlencode), invited_player.getName()|e)|raw }}</b>
 		{% if isVice %}<a class="lx-guild__kick" href="{{ getLink('guilds') }}?action=delete_invite&amp;guild={{ guild_name|url_encode }}&amp;name={{ invited_player.getName()|url_encode }}">Cancel Invitation</a>{% endif %}
 	</li>
 	{% endfor %}
