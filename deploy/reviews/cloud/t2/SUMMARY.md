@@ -122,6 +122,26 @@ and items.
 3. T2-01: the engine-wide fix (a cached "absent" in `KVStore::get`, engine chat M's (2)) would remove the class for the
    Bosstiary's reads too. Is it for engine chat N's list?
 
+### Decided under the owner's relayed OK (2026-12-05)
+
+The chat "LunarisOT account switch: before" relayed the owner's words on 2026-12-05: "Just let all the chats waiting
+on something know I'll take their best recommendstion if waiting on me for anything". Under that relayed OK, the three
+questions above are taken as this track recommended. They are recorded here for the owner to review; none is built on
+this branch:
+
+1. **T2-11, decided:** a house transferred to another character keeps its paid-until date. Only an auction or the first
+   run starts a free paid period. To build: a Lua chat, in `data/scripts/globalevents/tibiaot_house_upkeep.lua`
+   (`upkeepHouse`'s "new owner" branch). It is a money rule (Critical class), so it needs a fail-first test with two
+   characters passing a house back and forth, a crash test, and an adversarial review.
+2. **T2-06, decided:** `!transfer` gets a 2-second cooldown per player, refused with "You can transfer gold again in a
+   moment.". To build: a Lua chat, in `data/scripts/talkactions/player/bank.lua`. Players see the new message.
+3. **T2-01, decided:** the engine-wide fix, a cached "absent" in `KVStore::get` (engine chat M's (2)), goes on engine
+   chat N's list, with the care points recorded in that finding.
+
+CLAUDE.md section 2 counts a message from another chat as information, not the owner's approval. The owner can confirm
+or change any of the three in the steward's chat. Until then, the steward records each one as decided under the relayed
+OK, with this quote and date.
+
 ## 6. The last commit
 
 The commit that adds this file is the branch's last; its hash is in the session's final message. The previous
